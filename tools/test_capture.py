@@ -1,0 +1,141 @@
+"""Offline tests for what capture.py writes into the repository."""
+
+import hashlib
+import os
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import capture  # noqa: E402
+
+
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+
+
+class SaveDiffTest(unittest.TestCase):
+    """A save diff says where a file changed and what it hashes to, never which bytes it holds."""
+
+    def test_an_unchanged_file_has_no_ranges(self):
+        d = capture.save_diff(b"abcdef", b"abcdef")
+        self.assertEqual(0, d["changed_bytes"])
+        self.assertEqual([], d["ranges"])
+
+    def test_separate_changes_are_separate_ranges_and_neighbours_merge(self):
+        d = capture.save_diff(b"aaaaaaaaaa", b"aXXaaaaYaa")
+        self.assertEqual([[1, 2], [7, 1]], d["ranges"])
+        self.assertEqual(3, d["changed_bytes"])
+
+    def test_a_longer_file_changes_from_where_the_seed_ends(self):
+        d = capture.save_diff(b"abc", b"abcde")
+        self.assertEqual([[3, 2]], d["ranges"])
+        self.assertEqual(3, d["seed_size"])
+        self.assertEqual(5, d["size"])
+
+    def test_the_diff_carries_hashes_and_no_bytes(self):
+        d = capture.save_diff(b"secret-seed", b"secret-save")
+        self.assertEqual(sha(b"secret-seed"), d["seed_sha256"])
+        self.assertEqual(sha(b"secret-save"), d["sha256"])
+        self.assertEqual({"seed_size", "size", "changed_bytes", "ranges", "seed_sha256", "sha256"}, set(d))
+
+
+class SaveChangesTest(unittest.TestCase):
+    """Every file either folder holds is accounted for, including ones that vanish or appear empty."""
+
+    def folders(self, seed, run):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        for name, files in (("seed", seed), ("run", run)):
+            os.makedirs(os.path.join(root, name))
+            for n, data in files.items():
+                with open(os.path.join(root, name, n), "wb") as f:
+                    f.write(data)
+        return os.path.join(root, "seed"), os.path.join(root, "run")
+
+    def test_an_untouched_file_is_left_out(self):
+        self.assertEqual({}, capture.save_changes(*self.folders({"A.BIN": b"x"}, {"A.BIN": b"x"})))
+
+    def test_a_changed_file_is_diffed(self):
+        changes = capture.save_changes(*self.folders({"A.BIN": b"x"}, {"A.BIN": b"y"}))
+        self.assertEqual(1, changes["A.BIN"]["changed_bytes"])
+        self.assertTrue(changes["A.BIN"]["seed_exists"] and changes["A.BIN"]["exists"])
+
+    def test_a_deleted_file_is_recorded(self):
+        changes = capture.save_changes(*self.folders({"A.BIN": b"x"}, {}))
+        self.assertFalse(changes["A.BIN"]["exists"])
+
+    def test_a_new_empty_file_is_recorded(self):
+        changes = capture.save_changes(*self.folders({}, {"NEW.BIN": b""}))
+        self.assertFalse(changes["NEW.BIN"]["seed_exists"])
+        self.assertTrue(changes["NEW.BIN"]["exists"])
+
+
+class DifferencesTest(unittest.TestCase):
+    """--check says SAME only when nothing it recorded differs."""
+
+    def manifest(self):
+        frame, palette = bytes(64000), bytes(768)
+        return {"source": "reference", "game": {"EYE.RES": "g"}, "ended_at_cycle": 9,
+                "chdir_fixups": [[1, "cine.exe"]],
+                "fixtures": [capture.fixture_entry("title", 5, "r", frame, palette)]}
+
+    def test_identical_runs_have_no_differences(self):
+        self.assertEqual([], capture.differences(self.manifest(), self.manifest(), {}, {}))
+
+    def test_each_recorded_fact_is_compared(self):
+        for change in (lambda m: m.update(source="degraded"),
+                       lambda m: m.update(game={"EYE.RES": "h"}),
+                       lambda m: m.update(ended_at_cycle=10),
+                       lambda m: m.update(chdir_fixups=[]),
+                       lambda m: m["fixtures"][0].update(name="titel"),
+                       lambda m: m["fixtures"][0].update(cycle=6),
+                       lambda m: m["fixtures"][0]["frame"].update(sha256="0"),
+                       lambda m: m["fixtures"][0]["palette"].update(sha256="0"),
+                       lambda m: m["fixtures"].append(m["fixtures"][0])):
+            new = self.manifest()
+            change(new)
+            self.assertNotEqual([], capture.differences(self.manifest(), new, {}, {}))
+
+    def test_the_same_capture_kept_in_another_run_folder_is_the_same(self):
+        new = self.manifest()
+        new["fixtures"] = [capture.fixture_entry("title", 5, "run-066/fixtures", bytes(64000), bytes(768))]
+        self.assertEqual([], capture.differences(self.manifest(), new, {}, {}))
+
+    def test_different_saves_differ(self):
+        self.assertNotEqual([], capture.differences(self.manifest(), self.manifest(), {}, {"A.BIN": {}}))
+
+
+class ManifestTest(unittest.TestCase):
+    def test_an_entry_names_the_work_area_files_with_their_hashes_and_sizes(self):
+        frame, palette = bytes(64000), bytes(range(64)) * 12
+        e = capture.fixture_entry("title", 60_000_000, "run-058/fixtures", frame, palette)
+        self.assertEqual("run-058/fixtures/title.idx", e["frame"]["path"])
+        self.assertEqual(sha(frame), e["frame"]["sha256"])
+        self.assertEqual((320, 200, 1), (e["frame"]["width"], e["frame"]["height"], e["frame"]["frames"]))
+        self.assertEqual("run-058/fixtures/title.rgb", e["palette"]["path"])
+        self.assertEqual(256, e["palette"]["colours"])
+
+    def test_a_screen_of_the_wrong_size_is_refused(self):
+        with self.assertRaises(ValueError):
+            capture.fixture_entry("title", 0, "r", bytes(63999), bytes(768))
+        with self.assertRaises(ValueError):
+            capture.fixture_entry("title", 0, "r", bytes(64000), bytes(767))
+
+    def test_a_palette_past_six_bits_is_refused(self):
+        with self.assertRaises(ValueError):
+            capture.fixture_entry("title", 0, "r", bytes(64000), bytes([64]) * 768)
+
+    def test_checksums_list_every_file_the_manifest_names(self):
+        a = capture.fixture_entry("a", 1, "r", bytes(64000), bytes(768))
+        b = capture.fixture_entry("b", 2, "r", b"\1" * 64000, bytes(768))
+        lines = capture.checksums([a, b]).splitlines()
+        self.assertEqual(4, len(lines))
+        self.assertIn(f"{sha(bytes(64000))}  r/a.idx", lines)
+        self.assertEqual(sorted(lines, key=lambda l: l.split("  ")[1]), lines)
+
+
+if __name__ == "__main__":
+    unittest.main()
