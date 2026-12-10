@@ -1,0 +1,69 @@
+package dev.pelotasplus.eob3.probe
+
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class TraceTest {
+    private val trace by lazy { loadTrace() }
+
+    @Test fun `the trace covers at least the boot object's 17 calls`() {
+        assertTrue(trace.size >= 17, "${trace.size} calls")
+    }
+
+    @Test fun `boot first looks for the marker it leaves in the BIOS area`() {
+        val first = trace.first()
+        assertEquals("peekmem", first.name)
+        assertEquals(listOf(BIOS_MARKER), first.args)
+    }
+
+    @Test fun `the program builds the title inside its creation and the call returns its index`() {
+        val create = trace.single { it.name == "create_program" }
+        val inside = trace.dropWhile { it !== create }.drop(1).takeWhile { it.depth > create.depth }
+        val owners = inside.filter { it.name in setOf("assign_subwindow", "notify") }.map { it.args.first() }
+        assertTrue(owners.isNotEmpty())
+        assertEquals(setOf(create.ret), owners.toSet())
+    }
+
+    @Test fun `the boot then polls for events itself, and the trace ends in that poll`() {
+        val create = trace.single { it.name == "create_program" }
+        val last = trace.last()
+        assertEquals("dispatch_event", last.name)
+        assertEquals(create.depth, last.depth)
+        assertNull(last.ret)
+        assertFalse(last.unwound)
+    }
+
+    @Test fun `launching the intro tears the boot object down from inside and never returns`() {
+        val launch = trace.single { it.name == "launch" }
+        assertTrue(launch.unwound)
+        assertNull(launch.ret)
+        val inside = trace.dropWhile { it !== launch }.drop(1).takeWhile { it.depth > launch.depth }
+        assertTrue(inside.map { it.name }.containsAll(listOf("hide_mouse", "shutdown_graphics")), inside.toString())
+    }
+
+    @Test fun `every call is one the scripts import, named as the table numbers it`() {
+        val res = GameData.res
+        assumeTrue(res != null, "game data not staged")
+        val imported = census(res!!).flatMap { it.calls }.toSet()
+        val table = nativeTable(res)
+        for (e in trace) {
+            assertTrue(e.name in imported, e.name)
+            assertEquals(table[e.call], e.name)
+        }
+    }
+
+    @Test fun `every boot call but the final destroy is reached before the title`() {
+        val res = GameData.res
+        assumeTrue(res != null, "game data not staged")
+        val boot = census(res!!).single { it.name == "start" }.calls.toSet()
+        assertEquals(boot - "destroy_object", boot.intersect(trace.map { it.name }.toSet()))
+    }
+
+    private companion object {
+        const val BIOS_MARKER = 0x4F0L
+    }
+}

@@ -1,0 +1,74 @@
+"""Offline tests for how native_trace.py pairs native calls with their returns."""
+
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+
+import native_trace as trace  # noqa: E402
+
+
+class CallsTest(unittest.TestCase):
+    """`stack` is the linear address of the stack top at the call; nested calls sit lower."""
+
+    def test_a_return_closes_the_call_still_open_innermost(self):
+        calls = trace.Calls({0: "dispatch_event", 1: "draw_bitmap"})
+        calls.call(0, [], 10, stack=0x9000)
+        calls.call(1, [1, 2], 20, stack=0x8F00)
+        calls.ret(0x00010002)
+        calls.ret(7)
+        outer, inner = calls.entries
+        self.assertEqual(("dispatch_event", 0, 7), (outer["name"], outer["depth"], outer["ret"]))
+        self.assertEqual(("draw_bitmap", 1, 0x00010002), (inner["name"], inner["depth"], inner["ret"]))
+
+    def test_entries_stay_in_the_order_the_calls_were_made(self):
+        calls = trace.Calls({0: "a", 1: "b"})
+        calls.call(0, [], 1, stack=0x9000)
+        calls.call(1, [], 2, stack=0x8F00)
+        self.assertEqual(["a", "b"], [e["name"] for e in calls.entries])
+
+    def test_a_call_still_open_at_the_end_has_no_result(self):
+        calls = trace.Calls({0: "create_program"})
+        calls.call(0, [0xFFFFFFFF, 0x52A], 5, stack=0x9000)
+        self.assertNotIn("ret", calls.entries[0])
+        self.assertNotIn("unwound", calls.entries[0])
+
+    def test_a_call_whose_stack_was_given_up_is_closed_as_unwound(self):
+        calls = trace.Calls({0: "launch", 1: "hide_mouse", 2: "peekmem"})
+        calls.call(0, [], 1, stack=0x9000)
+        calls.call(1, [], 2, stack=0x8F00)
+        calls.ret(0)
+        calls.call(2, [0x4F0], 3, stack=0x9100)
+        launch, hide, peek = calls.entries
+        self.assertTrue(launch["unwound"])
+        self.assertNotIn("ret", launch)
+        self.assertEqual(0, peek["depth"])
+
+    def test_a_return_with_no_call_open_fails(self):
+        with self.assertRaises(RuntimeError):
+            trace.Calls({}).ret(0)
+
+    def test_a_slot_the_table_does_not_name_fails(self):
+        with self.assertRaises(RuntimeError):
+            trace.Calls({0: "a"}).call(3, [], 0, stack=0)
+
+
+def far(segment, offset):
+    return offset.to_bytes(2, "little") + segment.to_bytes(2, "little")
+
+
+class SlotsTest(unittest.TestCase):
+    """A call is named by where it lands, looked up in the runtime's table of far pointers."""
+
+    def test_each_function_is_found_at_its_slot(self):
+        table = far(0x0CBA, 0x0008) + far(0x0CBA, 0x00DB) + far(0x10D9, 0x06CA)
+        self.assertEqual({0xCBA8: 0, 0xCC7B: 1, 0x1145A: 2}, trace.slots(table))
+
+    def test_two_slots_landing_on_one_function_fail(self):
+        with self.assertRaises(RuntimeError):
+            trace.slots(far(0x0CBA, 0x0008) + far(0x0CB9, 0x0018))
+
+
+if __name__ == "__main__":
+    unittest.main()

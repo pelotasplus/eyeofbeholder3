@@ -1,0 +1,1073 @@
+{
+"source": "reference",
+"stopsAt": {
+"site": "dispatcher, queue empty, after flush_input_events",
+"cycle": 36556610
+},
+"strayHits": 0,
+"calls": [
+{
+"call": 11,
+"name": "peekmem",
+"cycle": 104705,
+"depth": 0,
+"args": [
+1264
+],
+"ret": 0
+},
+{
+"call": 10,
+"name": "pokemem",
+"cycle": 104811,
+"depth": 0,
+"args": [
+1264,
+0
+],
+"ret": 0
+},
+{
+"call": 125,
+"name": "create_initial_binary_files",
+"cycle": 104915,
+"depth": 0,
+"args": [],
+"ret": 4917
+},
+{
+"call": 87,
+"name": "init_sound",
+"cycle": 119975,
+"depth": 0,
+"args": [
+1
+],
+"ret": 621871105
+},
+{
+"call": 10,
+"name": "pokemem",
+"cycle": 143857,
+"depth": 0,
+"args": [
+1264,
+1229870162
+],
+"ret": 1414678862
+},
+{
+"call": 126,
+"name": "launch",
+"cycle": 144014,
+"depth": 0,
+"args": [
+883097717,
+883097733,
+883097749,
+883097758
+],
+"unwound": true
+},
+{
+"call": 35,
+"name": "hide_mouse",
+"cycle": 144359,
+"depth": 1,
+"args": [],
+"ret": 63176962
+},
+{
+"call": 60,
+"name": "light_fade",
+"cycle": 144743,
+"depth": 1,
+"args": [
+0,
+0
+],
+"ret": 63569664
+},
+{
+"call": 53,
+"name": "wipe_window",
+"cycle": 210711,
+"depth": 1,
+"args": [
+0,
+0
+],
+"ret": 63242241
+},
+{
+"call": 88,
+"name": "shutdown_sound",
+"cycle": 210873,
+"depth": 1,
+"args": [],
+"ret": 393216
+},
+{
+"call": 29,
+"name": "shutdown_interface",
+"cycle": 212027,
+"depth": 1,
+"args": [],
+"ret": 2000
+},
+{
+"call": 54,
+"name": "shutdown_graphics",
+"cycle": 212079,
+"depth": 1,
+"args": [],
+"ret": 64618499
+},
+{
+"call": 11,
+"name": "peekmem",
+"cycle": 31142680,
+"depth": 0,
+"args": [
+1264
+],
+"ret": 1229870162
+},
+{
+"call": 10,
+"name": "pokemem",
+"cycle": 31142786,
+"depth": 0,
+"args": [
+1264,
+0
+],
+"ret": 0
+},
+{
+"call": 87,
+"name": "init_sound",
+"cycle": 31142911,
+"depth": 0,
+"args": [
+0
+],
+"ret": 621871104
+},
+{
+"call": 41,
+"name": "init_graphics",
+"cycle": 31166743,
+"depth": 0,
+"args": [],
+"ret": 806
+},
+{
+"call": 28,
+"name": "init_interface",
+"cycle": 31185870,
+"depth": 0,
+"args": [],
+"ret": 454819841
+},
+{
+"call": 51,
+"name": "set_palette",
+"cycle": 31187149,
+"depth": 0,
+"args": [
+0,
+334
+],
+"ret": 11215900
+},
+{
+"call": 96,
+"name": "create_program",
+"cycle": 32117967,
+"depth": 0,
+"args": [
+4294967295,
+1322
+],
+"ret": 2001
+},
+{
+"call": 30,
+"name": "set_mouse_pointer",
+"cycle": 32146304,
+"depth": 1,
+"args": [
+186,
+1,
+2,
+2,
+0,
+0,
+0
+],
+"ret": 2
+},
+{
+"call": 31,
+"name": "set_wait_pointer",
+"cycle": 32149392,
+"depth": 1,
+"args": [
+156,
+8,
+8
+],
+"ret": 524288
+},
+{
+"call": 34,
+"name": "show_mouse",
+"cycle": 32149455,
+"depth": 1,
+"args": [],
+"ret": 50987263
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 32155693,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+2,
+0,
+0,
+0
+],
+"ret": 9251
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 32168248,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 32242486,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+32,
+0,
+0,
+1
+],
+"ret": 9251
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 32309314,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 32370693,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+62,
+0,
+0,
+2
+],
+"ret": 4278068259
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 32510406,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 32584716,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+92,
+0,
+0,
+3
+],
+"ret": 9251
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 32805678,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 32884347,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+122,
+0,
+0,
+4
+],
+"ret": 9251
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 33198296,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 33269587,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+152,
+0,
+0,
+6
+],
+"ret": 4278068259
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 33689751,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 33783239,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+182,
+0,
+0,
+7
+],
+"ret": 3774751779
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 34323507,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 34382499,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+212,
+0,
+0,
+8
+],
+"ret": 4278068259
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 35050519,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 35110174,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+242,
+0,
+0,
+9
+],
+"ret": 436085795
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 35924054,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 62,
+"name": "assign_subwindow",
+"cycle": 36009222,
+"depth": 1,
+"args": [
+2001,
+1,
+78,
+107,
+248,
+114
+],
+"ret": 4
+},
+{
+"call": 62,
+"name": "assign_subwindow",
+"cycle": 36009755,
+"depth": 1,
+"args": [
+2001,
+1,
+78,
+115,
+248,
+122
+],
+"ret": 5
+},
+{
+"call": 62,
+"name": "assign_subwindow",
+"cycle": 36010292,
+"depth": 1,
+"args": [
+2001,
+1,
+78,
+123,
+248,
+130
+],
+"ret": 6
+},
+{
+"call": 62,
+"name": "assign_subwindow",
+"cycle": 36010833,
+"depth": 1,
+"args": [
+2001,
+1,
+78,
+131,
+248,
+138
+],
+"ret": 7
+},
+{
+"call": 62,
+"name": "assign_subwindow",
+"cycle": 36011378,
+"depth": 1,
+"args": [
+2001,
+1,
+78,
+139,
+248,
+146
+],
+"ret": 8
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36011959,
+"depth": 1,
+"args": [
+2001,
+5,
+17,
+4294967295
+],
+"ret": 4294967295
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36012270,
+"depth": 1,
+"args": [
+2001,
+4,
+3,
+4
+],
+"ret": 262144
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36012512,
+"depth": 1,
+"args": [
+2001,
+6,
+15,
+4
+],
+"ret": 262144
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36012849,
+"depth": 1,
+"args": [
+2001,
+4,
+3,
+5
+],
+"ret": 2
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36013103,
+"depth": 1,
+"args": [
+2001,
+6,
+15,
+5
+],
+"ret": 3
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36013452,
+"depth": 1,
+"args": [
+2001,
+4,
+3,
+6
+],
+"ret": 4
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36013714,
+"depth": 1,
+"args": [
+2001,
+6,
+15,
+6
+],
+"ret": 5
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36014071,
+"depth": 1,
+"args": [
+2001,
+4,
+3,
+7
+],
+"ret": 6
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36014341,
+"depth": 1,
+"args": [
+2001,
+6,
+15,
+7
+],
+"ret": 7
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36014706,
+"depth": 1,
+"args": [
+2001,
+4,
+3,
+8
+],
+"ret": 8
+},
+{
+"call": 19,
+"name": "notify",
+"cycle": 36014984,
+"depth": 1,
+"args": [
+2001,
+6,
+15,
+8
+],
+"ret": 9
+},
+{
+"call": 49,
+"name": "draw_bitmap",
+"cycle": 36015426,
+"depth": 1,
+"args": [
+1,
+188,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"ret": 437920803
+},
+{
+"call": 62,
+"name": "assign_subwindow",
+"cycle": 36340319,
+"depth": 1,
+"args": [
+2001,
+1,
+70,
+100,
+248,
+147
+],
+"ret": 9
+},
+{
+"call": 62,
+"name": "assign_subwindow",
+"cycle": 36340614,
+"depth": 1,
+"args": [
+2001,
+0,
+70,
+100,
+248,
+147
+],
+"ret": 10
+},
+{
+"call": 72,
+"name": "text_window",
+"cycle": 36340864,
+"depth": 1,
+"args": [
+24,
+9
+],
+"ret": 590448
+},
+{
+"call": 73,
+"name": "text_style",
+"cycle": 36340984,
+"depth": 1,
+"args": [
+24,
+185,
+2
+],
+"ret": 25
+},
+{
+"call": 75,
+"name": "text_color",
+"cycle": 36343409,
+"depth": 1,
+"args": [
+24,
+0,
+255
+],
+"ret": 624
+},
+{
+"call": 14,
+"name": "absv",
+"cycle": 36343666,
+"depth": 1,
+"args": [
+4294967295
+],
+"ret": 1
+},
+{
+"call": 75,
+"name": "text_color",
+"cycle": 36343731,
+"depth": 1,
+"args": [
+24,
+15,
+137
+],
+"ret": 624
+},
+{
+"call": 74,
+"name": "text_xy",
+"cycle": 36343932,
+"depth": 1,
+"args": [
+24,
+71,
+103
+],
+"ret": 6750832
+},
+{
+"call": 80,
+"name": "print",
+"cycle": 36344035,
+"depth": 1,
+"args": [
+24,
+599
+],
+"ret": 9253
+},
+{
+"call": 14,
+"name": "absv",
+"cycle": 36356803,
+"depth": 1,
+"args": [
+0
+],
+"ret": 0
+},
+{
+"call": 75,
+"name": "text_color",
+"cycle": 36356866,
+"depth": 1,
+"args": [
+24,
+15,
+136
+],
+"ret": 624
+},
+{
+"call": 74,
+"name": "text_xy",
+"cycle": 36357091,
+"depth": 1,
+"args": [
+24,
+71,
+111
+],
+"ret": 7275120
+},
+{
+"call": 80,
+"name": "print",
+"cycle": 36357194,
+"depth": 1,
+"args": [
+24,
+600
+],
+"ret": 9254
+},
+{
+"call": 14,
+"name": "absv",
+"cycle": 36373528,
+"depth": 1,
+"args": [
+1
+],
+"ret": 1
+},
+{
+"call": 75,
+"name": "text_color",
+"cycle": 36373591,
+"depth": 1,
+"args": [
+24,
+15,
+137
+],
+"ret": 624
+},
+{
+"call": 74,
+"name": "text_xy",
+"cycle": 36373816,
+"depth": 1,
+"args": [
+24,
+71,
+119
+],
+"ret": 7799408
+},
+{
+"call": 80,
+"name": "print",
+"cycle": 36373919,
+"depth": 1,
+"args": [
+24,
+601
+],
+"ret": 9255
+},
+{
+"call": 14,
+"name": "absv",
+"cycle": 36391212,
+"depth": 1,
+"args": [
+2
+],
+"ret": 2
+},
+{
+"call": 75,
+"name": "text_color",
+"cycle": 36391275,
+"depth": 1,
+"args": [
+24,
+15,
+138
+],
+"ret": 624
+},
+{
+"call": 74,
+"name": "text_xy",
+"cycle": 36391500,
+"depth": 1,
+"args": [
+24,
+71,
+127
+],
+"ret": 8323696
+},
+{
+"call": 80,
+"name": "print",
+"cycle": 36391603,
+"depth": 1,
+"args": [
+24,
+602
+],
+"ret": 9256
+},
+{
+"call": 14,
+"name": "absv",
+"cycle": 36416487,
+"depth": 1,
+"args": [
+3
+],
+"ret": 3
+},
+{
+"call": 75,
+"name": "text_color",
+"cycle": 36416550,
+"depth": 1,
+"args": [
+24,
+15,
+139
+],
+"ret": 624
+},
+{
+"call": 74,
+"name": "text_xy",
+"cycle": 36416775,
+"depth": 1,
+"args": [
+24,
+71,
+135
+],
+"ret": 8847984
+},
+{
+"call": 80,
+"name": "print",
+"cycle": 36416878,
+"depth": 1,
+"args": [
+24,
+603
+],
+"ret": 9257
+},
+{
+"call": 63,
+"name": "release_window",
+"cycle": 36433101,
+"depth": 1,
+"args": [
+10
+],
+"ret": 63901504
+},
+{
+"call": 63,
+"name": "release_window",
+"cycle": 36433219,
+"depth": 1,
+"args": [
+9
+],
+"ret": 63901504
+},
+{
+"call": 52,
+"name": "refresh_window",
+"cycle": 36433397,
+"depth": 1,
+"args": [
+1,
+0
+],
+"ret": 50987263
+},
+{
+"call": 27,
+"name": "flush_input_events",
+"cycle": 36522479,
+"depth": 0,
+"args": [],
+"ret": 4294922526
+},
+{
+"call": 25,
+"name": "dispatch_event",
+"cycle": 36556245,
+"depth": 0,
+"args": [],
+"ret": 4294967295
+},
+{
+"call": 25,
+"name": "dispatch_event",
+"cycle": 36556505,
+"depth": 0,
+"args": []
+}
+]
+}
