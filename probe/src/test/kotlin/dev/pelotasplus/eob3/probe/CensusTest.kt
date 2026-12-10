@@ -1,0 +1,87 @@
+package dev.pelotasplus.eob3.probe
+
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class CensusTest {
+    private val res = GameData.res
+    private val all by lazy { census(res!!) }
+
+    @Test fun `376 objects, each with code`() {
+        assumeTrue(res != null, "game data not staged")
+        assertEquals(376, all.size)
+        assertTrue(all.all { it.codeId > 0 })
+    }
+
+    @Test fun `a built object splits its imports`() {
+        val objects = census(ResFile(SyntheticRes.withObject("door", listOf("C:launch", "W:hp", "B:flag"))))
+        val door = objects.single()
+        assertEquals("door", door.name)
+        assertEquals(listOf("launch"), door.calls)
+        assertEquals(listOf("W:hp", "B:flag"), door.vars)
+        assertEquals(2, door.importId)
+        assertEquals(3, door.exportId)
+        assertEquals(null, door.parentId)
+    }
+
+    @Test fun `an import table id past any resource fails loudly`() {
+        val bytes = SyntheticRes.withObject("door", listOf("C:launch"), importId = 0x80000002L)
+        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+    }
+
+    @Test fun `an import table that is not there fails loudly`() {
+        val bytes = SyntheticRes.withObject("door", listOf("C:launch"), importId = 77)
+        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+    }
+
+    @Test fun `an export table that is not there fails loudly`() {
+        val bytes = SyntheticRes.withObject("door", listOf("C:launch"), exportId = 77)
+        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+    }
+
+    @Test fun `a parent that is not there fails loudly`() {
+        val bytes = SyntheticRes.withObject("door", listOf("C:launch"), parent = 77)
+        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+    }
+
+    @Test fun `a name that points at no code fails loudly`() {
+        val bytes = SyntheticRes.withObject("door", listOf("C:launch"), codeId = 77)
+        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+    }
+
+    @Test fun `a parent id past any resource fails loudly`() {
+        val bytes = SyntheticRes.withObject("door", listOf("C:launch"), parent = 0x80000001L)
+        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+    }
+
+    @Test fun `the code's own header names the same import and export tables as the names do`() {
+        assumeTrue(res != null, "game data not staged")
+        val names = res!!.nameToId()
+        assertTrue(all.all { it.importId == names["${it.name}.IMPT"] && it.exportId == names["${it.name}.EXPT"] })
+    }
+
+    @Test fun `imports split calls from variables`() {
+        assumeTrue(res != null, "game data not staged")
+        assertTrue(all.flatMap { it.vars }.all { it.startsWith("B:") || it.startsWith("W:") || it.startsWith("L:") })
+        assertTrue(all.flatMap { it.calls }.none { it.contains(':') })
+        assertTrue(all.any { it.vars.isNotEmpty() }, "some object imports variables")
+    }
+
+    @Test fun `start imports 17 runtime calls`() {
+        assumeTrue(res != null, "game data not staged")
+        val start = all.single { it.name == "start" }
+        assertEquals(17, start.calls.size)
+        assertEquals(0, start.vars.size)
+        assertEquals("create_program", start.calls.first())
+    }
+
+    @Test fun `call counts cover every imported call`() {
+        assumeTrue(res != null, "game data not staged")
+        val counts = callCounts(all)
+        assertEquals(all.flatMap { it.calls }.toSet(), counts.keys)
+        assertEquals(all.count { "create_program" in it.calls }, counts["create_program"])
+    }
+}
