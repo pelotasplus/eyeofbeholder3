@@ -1,0 +1,175 @@
+"""Offline tests for the Spice86 harness: no emulator is started."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+
+import spice86_mcp as s  # noqa: E402
+
+
+class EnvelopeTest(unittest.TestCase):
+    def test_tool_call_is_a_jsonrpc_tools_call(self):
+        self.assertEqual(
+            s.envelope("read_memory", {"segment": 0xA000, "offset": 0, "length": 16}),
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+             "params": {"name": "read_memory",
+                        "arguments": {"segment": 0xA000, "offset": 0, "length": 16}}},
+        )
+
+    def test_no_arguments_is_an_empty_object(self):
+        self.assertEqual(s.envelope("pause_emulator")["params"]["arguments"], {})
+
+    def test_an_unconditional_breakpoint_still_sends_a_null_condition(self):
+        self.assertEqual(s.breakpoint_args(0x9A1B),
+                         {"address": 0x9A1B, "type": "CPU_EXECUTION_ADDRESS", "condition": None})
+
+
+class ResponseTest(unittest.TestCase):
+    def test_event_stream_answer_is_read_from_its_data_line(self):
+        raw = b'event: message\ndata: {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"CS":4096}}}\n\n'
+        self.assertEqual(s.parse_response("read_cpu_state", raw)["CS"], 4096)
+
+    def test_plain_json_answer(self):
+        raw = b'{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"Id":"7"}}}'
+        self.assertEqual(s.parse_response("add_breakpoint", raw)["Id"], "7")
+
+    def test_rpc_error_raises(self):
+        raw = b'{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"bad args"}}'
+        with self.assertRaisesRegex(s.McpError, "bad args"):
+            s.parse_response("read_memory", raw)
+
+    def test_tool_error_raises(self):
+        raw = b'{"jsonrpc":"2.0","id":1,"result":{"isError":true,"content":[{"type":"text","text":"paused?"}]}}'
+        with self.assertRaisesRegex(s.McpError, "paused"):
+            s.parse_response("step", raw)
+
+
+class BuildChoiceTest(unittest.TestCase):
+    """An old build ignores options it does not know, so the newest build must win."""
+
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.dlls = {}
+        for flavour in ("Release", "Debug"):
+            d = os.path.join(self.root, "src", "Spice86", "bin", flavour, "net10.0")
+            os.makedirs(d)
+            self.dlls[flavour] = os.path.join(d, "Spice86.dll")
+            open(self.dlls[flavour], "w").close()
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def age(self, flavour, seconds):
+        t = 1_700_000_000 - seconds
+        os.utime(self.dlls[flavour], (t, t))
+
+    def test_a_newer_debug_build_beats_an_older_release(self):
+        self.age("Release", 1000)
+        self.age("Debug", 0)
+        self.assertEqual(os.path.realpath(self.dlls["Debug"]), s.spice86_dll(self.root))
+
+    def test_a_newer_release_build_beats_an_older_debug(self):
+        self.age("Release", 0)
+        self.age("Debug", 1000)
+        self.assertEqual(os.path.realpath(self.dlls["Release"]), s.spice86_dll(self.root))
+
+
+class ScratchTest(unittest.TestCase):
+    def setUp(self):
+        self.root = tempfile.mkdtemp()
+        self.game = os.path.join(self.root, "EOB3")
+        self.work = os.path.join(self.root, "eob3-work")
+        os.makedirs(os.path.join(self.game, "SAVEGAME"))
+        os.makedirs(self.work)
+        with open(os.path.join(self.game, "EYE.RES"), "wb") as f:
+            f.write(b"AESOP/16 V1.00\0")
+        with open(os.path.join(self.game, "SAVEGAME", "ITEMS.TMP"), "wb") as f:
+            f.write(b"seed")
+
+    def tearDown(self):
+        shutil.rmtree(self.root)
+
+    def test_the_game_folder_is_refused(self):
+        with self.assertRaises(s.NotScratch):
+            s.assert_scratch(self.game, work=self.work, game=self.game)
+
+    def test_a_folder_inside_the_game_is_refused(self):
+        with self.assertRaises(s.NotScratch):
+            s.assert_scratch(os.path.join(self.game, "SAVEGAME"), work=self.work, game=self.game)
+
+    def test_a_link_in_the_work_area_to_the_game_is_refused(self):
+        link = os.path.join(self.work, "sneaky")
+        os.symlink(self.game, link)
+        with self.assertRaises(s.NotScratch):
+            s.assert_scratch(link, work=self.work, game=self.game)
+
+    def test_a_folder_outside_the_work_area_is_refused(self):
+        with self.assertRaises(s.NotScratch):
+            s.assert_scratch(self.root, work=self.work, game=self.game)
+
+    def test_a_run_folder_is_accepted(self):
+        run = os.path.join(self.work, "run-001", "cdrive")
+        os.makedirs(run)
+        self.assertEqual(s.assert_scratch(run, work=self.work, game=self.game), os.path.realpath(run))
+
+    def test_a_work_area_inside_the_game_is_refused_before_anything_is_made(self):
+        work = os.path.join(self.game, "work")
+        with self.assertRaises(s.NotScratch):
+            s.stage_run(work=work, game=self.game)
+        self.assertFalse(os.path.exists(work))
+
+    def test_the_game_spelt_in_another_case_is_still_the_game(self):
+        other_case = os.path.join(self.root, "eob3")
+        if not os.path.exists(other_case):
+            self.skipTest("this file system tells cases apart")
+        with self.assertRaises(s.NotScratch):
+            s.stage_run(work=os.path.join(other_case, "work"), game=self.game)
+        self.assertFalse(os.path.exists(os.path.join(self.game, "work")))
+
+    def test_the_command_cannot_point_the_emulator_elsewhere(self):
+        for extra in (["--CDrive", self.game], ["-c", self.game], ["--CDrive=" + self.game],
+                      ["-r", self.game], ["--RecordedDataDirectory", self.game], ["-e", "x.exe"]):
+            with self.assertRaises(s.NotScratch, msg=extra):
+                s.spice86_command(self.work, 8370, extra)
+
+    def test_staging_copies_the_game_into_numbered_runs(self):
+        first = s.stage_run(work=self.work, game=self.game)
+        second = s.stage_run(work=self.work, game=self.game)
+        self.assertEqual(os.path.basename(first), "run-001")
+        self.assertEqual(os.path.basename(second), "run-002")
+        self.assertTrue(os.path.isfile(os.path.join(first, "cdrive", "EYE.RES")))
+        self.assertTrue(os.path.isdir(os.path.join(first, "dumps")))
+
+    def test_writes_to_a_run_never_reach_the_seed_saves(self):
+        run = s.stage_run(work=self.work, game=self.game)
+        with open(os.path.join(run, "cdrive", "SAVEGAME", "ITEMS.TMP"), "wb") as f:
+            f.write(b"played")
+        with open(os.path.join(self.game, "SAVEGAME", "ITEMS.TMP"), "rb") as f:
+            self.assertEqual(f.read(), b"seed")
+
+    def test_dry_run_start_prints_an_existing_run_and_a_port(self):
+        env = dict(os.environ, EOB3_WORK=self.work, EOB3_GAME=self.game, SPICE86_DLL="/builds/Spice86.dll")
+        out = subprocess.run([os.path.join(HERE, "run-eob3.sh"), "start", "--dry-run"],
+                             env=env, capture_output=True, text=True, check=True).stdout
+        fields = dict(line.split("=", 1) for line in out.splitlines() if "=" in line)
+        self.assertTrue(os.path.isdir(fields["RUN_DIR"]))
+        self.assertTrue(os.path.isfile(os.path.join(fields["RUN_DIR"], "cdrive", "EYE.RES")))
+        self.assertGreater(int(fields["MCP_PORT"]), 1023)
+        with open(os.path.join(fields["RUN_DIR"], "command.json")) as f:
+            command = json.load(f)
+        self.assertIn("--ReproducibleRun", command)
+        self.assertIn("--Debug", command, "starts paused at load:0000")
+        self.assertEqual("/builds/Spice86.dll", command[1], "the record names the build that runs")
+        self.assertEqual(command[command.index("--CDrive") + 1],
+                         os.path.realpath(os.path.join(fields["RUN_DIR"], "cdrive")))
+
+
+if __name__ == "__main__":
+    unittest.main()
