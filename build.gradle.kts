@@ -1,0 +1,13 @@
+plugins {
+    base
+    alias(libs.plugins.kotlinJvm) apply false
+    alias(libs.plugins.kotlinSerialization) apply false
+}
+
+val checkNoGameData by tasks.registering(CheckNoGameDataTask::class) {
+    repoRoot.set(layout.projectDirectory)
+}
+
+tasks.named("check") {
+    dependsOn(checkNoGameData)
+}
