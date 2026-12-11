@@ -1,0 +1,110 @@
+package dev.pelotasplus.eob3.engine.gfx
+
+import dev.pelotasplus.eob3.engine.res.Frame
+import dev.pelotasplus.eob3.engine.res.Palette
+import dev.pelotasplus.eob3.engine.vm.ObjectIndex
+import dev.pelotasplus.eob3.engine.vm.VmFault
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class BlitTest {
+    private val screen = Screen()
+    private val page2 = screen.pane(WindowId.PAGE2).buffer
+
+    private fun frame(width: Int, height: Int, vararg pixels: Int, present: BooleanArray? = null) =
+        Frame(width, height, ByteArray(pixels.size) { pixels[it].toByte() }, present ?: BooleanArray(pixels.size) { true })
+
+    private fun rect(x0: Int, y0: Int, x1: Int, y1: Int) =
+        (y0..y1).map { y -> (x0..x1).map { x -> page2[x, y] } }
+
+    @Test fun `an unscaled draw writes covered pixels only, at the pane-relative position, clipped`() {
+        val sub = screen.assignSubwindow(ObjectIndex(5), WindowId.PAGE2, 10, 20, 19, 29)
+        screen.wipe(WindowId.PAGE2, 9)
+        val f = frame(3, 2, 1, 2, 3, 4, 5, 6, present = booleanArrayOf(true, false, true, true, true, true))
+        val everythingTo77 = ByteArray(256) { 0x77 }
+        screen.drawBitmap(sub, f, 18, 28, 0, 0, everythingTo77)
+        assertEquals(listOf(listOf(9, 9, 9, 9), listOf(9, 1, 9, 9), listOf(9, 4, 5, 9), listOf(9, 9, 9, 9)), rect(17, 27, 20, 30))
+    }
+
+    @Test fun `a draw at scale 128 is centred on the full-size box`() {
+        val f = frame(4, 4, *IntArray(16) { 16 + it })
+        screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 128, 0, null)
+        assertEquals(
+            listOf(listOf(0, 0, 0, 0), listOf(0, 16, 18, 0), listOf(0, 24, 26, 0), listOf(0, 0, 0, 0)),
+            rect(10, 10, 13, 13),
+        )
+    }
+
+    @Test fun `a draw at scale 512 doubles each pixel and is centred on the full-size box`() {
+        val f = frame(2, 1, 1, 2)
+        screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 512, 0, null)
+        assertEquals(listOf(listOf(0, 1, 1, 2, 2, 0)), rect(8, 9, 13, 9))
+        assertEquals(listOf(listOf(0, 1, 1, 2, 2, 0)), rect(8, 10, 13, 10))
+        assertEquals(listOf(listOf(0, 0, 0, 0, 0, 0)), rect(8, 11, 13, 11))
+    }
+
+    @Test fun `an X mirror flips columns`() {
+        screen.drawBitmap(WindowId.PAGE2, frame(3, 2, 1, 2, 3, 4, 5, 6), 10, 10, 0, X_MIRROR, null)
+        assertEquals(listOf(listOf(0, 3, 2, 1, 0), listOf(0, 6, 5, 4, 0)), rect(9, 10, 13, 11))
+    }
+
+    @Test fun `a Y mirror flips rows`() {
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 3, 1, 2, 3, 4, 5, 6), 10, 10, 0, Y_MIRROR, null)
+        assertEquals(listOf(listOf(0, 0), listOf(5, 6), listOf(3, 4), listOf(1, 2), listOf(0, 0)), rect(10, 9, 11, 13))
+    }
+
+    @Test fun `an XY mirror flips both and lands one pixel up and left`() {
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 2, 1, 2, 3, 4), 10, 10, 0, XY_MIRROR, null)
+        assertEquals(listOf(listOf(4, 3, 0), listOf(2, 1, 0), listOf(0, 0, 0)), rect(9, 9, 11, 11))
+    }
+
+    @Test fun `a scaled X mirror covers the same box as the unmirrored draw`() {
+        val f = frame(4, 2, 1, 2, 3, 4, 5, 6, 7, 8)
+        screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 128, X_MIRROR, null)
+        assertEquals(listOf(listOf(0, 3, 1, 0)), rect(10, 10, 13, 10))
+    }
+
+    @Test fun `a scaled draw goes through the lookaside`() {
+        val lookaside = ByteArray(256) { it.toByte() }.also { it[0x10] = 0x20 }
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 1, 0x10, 0x11), 10, 10, 256, 0, lookaside)
+        assertEquals(listOf(listOf(0x20, 0x11)), rect(10, 10, 11, 10))
+    }
+
+    @Test fun `a mirror at scale 0 does not go through the lookaside`() {
+        val lookaside = ByteArray(256) { 0x77 }
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 1, 0x10, 0x11), 10, 10, 0, X_MIRROR, lookaside)
+        assertEquals(listOf(listOf(0x11, 0x10)), rect(10, 10, 11, 10))
+    }
+
+    @Test fun `a fade level picks the lookaside from the fade tables and applies it only when scaled`() {
+        val fades = FadeTables()
+        val colours = List(16) { 0 }
+        Dac().setPalette(1, Palette(colours, List(11) { level -> ByteArray(16) { j -> ((j + level) % 16).toByte() } }), fades)
+        val f = frame(2, 1, 0xB0, 0x10)
+        screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 0, 0, fades, fadeTable = 1, fadeLevel = 3)
+        assertEquals(listOf(listOf(0xB0, 0x10)), rect(10, 10, 11, 10))
+        screen.drawBitmap(WindowId.PAGE2, f, 10, 11, 256, 0, fades, fadeTable = 1, fadeLevel = 3)
+        assertEquals(listOf(listOf(0xB3, 0x10)), rect(10, 11, 11, 11))
+    }
+
+    @Test fun `a fade level past 10 draws at full scale through a tint table that is not built, so unchanged`() {
+        val f = frame(2, 1, 0x10, 0x11)
+        screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 0, 0, FadeTables(), fadeTable = 0, fadeLevel = 11)
+        assertEquals(listOf(listOf(0x10, 0x11)), rect(10, 10, 11, 10))
+    }
+
+    @Test fun `a fade table or level past the table is a fault`() {
+        val f = frame(1, 1, 1)
+        assertFailsWith<VmFault> { screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 5, fadeLevel = 0) }
+        assertFailsWith<VmFault> { screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 0, fadeLevel = 16) }
+    }
+
+    @Test fun `a draw into page 1 moves the screen version`() {
+        val v0 = screen.version
+        screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 3), 0, 0, 128, 0, null)
+        screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 3), 0, 0, 0, 0, null)
+        assertEquals(3, screen.page1[0, 0])
+        assertEquals(v0 + 1, screen.version)
+    }
+}

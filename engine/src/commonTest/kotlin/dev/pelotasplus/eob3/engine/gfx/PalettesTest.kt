@@ -1,0 +1,66 @@
+package dev.pelotasplus.eob3.engine.gfx
+
+import dev.pelotasplus.eob3.engine.res.Palette
+import dev.pelotasplus.eob3.engine.vm.VmFault
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+
+class PalettesTest {
+    private val dac = Dac()
+    private val fades = FadeTables()
+
+    private fun palette(count: Int, colour: (Int) -> Int = { 0 }, fade: (Int, Int) -> Int = { _, j -> j }) =
+        Palette(List(count, colour), List(11) { level -> ByteArray(count) { j -> fade(level, j).toByte() } })
+
+    private fun rgb(index: Int) = dac.rgb.slice(index * 3..index * 3 + 2).map { it.toInt() }
+
+    @Test fun `set_palette region 0 writes 256 DAC entries and 11 fade tables`() {
+        dac.setPalette(0, palette(256, { i -> ((i % 64) shl 16) or (((i / 4) % 64) shl 8) or (63 - i % 64) }, { l, j -> (j + l) and 0xFF }), fades)
+        for (i in 0 until 256) assertEquals(listOf(i % 64, (i / 4) % 64, 63 - i % 64), rgb(i), "colour $i")
+        for (l in 0..10) assertContentEquals(ByteArray(256) { j -> (j + l).toByte() }, fades[0][l], "level $l")
+        assertNull(fades[0][11])
+    }
+
+    @Test fun `set_palette region 1 writes from 0xB0`() {
+        dac.set(0xAF, 1, 1, 1)
+        dac.set(0xC0, 2, 2, 2)
+        dac.setPalette(1, palette(16, { 0x3F0000 or it }, { l, j -> (j + l) % 16 }), fades)
+        for (j in 0 until 16) assertEquals(listOf(63, 0, j), rgb(0xB0 + j))
+        assertEquals(listOf(1, 1, 1), rgb(0xAF))
+        assertEquals(listOf(2, 2, 2), rgb(0xC0))
+        assertContentEquals(ByteArray(16) { j -> (0xB0 + (j + 4) % 16).toByte() }, fades[1][4])
+    }
+
+    @Test fun `the lookaside maps the region's colours through the table and passes the rest unchanged`() {
+        dac.setPalette(2, palette(32, fade = { l, j -> (j + l) % 32 }), fades)
+        val lookaside = fades.lookaside(2, 1)!!
+        assertEquals(0xC1, lookaside[0xC0].toInt() and 0xFF)
+        assertEquals(0xC0, lookaside[0xDF].toInt() and 0xFF)
+        assertEquals(0xBF, lookaside[0xBF].toInt() and 0xFF)
+        assertEquals(0xE0, lookaside[0xE0].toInt() and 0xFF)
+        assertNull(fades.lookaside(3, 1))
+    }
+
+    @Test fun `region 4 writes 80 colours from 0xB0 and keeps no fade tables`() {
+        dac.setPalette(4, palette(80, { 0x010203 }), fades)
+        assertEquals(listOf(1, 2, 3), rgb(0xB0))
+        assertEquals(listOf(1, 2, 3), rgb(0xFF))
+        assertEquals(listOf(0, 0, 0), rgb(0xAF))
+        assertNull(fades[4][0])
+    }
+
+    @Test fun `a palette bigger than its region or a region past 4 is a fault`() {
+        assertFailsWith<VmFault> { dac.setPalette(1, palette(17), fades) }
+        assertFailsWith<VmFault> { dac.setPalette(5, palette(1), fades) }
+    }
+
+    @Test fun `light_fade sets all 256 colours to one colour`() {
+        dac.set(7, 10, 20, 30)
+        dac.set(200, 1, 2, 3)
+        dac.lightFade(7)
+        for (i in 0 until 256) assertEquals(listOf(10, 20, 30), rgb(i), "colour $i")
+    }
+}
