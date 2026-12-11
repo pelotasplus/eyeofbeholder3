@@ -1,0 +1,55 @@
+package dev.pelotasplus.eob3.engine.vm
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class LinkerTest {
+    private val root = ObjectSpec(
+        code = 10, name = "root", staticSize = 6,
+        exports = listOf("M:0" to "14", "M:7" to "20", "W:hp" to "2", "B:flags" to "4,2"),
+    )
+    private val child = ObjectSpec(
+        code = 11, name = "child", parent = 10, staticSize = 3,
+        exports = listOf("M:0" to "30", "B:mood" to "1"),
+        imports = listOf("C:beep" to "0", "W:hp" to "4,11", "B:mood" to "6,11", "C:rnd" to "8"),
+    )
+
+    private fun game() = syntheticGame(listOf(root, child), natives = listOf("rnd", "beep"))
+
+    @Test fun `a child and its parent both keep their handler for the same message, child first`() {
+        val cls = link(game(), ResourceId(11))
+        val create = cls.handlers.getValue(MessageNumber.CREATE)
+        assertEquals(listOf(ResourceId(11) to 30, ResourceId(10) to 14), create.map { it.slot.code to it.offset })
+        assertEquals(listOf(ResourceId(10) to 20), cls.handlers.getValue(MessageNumber(7)).map { it.slot.code to it.offset })
+    }
+
+    @Test fun `statics are laid out root first after a 4-byte header`() {
+        val cls = link(game(), ResourceId(11))
+        assertEquals(listOf(ResourceId(10) to 4, ResourceId(11) to 10), cls.slots.map { it.code to it.staticBase })
+        assertEquals(4 + 6 + 3, cls.instanceSize)
+        assertEquals("child", cls.name)
+    }
+
+    @Test fun `a C import resolves to its native name at its byte offset`() {
+        val cls = link(game(), ResourceId(11))
+        assertEquals(mapOf(0 to "beep", 8 to "rnd"), cls.slots.last().nativeFixups)
+    }
+
+    @Test fun `an import naming no native fails loudly`() {
+        val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("C:no_such_native" to "0"))
+        assertFailsWith<LinkException> { link(syntheticGame(listOf(broken), natives = listOf("beep")), ResourceId(12)) }
+    }
+
+    @Test fun `an extern resolves to the exporting class's offset inside the source object`() {
+        val cls = link(game(), ResourceId(11))
+        // hp is exported by the root at 2: header 4 + 2. mood by the child at 1, after the root's 6
+        // statics: 4 + 1 + 6.
+        assertEquals(mapOf(4 to 6, 6 to 11), cls.slots.last().externFixups)
+    }
+
+    @Test fun `an extern no class in the source's chain exports fails loudly`() {
+        val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0,10"))
+        assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
+    }
+}
