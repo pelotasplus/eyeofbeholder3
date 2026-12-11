@@ -135,8 +135,8 @@ class Run:
 
     def resume_until_stop(self, seconds=None, poll=0.3):
         """Resume, correct every chdir DOS would have refused, and return the state at the first
-        pause that is not one of those: a breakpoint of the caller's or abend. With `seconds`, the
-        emulator is paused after that long if nothing stopped it first. A stop is seen once two
+        pause that is not one of those: a breakpoint of the caller's or abend. With `seconds`, a run
+        still going after that long is paused and TimeoutError raised. A stop is seen once two
         looks `poll` seconds apart find the same cycle count."""
         deadline = time.time() + seconds if seconds else None
         while True:
@@ -152,8 +152,7 @@ class Run:
                 if deadline and time.time() > deadline:
                     self.c.pause()
                     st = wait_paused(self.c)
-                    self.fix_chdir_if_here(st)
-                    return st
+                    raise TimeoutError(f"still running after {seconds} s, paused at cycle {st['Cycles']}")
             if not self.fix_chdir_if_here(st) and not self.is_stray_abend(st):
                 return st
 

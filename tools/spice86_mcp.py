@@ -1,4 +1,4 @@
-"""Drive the original Eye of the Beholder III under Spice86, over the emulator's MCP HTTP server.
+"""Drive Eye of the Beholder III's DOS executable under Spice86, over the emulator's MCP HTTP server.
 
 Every run gets its own copy of the game in the work area, so the game's writes to its saves never
 reach the owner's copy. Used as a library (Client) or from the command line:

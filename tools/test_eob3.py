@@ -112,6 +112,32 @@ class PollTest(unittest.TestCase):
         self.assertEqual({0.01}, set(slept))
 
 
+class TimeoutTest(unittest.TestCase):
+    """A run that never stops within its time is a hang, and a hang must not pass as a stop."""
+
+    def test_running_past_the_deadline_pauses_the_run_and_raises(self):
+        class Running:
+            def __init__(self):
+                self.cycles, self.paused = 0, False
+
+            def cpu(self):
+                if not self.paused:
+                    self.cycles += 1000
+                return {"CS": 0x1000, "IP": 0, "Cycles": self.cycles, "SS": 0, "SP": 0}
+
+            def resume(self):
+                self.paused = False
+
+            def pause(self):
+                self.paused = True
+
+        emu = Running()
+        run = eob3.Run(emu, "/nowhere", load=0x17E)
+        with self.assertRaises(TimeoutError):
+            run.resume_until_stop(seconds=0.05, poll=0.01)
+        self.assertTrue(emu.paused)
+
+
 class ClickTest(unittest.TestCase):
     def test_a_click_is_arrive_press_let_go_drift_two_million_cycles_apart(self):
         calls = []

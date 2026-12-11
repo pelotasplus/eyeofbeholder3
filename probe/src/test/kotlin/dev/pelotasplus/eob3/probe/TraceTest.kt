@@ -28,13 +28,18 @@ class TraceTest {
         assertEquals(setOf(create.ret), owners.toSet())
     }
 
-    @Test fun `the boot then polls for events itself, and the trace ends in that poll`() {
+    @Test fun `the created program polls for events, entered by a message rather than a native`() {
         val create = trace.single { it.name == "create_program" }
         val last = trace.last()
         assertEquals("dispatch_event", last.name)
         assertEquals(create.depth, last.depth)
         assertNull(last.ret)
         assertFalse(last.unwound)
+        val res = GameData.res
+        assumeTrue(res != null, "game data not staged")
+        val objects = census(res!!)
+        assertFalse("dispatch_event" in objects.single { it.name == "start" }.calls)
+        assertTrue("dispatch_event" in objects.single { it.codeId.toLong() == create.args[1] }.calls)
     }
 
     @Test fun `launching the intro tears the boot object down from inside and never returns`() {

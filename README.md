@@ -1,7 +1,7 @@
 # eyeofbeholder3
 
 Research toward a recreation of Eye of the Beholder III. For now it holds a probe that reads the
-game's own files and a harness that drives the original under the Spice86 emulator.
+game's own files and a harness that drives the DOS game under the Spice86 emulator.
 
 No game data is in this repository, and nothing may be added: `./gradlew checkNoGameData` (part of
 `check`) fails if a game file, a save, an emulator dump or anything over 2 MB is tracked.
