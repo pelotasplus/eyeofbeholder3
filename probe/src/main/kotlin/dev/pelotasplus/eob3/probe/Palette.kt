@@ -1,5 +1,7 @@
 package dev.pelotasplus.eob3.probe
 
+import dev.pelotasplus.eob3.engine.res.*
+
 /**
  * A palette resource. [colours] holds each entry as `0x00RRGGBB` with every channel still a 6-bit
  * DAC value (0–63); [expandVga6Bit] turns a channel into 8 bits. Each fade maps every colour index to

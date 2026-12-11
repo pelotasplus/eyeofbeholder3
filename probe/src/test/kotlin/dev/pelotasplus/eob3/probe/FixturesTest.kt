@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.probe
 
+import dev.pelotasplus.eob3.engine.res.*
 import kotlinx.serialization.SerializationException
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.io.TempDir

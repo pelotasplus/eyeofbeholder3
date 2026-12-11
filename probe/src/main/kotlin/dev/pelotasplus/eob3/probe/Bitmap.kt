@@ -1,5 +1,7 @@
 package dev.pelotasplus.eob3.probe
 
+import dev.pelotasplus.eob3.engine.res.*
+
 /** One picture, one colour index per pixel, row by row. Pixels no run covers are 0. */
 class Frame(val width: Int, val height: Int, val pixels: ByteArray)
 

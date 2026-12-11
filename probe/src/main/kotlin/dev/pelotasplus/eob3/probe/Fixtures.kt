@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.probe
 
+import dev.pelotasplus.eob3.engine.res.*
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json

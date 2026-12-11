@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.probe
 
+import dev.pelotasplus.eob3.engine.res.*
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals

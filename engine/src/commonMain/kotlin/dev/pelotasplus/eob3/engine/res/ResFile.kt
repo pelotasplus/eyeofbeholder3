@@ -1,4 +1,4 @@
-package dev.pelotasplus.eob3.probe
+package dev.pelotasplus.eob3.engine.res
 
 /**
  * An AESOP resource file (`EYE.RES`), read whole from memory.

@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.probe
 
+import dev.pelotasplus.eob3.engine.res.*
 import kotlinx.serialization.Serializable
 
 /**

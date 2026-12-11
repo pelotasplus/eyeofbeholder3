@@ -2,6 +2,7 @@ rootProject.name = "eyeofbeholder3"
 
 pluginManagement {
     repositories {
+        google()
         gradlePluginPortal()
         mavenCentral()
     }
@@ -9,8 +10,10 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositories {
+        google()
         mavenCentral()
     }
 }
 
+include(":engine")
 include(":probe")

@@ -1,5 +1,7 @@
 package dev.pelotasplus.eob3.probe
 
+import dev.pelotasplus.eob3.engine.res.*
+
 /** One character: [width] × the font's height colour indices, row by row; 0 is no ink. */
 class Glyph(val width: Int, val pixels: ByteArray)
 

@@ -1,7 +1,7 @@
-package dev.pelotasplus.eob3.probe
+package dev.pelotasplus.eob3.engine.res
 
 /** Little-endian reads that fail with [ResFormatException] instead of running off the end. */
-internal class Bytes(val data: ByteArray, private val what: String) {
+class Bytes(val data: ByteArray, private val what: String) {
 
     fun u8(at: Int): Int {
         need(at, 1)
@@ -41,7 +41,7 @@ internal class Bytes(val data: ByteArray, private val what: String) {
     fun cString(at: Int, length: Int): String {
         val raw = slice(at, length)
         val end = raw.indexOf(0).let { if (it < 0) raw.size else it }
-        return String(raw, 0, end, Charsets.ISO_8859_1)
+        return latin1(raw, end)
     }
 
     fun need(at: Int, length: Int) {
@@ -52,3 +52,7 @@ internal class Bytes(val data: ByteArray, private val what: String) {
 
     fun fail(message: String): Nothing = throw ResFormatException("$what: $message")
 }
+
+/** Each byte is the character of the same number: the game's strings are 8-bit, not UTF-8. */
+fun latin1(bytes: ByteArray, length: Int = bytes.size): String =
+    CharArray(length) { (bytes[it].toInt() and 0xFF).toChar() }.concatToString()

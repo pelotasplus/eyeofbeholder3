@@ -13,6 +13,7 @@ application {
 }
 
 dependencies {
+    implementation(project(":engine"))
     implementation(libs.kotlinx.serializationJson)
     testImplementation(kotlin("test"))
     testImplementation(platform(libs.junit.bom))

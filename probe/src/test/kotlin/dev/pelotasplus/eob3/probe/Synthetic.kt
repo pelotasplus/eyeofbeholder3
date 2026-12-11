@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.probe
 
+import dev.pelotasplus.eob3.engine.res.*
 import java.io.ByteArrayOutputStream
 
 /** Little-endian bytes built by hand, so a test can spell out a file and the answer it must give. */
