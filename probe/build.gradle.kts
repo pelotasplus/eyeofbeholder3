@@ -16,6 +16,7 @@ dependencies {
     implementation(project(":engine"))
     implementation(libs.kotlinx.serializationJson)
     testImplementation(kotlin("test"))
+    testImplementation(libs.kotlinx.coroutinesCore)
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
     testRuntimeOnly(libs.junit.launcher)

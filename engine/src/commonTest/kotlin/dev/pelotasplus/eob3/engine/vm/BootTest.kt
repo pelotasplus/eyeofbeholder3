@@ -1,0 +1,68 @@
+package dev.pelotasplus.eob3.engine.vm
+
+import dev.pelotasplus.eob3.engine.vm.Opcode.*
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+/**
+ * `start` (code 10) reads a marker at 0x4F0: without it, it leaves the marker and launches another
+ * program; with it, it clears the marker and creates `menu` (code 11), whose CREATE calls `beep(this)`.
+ */
+class BootTest {
+    private val marker = 0x494E5452
+
+    private val start = Asm().run {
+        val second = label()
+        val strings = List(4) { label() }
+        val create = handler(2)
+        op(RCRS).u16(0).push().intc(0x4F0).op(CALL).u8(1)
+        op(BRT).target(second)
+        op(RCRS).u16(4).push().intc(0x4F0).push().lngc(marker).op(CALL).u8(2)
+        op(RCRS).u16(8)
+        strings.forEach { push().op(LECA).target(it) }
+        op(CALL).u8(4).end()
+        mark(second)
+        op(RCRS).u16(4).push().intc(0x4F0).push().shtc(0).op(CALL).u8(2)
+        op(RCRS).u16(12).push().lngc(-1).push().shtc(11).op(CALL).u8(2).end()
+        listOf("", "cine.exe", "", "").zip(strings).forEach { (text, at) -> mark(at); text.forEach { u8(it.code) }; u8(0) }
+        ObjectSpec(
+            10, "start", exports = listOf("M:0" to "$create"),
+            imports = listOf("C:peekmem" to "0", "C:pokemem" to "4", "C:launch" to "8", "C:create_program" to "12"),
+            body = build(),
+        )
+    }
+
+    private val menu = Asm().run {
+        val create = handler(2)
+        op(RCRS).u16(0).push().op(LAW).u16(2).op(CALL).u8(1).end()
+        ObjectSpec(11, "menu", exports = listOf("M:0" to "$create"), imports = listOf("C:beep" to "0"), body = build())
+    }
+
+    private val res = syntheticGame(listOf(start, menu), listOf("beep", "peekmem", "pokemem", "launch", "create_program"))
+
+    @Test fun `the first pass launches, the second sees the marker it left and creates the menu`() = runTest {
+        val host = RecordingNatives()
+        val low = ByteArray(Memory.REGION_LIMIT)
+        val end = boot(res, host, lowMemory = low)
+        assertEquals(listOf(listOf("", "cine.exe", "", "")), end.launched)
+        assertEquals(listOf("beep" to listOf(2001)), host.calls)
+        assertEquals(0, low[0x4F0].toInt())
+    }
+
+    @Test fun `the wrapper sees every call the scripts make, the VM's own included`() = runTest {
+        val seen = mutableListOf<String>()
+        boot(res, RecordingNatives(), wrap = { inner -> Natives { vm, name, args -> seen += name; inner.call(vm, name, args) } })
+        assertEquals(
+            listOf("peekmem", "pokemem", "launch", "peekmem", "pokemem", "create_program", "beep"),
+            seen,
+        )
+    }
+
+    @Test fun `the bootstrap is gone when the last pass ends`() = runTest {
+        var last: Vm? = null
+        boot(res, RecordingNatives(), wrap = { inner -> Natives { vm, name, args -> last = vm; inner.call(vm, name, args) } })
+        assertNull(last!!.objects[ObjectIndex.BOOTSTRAP.value])
+    }
+}
