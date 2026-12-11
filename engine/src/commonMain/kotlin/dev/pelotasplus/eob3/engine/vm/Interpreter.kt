@@ -157,7 +157,7 @@ internal class Execution(
                     fptr = back.fptr
                     top = result
                 }
-                Opcode.SOLE -> top = (top and 0xFFFF).let { if (vm.objects.getOrNull(it) != null) it else -1 }
+                Opcode.SOLE -> top = vm.objects.getOrNull(top and 0xFFFF)?.memory?.raw ?: -1
                 Opcode.BRK -> fault("BRK", at)
 
                 Opcode.END -> return top
@@ -278,7 +278,10 @@ internal class Execution(
 
     private fun truth(value: Boolean) = if (value) 1 else 0
 
-    private fun stackAt(offset: Int) = VmPointer.of(vm.stack, offset)
+    private fun stackAt(offset: Int): VmPointer {
+        if (offset !in 0 until Vm.STACK_SIZE) throw VmFault("stack offset $offset is outside the stack in ${instance.cls.name}")
+        return VmPointer.of(vm.stack, offset)
+    }
 
     private fun fetchU8(): Int = u8(pc).also { pc += 1 }
     private fun fetchU16(): Int = u16(pc).also { pc += 2 }

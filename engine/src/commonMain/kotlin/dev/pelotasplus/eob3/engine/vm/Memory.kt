@@ -83,7 +83,7 @@ class Memory(lowMemory: ByteArray = ByteArray(REGION_LIMIT)) {
 
     /** The bytes from [p] up to a NUL or the region's end, one character each. */
     fun cString(p: VmPointer): String {
-        val bytes = region(p).bytes
+        val bytes = at(p, 1)
         val end = (p.offset until bytes.size).firstOrNull { bytes[it].toInt() == 0 } ?: bytes.size
         return latin1(bytes.copyOfRange(p.offset, end))
     }

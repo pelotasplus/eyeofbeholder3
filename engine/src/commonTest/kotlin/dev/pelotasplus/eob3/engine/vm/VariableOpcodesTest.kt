@@ -56,6 +56,11 @@ class VariableOpcodesTest {
         assertEquals(-3, value { shtc(4).push().lngc(-3).at(SADA, 12).shtc(4).at(LADA, 12) })
     }
 
+    @Test fun `a frame too big for the stack is a fault, not a wrap onto live frames`() = runTest {
+        assertFailsWith<VmFault> { value(autoSize = 0xFFF0) { shtc(1) } }
+        assertFailsWith<VmFault> { value { at(LEAA, 0x8000) } }
+    }
+
     @Test fun `this is readable at auto offset 2`() = runTest {
         assertEquals(1, value { at(LAW, 2) })
     }

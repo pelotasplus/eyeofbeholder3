@@ -9,7 +9,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /**
- * A parent class (code 10) and a child (code 11) in objects 3 and 2, and a caller (code 12) in
+ * A parent class (code 10) in objects 0 and 3, a child (code 11) in object 2, and a caller (code 12) in
  * object 1 whose CREATE handler is the code under test.
  */
 class MessagesTest {
@@ -50,6 +50,7 @@ class MessagesTest {
         )
         val recording = RecordingNatives(nativesAnswer)
         val vm = Vm(syntheticGame(listOf(parent(), child(), caller), natives), recording, budget)
+        vm.createInstance(ObjectIndex(0), ResourceId(10))
         vm.createInstance(ObjectIndex(3), ResourceId(10))
         vm.createInstance(ObjectIndex(2), ResourceId(11))
         vm.createInstance(ObjectIndex(1), ResourceId(12))
@@ -104,9 +105,11 @@ class MessagesTest {
         })
     }
 
-    @Test fun `SOLE answers -1 for an empty slot`() = runTest {
+    @Test fun `SOLE answers -1 for an empty slot, and something true for a live one, slot 0 included`() = runTest {
         assertEquals(-1, value { shtc(9).op(SOLE) })
-        assertEquals(3, value { shtc(3).op(SOLE) })
+        assertEquals(1, value { shtc(3).op(SOLE).op(SETB) })
+        assertEquals(1, value { shtc(0).op(SOLE).op(SETB) })
+        assertTrue(value { shtc(0).op(SOLE) } != -1)
     }
 
     @Test fun `BRK raises VmFault`() = runTest {

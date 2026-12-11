@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.probe
 
 import dev.pelotasplus.eob3.engine.vm.Natives
+import dev.pelotasplus.eob3.engine.vm.ProcessExit
 import kotlin.test.assertEquals
 import kotlin.test.fail
 
@@ -19,6 +20,9 @@ class ReplayNatives(private val trace: List<TraceEntry>) {
         private set
     private var depth = 0
 
+    /** Every run that ended by launching another program, in order. */
+    val exits = mutableListOf<ProcessExit>()
+
     fun around(next: Natives) = Natives { vm, name, args ->
         val n = position++
         val entry = trace.getOrNull(n) ?: fail("call $n, $name$args, is past the end of the trace")
@@ -29,7 +33,12 @@ class ReplayNatives(private val trace: List<TraceEntry>) {
         depth++
         try {
             if (name in VM_OWNED) {
-                next.call(vm, name, args).also { result ->
+                try {
+                    next.call(vm, name, args)
+                } catch (exit: ProcessExit) {
+                    exits += exit
+                    throw exit
+                }.also { result ->
                     if (name in RETURNS_A_VALUE) assertEquals(entry.ret?.toInt(), result, "call $n, $name, result")
                 }
             } else {
