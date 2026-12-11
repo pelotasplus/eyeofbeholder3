@@ -1,0 +1,32 @@
+package dev.pelotasplus.eob3.engine.gfx
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
+
+class DacTest {
+    @Test fun `a set colour reads back six-bit and expands to 8 bits as (v shl 2) or (v shr 4)`() {
+        val dac = Dac()
+        dac.set(3, 63, 16, 1)
+        assertEquals(listOf<Byte>(63, 16, 1), dac.rgb.slice(9..11))
+        assertEquals(0xFFFF4104.toInt(), dac.argb(3))
+        assertEquals(0xFF000000.toInt(), dac.argb(0))
+    }
+
+    @Test fun `version bumps on a change and not on the same colour`() {
+        val dac = Dac()
+        val v0 = dac.version
+        dac.set(255, 1, 2, 3)
+        val v1 = dac.version
+        assertTrue(v1 > v0)
+        dac.set(255, 1, 2, 3)
+        assertEquals(v1, dac.version)
+    }
+
+    @Test fun `a channel past six bits or an index past 255 is refused`() {
+        val dac = Dac()
+        assertFailsWith<IllegalArgumentException> { dac.set(0, 64, 0, 0) }
+        assertFailsWith<IllegalArgumentException> { dac.set(256, 0, 0, 0) }
+    }
+}

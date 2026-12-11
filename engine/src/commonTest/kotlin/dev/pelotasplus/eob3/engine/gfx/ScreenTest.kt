@@ -1,0 +1,148 @@
+package dev.pelotasplus.eob3.engine.gfx
+
+import dev.pelotasplus.eob3.engine.vm.ObjectIndex
+import dev.pelotasplus.eob3.engine.vm.VmFault
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
+
+class ScreenTest {
+    private val owner = ObjectIndex(5)
+    private val screen = Screen()
+
+    @Test fun `the first subwindow after init is 4, and numbers are reused lowest first`() {
+        val a = screen.assignSubwindow(owner, WindowId.PAGE2, 0, 0, 9, 9)
+        val b = screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9)
+        assertEquals(WindowId(4), a)
+        assertEquals(WindowId(5), b)
+        screen.release(a)
+        assertEquals(WindowId(4), screen.assignWindow(owner, 0, 0, 9, 9))
+        assertEquals(WindowId(6), screen.assignSubwindow(owner, WindowId.PAGE2, 0, 0, 9, 9))
+    }
+
+    @Test fun `a subwindow of page 2 draws into page 2's buffer at its own origin`() {
+        val sub = screen.assignSubwindow(owner, WindowId.PAGE2, 10, 20, 29, 39)
+        val pane = screen.pane(sub)
+        pane.put(0, 0, 7)
+        pane.put(19, 19, 8)
+        pane.put(20, 0, 9)
+        val page2 = screen.pane(WindowId.PAGE2).buffer
+        assertSame(page2, pane.buffer)
+        assertEquals(7, page2[10, 20])
+        assertEquals(8, page2[29, 39])
+        assertEquals(0, page2[30, 20])
+    }
+
+    @Test fun `a window assigned at 100,50 stores its top-left pixel at 0,0 of its buffer`() {
+        val w = screen.assignWindow(owner, 100, 50, 149, 79)
+        val pane = screen.pane(w)
+        assertEquals(50, pane.buffer.width)
+        assertEquals(30, pane.buffer.height)
+        pane.put(0, 0, 9)
+        assertEquals(9, pane.buffer[0, 0])
+        assertEquals(0, screen.page1[100, 50])
+    }
+
+    @Test fun `a subwindow of that window lands inside its buffer`() {
+        val w = screen.assignWindow(owner, 100, 50, 149, 79)
+        val sub = screen.assignSubwindow(owner, w, 110, 60, 119, 69)
+        screen.pane(sub).put(0, 0, 5)
+        screen.pane(sub).put(9, 9, 6)
+        val buffer = screen.pane(w).buffer
+        assertSame(buffer, screen.pane(sub).buffer)
+        assertEquals(5, buffer[10, 10])
+        assertEquals(6, buffer[19, 19])
+    }
+
+    @Test fun `a subwindow reaching past its window's buffer draws only inside it`() {
+        val w = screen.assignWindow(owner, 100, 50, 109, 59)
+        val sub = screen.assignSubwindow(owner, w, 105, 55, 120, 70)
+        screen.pane(sub).put(4, 4, 3)
+        screen.pane(sub).put(5, 0, 4)
+        assertEquals(3, screen.pane(w).buffer[9, 9])
+        assertEquals(1, screen.pane(w).buffer.pixels.count { it != 0.toByte() })
+    }
+
+    @Test fun `refresh copies page 2 into page 1 and bumps the version`() {
+        val page2 = screen.pane(WindowId.PAGE2)
+        page2.put(0, 0, 1)
+        page2.put(319, 199, 2)
+        val before = screen.version
+        screen.refresh(WindowId.PAGE2, WindowId.PAGE1)
+        assertEquals(1, screen.page1[0, 0])
+        assertEquals(2, screen.page1[319, 199])
+        assertTrue(screen.version > before)
+    }
+
+    @Test fun `refresh is pane relative and clipped to both panes`() {
+        val src = screen.assignSubwindow(owner, WindowId.PAGE2, 10, 10, 13, 11)
+        val dst = screen.assignSubwindow(owner, WindowId.PAGE1, 200, 100, 202, 104)
+        screen.pane(WindowId.PAGE2).buffer.fill(4)
+        screen.refresh(src, dst)
+        val written = (0 until 320).flatMap { x -> (0 until 200).map { y -> x to y } }
+            .filter { (x, y) -> screen.page1[x, y] != 0 }
+        assertEquals((200..202).flatMap { x -> (100..101).map { y -> x to y } }.sortedBy { it.first }, written)
+    }
+
+    @Test fun `a write or wipe on page 1 bumps the version, one on page 2 does not`() {
+        val v0 = screen.version
+        screen.pane(WindowId.PAGE2).put(1, 1, 3)
+        screen.wipe(WindowId.PAGE2, 6)
+        assertEquals(v0, screen.version)
+        screen.pane(WindowId.PAGE1).put(1, 1, 3)
+        val v1 = screen.version
+        assertTrue(v1 > v0)
+        screen.wipe(WindowId.PAGE1, 2)
+        assertTrue(screen.version > v1)
+    }
+
+    @Test fun `wipe fills only the pane`() {
+        val sub = screen.assignSubwindow(owner, WindowId.PAGE1, 1, 2, 3, 4)
+        screen.wipe(sub, 9)
+        assertEquals(9, screen.page1[1, 2])
+        assertEquals(9, screen.page1[3, 4])
+        assertEquals(9, screen.page1.pixels.count { it == 9.toByte() })
+    }
+
+    @Test fun `a released or never assigned window is a fault`() {
+        assertFailsWith<VmFault> { screen.pane(WindowId(4)) }
+        assertFailsWith<VmFault> { screen.pane(WindowId(2)) }
+        assertFailsWith<VmFault> { screen.pane(WindowId(256)) }
+        assertFailsWith<VmFault> { screen.pane(WindowId(-1)) }
+        val w = screen.assignWindow(owner, 0, 0, 9, 9)
+        screen.release(w)
+        assertFailsWith<VmFault> { screen.pane(w) }
+        assertFailsWith<VmFault> { screen.wipe(w, 0) }
+        assertFailsWith<VmFault> { screen.assignSubwindow(owner, w, 0, 0, 1, 1) }
+    }
+
+    @Test fun `the 257th window is a fault`() {
+        repeat(252) { screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9) }
+        assertFailsWith<VmFault> { screen.assignWindow(owner, 0, 0, 9, 9) }
+        assertFailsWith<VmFault> { screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9) }
+    }
+
+    @Test fun `releaseOwnedBy frees only that owner's windows above page 2`() {
+        val other = ObjectIndex(6)
+        val mine = screen.assignWindow(owner, 0, 0, 9, 9)
+        val mySub = screen.assignSubwindow(owner, mine, 0, 0, 4, 4)
+        val theirs = screen.assignSubwindow(other, WindowId.PAGE1, 0, 0, 9, 9)
+        screen.releaseOwnedBy(owner)
+        assertFailsWith<VmFault> { screen.pane(mine) }
+        assertFailsWith<VmFault> { screen.pane(mySub) }
+        screen.pane(theirs)
+        screen.pane(WindowId.PAGE1)
+        screen.pane(WindowId.PAGE2)
+    }
+
+    @Test fun `pages cannot be released`() {
+        assertFailsWith<VmFault> { screen.release(WindowId.PAGE1) }
+        assertFailsWith<VmFault> { screen.release(WindowId.PAGE2) }
+    }
+
+    @Test fun `a window with no pixels is a fault`() {
+        assertFailsWith<VmFault> { screen.assignWindow(owner, 10, 0, 9, 9) }
+    }
+}
