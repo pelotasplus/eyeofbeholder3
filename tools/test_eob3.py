@@ -199,23 +199,78 @@ class ArmTest(unittest.TestCase):
         self.assertEqual([(eob3.Addresses(0x17E).abend, "CPU_EXECUTION_ADDRESS")], emu.breakpoints)
 
 
-class FakeClient:
-    """Answers reads of video memory the way the emulator does."""
+class FakeVga:
+    """Sequencer, graphics controller and CRTC behind their index/data ports, and four 64K planes
+    that a read of A000 answers from the plane Read Map Select names."""
 
-    def __init__(self):
+    PORTS = {0x3C4: "seq", 0x3CE: "gc", 0x3D4: "crtc"}
+
+    def __init__(self, chained=False, start=0, planes=None):
+        self.index = {"seq": 0x02, "gc": 0x05, "crtc": 0x11}
+        self.regs = {"seq": {4: 0x0E if chained else 0x06}, "gc": {4: 1},
+                     "crtc": {0x0C: start >> 8, 0x0D: start & 0xFF}}
+        self.planes = planes or [bytes([p * 64 + i % 64 for i in range(0x10000)]) for p in range(4)]
+        self.linear = bytes(i & 0xFF for i in range(0x10000))
+        self.chained = chained
         self.reads = []
 
+    def io_write(self, port, value):
+        if port in self.PORTS:
+            self.index[self.PORTS[port]] = value
+        elif port - 1 in self.PORTS:
+            unit = self.PORTS[port - 1]
+            self.regs[unit][self.index[unit]] = value
+        else:
+            raise AssertionError(f"write of port {port:#x}")
+
+    def io_read(self, port):
+        if port in self.PORTS:
+            return self.index[self.PORTS[port]]
+        if port - 1 in self.PORTS:
+            unit = self.PORTS[port - 1]
+            return self.regs[unit].get(self.index[unit], 0)
+        raise AssertionError(f"read of port {port:#x}")
+
     def read(self, segment, offset, length):
-        self.reads.append((segment, offset, length))
-        return bytes([offset >> 12]) * length
+        self.reads.append((segment, offset, length, self.regs["gc"][4]))
+        source = self.linear if self.chained else self.planes[self.regs["gc"][4] & 3]
+        return source[offset:offset + length]
+
+
+class FramebufferTest(unittest.TestCase):
+    """The frame is the picture on the page shown, whichever way the VGA holds it."""
+
+    def test_an_unchained_screen_interleaves_four_planes(self):
+        vga = FakeVga()
+        frame = eob3.framebuffer(vga)
+        self.assertEqual(64000, len(frame))
+        for x, y in ((0, 0), (1, 0), (2, 0), (3, 0), (4, 0), (319, 0), (5, 7), (318, 199)):
+            self.assertEqual(vga.planes[x & 3][y * 80 + (x >> 2)], frame[y * 320 + x], (x, y))
+        self.assertEqual([0, 1, 2, 3], [r[3] for r in vga.reads])
+        self.assertEqual({(0xA000, 0, 16000)}, {r[:3] for r in vga.reads})
+
+    def test_the_page_shown_is_the_one_at_the_crtc_start_address(self):
+        planes = [bytes(0x4000) + bytes([p + 1]) * 0xC000 for p in range(4)]
+        vga = FakeVga(start=0x4000, planes=planes)
+        frame = eob3.framebuffer(vga)
+        self.assertEqual({(0xA000, 0x4000, 16000)}, {r[:3] for r in vga.reads})
+        self.assertEqual(bytes([1, 2, 3, 4]) * 16000, frame)
+
+    def test_the_index_registers_and_read_map_are_put_back(self):
+        vga = FakeVga()
+        eob3.framebuffer(vga)
+        self.assertEqual({"seq": 0x02, "gc": 0x05, "crtc": 0x11}, vga.index)
+        self.assertEqual(1, vga.regs["gc"][4])
+
+    def test_a_chained_screen_is_read_linearly(self):
+        vga = FakeVga(chained=True)
+        frame = eob3.framebuffer(vga)
+        self.assertEqual(vga.linear[:64000], frame)
+        self.assertEqual([(0xA000, 0, 64000)], [r[:3] for r in vga.reads])
+        self.assertEqual({"seq": 0x02, "gc": 0x05, "crtc": 0x11}, vga.index)
 
 
 class CaptureTest(unittest.TestCase):
-    def test_the_frame_is_all_of_mode_13h_memory(self):
-        c = FakeClient()
-        self.assertEqual(64000, len(eob3.framebuffer(c)))
-        self.assertEqual([(0xA000, 0, 64000)], c.reads)
-
     def test_a_read_goes_to_the_server_in_chunks_of_at_most_4096(self):
         calls = []
 

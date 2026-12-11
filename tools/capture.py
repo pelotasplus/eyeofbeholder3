@@ -23,6 +23,8 @@ import spice86_mcp as s  # noqa: E402
 FIXTURES = os.path.join(s.REPO, "fixtures", "eob3")
 M = 1_000_000
 WIDTH, HEIGHT = 320, 200
+# a frame is the page shown, its four planes interleaved into 320x200 linear indices
+LAYOUT = "planar-page"
 
 
 def sha256(b):
@@ -75,7 +77,7 @@ def without_paths(entry):
 def differences(old, new, old_saves, saves):
     """What a replay recorded differently from the committed run, one line per difference."""
     found = [f"{key}: {old.get(key)!r} then {new.get(key)!r}"
-             for key in ("source", "game", "ended_at_cycle") if old.get(key) != new.get(key)]
+             for key in ("source", "game", "layout", "ended_at_cycle") if old.get(key) != new.get(key)]
     if len(old["fixtures"]) != len(new["fixtures"]):
         found.append(f"{len(old['fixtures'])} screens then {len(new['fixtures'])}")
     for a, b in zip(old["fixtures"], new["fixtures"]):
@@ -185,6 +187,7 @@ def live(check):
         "spice86": {"build": os.path.basename(os.path.dirname(os.path.dirname(dll))),
                     "built": int(os.path.getmtime(dll))},
         "run": os.path.basename(run_dir),
+        "layout": LAYOUT,
         "ended_at_cycle": end["Cycles"],
         "load_segment": f"{run.at.load:04X}",
         "fixtures": entries,

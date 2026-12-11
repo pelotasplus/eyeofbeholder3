@@ -18,9 +18,43 @@ class Addresses:
         self.abend = (load + 0x07FA) * 16 + 0x02AB
 
 
+SEQ, GC, CRTC = 0x3C4, 0x3CE, 0x3D4
+SEQ_MEMORY_MODE, GC_READ_MAP, CRTC_START_HIGH, CRTC_START_LOW = 0x04, 0x04, 0x0C, 0x0D
+CHAIN_4 = 0x08
+
+
+def _reg(client, port, index):
+    client.io_write(port, index)
+    return client.io_read(port + 1)
+
+
 def framebuffer(client):
-    """The 320x200 mode 13h screen as 64000 colour indices."""
-    return client.read(0xA000, 0, 320 * 200)
+    """The page shown, 320x200, as 64000 colour indices. Chained (mode 13h) memory is read as it
+    lies; unchained (Mode X) memory is read plane by plane from the CRTC start address and
+    interleaved, pixel x in plane x & 3. The index registers and Read Map Select are put back."""
+    seq_index, gc_index, crtc_index = client.io_read(SEQ), client.io_read(GC), client.io_read(CRTC)
+    try:
+        if _reg(client, SEQ, SEQ_MEMORY_MODE) & CHAIN_4:
+            return client.read(0xA000, 0, 320 * 200)
+        start = _reg(client, CRTC, CRTC_START_HIGH) << 8 | _reg(client, CRTC, CRTC_START_LOW)
+        read_map = _reg(client, GC, GC_READ_MAP)
+        planes = []
+        try:
+            for plane in range(4):
+                client.io_write(GC + 1, plane)
+                planes.append(client.read(0xA000, start, 80 * 200))
+        finally:
+            client.io_write(GC, GC_READ_MAP)
+            client.io_write(GC + 1, read_map)
+        out = bytearray(320 * 200)
+        for p, data in enumerate(planes):
+            for y in range(200):
+                out[y * 320 + p:(y + 1) * 320:4] = data[y * 80:(y + 1) * 80]
+        return bytes(out)
+    finally:
+        client.io_write(SEQ, seq_index)
+        client.io_write(GC, gc_index)
+        client.io_write(CRTC, crtc_index)
 
 
 def dac(client):

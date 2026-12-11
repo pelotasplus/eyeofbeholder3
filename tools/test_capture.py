@@ -78,7 +78,7 @@ class DifferencesTest(unittest.TestCase):
 
     def manifest(self):
         frame, palette = bytes(64000), bytes(768)
-        return {"source": "reference", "game": {"EYE.RES": "g"}, "ended_at_cycle": 9,
+        return {"source": "reference", "game": {"EYE.RES": "g"}, "ended_at_cycle": 9, "layout": capture.LAYOUT,
                 "fixtures": [capture.fixture_entry("title", 5, "r", frame, palette)]}
 
     def test_identical_runs_have_no_differences(self):
@@ -88,6 +88,7 @@ class DifferencesTest(unittest.TestCase):
         for change in (lambda m: m.update(source="degraded"),
                        lambda m: m.update(game={"EYE.RES": "h"}),
                        lambda m: m.update(ended_at_cycle=10),
+                       lambda m: m.update(layout="linear"),
                        lambda m: m["fixtures"][0].update(name="titel"),
                        lambda m: m["fixtures"][0].update(cycle=6),
                        lambda m: m["fixtures"][0]["frame"].update(sha256="0"),
