@@ -2,7 +2,7 @@
 "source": "reference",
 "stopsAt": {
 "site": "dispatcher, queue empty, after flush_input_events",
-"cycle": 36556610
+"cycle": 36556628
 },
 "strayHits": 0,
 "calls": [
@@ -126,7 +126,7 @@
 {
 "call": 11,
 "name": "peekmem",
-"cycle": 31142680,
+"cycle": 31142698,
 "depth": 0,
 "args": [
 1264
@@ -136,7 +136,7 @@
 {
 "call": 10,
 "name": "pokemem",
-"cycle": 31142786,
+"cycle": 31142804,
 "depth": 0,
 "args": [
 1264,
@@ -147,7 +147,7 @@
 {
 "call": 87,
 "name": "init_sound",
-"cycle": 31142911,
+"cycle": 31142929,
 "depth": 0,
 "args": [
 0
@@ -157,7 +157,7 @@
 {
 "call": 41,
 "name": "init_graphics",
-"cycle": 31166743,
+"cycle": 31166761,
 "depth": 0,
 "args": [],
 "ret": 806
@@ -165,7 +165,7 @@
 {
 "call": 28,
 "name": "init_interface",
-"cycle": 31185870,
+"cycle": 31185888,
 "depth": 0,
 "args": [],
 "ret": 454819841
@@ -173,7 +173,7 @@
 {
 "call": 51,
 "name": "set_palette",
-"cycle": 31187149,
+"cycle": 31187167,
 "depth": 0,
 "args": [
 0,
@@ -184,7 +184,7 @@
 {
 "call": 96,
 "name": "create_program",
-"cycle": 32117967,
+"cycle": 32117985,
 "depth": 0,
 "args": [
 4294967295,
@@ -195,7 +195,7 @@
 {
 "call": 30,
 "name": "set_mouse_pointer",
-"cycle": 32146304,
+"cycle": 32146322,
 "depth": 1,
 "args": [
 186,
@@ -211,7 +211,7 @@
 {
 "call": 31,
 "name": "set_wait_pointer",
-"cycle": 32149392,
+"cycle": 32149410,
 "depth": 1,
 "args": [
 156,
@@ -223,7 +223,7 @@
 {
 "call": 34,
 "name": "show_mouse",
-"cycle": 32149455,
+"cycle": 32149473,
 "depth": 1,
 "args": [],
 "ret": 50987263
@@ -231,7 +231,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 32155693,
+"cycle": 32155711,
 "depth": 1,
 "args": [
 1,
@@ -249,7 +249,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 32168248,
+"cycle": 32168266,
 "depth": 1,
 "args": [
 1,
@@ -260,7 +260,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 32242486,
+"cycle": 32242504,
 "depth": 1,
 "args": [
 1,
@@ -278,7 +278,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 32309314,
+"cycle": 32309332,
 "depth": 1,
 "args": [
 1,
@@ -289,7 +289,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 32370693,
+"cycle": 32370711,
 "depth": 1,
 "args": [
 1,
@@ -307,7 +307,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 32510406,
+"cycle": 32510424,
 "depth": 1,
 "args": [
 1,
@@ -318,7 +318,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 32584716,
+"cycle": 32584734,
 "depth": 1,
 "args": [
 1,
@@ -336,7 +336,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 32805678,
+"cycle": 32805696,
 "depth": 1,
 "args": [
 1,
@@ -347,7 +347,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 32884347,
+"cycle": 32884365,
 "depth": 1,
 "args": [
 1,
@@ -365,7 +365,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 33198296,
+"cycle": 33198314,
 "depth": 1,
 "args": [
 1,
@@ -376,7 +376,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 33269587,
+"cycle": 33269605,
 "depth": 1,
 "args": [
 1,
@@ -394,7 +394,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 33689751,
+"cycle": 33689769,
 "depth": 1,
 "args": [
 1,
@@ -405,7 +405,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 33783239,
+"cycle": 33783257,
 "depth": 1,
 "args": [
 1,
@@ -423,7 +423,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 34323507,
+"cycle": 34323525,
 "depth": 1,
 "args": [
 1,
@@ -434,7 +434,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 34382499,
+"cycle": 34382517,
 "depth": 1,
 "args": [
 1,
@@ -452,7 +452,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 35050519,
+"cycle": 35050537,
 "depth": 1,
 "args": [
 1,
@@ -463,7 +463,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 35110174,
+"cycle": 35110192,
 "depth": 1,
 "args": [
 1,
@@ -481,7 +481,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 35924054,
+"cycle": 35924072,
 "depth": 1,
 "args": [
 1,
@@ -492,7 +492,7 @@
 {
 "call": 62,
 "name": "assign_subwindow",
-"cycle": 36009222,
+"cycle": 36009240,
 "depth": 1,
 "args": [
 2001,
@@ -507,7 +507,7 @@
 {
 "call": 62,
 "name": "assign_subwindow",
-"cycle": 36009755,
+"cycle": 36009773,
 "depth": 1,
 "args": [
 2001,
@@ -522,7 +522,7 @@
 {
 "call": 62,
 "name": "assign_subwindow",
-"cycle": 36010292,
+"cycle": 36010310,
 "depth": 1,
 "args": [
 2001,
@@ -537,7 +537,7 @@
 {
 "call": 62,
 "name": "assign_subwindow",
-"cycle": 36010833,
+"cycle": 36010851,
 "depth": 1,
 "args": [
 2001,
@@ -552,7 +552,7 @@
 {
 "call": 62,
 "name": "assign_subwindow",
-"cycle": 36011378,
+"cycle": 36011396,
 "depth": 1,
 "args": [
 2001,
@@ -567,7 +567,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36011959,
+"cycle": 36011977,
 "depth": 1,
 "args": [
 2001,
@@ -580,7 +580,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36012270,
+"cycle": 36012288,
 "depth": 1,
 "args": [
 2001,
@@ -593,7 +593,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36012512,
+"cycle": 36012530,
 "depth": 1,
 "args": [
 2001,
@@ -606,7 +606,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36012849,
+"cycle": 36012867,
 "depth": 1,
 "args": [
 2001,
@@ -619,7 +619,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36013103,
+"cycle": 36013121,
 "depth": 1,
 "args": [
 2001,
@@ -632,7 +632,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36013452,
+"cycle": 36013470,
 "depth": 1,
 "args": [
 2001,
@@ -645,7 +645,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36013714,
+"cycle": 36013732,
 "depth": 1,
 "args": [
 2001,
@@ -658,7 +658,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36014071,
+"cycle": 36014089,
 "depth": 1,
 "args": [
 2001,
@@ -671,7 +671,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36014341,
+"cycle": 36014359,
 "depth": 1,
 "args": [
 2001,
@@ -684,7 +684,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36014706,
+"cycle": 36014724,
 "depth": 1,
 "args": [
 2001,
@@ -697,7 +697,7 @@
 {
 "call": 19,
 "name": "notify",
-"cycle": 36014984,
+"cycle": 36015002,
 "depth": 1,
 "args": [
 2001,
@@ -710,7 +710,7 @@
 {
 "call": 49,
 "name": "draw_bitmap",
-"cycle": 36015426,
+"cycle": 36015444,
 "depth": 1,
 "args": [
 1,
@@ -728,7 +728,7 @@
 {
 "call": 62,
 "name": "assign_subwindow",
-"cycle": 36340319,
+"cycle": 36340337,
 "depth": 1,
 "args": [
 2001,
@@ -743,7 +743,7 @@
 {
 "call": 62,
 "name": "assign_subwindow",
-"cycle": 36340614,
+"cycle": 36340632,
 "depth": 1,
 "args": [
 2001,
@@ -758,7 +758,7 @@
 {
 "call": 72,
 "name": "text_window",
-"cycle": 36340864,
+"cycle": 36340882,
 "depth": 1,
 "args": [
 24,
@@ -769,7 +769,7 @@
 {
 "call": 73,
 "name": "text_style",
-"cycle": 36340984,
+"cycle": 36341002,
 "depth": 1,
 "args": [
 24,
@@ -781,7 +781,7 @@
 {
 "call": 75,
 "name": "text_color",
-"cycle": 36343409,
+"cycle": 36343427,
 "depth": 1,
 "args": [
 24,
@@ -793,7 +793,7 @@
 {
 "call": 14,
 "name": "absv",
-"cycle": 36343666,
+"cycle": 36343684,
 "depth": 1,
 "args": [
 4294967295
@@ -803,7 +803,7 @@
 {
 "call": 75,
 "name": "text_color",
-"cycle": 36343731,
+"cycle": 36343749,
 "depth": 1,
 "args": [
 24,
@@ -815,7 +815,7 @@
 {
 "call": 74,
 "name": "text_xy",
-"cycle": 36343932,
+"cycle": 36343950,
 "depth": 1,
 "args": [
 24,
@@ -827,7 +827,7 @@
 {
 "call": 80,
 "name": "print",
-"cycle": 36344035,
+"cycle": 36344053,
 "depth": 1,
 "args": [
 24,
@@ -838,7 +838,7 @@
 {
 "call": 14,
 "name": "absv",
-"cycle": 36356803,
+"cycle": 36356821,
 "depth": 1,
 "args": [
 0
@@ -848,7 +848,7 @@
 {
 "call": 75,
 "name": "text_color",
-"cycle": 36356866,
+"cycle": 36356884,
 "depth": 1,
 "args": [
 24,
@@ -860,7 +860,7 @@
 {
 "call": 74,
 "name": "text_xy",
-"cycle": 36357091,
+"cycle": 36357109,
 "depth": 1,
 "args": [
 24,
@@ -872,7 +872,7 @@
 {
 "call": 80,
 "name": "print",
-"cycle": 36357194,
+"cycle": 36357212,
 "depth": 1,
 "args": [
 24,
@@ -883,7 +883,7 @@
 {
 "call": 14,
 "name": "absv",
-"cycle": 36373528,
+"cycle": 36373546,
 "depth": 1,
 "args": [
 1
@@ -893,7 +893,7 @@
 {
 "call": 75,
 "name": "text_color",
-"cycle": 36373591,
+"cycle": 36373609,
 "depth": 1,
 "args": [
 24,
@@ -905,7 +905,7 @@
 {
 "call": 74,
 "name": "text_xy",
-"cycle": 36373816,
+"cycle": 36373834,
 "depth": 1,
 "args": [
 24,
@@ -917,7 +917,7 @@
 {
 "call": 80,
 "name": "print",
-"cycle": 36373919,
+"cycle": 36373937,
 "depth": 1,
 "args": [
 24,
@@ -928,7 +928,7 @@
 {
 "call": 14,
 "name": "absv",
-"cycle": 36391212,
+"cycle": 36391230,
 "depth": 1,
 "args": [
 2
@@ -938,7 +938,7 @@
 {
 "call": 75,
 "name": "text_color",
-"cycle": 36391275,
+"cycle": 36391293,
 "depth": 1,
 "args": [
 24,
@@ -950,7 +950,7 @@
 {
 "call": 74,
 "name": "text_xy",
-"cycle": 36391500,
+"cycle": 36391518,
 "depth": 1,
 "args": [
 24,
@@ -962,7 +962,7 @@
 {
 "call": 80,
 "name": "print",
-"cycle": 36391603,
+"cycle": 36391621,
 "depth": 1,
 "args": [
 24,
@@ -973,7 +973,7 @@
 {
 "call": 14,
 "name": "absv",
-"cycle": 36416487,
+"cycle": 36416505,
 "depth": 1,
 "args": [
 3
@@ -983,7 +983,7 @@
 {
 "call": 75,
 "name": "text_color",
-"cycle": 36416550,
+"cycle": 36416568,
 "depth": 1,
 "args": [
 24,
@@ -995,7 +995,7 @@
 {
 "call": 74,
 "name": "text_xy",
-"cycle": 36416775,
+"cycle": 36416793,
 "depth": 1,
 "args": [
 24,
@@ -1007,7 +1007,7 @@
 {
 "call": 80,
 "name": "print",
-"cycle": 36416878,
+"cycle": 36416896,
 "depth": 1,
 "args": [
 24,
@@ -1018,7 +1018,7 @@
 {
 "call": 63,
 "name": "release_window",
-"cycle": 36433101,
+"cycle": 36433119,
 "depth": 1,
 "args": [
 10
@@ -1028,7 +1028,7 @@
 {
 "call": 63,
 "name": "release_window",
-"cycle": 36433219,
+"cycle": 36433237,
 "depth": 1,
 "args": [
 9
@@ -1038,7 +1038,7 @@
 {
 "call": 52,
 "name": "refresh_window",
-"cycle": 36433397,
+"cycle": 36433415,
 "depth": 1,
 "args": [
 1,
@@ -1049,7 +1049,7 @@
 {
 "call": 27,
 "name": "flush_input_events",
-"cycle": 36522479,
+"cycle": 36522497,
 "depth": 0,
 "args": [],
 "ret": 4294922526
@@ -1057,7 +1057,7 @@
 {
 "call": 25,
 "name": "dispatch_event",
-"cycle": 36556245,
+"cycle": 36556263,
 "depth": 0,
 "args": [],
 "ret": 4294967295
@@ -1065,7 +1065,7 @@
 {
 "call": 25,
 "name": "dispatch_event",
-"cycle": 36556505,
+"cycle": 36556523,
 "depth": 0,
 "args": []
 }

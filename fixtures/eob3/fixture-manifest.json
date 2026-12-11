@@ -7,76 +7,70 @@
   "build": "Debug",
   "built": 1796676297
  },
- "run": "run-065",
- "ended_at_cycle": 357193935,
+ "run": "run-071",
+ "ended_at_cycle": 357193955,
  "load_segment": "017E",
- "chdir_fixups": [
-  [
-   253617,
-   "cine.exe"
-  ]
- ],
  "fixtures": [
   {
    "name": "title",
-   "cycle": 60000021,
+   "cycle": 60000039,
    "frame": {
-    "path": "run-065/fixtures/title.idx",
+    "path": "run-071/fixtures/title.idx",
     "sha256": "b9cbbd996e3d8f8ec8f89503e54353f6c704b0014f731298b8d6448646965e38",
     "width": 320,
     "height": 200,
     "frames": 1
    },
    "palette": {
-    "path": "run-065/fixtures/title.rgb",
+    "path": "run-071/fixtures/title.rgb",
     "sha256": "506cd77fb5d7fce5e31d49755f29d5d49a033e5150c31494785651faafa84fa6",
     "colours": 256
    }
   },
   {
    "name": "restore-menu",
-   "cycle": 100000044,
+   "cycle": 100000061,
    "frame": {
-    "path": "run-065/fixtures/restore-menu.idx",
+    "path": "run-071/fixtures/restore-menu.idx",
     "sha256": "66ccd64cae017bebe0c444eecdf6477530d9c1abb9f1039831bb0b6d73b455f7",
     "width": 320,
     "height": 200,
     "frames": 1
    },
    "palette": {
-    "path": "run-065/fixtures/restore-menu.rgb",
+    "path": "run-071/fixtures/restore-menu.rgb",
     "sha256": "c3b97001577f93d06ce630a837d1e82b8dfc51c0f4d87a285db5f6be65cc6038",
     "colours": 256
    }
   },
   {
    "name": "quick-start-loaded",
-   "cycle": 215000156,
+   "cycle": 215000176,
    "frame": {
-    "path": "run-065/fixtures/quick-start-loaded.idx",
+    "path": "run-071/fixtures/quick-start-loaded.idx",
     "sha256": "14095e2cec91cb1bb9ffe422037d8b03b1d6b9773a83eb1f10d194a5f87eacd8",
     "width": 320,
     "height": 200,
     "frames": 1
    },
    "palette": {
-    "path": "run-065/fixtures/quick-start-loaded.rgb",
+    "path": "run-071/fixtures/quick-start-loaded.rgb",
     "sha256": "092280dd0b257ba8ff4a5dc2e8c0744bdc86e5b20acfdc9c493ef30df652ee13",
     "colours": 256
    }
   },
   {
    "name": "one-step",
-   "cycle": 235339789,
+   "cycle": 235339806,
    "frame": {
-    "path": "run-065/fixtures/one-step.idx",
+    "path": "run-071/fixtures/one-step.idx",
     "sha256": "ac0de9d831538c8f9c7197899efa3b8e0baf7c958156369d1ee434d8ba176328",
     "width": 320,
     "height": 200,
     "frames": 1
    },
    "palette": {
-    "path": "run-065/fixtures/one-step.rgb",
+    "path": "run-071/fixtures/one-step.rgb",
     "sha256": "092280dd0b257ba8ff4a5dc2e8c0744bdc86e5b20acfdc9c493ef30df652ee13",
     "colours": 256
    }
