@@ -89,7 +89,7 @@ def reg16(st, name):
 def main():
     names = {int(k): v for k, v in capture.read_json(os.path.join(s.default_work(), "natives.json")).items()}
     c = s.current_client()
-    run = eob3.Run(c, os.path.join(capture.read_json(os.path.join(s.default_work(), "current.json"))["run"], "cdrive"))
+    run = eob3.Run(c)
     run.arm()
     code = run.at.load + INTERPRETER
     call_site, return_site = code * 16 + CALL_SITE, code * 16 + RETURN_SITE

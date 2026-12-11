@@ -4,7 +4,6 @@ The addresses here are of that one binary, relative to the segment it is loaded 
 starts paused at load:0000, so `Addresses(load=cpu()["CS"])` at the first pause is the whole setup.
 """
 
-import os
 import time
 
 import spice86_mcp as s
@@ -17,27 +16,6 @@ class Addresses:
         self.load = load
         # the game's fatal-error handler; its far char* message is at SS:SP+4 on entry
         self.abend = (load + 0x07FA) * 16 + 0x02AB
-        # the C runtime's chdir, on the instruction after its int 21h
-        self.after_chdir = load * 16 + 0x097D
-
-
-def dos_would_refuse_chdir(cdrive, dos_dir):
-    """True when `dos_dir`, the directory the emulator now reports as current on C:, is not a
-    directory in the game's folder. DOS refuses such a chdir and leaves the directory as it was;
-    the emulator accepts it, after which every file the game opens is looked for in a folder that
-    does not exist."""
-    if dos_dir in ("", "\\"):
-        return False
-    path = cdrive
-    for part in dos_dir.replace("\\", "/").strip("/").split("/"):
-        try:
-            match = next((n for n in os.listdir(path) if n.lower() == part.lower()), None)
-        except NotADirectoryError:
-            return True
-        if match is None:
-            return True
-        path = os.path.join(path, match)
-    return not os.path.isdir(path)
 
 
 def framebuffer(client):
@@ -81,23 +59,21 @@ def wait_paused(client, poll=0.3):
 
 
 class Run:
-    """A paused emulator session on AESOP.EXE with the emulator's DOS gaps covered."""
+    """A paused emulator session on AESOP.EXE."""
 
-    def __init__(self, client, cdrive, load=None):
+    def __init__(self, client, load=None):
         """`load` is the segment AESOP.EXE was loaded at; without it the emulator must still stand
         on its first instruction, where CS is the load segment."""
         self.c = client
-        self.cdrive = cdrive
         if load is None:
             st = client.cpu()
             if st["Cycles"] != 0:
                 raise RuntimeError("the run is past its first instruction: pass the load segment")
             load = st["CS"]
         self.at = Addresses(load)
-        self.fixups = []
 
     def run_to(self, cycle):
-        """Run until exactly `cycle`, fixing chdirs on the way; a real abend before it is raised."""
+        """Run until exactly `cycle`; a real abend before it is raised."""
         now = self.c.cpu()["Cycles"]
         if now >= cycle:
             raise RuntimeError(f"cycle {cycle} is already passed: the run is at {now}")
@@ -127,20 +103,14 @@ class Run:
         return st["CS"] * 16 + st["IP"] == self.at.abend and st["CS"] == self.at.load + 0x07FA
 
     def arm(self):
-        self.c.bp_add(self.at.after_chdir)
         self.c.bp_add(self.at.abend)
 
-    def current_dir(self):
-        return self.c.call("read_dos_state")["Drives"][0]["CurrentDosDirectory"]
-
     def resume_until_stop(self, seconds=None, poll=0.3):
-        """Resume, correct every chdir DOS would have refused, and return the state at the first
-        pause that is not one of those: a breakpoint of the caller's or abend. With `seconds`, a run
-        still going after that long is paused and TimeoutError raised. A stop is seen once two
-        looks `poll` seconds apart find the same cycle count."""
+        """Resume and return the state at the first pause that is a breakpoint of the caller's or
+        abend. With `seconds`, a run still going after that long is paused and TimeoutError raised.
+        A stop is seen once two looks `poll` seconds apart find the same cycle count."""
         deadline = time.time() + seconds if seconds else None
         while True:
-            self.fix_chdir_if_here(self.c.cpu())
             self.c.resume()
             last = None
             while True:
@@ -153,23 +123,12 @@ class Run:
                     self.c.pause()
                     st = wait_paused(self.c)
                     raise TimeoutError(f"still running after {seconds} s, paused at cycle {st['Cycles']}")
-            if not self.fix_chdir_if_here(st) and not self.is_stray_abend(st):
+            if not self.is_stray_abend(st):
                 return st
 
     def is_stray_abend(self, st):
         """A launched program runs in memory abend once had; only abend's own segment is abend."""
         return st["CS"] * 16 + st["IP"] == self.at.abend and st["CS"] != self.at.load + 0x07FA
-
-    def fix_chdir_if_here(self, st):
-        """True when the CPU stands just after a chdir; puts the directory back if DOS would
-        have refused that chdir."""
-        if st["CS"] * 16 + st["IP"] != self.at.after_chdir:
-            return False
-        directory = self.current_dir()
-        if dos_would_refuse_chdir(self.cdrive, directory):
-            self.c.call("dos_set_current_directory", {"path": "C:\\"})
-            self.fixups.append((st["Cycles"], directory))
-        return True
 
     def abend_message(self, st):
         sp = st["SP"] if "SP" in st else st["ESP"] & 0xFFFF

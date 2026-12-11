@@ -75,7 +75,7 @@ def without_paths(entry):
 def differences(old, new, old_saves, saves):
     """What a replay recorded differently from the committed run, one line per difference."""
     found = [f"{key}: {old.get(key)!r} then {new.get(key)!r}"
-             for key in ("source", "game", "ended_at_cycle", "chdir_fixups") if old.get(key) != new.get(key)]
+             for key in ("source", "game", "ended_at_cycle") if old.get(key) != new.get(key)]
     if len(old["fixtures"]) != len(new["fixtures"]):
         found.append(f"{len(old['fixtures'])} screens then {len(new['fixtures'])}")
     for a, b in zip(old["fixtures"], new["fixtures"]):
@@ -113,7 +113,7 @@ WAIT_SITE = (0x10D9 - 0x017E, 0x06E5)
 def schedule(c, take, saved):
     """The session, in millions of cycles: boot, skip the intro, Continue the Quest, restore the
     Quick Start party, one step forward, save over slot 1 by clicking its name twice, then Exit Game
-    and Yes. Keys typed in the game do nothing under the emulator, so everything is a click."""
+    and Yes."""
     return sorted([
         (30 * M, lambda: c.key("Escape")),
         (60 * M, lambda: take("title")),
@@ -142,7 +142,7 @@ def live(check):
     c = s.current_client()
     current = read_json(os.path.join(s.default_work(), "current.json"))
     run_dir = current["run"]
-    run = eob3.Run(c, os.path.join(run_dir, "cdrive"))
+    run = eob3.Run(c)
     run.arm()
     rel = os.path.relpath(os.path.join(run_dir, "fixtures"), s.default_work())
     os.makedirs(os.path.join(run_dir, "fixtures"), exist_ok=True)
@@ -187,7 +187,6 @@ def live(check):
         "run": os.path.basename(run_dir),
         "ended_at_cycle": end["Cycles"],
         "load_segment": f"{run.at.load:04X}",
-        "chdir_fixups": [[cyc, d] for cyc, d in run.fixups],
         "fixtures": entries,
     }
     if check:

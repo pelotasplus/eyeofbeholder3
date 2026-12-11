@@ -1,37 +1,13 @@
 """Offline tests for the AESOP.EXE run helpers."""
 
 import os
-import shutil
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import eob3  # noqa: E402
 import spice86_mcp as s  # noqa: E402
-
-
-class ChdirFixupTest(unittest.TestCase):
-    def setUp(self):
-        self.cdrive = tempfile.mkdtemp()
-        open(os.path.join(self.cdrive, "CINE.EXE"), "wb").close()
-        os.makedirs(os.path.join(self.cdrive, "SAVEGAME"))
-
-    def tearDown(self):
-        shutil.rmtree(self.cdrive)
-
-    def test_a_directory_that_names_a_file_is_wrong(self):
-        self.assertTrue(eob3.dos_would_refuse_chdir(self.cdrive, "cine.exe"))
-
-    def test_a_directory_that_does_not_exist_is_wrong(self):
-        self.assertTrue(eob3.dos_would_refuse_chdir(self.cdrive, "NOWHERE"))
-
-    def test_a_real_directory_is_kept_whatever_its_case(self):
-        self.assertFalse(eob3.dos_would_refuse_chdir(self.cdrive, "savegame"))
-
-    def test_the_root_is_kept(self):
-        self.assertFalse(eob3.dos_would_refuse_chdir(self.cdrive, ""))
 
 
 class StoppingEmulator:
@@ -66,23 +42,23 @@ class LoadTest(unittest.TestCase):
 
     def test_a_run_made_mid_run_without_its_load_is_refused(self):
         with self.assertRaises(RuntimeError):
-            eob3.Run(StoppingEmulator(0x12F1, [], cycles=500), "/nowhere")
+            eob3.Run(StoppingEmulator(0x12F1, [], cycles=500))
 
     def test_a_run_made_mid_run_with_its_load_uses_it(self):
-        run = eob3.Run(StoppingEmulator(0x12F1, [], cycles=500), "/nowhere", load=0x17E)
+        run = eob3.Run(StoppingEmulator(0x12F1, [], cycles=500), load=0x17E)
         self.assertEqual(0x17E, run.at.load)
 
 
 class RunToTest(unittest.TestCase):
     def test_runs_to_the_cycle_through_a_cycle_breakpoint(self):
         emu = StoppingEmulator(0x17E, [{"CS": 0x1000, "IP": 5, "Cycles": 200}])
-        st = eob3.Run(emu, "/nowhere").run_to(200)
+        st = eob3.Run(emu).run_to(200)
         self.assertEqual(200, st["Cycles"])
         self.assertIn((200, "CPU_CYCLES"), emu.breakpoints)
 
     def test_a_cycle_already_passed_is_refused_rather_than_waited_for(self):
         emu = StoppingEmulator(0x17E, [], cycles=0)
-        run = eob3.Run(emu, "/nowhere")
+        run = eob3.Run(emu)
         emu.state["Cycles"] = 300
         with self.assertRaises(RuntimeError):
             run.run_to(200)
@@ -93,7 +69,7 @@ class RunToTest(unittest.TestCase):
         abend = {"CS": load + 0x7FA, "IP": 0x2AB, "Cycles": 100}
         emu = StoppingEmulator(load, [abend, {"CS": 0x1000, "IP": 5, "Cycles": 200}])
         with self.assertRaises(eob3.Abend):
-            eob3.Run(emu, "/nowhere").run_to(200)
+            eob3.Run(emu).run_to(200)
 
 
 class PollTest(unittest.TestCase):
@@ -105,7 +81,7 @@ class PollTest(unittest.TestCase):
         real = eob3.time.sleep
         eob3.time.sleep = slept.append
         try:
-            eob3.Run(emu, "/nowhere").resume_until_stop(poll=0.01)
+            eob3.Run(emu).resume_until_stop(poll=0.01)
         finally:
             eob3.time.sleep = real
         self.assertTrue(slept)
@@ -132,7 +108,7 @@ class TimeoutTest(unittest.TestCase):
                 self.paused = True
 
         emu = Running()
-        run = eob3.Run(emu, "/nowhere", load=0x17E)
+        run = eob3.Run(emu, load=0x17E)
         with self.assertRaises(TimeoutError):
             run.resume_until_stop(seconds=0.05, poll=0.01)
         self.assertTrue(emu.paused)
@@ -188,7 +164,7 @@ class RunToSiteTest(unittest.TestCase):
         foreign = {"CS": 0x0F57, "IP": 0x06E5 + 0x40, "Cycles": 150}
         site = {"CS": 0x0F5B, "IP": 0x06E5, "Cycles": 200}
         emu = StoppingEmulator(load, [other, foreign, site])
-        st = eob3.Run(emu, "/nowhere").run_to_site(0x0F5B, 0x06E5)
+        st = eob3.Run(emu).run_to_site(0x0F5B, 0x06E5)
         self.assertEqual(200, st["Cycles"])
         self.assertEqual([], emu.breakpoints)
 
@@ -197,7 +173,7 @@ class RunToSiteTest(unittest.TestCase):
         abend = {"CS": load + 0x7FA, "IP": 0x2AB, "Cycles": 100}
         emu = StoppingEmulator(load, [abend])
         with self.assertRaises(eob3.Abend):
-            eob3.Run(emu, "/nowhere").run_to_site(0x0F5B, 0x06E5)
+            eob3.Run(emu).run_to_site(0x0F5B, 0x06E5)
 
 
 class StrayAbendTest(unittest.TestCase):
@@ -209,9 +185,18 @@ class StrayAbendTest(unittest.TestCase):
         stray = {"CS": 0x7BA, "IP": at.abend - 0x7BA * 16, "Cycles": 100}
         real = {"CS": load + 0x7FA, "IP": 0x2AB, "Cycles": 200}
         emu = StoppingEmulator(load, [stray, real])
-        st = eob3.Run(emu, "/nowhere").resume_until_stop()
+        st = eob3.Run(emu).resume_until_stop()
         self.assertEqual(200, st["Cycles"])
         self.assertEqual(2, emu.resumes)
+
+
+class ArmTest(unittest.TestCase):
+    """The emulator's DOS refuses a chdir to a file, so only abend needs a breakpoint."""
+
+    def test_arming_breaks_on_abend_alone(self):
+        emu = StoppingEmulator(0x17E, [])
+        eob3.Run(emu).arm()
+        self.assertEqual([(eob3.Addresses(0x17E).abend, "CPU_EXECUTION_ADDRESS")], emu.breakpoints)
 
 
 class FakeClient:
@@ -249,7 +234,6 @@ class AddressesTest(unittest.TestCase):
     def test_addresses_follow_the_load_segment(self):
         a = eob3.Addresses(load=0x017D)
         self.assertEqual(a.abend, 0x9770 + 0x02AB)
-        self.assertEqual(a.after_chdir, 0x17D0 + 0x097D)
 
 
 if __name__ == "__main__":
