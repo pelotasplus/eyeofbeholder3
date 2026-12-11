@@ -25,6 +25,10 @@ internal class Execution(
     private var pc = 0
     private var sp = 0
 
+    private class Return(val pc: Int, val sp: Int, val fptr: Int)
+
+    private val returns = mutableListOf<Return>()
+
     suspend fun run(): Int {
         enterFrame(handler.offset)
         while (true) {
@@ -115,6 +119,47 @@ internal class Execution(
                 Opcode.LEXA -> top = extern(fetchU16(), top).raw
                 Opcode.SXAS -> { val offset = top and 0xFFFF; sp += 4; top = (top and 0xFFFF) or (offset shl 16) }
 
+                Opcode.RCRS -> top = vm.nativeSlot(nativeAt(fetchU16(), at))
+                Opcode.CALL -> {
+                    val args = popArgs(fetchU8())
+                    val name = vm.nativeName(top) ?: fault("CALL through ${top}, which is no native", at)
+                    vm.stackBase = sp
+                    top = vm.callNative(name, args)
+                }
+                Opcode.SEND -> {
+                    val count = fetchU8()
+                    val message = MessageNumber(fetchU16())
+                    val base = sp
+                    val args = popArgs(count)
+                    vm.stackBase = base
+                    top = vm.send(ObjectIndex(top), message, args)
+                }
+                Opcode.PASS -> {
+                    val count = fetchU8()
+                    if (index + 1 < handlers.size) {
+                        val base = sp
+                        val args = popArgs(count)
+                        vm.stackBase = base
+                        top = vm.execute(instance, handlers, index + 1, args)
+                    }
+                }
+                Opcode.JSR -> {
+                    val target = fetchU16()
+                    returns += Return(pc, sp, fptr)
+                    fptr = sp
+                    enterFrame(target)
+                }
+                Opcode.RTS -> {
+                    val result = top
+                    val back = returns.removeLastOrNull() ?: fault("RTS with no JSR", at)
+                    pc = back.pc
+                    sp = back.sp
+                    fptr = back.fptr
+                    top = result
+                }
+                Opcode.SOLE -> top = (top and 0xFFFF).let { if (vm.objects.getOrNull(it) != null) it else -1 }
+                Opcode.BRK -> fault("BRK", at)
+
                 Opcode.END -> return top
                 else -> fault("opcode $op", at)
             }
@@ -143,6 +188,16 @@ internal class Execution(
         sp += 4
         top = operation(top, right)
     }
+
+    /** The top [count] slots, the deepest first: the order the script wrote them in. */
+    private fun popArgs(count: Int): List<Int> {
+        val args = List(count) { i -> memory.u32(stackAt(sp + 4 * (count - 1 - i))) }
+        sp += 4 * count
+        return args
+    }
+
+    private fun nativeAt(fixup: Int, at: Int): String =
+        slot.nativeFixups[fixup] ?: fault("${slot.code} imports no native at $fixup", at)
 
     /** Pops an array index, scales it with [scale], and adds it to the base beneath. */
     private inline fun index(scale: (Int) -> Int) {

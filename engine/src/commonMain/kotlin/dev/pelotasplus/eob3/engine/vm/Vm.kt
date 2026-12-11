@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.vm
 
 import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.nativeTable
 
 /**
  * The object list, memory and stack that every handler runs against. [lowMemory] is passed in so
@@ -51,6 +52,14 @@ class Vm(
     }
 
     internal suspend fun callNative(name: String, args: List<Int>): Int = natives.call(this, name, args)
+
+    private val nativeNames: Map<Int, String> by lazy { nativeTable(res) }
+    private val nativeSlots: Map<String, Int> by lazy { nativeNames.entries.associate { it.value to it.key } }
+
+    /** What a script holds for a native between naming it and calling it: its slot in the table. */
+    internal fun nativeSlot(name: String): Int = nativeSlots.getValue(name)
+
+    internal fun nativeName(slot: Int): String? = nativeNames[slot]
 
     /**
      * Runs handler [index] of [handlers] with [args] laid out as a frame expects them: the first at
