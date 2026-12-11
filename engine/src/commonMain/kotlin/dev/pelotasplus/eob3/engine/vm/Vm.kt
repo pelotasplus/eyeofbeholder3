@@ -37,6 +37,28 @@ class Vm(
         return instance
     }
 
+    /** Creates the program at [index], or at the first free program slot when null, and sends it CREATE. */
+    suspend fun createProgram(index: ObjectIndex?, code: ResourceId): ObjectIndex? =
+        create(index ?: firstFree(ObjectIndex.NUM_ENTITIES until ObjectIndex.NUM_OBJECTS), code)
+
+    suspend fun createObject(code: ResourceId): ObjectIndex? = create(firstFree(0 until ObjectIndex.NUM_ENTITIES), code)
+
+    /** Sends DESTROY, frees the object, and answers what DESTROY answered. */
+    suspend fun destroyObject(index: ObjectIndex): Int {
+        val result = send(index, MessageNumber.DESTROY, emptyList())
+        destroyInstance(index)
+        return result
+    }
+
+    private suspend fun create(index: ObjectIndex?, code: ResourceId): ObjectIndex? {
+        if (index == null) return null
+        createInstance(index, code)
+        send(index, MessageNumber.CREATE, emptyList())
+        return index
+    }
+
+    private fun firstFree(range: IntRange): ObjectIndex? = range.firstOrNull { objects[it] == null }?.let(::ObjectIndex)
+
     fun destroyInstance(index: ObjectIndex) {
         val instance = objects[index.value] ?: throw VmFault("$index is not there to destroy")
         memory.free(instance.memory.region)

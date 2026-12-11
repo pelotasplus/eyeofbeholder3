@@ -1,0 +1,96 @@
+package dev.pelotasplus.eob3.engine.vm
+
+import dev.pelotasplus.eob3.engine.vm.Opcode.*
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+
+/**
+ * `prog` (code 10): CREATE calls `beep(this)`, DESTROY returns 55.
+ * `boot` (code 11): DESTROY calls `beep(1)`, CREATE calls `launch` with four strings.
+ */
+class RuntimeNativesTest {
+    private val prog = Asm().run {
+        val create = handler(2)
+        op(RCRS).u16(0).push().op(LAW).u16(2).op(CALL).u8(1).end()
+        val destroy = handler(2)
+        shtc(55).end()
+        ObjectSpec(10, "prog", exports = listOf("M:0" to "$create", "M:1" to "$destroy"), imports = listOf("C:beep" to "0"), body = build())
+    }
+
+    private val boot = Asm().run {
+        val strings = List(4) { label() }
+        val create = handler(2)
+        op(RCRS).u16(4)
+        strings.forEach { push().op(LECA).target(it) }
+        op(CALL).u8(4).end()
+        val destroy = handler(2)
+        op(RCRS).u16(0).push().shtc(1).op(CALL).u8(1).end()
+        listOf("c:\\eob3", "cine.exe", "1", "").zip(strings).forEach { (text, at) ->
+            mark(at); text.forEach { u8(it.code) }; u8(0)
+        }
+        ObjectSpec(
+            11, "boot", exports = listOf("M:0" to "$create", "M:1" to "$destroy"),
+            imports = listOf("C:beep" to "0", "C:launch" to "4"), body = build(),
+        )
+    }
+
+    private fun vm(): Pair<Vm, RecordingNatives> {
+        val recording = RecordingNatives()
+        return Vm(syntheticGame(listOf(prog, boot), listOf("beep", "launch")), RuntimeNatives(recording)) to recording
+    }
+
+    private suspend fun Vm.native(name: String, vararg args: Int) = callNative(name, args.toList())
+
+    @Test fun `create_program with -1 takes slot 2001 when 2000 is the bootstrap`() = runTest {
+        val (vm, _) = vm()
+        vm.createInstance(ObjectIndex.BOOTSTRAP, ResourceId(10))
+        assertEquals(2001, vm.native("create_program", -1, 10))
+        assertNotNull(vm.objects[2001])
+    }
+
+    @Test fun `its CREATE handler runs inside the call and its natives nest`() = runTest {
+        val (vm, recording) = vm()
+        assertEquals(2005, vm.native("create_program", 2005, 10))
+        assertEquals(listOf("beep" to listOf(2005)), recording.calls)
+    }
+
+    @Test fun `create_object sends CREATE and takes the first free slot below 2000`() = runTest {
+        val (vm, recording) = vm()
+        vm.createInstance(ObjectIndex(0), ResourceId(10))
+        assertEquals(1, vm.native("create_object", 10))
+        assertEquals(listOf("beep" to listOf(1)), recording.calls)
+    }
+
+    @Test fun `destroy_object returns DESTROY's result and frees the slot`() = runTest {
+        val (vm, _) = vm()
+        vm.native("create_object", 10)
+        assertEquals(55, vm.native("destroy_object", 0))
+        assertNull(vm.objects[0])
+    }
+
+    @Test fun `pokemem then peekmem at 0x4F0 round-trips through low memory`() = runTest {
+        val low = ByteArray(Memory.REGION_LIMIT)
+        val vm = Vm(syntheticGame(listOf(prog)), RuntimeNatives(RecordingNatives()), lowMemory = low)
+        vm.native("pokemem", 0x4F0, 0x12345678)
+        assertEquals(0x12345678, vm.native("peekmem", 0x4F0))
+        assertEquals(0x78, low[0x4F0].toInt())
+    }
+
+    @Test fun `launch runs the bootstrap's DESTROY, then exits with 127 out of every nesting level`() = runTest {
+        val (vm, recording) = vm()
+        val exit = assertFailsWith<ProcessExit> { vm.createProgram(ObjectIndex.BOOTSTRAP, ResourceId(11)) }
+        assertEquals(127, exit.code)
+        assertEquals(listOf("c:\\eob3", "cine.exe", "1", ""), exit.command)
+        assertEquals(listOf("beep" to listOf(1)), recording.calls)
+    }
+
+    @Test fun `every other native goes to the next host`() = runTest {
+        val (vm, recording) = vm()
+        vm.native("beep", 3)
+        assertEquals(listOf("beep" to listOf(3)), recording.calls)
+    }
+}

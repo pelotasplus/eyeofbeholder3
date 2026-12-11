@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.engine.vm
 
+import dev.pelotasplus.eob3.engine.res.latin1
 import kotlin.jvm.JvmInline
 
 class VmFault(message: String) : RuntimeException(message)
@@ -78,6 +79,13 @@ class Memory(lowMemory: ByteArray = ByteArray(REGION_LIMIT)) {
     fun u32(p: VmPointer): Int {
         at(p, 4)
         return u16(p) or (u16(p + 2) shl 16)
+    }
+
+    /** The bytes from [p] up to a NUL or the region's end, one character each. */
+    fun cString(p: VmPointer): String {
+        val bytes = region(p).bytes
+        val end = (p.offset until bytes.size).firstOrNull { bytes[it].toInt() == 0 } ?: bytes.size
+        return latin1(bytes.copyOfRange(p.offset, end))
     }
 
     fun setU8(p: VmPointer, value: Int) {
