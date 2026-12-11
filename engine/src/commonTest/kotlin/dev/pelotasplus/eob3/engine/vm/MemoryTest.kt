@@ -1,0 +1,68 @@
+package dev.pelotasplus.eob3.engine.vm
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
+
+class MemoryTest {
+    @Test fun `a literal 0x4F0 reads the low-memory word written there`() {
+        val low = ByteArray(65536)
+        low[0x4F0] = 0x34
+        low[0x4F1] = 0x12
+        assertEquals(0x1234, Memory(low).u16(VmPointer(0x4F0)))
+    }
+
+    @Test fun `two memories on one low-memory array share it`() {
+        val low = ByteArray(65536)
+        Memory(low).setU32(VmPointer(0x4F0), 0x7F)
+        assertEquals(0x7F, Memory(low).u32(VmPointer(0x4F0)))
+    }
+
+    @Test fun `a dword written at the end of a region that does not fit fails loudly`() {
+        val memory = Memory()
+        val p = memory.allocate(RegionKind.BUFFER, 6)
+        memory.setU32(p + 2, 1)
+        assertFailsWith<VmFault> { memory.setU32(p + 3, 1) }
+        assertFailsWith<VmFault> { memory.u8(p + 6) }
+    }
+
+    @Test fun `freed regions are not readable, and their id is reused`() {
+        val memory = Memory()
+        val p = memory.allocate(RegionKind.INSTANCE, 8)
+        memory.free(p.region)
+        assertFailsWith<VmFault> { memory.u8(p) }
+        assertEquals(p.region, memory.allocate(RegionKind.INSTANCE, 4).region)
+    }
+
+    @Test fun `region 0 cannot be freed`() {
+        assertFailsWith<VmFault> { Memory().free(RegionId(0)) }
+    }
+
+    @Test fun `a region holds at most 64K`() {
+        assertFailsWith<VmFault> { Memory().allocate(RegionKind.BUFFER, 65537) }
+    }
+
+    @Test fun `no region is numbered so that a pointer to it reads as -1`() {
+        val memory = Memory()
+        repeat(0xFFFE) { memory.allocate(RegionKind.BUFFER, 1) }
+        assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, 1) }
+    }
+
+    @Test fun `values are little-endian`() {
+        val memory = Memory()
+        val p = memory.allocate(RegionKind.BUFFER, 4)
+        memory.setU32(p, 0x11223344)
+        assertEquals(listOf(0x44, 0x33, 0x22, 0x11), (0 until 4).map { memory.u8(p + it) })
+        assertEquals(0x3344, memory.u16(p))
+    }
+
+    @Test fun `a loaded region holds a copy of the bytes`() {
+        val memory = Memory()
+        val source = byteArrayOf(9, 8, 7)
+        val p = memory.load(RegionKind.CODE, source)
+        source[0] = 0
+        assertEquals(9, memory.u8(p))
+        assertNotEquals(RegionId(0), p.region)
+    }
+}
