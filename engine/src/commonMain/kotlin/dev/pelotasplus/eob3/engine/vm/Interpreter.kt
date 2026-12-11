@@ -100,6 +100,21 @@ internal class Execution(
                 Opcode.SSDA -> storeAt(DWORD) { static(fetchU16()) + (it and 0xFFFF) }
                 Opcode.LESA -> top = static(fetchU16()).raw
 
+                Opcode.LXB -> top = load(extern(fetchU16(), top), BYTE)
+                Opcode.LXW -> top = load(extern(fetchU16(), top), WORD)
+                Opcode.LXD -> top = load(extern(fetchU16(), top), DWORD)
+                Opcode.SXB -> storeAt(BYTE) { extern(fetchU16(), it) }
+                Opcode.SXW -> storeAt(WORD) { extern(fetchU16(), it) }
+                Opcode.SXD -> storeAt(DWORD) { extern(fetchU16(), it) }
+                Opcode.LXBA -> top = load(extern(fetchU16(), top) + (top ushr 16), BYTE)
+                Opcode.LXWA -> top = load(extern(fetchU16(), top) + (top ushr 16), WORD)
+                Opcode.LXDA -> top = load(extern(fetchU16(), top) + (top ushr 16), DWORD)
+                Opcode.SXBA -> storeAt(BYTE) { extern(fetchU16(), it) + (it ushr 16) }
+                Opcode.SXWA -> storeAt(WORD) { extern(fetchU16(), it) + (it ushr 16) }
+                Opcode.SXDA -> storeAt(DWORD) { extern(fetchU16(), it) + (it ushr 16) }
+                Opcode.LEXA -> top = extern(fetchU16(), top).raw
+                Opcode.SXAS -> { val offset = top and 0xFFFF; sp += 4; top = (top and 0xFFFF) or (offset shl 16) }
+
                 Opcode.END -> return top
                 else -> fault("opcode $op", at)
             }
@@ -142,6 +157,17 @@ internal class Execution(
     private fun static(offset: Int) = instance.memory + slot.staticBase + offset
 
     private fun table(offset: Int) = VmPointer.of(codeRegion, offset)
+
+    /**
+     * The variable this class imported at [fixup], inside the object whose index is the low half of
+     * [slotValue]; an array access keeps its offset in the high half.
+     */
+    private fun extern(fixup: Int, slotValue: Int): VmPointer {
+        val offset = slot.externFixups[fixup] ?: throw VmFault("${slot.code} imports nothing at extern $fixup")
+        val target = slotValue and 0xFFFF
+        val owner = vm.objects.getOrNull(target) ?: throw VmFault("extern $fixup reaches #$target, which is empty")
+        return owner.memory + offset
+    }
 
     private fun load(p: VmPointer, width: Int): Int = when (width) {
         BYTE -> memory.u8(p).toByte().toInt()
