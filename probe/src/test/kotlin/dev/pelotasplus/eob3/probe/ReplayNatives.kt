@@ -23,7 +23,7 @@ class ReplayNatives(private val trace: List<TraceEntry>) {
     /** Every run that ended by launching another program, in order. */
     val exits = mutableListOf<ProcessExit>()
 
-    fun around(next: Natives) = Natives { vm, name, args ->
+    fun around(next: Natives) = Natives { call, name, args ->
         val n = position++
         val entry = trace.getOrNull(n) ?: fail("call $n, $name$args, is past the end of the trace")
         assertEquals(entry.name, name, "call $n")
@@ -34,7 +34,7 @@ class ReplayNatives(private val trace: List<TraceEntry>) {
         try {
             if (name in VM_OWNED) {
                 try {
-                    next.call(vm, name, args)
+                    next.call(call, name, args)
                 } catch (exit: ProcessExit) {
                     exits += exit
                     throw exit

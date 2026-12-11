@@ -8,19 +8,19 @@ class ProcessExit(val code: Int, val command: List<String>) : Exception("exit $c
 
 /** The natives that act on the VM itself; every other name goes to [next]. */
 class RuntimeNatives(private val next: Natives) : Natives {
-    override suspend fun call(vm: Vm, name: String, args: List<Int>): Int = when (name) {
-        "create_program" -> vm.createProgram(args[0].takeIf { it != -1 }?.let(::ObjectIndex), ResourceId(args[1]))
+    override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int = when (name) {
+        "create_program" -> call.createProgram(args[0].takeIf { it != -1 }?.let(::ObjectIndex), ResourceId(args[1]))
             .orNone()
-        "create_object" -> vm.createObject(ResourceId(args[0])).orNone()
-        "destroy_object" -> vm.destroyObject(ObjectIndex(args[0]))
-        "peekmem" -> vm.memory.u32(VmPointer(args[0]))
-        "pokemem" -> 0.also { vm.memory.setU32(VmPointer(args[0]), args[1]) }
+        "create_object" -> call.createObject(ResourceId(args[0])).orNone()
+        "destroy_object" -> call.destroyObject(ObjectIndex(args[0]))
+        "peekmem" -> call.vm.memory.u32(VmPointer(args[0]))
+        "pokemem" -> 0.also { call.vm.memory.setU32(VmPointer(args[0]), args[1]) }
         "launch" -> {
-            val command = args.map { vm.memory.cString(VmPointer(it)) }
-            vm.send(ObjectIndex.BOOTSTRAP, MessageNumber.DESTROY, emptyList())
+            val command = args.map { call.vm.memory.cString(VmPointer(it)) }
+            call.send(ObjectIndex.BOOTSTRAP, MessageNumber.DESTROY, emptyList())
             throw ProcessExit(LAUNCHED, command)
         }
-        else -> next.call(vm, name, args)
+        else -> next.call(call, name, args)
     }
 
     private fun ObjectIndex?.orNone() = this?.value ?: -1

@@ -123,24 +123,21 @@ internal class Execution(
                 Opcode.CALL -> {
                     val args = popArgs(fetchU8())
                     val name = vm.nativeName(top) ?: fault("CALL through ${top}, which is no native", at)
-                    vm.stackBase = sp
-                    top = vm.callNative(name, args)
+                    top = vm.callNative(name, args, sp)
                 }
                 Opcode.SEND -> {
                     val count = fetchU8()
                     val message = MessageNumber(fetchU16())
                     val base = sp
                     val args = popArgs(count)
-                    vm.stackBase = base
-                    top = vm.send(ObjectIndex(top), message, args)
+                    top = vm.send(base, ObjectIndex(top), message, args)
                 }
                 Opcode.PASS -> {
                     val count = fetchU8()
                     if (index + 1 < handlers.size) {
                         val base = sp
                         val args = popArgs(count)
-                        vm.stackBase = base
-                        top = vm.execute(instance, handlers, index + 1, args)
+                        top = vm.execute(base, instance, handlers, index + 1, args)
                     }
                 }
                 Opcode.JSR -> {

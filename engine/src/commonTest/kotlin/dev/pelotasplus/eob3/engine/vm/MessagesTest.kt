@@ -36,7 +36,7 @@ class MessagesTest {
     }
 
     private suspend fun play(
-        nativesAnswer: suspend (Vm, String, List<Int>) -> Int = { _, _, _ -> 0 },
+        nativesAnswer: suspend (NativeCall, String, List<Int>) -> Int = { _, _, _ -> 0 },
         budget: StepBudget = StepBudget {},
         body: Asm.() -> Unit,
     ): Triple<Vm, Int, RecordingNatives> {
@@ -117,8 +117,8 @@ class MessagesTest {
     }
 
     @Test fun `a native that sends back into the VM nests, and the outer handler resumes after it`() = runTest {
-        val (_, result, natives) = play(nativesAnswer = { vm, name, args ->
-            if (name == "poke") vm.send(ObjectIndex(3), MessageNumber(8), args) * 2 else 0
+        val (_, result, natives) = play(nativesAnswer = { call, name, args ->
+            if (name == "poke") call.send(ObjectIndex(3), MessageNumber(8), args) * 2 else 0
         }) {
             shtc(1).push().op(RCRS).u16(8).push().shtc(7).op(CALL).u8(1).op(ADD)
         }
@@ -127,8 +127,8 @@ class MessagesTest {
     }
 
     @Test fun `a step budget that suspends every 10 steps, inside a nested send, resumes to the same result as an unlimited budget`() = runTest {
-        val answer: suspend (Vm, String, List<Int>) -> Int = { vm, name, args ->
-            if (name == "poke") vm.send(ObjectIndex(2), MessageNumber(7), args) else 0
+        val answer: suspend (NativeCall, String, List<Int>) -> Int = { call, name, args ->
+            if (name == "poke") call.send(ObjectIndex(2), MessageNumber(7), args) else 0
         }
         val body: Asm.() -> Unit = {
             shtc(1).push().op(RCRS).u16(8).push().shtc(7).op(CALL).u8(1).op(ADD)

@@ -53,7 +53,7 @@ class BootTest {
 
     @Test fun `the wrapper sees every call the scripts make, the VM's own included`() = runTest {
         val seen = mutableListOf<String>()
-        boot(res, RecordingNatives(), wrap = { inner -> Natives { vm, name, args -> seen += name; inner.call(vm, name, args) } })
+        boot(res, RecordingNatives(), wrap = { inner -> Natives { call, name, args -> seen += name; inner.call(call, name, args) } })
         assertEquals(
             listOf("peekmem", "pokemem", "launch", "peekmem", "pokemem", "create_program", "beep"),
             seen,
@@ -62,7 +62,7 @@ class BootTest {
 
     @Test fun `the bootstrap is gone when the last pass ends`() = runTest {
         var last: Vm? = null
-        boot(res, RecordingNatives(), wrap = { inner -> Natives { vm, name, args -> last = vm; inner.call(vm, name, args) } })
+        boot(res, RecordingNatives(), wrap = { inner -> Natives { call, name, args -> last = call.vm; inner.call(call, name, args) } })
         assertNull(last!!.objects[ObjectIndex.BOOTSTRAP.value])
     }
 }

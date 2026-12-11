@@ -3,12 +3,12 @@ package dev.pelotasplus.eob3.engine.vm
 import dev.pelotasplus.eob3.engine.res.ResFile
 
 /** The natives a test saw called, in order, each with its arguments. */
-class RecordingNatives(private val answer: suspend (Vm, String, List<Int>) -> Int = { _, _, _ -> 0 }) : Natives {
+class RecordingNatives(private val answer: suspend (NativeCall, String, List<Int>) -> Int = { _, _, _ -> 0 }) : Natives {
     val calls = mutableListOf<Pair<String, List<Int>>>()
 
-    override suspend fun call(vm: Vm, name: String, args: List<Int>): Int {
+    override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int {
         calls += name to args
-        return answer(vm, name, args)
+        return answer(call, name, args)
     }
 }
 

@@ -18,8 +18,12 @@ class Vm(
 
     internal val stack: RegionId = memory.allocate(RegionKind.STACK, STACK_SIZE).region
 
-    /** Where the next frame starts; the stack grows down from here. */
-    internal var stackBase = STACK_SIZE
+    /** Handlers running, parked ones included. */
+    var live = 0
+        private set
+
+    private val openCalls = mutableListOf<OpenCall>()
+    private var lastCallId = 0
 
     private val classes = mutableMapOf<ResourceId, ObjectClass>()
     private val code = mutableMapOf<ResourceId, RegionId>()
@@ -38,24 +42,52 @@ class Vm(
         return instance
     }
 
-    /** Creates the program at [index], or at the first free program slot when null, and sends it CREATE. */
+    /**
+     * Creates the program at [index], or at the first free program slot when null, and sends it CREATE.
+     * Like every host entry point, a fault while a handler runs: natives go through [NativeCall].
+     */
     suspend fun createProgram(index: ObjectIndex?, code: ResourceId): ObjectIndex? =
-        create(index ?: firstFree(ObjectIndex.NUM_ENTITIES until ObjectIndex.NUM_OBJECTS), code)
+        fromHost().createProgram(STACK_SIZE, index, code)
 
-    suspend fun createObject(code: ResourceId): ObjectIndex? = create(firstFree(0 until ObjectIndex.NUM_ENTITIES), code)
+    suspend fun createObject(code: ResourceId): ObjectIndex? = fromHost().createObject(STACK_SIZE, code)
 
     /** Sends DESTROY, frees the object, and answers what DESTROY answered. */
-    suspend fun destroyObject(index: ObjectIndex): Int {
-        val result = send(index, MessageNumber.DESTROY, emptyList())
+    suspend fun destroyObject(index: ObjectIndex): Int = fromHost().destroyObject(STACK_SIZE, index)
+
+    /** The handler's result, or -1 when there is no object at [target] or it has no handler. */
+    suspend fun send(target: ObjectIndex, message: MessageNumber, args: List<Int>): Int =
+        fromHost().send(STACK_SIZE, target, message, args)
+
+    private fun fromHost(): Vm {
+        if (live > 0) throw VmFault("send from outside while a handler is running")
+        return this
+    }
+
+    internal suspend fun createProgram(base: Int, index: ObjectIndex?, code: ResourceId): ObjectIndex? =
+        create(base, index ?: firstFree(ObjectIndex.NUM_ENTITIES until ObjectIndex.NUM_OBJECTS), code)
+
+    internal suspend fun createObject(base: Int, code: ResourceId): ObjectIndex? =
+        create(base, firstFree(0 until ObjectIndex.NUM_ENTITIES), code)
+
+    internal suspend fun destroyObject(base: Int, index: ObjectIndex): Int {
+        val result = send(base, index, MessageNumber.DESTROY, emptyList())
         destroyInstance(index)
         return result
     }
 
-    private suspend fun create(index: ObjectIndex?, code: ResourceId): ObjectIndex? {
+    private suspend fun create(base: Int, index: ObjectIndex?, code: ResourceId): ObjectIndex? {
         if (index == null) return null
         createInstance(index, code)
-        send(index, MessageNumber.CREATE, emptyList())
+        send(base, index, MessageNumber.CREATE, emptyList())
         return index
+    }
+
+    /** A send whose frame starts at [base]. */
+    internal suspend fun send(base: Int, target: ObjectIndex, message: MessageNumber, args: List<Int>): Int {
+        if (target.value and 0xFFFF == 0xFFFF) return -1
+        val instance = objects.getOrNull(target.value) ?: return -1
+        val handlers = instance.cls.handlers[message] ?: return -1
+        return execute(base, instance, handlers, 0, args)
     }
 
     private fun firstFree(range: IntRange): ObjectIndex? = range.firstOrNull { objects[it] == null }?.let(::ObjectIndex)
@@ -66,15 +98,21 @@ class Vm(
         objects[index.value] = null
     }
 
-    /** The handler's result, or -1 when there is no object at [target] or it has no handler. */
-    suspend fun send(target: ObjectIndex, message: MessageNumber, args: List<Int>): Int {
-        if (target.value and 0xFFFF == 0xFFFF) return -1
-        val instance = objects.getOrNull(target.value) ?: return -1
-        val handlers = instance.cls.handlers[message] ?: return -1
-        return execute(instance, handlers, 0, args)
+    /** Calls native [name]; what it sends back lays frames from [base] down. */
+    internal suspend fun callNative(name: String, args: List<Int>, base: Int = STACK_SIZE): Int {
+        val id = ++lastCallId
+        openCalls += OpenCall(id, live)
+        try {
+            return natives.call(NativeCall(this, id, base), name, args)
+        } finally {
+            openCalls.removeAt(openCalls.lastIndex)
+        }
     }
 
-    internal suspend fun callNative(name: String, args: List<Int>): Int = natives.call(this, name, args)
+    /** Call [id] is the innermost open one and nothing it sent is still running. */
+    internal fun isInnermost(id: Int): Boolean = openCalls.lastOrNull() == OpenCall(id, live)
+
+    private data class OpenCall(val id: Int, val live: Int)
 
     private val nativeNames: Map<Int, String> by lazy { nativeTable(res) }
     private val nativeSlots: Map<String, Int> by lazy { nativeNames.entries.associate { it.value to it.key } }
@@ -86,16 +124,16 @@ class Vm(
 
     /**
      * Runs handler [index] of [handlers] with [args] laid out as a frame expects them: the first at
-     * the frame pointer, each next one four bytes above.
+     * the frame pointer, each next one four bytes above, the last just below [base].
      */
-    internal suspend fun execute(instance: Instance, handlers: List<Handler>, index: Int, args: List<Int>): Int {
-        val base = stackBase
+    internal suspend fun execute(base: Int, instance: Instance, handlers: List<Handler>, index: Int, args: List<Int>): Int {
         val fptr = base - 4 * args.size
         args.forEachIndexed { i, value -> memory.setU32(VmPointer.of(stack, fptr + 4 * i), value) }
-        return try {
-            Execution(this, instance, handlers, index, fptr).run()
+        live++
+        try {
+            return Execution(this, instance, handlers, index, fptr).run()
         } finally {
-            stackBase = base
+            live--
         }
     }
 
