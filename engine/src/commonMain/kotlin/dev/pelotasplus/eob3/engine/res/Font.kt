@@ -1,6 +1,4 @@
-package dev.pelotasplus.eob3.probe
-
-import dev.pelotasplus.eob3.engine.res.*
+package dev.pelotasplus.eob3.engine.res
 
 /** One character: [width] × the font's height colour indices, row by row; 0 is no ink. */
 class Glyph(val width: Int, val pixels: ByteArray)
@@ -8,8 +6,10 @@ class Glyph(val width: Int, val pixels: ByteArray)
 /**
  * [table] is the 256 bytes at offset 8. In the 6x8 font they are 0..255 in order, which is as
  * true of a colour lookaside as of a character map, so what they mean is still open.
+ *
+ * [background] is 0: the font carries none (bytes 4–7 are zero), and text sets its own colours.
  */
-class Font(val height: Int, val glyphs: List<Glyph>, val table: ByteArray)
+class Font(val height: Int, val glyphs: List<Glyph>, val table: ByteArray, val background: Int = 0)
 
 /**
  * ```

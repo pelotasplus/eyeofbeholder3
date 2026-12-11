@@ -1,0 +1,44 @@
+package dev.pelotasplus.eob3.engine.res
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+
+class PaletteTest {
+    @Test fun `6 bit expansion matches the VGA DAC`() {
+        assertEquals(0x00, expandVga6Bit(0))
+        assertEquals(0xFF, expandVga6Bit(63))
+        assertEquals(0x41, expandVga6Bit(16))
+    }
+
+    /** Two colours, (1,2,3) and (63,0,32); fade f maps colour 0 to f and colour 1 to 0. */
+    private fun twoColours(count: Int = 2, coloursAt: Int = 26, red: Int = 1, firstFadeAt: Int = 32): ByteArray {
+        val le = Le().u16(count).u16(coloursAt)
+        repeat(11) { f -> le.u16(if (f == 0) firstFadeAt else 32 + f * 2) }
+        le.bytes(red, 2, 3, 63, 0, 32)
+        repeat(11) { f -> le.bytes(f, 0) }
+        return le.toByteArray()
+    }
+
+    @Test fun `colours and fades decode to what the bytes say`() {
+        val p = decodePalette(twoColours())
+        assertEquals(listOf(0x010203, 0x3F0020), p.colours)
+        assertEquals(listOf<Byte>(3, 0), p.fades[3].toList())
+    }
+
+    @Test fun `a channel over 63 fails loudly`() {
+        assertFailsWith<ResFormatException> { decodePalette(twoColours(red = 64)) }
+    }
+
+    @Test fun `colours inside the header fail loudly`() {
+        assertFailsWith<ResFormatException> { decodePalette(twoColours(coloursAt = 0)) }
+    }
+
+    @Test fun `a fade inside the colours fails loudly`() {
+        assertFailsWith<ResFormatException> { decodePalette(twoColours(firstFadeAt = 26)) }
+    }
+
+    @Test fun `a palette of no colours fails loudly`() {
+        assertFailsWith<ResFormatException> { decodePalette(ByteArray(3610)) }
+    }
+}

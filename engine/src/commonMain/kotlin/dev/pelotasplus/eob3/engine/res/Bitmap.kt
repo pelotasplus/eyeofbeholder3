@@ -1,9 +1,15 @@
-package dev.pelotasplus.eob3.probe
+package dev.pelotasplus.eob3.engine.res
 
-import dev.pelotasplus.eob3.engine.res.*
-
-/** One picture, one colour index per pixel, row by row. Pixels no run covers are 0. */
-class Frame(val width: Int, val height: Int, val pixels: ByteArray)
+/**
+ * One picture, one colour index per pixel, row by row. [present] marks the pixels a run covers; the
+ * rest are not drawn, and their [pixels] are 0.
+ */
+class Frame(
+    val width: Int,
+    val height: Int,
+    val pixels: ByteArray,
+    val present: BooleanArray = BooleanArray(width * height) { true },
+)
 
 /**
  * An AESOP/16 bitmap resource: a table of frames, each run-length coded by scanline.
@@ -43,6 +49,7 @@ private fun decodeFrame(b: Bytes, start: Int, index: Int): Frame {
     val height = b.u16(start + 2)
     if (width.toLong() * height > MAX_FRAME_PIXELS) b.fail("frame $index is ${width}x$height")
     val pixels = ByteArray(width * height)
+    val present = BooleanArray(width * height)
     var at = start + 4
     while (true) {
         val y = b.u8(at++)
@@ -68,15 +75,16 @@ private fun decodeFrame(b: Bytes, start: Int, index: Int): Frame {
                     pixels.fill(value, row, row + n)
                 } else {
                     b.need(at, n)
-                    System.arraycopy(b.data, at, pixels, row, n)
+                    b.data.copyInto(pixels, row, at, at + n)
                     at += n
                 }
+                present.fill(true, row, row + n)
                 filled += n
             }
             if (at != tokensEnd) b.fail("frame $index: run at ($x,$y) used ${at - tokensEnd + tokenBytes} of $tokenBytes bytes")
         } while (!last)
     }
-    return Frame(width, height, pixels)
+    return Frame(width, height, pixels, present)
 }
 
 private const val END_OF_FRAME = 0xFF

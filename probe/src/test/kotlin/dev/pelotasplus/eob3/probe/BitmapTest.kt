@@ -32,42 +32,6 @@ class BitmapTest {
         assertTrue(pixels.toSet().size > 16, "a full-screen picture uses more than 16 colours")
     }
 
-    /**
-     * One 4×2 frame. Line 0: a run of 4 at x 0 — 7 twice, then 8 and 9 as they are. Line 1: a run
-     * of 2 at x 1 — 5 twice.
-     */
-    private fun fourByTwo(width: Int = 4, height: Int = 2, frameAt: Long = 10): ByteArray {
-        val frame = Le().u16(width).u16(height)
-            .u8(0).u16(0x8000).u8(4).u8(5).bytes(0x03, 7, 0x02, 8, 9)
-            .u8(1).u16(0x8001).u8(2).u8(2).bytes(0x03, 5)
-            .u8(0xFF)
-            .toByteArray()
-        val bytes = Le().u32(0).u16(1).u32(frameAt).bytes(frame).toByteArray()
-        bytes.putU32(0, bytes.size.toLong())
-        return bytes
-    }
-
-    @Test fun `runs decode to the pixels their tokens spell`() {
-        val f = decodeFrames(fourByTwo()).single()
-        assertEquals(4, f.width)
-        assertEquals(2, f.height)
-        assertEquals(listOf(7, 7, 8, 9, 0, 5, 5, 0), f.pixels.map { it.toInt() })
-    }
-
-    @Test fun `tokens that run past the end fail loudly`() {
-        val bytes = fourByTwo().let { it.copyOf(it.size - 3) }
-        bytes.putU32(0, bytes.size.toLong())
-        assertFailsWith<ResFormatException> { decodeFrames(bytes) }
-    }
-
-    @Test fun `a frame too large to hold fails loudly`() {
-        assertFailsWith<ResFormatException> { decodeFrames(fourByTwo(width = 65535, height = 65535)) }
-    }
-
-    @Test fun `a frame that starts inside the offset table fails loudly`() {
-        assertFailsWith<ResFormatException> { decodeFrames(fourByTwo(frameAt = 6)) }
-    }
-
     @Test fun `a bitmap cut short fails loudly`() {
         assumeTrue(res != null, "game data not staged")
         val bytes = res!!.bytesOf(189)
