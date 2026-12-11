@@ -35,6 +35,13 @@ class MemoryTest {
         assertEquals(p.region, memory.allocate(RegionKind.INSTANCE, 4).region)
     }
 
+    @Test fun `moving a pointer past its region's 64K is a fault, not the next region`() {
+        val p = VmPointer.of(RegionId(3), 0xFFF0)
+        assertEquals(VmPointer.of(RegionId(3), 0xFFFF), p + 0xF)
+        assertFailsWith<VmFault> { p + 0x10 }
+        assertFailsWith<VmFault> { VmPointer.of(RegionId(3), 0) + -1 }
+    }
+
     @Test fun `region 0 cannot be freed`() {
         assertFailsWith<VmFault> { Memory().free(RegionId(0)) }
     }

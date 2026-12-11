@@ -18,7 +18,12 @@ value class VmPointer(val raw: Int) {
     val region: RegionId get() = RegionId(raw ushr 16)
     val offset: Int get() = raw and 0xFFFF
 
-    operator fun plus(bytes: Int) = VmPointer(raw + bytes)
+    /** Stays in the same region: an offset that would leave it is a fault, not the next region. */
+    operator fun plus(bytes: Int): VmPointer {
+        val moved = offset + bytes
+        if (moved !in 0..0xFFFF) throw VmFault("$this + $bytes leaves its region")
+        return of(region, moved)
+    }
 
     override fun toString() = "${region.value.toString(16)}:${offset.toString(16)}"
 

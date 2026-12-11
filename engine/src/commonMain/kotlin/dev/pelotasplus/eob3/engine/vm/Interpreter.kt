@@ -21,6 +21,7 @@ internal class Execution(
     private val slot = handler.slot
     private val code = slot.program.bytes
     private val memory = vm.memory
+    private val codeRegion = vm.codeRegion(slot.program)
     private var pc = 0
     private var sp = 0
 
@@ -63,6 +64,42 @@ internal class Execution(
                 Opcode.SHTC -> top = fetchU8()
                 Opcode.INTC -> top = fetchU16()
                 Opcode.LNGC -> top = fetchU32()
+                Opcode.AIM -> { val scale = fetchU16(); index { (it and 0xFFFF) * scale and 0xFFFF } }
+                Opcode.AIS -> { val shift = fetchU8(); index { (it and 0xFFFF) shl shift } }
+
+                Opcode.LTBA -> top = load(table(fetchU16()) + signed16(top), BYTE)
+                Opcode.LTWA -> top = load(table(fetchU16()) + signed16(top), WORD)
+                Opcode.LTDA -> top = load(table(fetchU16()) + signed16(top), DWORD)
+                Opcode.LETA, Opcode.LECA -> top = table(fetchU16()).raw
+
+                Opcode.LAB -> top = load(auto(fetchU16()), BYTE)
+                Opcode.LAW -> top = load(auto(fetchU16()), WORD)
+                Opcode.LAD -> top = load(auto(fetchU16()), DWORD)
+                Opcode.SAB -> store(auto(fetchU16()), BYTE, top)
+                Opcode.SAW -> store(auto(fetchU16()), WORD, top)
+                Opcode.SAD -> store(auto(fetchU16()), DWORD, top)
+                Opcode.LABA -> top = load(auto(fetchU16()) + signed16(top), BYTE)
+                Opcode.LAWA -> top = load(auto(fetchU16()) + signed16(top), WORD)
+                Opcode.LADA -> top = load(auto(fetchU16()) + signed16(top), DWORD)
+                Opcode.SABA -> storeAt(BYTE) { auto(fetchU16()) + signed16(it) }
+                Opcode.SAWA -> storeAt(WORD) { auto(fetchU16()) + signed16(it) }
+                Opcode.SADA -> storeAt(DWORD) { auto(fetchU16()) + signed16(it) }
+                Opcode.LEAA -> top = auto(fetchU16()).raw
+
+                Opcode.LSB -> top = load(static(fetchU16()), BYTE)
+                Opcode.LSW -> top = load(static(fetchU16()), WORD)
+                Opcode.LSD -> top = load(static(fetchU16()), DWORD)
+                Opcode.SSB -> store(static(fetchU16()), BYTE, top)
+                Opcode.SSW -> store(static(fetchU16()), WORD, top)
+                Opcode.SSD -> store(static(fetchU16()), DWORD, top)
+                Opcode.LSBA -> top = load(static(fetchU16()) + (top and 0xFFFF), BYTE)
+                Opcode.LSWA -> top = load(static(fetchU16()) + (top and 0xFFFF), WORD)
+                Opcode.LSDA -> top = load(static(fetchU16()) + (top and 0xFFFF), DWORD)
+                Opcode.SSBA -> storeAt(BYTE) { static(fetchU16()) + (it and 0xFFFF) }
+                Opcode.SSWA -> storeAt(WORD) { static(fetchU16()) + (it and 0xFFFF) }
+                Opcode.SSDA -> storeAt(DWORD) { static(fetchU16()) + (it and 0xFFFF) }
+                Opcode.LESA -> top = static(fetchU16()).raw
+
                 Opcode.END -> return top
                 else -> fault("opcode $op", at)
             }
@@ -91,6 +128,42 @@ internal class Execution(
         sp += 4
         top = operation(top, right)
     }
+
+    /** Pops an array index, scales it with [scale], and adds it to the base beneath. */
+    private inline fun index(scale: (Int) -> Int) {
+        val offset = scale(top)
+        sp += 4
+        top += offset
+    }
+
+    /** A variable `offset` bytes below the frame pointer; zero and negative offsets reach the arguments. */
+    private fun auto(offset: Int) = stackAt(fptr - signed16(offset))
+
+    private fun static(offset: Int) = instance.memory + slot.staticBase + offset
+
+    private fun table(offset: Int) = VmPointer.of(codeRegion, offset)
+
+    private fun load(p: VmPointer, width: Int): Int = when (width) {
+        BYTE -> memory.u8(p).toByte().toInt()
+        WORD -> memory.u16(p).toShort().toInt()
+        else -> memory.u32(p)
+    }
+
+    private fun store(p: VmPointer, width: Int, value: Int) = when (width) {
+        BYTE -> memory.setU8(p, value)
+        WORD -> memory.setU16(p, value)
+        else -> memory.setU32(p, value)
+    }
+
+    /** Pops the value, finds where it goes from the index beneath, and leaves the value in its place. */
+    private inline fun storeAt(width: Int, where: (index: Int) -> VmPointer) {
+        val value = top
+        sp += 4
+        store(where(top), width, value)
+        top = value
+    }
+
+    private fun signed16(value: Int) = value.toShort().toInt()
 
     private fun branchIf(taken: Boolean) {
         val target = fetchU16()
@@ -139,4 +212,10 @@ internal class Execution(
 
     private fun fault(what: String, at: Int): Nothing =
         throw VmFault("$what at ${slot.code} offset $at in ${instance.cls.name}")
+
+    private companion object {
+        const val BYTE = 1
+        const val WORD = 2
+        const val DWORD = 4
+    }
 }
