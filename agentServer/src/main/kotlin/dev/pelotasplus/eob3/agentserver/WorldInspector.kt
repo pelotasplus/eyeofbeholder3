@@ -38,6 +38,13 @@ data class PcInventory(
     val items: List<InventoryItem>,
 )
 
+data class ObjectFields(
+    val index: Int,
+    val className: String,
+    val name: String?,
+    val fields: Map<String, Int>,
+)
+
 class WorldInspector {
     private val exportCache = mutableMapOf<ObjectClass, Map<String, Int>>()
 
@@ -192,5 +199,31 @@ class WorldInspector {
                 appendLine()
             }
         }
+    }
+
+    fun readObjectFields(vm: Vm, index: Int): ObjectFields? {
+        val inst = vm.objects.getOrNull(index) ?: return null
+        val exp = exportsOf(vm, inst.cls)
+        val size = inst.cls.instanceSize
+        var strName: String? = null
+        val fields = linkedMapOf<String, Int>()
+        for ((tag, off) in exp.entries.sortedBy { it.value }) {
+            val kind = tag.firstOrNull() ?: continue
+            val fieldName = tag.substring(2)
+            if (tag == "B:name" && off < size) {
+                strName = vm.memory.cString(inst.memory + off)
+            }
+            when (kind) {
+                'B' -> if (off + 1 <= size) fields[fieldName] = vm.memory.u8(inst.memory + off)
+                'W' -> if (off + 2 <= size) fields[fieldName] = vm.memory.u16(inst.memory + off).toShort().toInt()
+                'L' -> if (off + 4 <= size) fields[fieldName] = vm.memory.u32(inst.memory + off)
+            }
+        }
+        return ObjectFields(
+            index = index,
+            className = inst.cls.name,
+            name = strName,
+            fields = fields,
+        )
     }
 }

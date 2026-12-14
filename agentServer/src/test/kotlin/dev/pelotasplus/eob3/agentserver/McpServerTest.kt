@@ -41,7 +41,7 @@ class McpServerTest {
                 setOf(
                     "start", "state", "screenshot", "move", "click", "key", "tick",
                     "save_list", "party", "entities", "look", "step", "inventory", "ascii_map",
-                    "audio_log", "load_save",
+                    "audio_log", "load_save", "inspect_object",
                 ).all { it in names },
             )
         }
@@ -139,6 +139,15 @@ class McpServerTest {
                 toolCall(server, 14, "load_save", """{"slot":1}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject
             assertEquals(3, quickLoaded["party"]!!.jsonObject["level"]!!.jsonPrimitive.int)
+
+            // inspect_object reads all exported fields of a live PC
+            val firstPcIndex = members[0].jsonObject["index"]!!.jsonPrimitive.int
+            val inspected = json.parseToJsonElement(
+                toolCall(server, 15, "inspect_object", """{"index":$firstPcIndex}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(firstPcIndex, inspected["index"]!!.jsonPrimitive.int)
+            val fields = inspected["fields"]!!.jsonObject
+            assertTrue("hpts" in fields && "hmax" in fields && "food" in fields)
         }
     }
 }

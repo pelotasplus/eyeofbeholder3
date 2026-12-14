@@ -172,6 +172,19 @@ class McpServer(private val driver: GameDriver) {
                 val slot = args["slot"]?.jsonPrimitive?.intOrNull ?: 1
                 textResult(formatState(driver.loadSave(slot)))
             }
+            "inspect_object" -> {
+                val index = args["index"]?.jsonPrimitive?.intOrNull ?: error("missing integer index")
+                val obj = driver.inspectObject(index) ?: error("no live object at index $index")
+                val body = buildJsonObject {
+                    put("index", obj.index)
+                    put("className", obj.className)
+                    if (obj.name != null) put("name", obj.name)
+                    putJsonObject("fields") {
+                        for ((k, v) in obj.fields) put(k, v)
+                    }
+                }
+                textResult(body.toString())
+            }
             else -> errorResult("unknown tool: $name")
         }
     } catch (t: Throwable) {
@@ -383,6 +396,14 @@ class McpServer(private val driver: GameDriver) {
                     "load_save",
                     "From the title screen, open Continue the Quest and load save slot 1..12 (default 1 = Quick Start Party).",
                     props = mapOf("slot" to ("integer" to "Save slot 1..12 (default 1)")),
+                ),
+            )
+            add(
+                tool(
+                    "inspect_object",
+                    "Inspect all exported fields of any live VM object by index (PC, monster, item, door, kernel).",
+                    required = listOf("index"),
+                    props = mapOf("index" to ("integer" to "VM object index (0..2047)")),
                 ),
             )
         }

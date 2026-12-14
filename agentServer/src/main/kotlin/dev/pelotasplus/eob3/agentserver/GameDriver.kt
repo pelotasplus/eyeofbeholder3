@@ -68,6 +68,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         class Entities(val radius: Int, val reply: CompletableDeferred<List<EntityInfo>>) : Action
         class Inventory(val slot: Int?, val reply: CompletableDeferred<List<PcInventory>>) : Action
         class AsciiMap(val radius: Int, val reply: CompletableDeferred<String>) : Action
+        class InspectObject(val index: Int, val reply: CompletableDeferred<ObjectFields?>) : Action
     }
 
     private var job: Job? = null
@@ -200,6 +201,10 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
                                 "no active party"
                             }
                             action.reply.complete(text)
+                        }
+                        is Action.InspectObject -> {
+                            val fields = latestVm?.let { inspector.readObjectFields(it, action.index) }
+                            action.reply.complete(fields)
                         }
                         is Action.Move -> {
                             currentHost.input.move(action.x.coerceIn(0, 319), action.y.coerceIn(0, 199))
@@ -378,6 +383,14 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         reply.await()
     }
 
+    fun inspectObject(index: Int): ObjectFields? = runBlocking {
+        requireNotNull(host) { "game not started; call start first" }
+        if (end != null) return@runBlocking latestVm?.let { inspector.readObjectFields(it, index) }
+        val reply = CompletableDeferred<ObjectFields?>()
+        actions.send(Action.InspectObject(index, reply))
+        reply.await()
+    }
+
     fun step(direction: String): DriverState {
         val keyName = when (direction.lowercase()) {
             "forward", "f", "up" -> "up"
@@ -411,6 +424,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
             is Action.Entities -> action.reply.complete(emptyList())
             is Action.Inventory -> action.reply.complete(latestVm?.let { inspector.readInventory(it, action.slot) }.orEmpty())
             is Action.AsciiMap -> action.reply.complete("no active party")
+            is Action.InspectObject -> action.reply.complete(latestVm?.let { inspector.readObjectFields(it, action.index) })
         }
     }
 
