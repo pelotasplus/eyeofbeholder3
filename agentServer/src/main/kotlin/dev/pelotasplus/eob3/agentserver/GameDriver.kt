@@ -1,0 +1,373 @@
+package dev.pelotasplus.eob3.agentserver
+
+import dev.pelotasplus.eob3.engine.gfx.Dac
+import dev.pelotasplus.eob3.engine.host.Clock
+import dev.pelotasplus.eob3.engine.host.Host
+import dev.pelotasplus.eob3.engine.host.HostNatives
+import dev.pelotasplus.eob3.engine.host.SessionEnd
+import dev.pelotasplus.eob3.engine.host.UnimplementedNative
+import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.save.SaveSlot
+import dev.pelotasplus.eob3.engine.save.SaveStore
+import dev.pelotasplus.eob3.engine.vm.Natives
+import dev.pelotasplus.eob3.engine.vm.Vm
+import dev.pelotasplus.eob3.engine.vm.VmFault
+import dev.pelotasplus.eob3.engine.vm.boot
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.asCoroutineDispatcher
+import kotlinx.coroutines.cancelAndJoin
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.yield
+import java.io.File
+import java.util.concurrent.Executors
+
+data class PartyState(
+    val level: Int,
+    val x: Int,
+    val y: Int,
+    val facing: Int,
+)
+
+data class DriverState(
+    val status: String,
+    val detail: String? = null,
+    val pointerX: Int,
+    val pointerY: Int,
+    val pointerVisible: Boolean,
+    val screenVersion: Long,
+    val party: PartyState? = null,
+)
+
+class GameDriver(private val gameDir: File) : AutoCloseable {
+    private val executor = Executors.newSingleThreadExecutor { r ->
+        Thread(r, "eob3-agent-vm").apply { isDaemon = true }
+    }
+    private val dispatcher = executor.asCoroutineDispatcher()
+    private val scope = CoroutineScope(dispatcher)
+
+    private sealed interface Action {
+        class Inspect(val reply: CompletableDeferred<DriverState>) : Action
+        class Screenshot(val reply: CompletableDeferred<ByteArray>) : Action
+        class Move(val x: Int, val y: Int, val reply: CompletableDeferred<DriverState>) : Action
+        class Click(val x: Int, val y: Int, val right: Boolean, val reply: CompletableDeferred<DriverState>) : Action
+        class Key(val biosCode: Int, val reply: CompletableDeferred<DriverState>) : Action
+        class Tick(val count: Int, val reply: CompletableDeferred<DriverState>) : Action
+        class SaveTitles(val reply: CompletableDeferred<List<String>>) : Action
+    }
+
+    private var job: Job? = null
+    private var actions = Channel<Action>(Channel.UNLIMITED)
+    private var host: Host? = null
+    private var latestVm: Vm? = null
+    private var end: SessionEnd? = null
+    private var kernelOffsets: Map<String, Int>? = null
+
+    fun start(): DriverState = runBlocking {
+        stopInternal()
+        val eyeRes = File(gameDir, "EYE.RES")
+        require(eyeRes.isFile) { "EYE.RES not found at ${eyeRes.absolutePath}" }
+        val res = ResFile(eyeRes.readBytes())
+        val saveDir = File(gameDir, "SAVEGAME")
+        val initialSaves = saveDir.listFiles()
+            ?.filter { it.isFile }
+            ?.associate { it.name to it.readBytes() }
+            .orEmpty()
+        val saves = SaveStore(initialSaves)
+        runCatching { saves.readDirectory() }
+
+        actions = Channel(Channel.UNLIMITED)
+        end = null
+        latestVm = null
+        kernelOffsets = null
+
+        val ready = CompletableDeferred<DriverState>()
+        var flushed = false
+        var pendingReply: CompletableDeferred<DriverState>? = null
+        var remainingTicks = 0
+
+        lateinit var currentHost: Host
+        currentHost = Host(
+            res = res,
+            clock = Clock { yield() },
+            idle = {
+                if (!flushed) return@Host
+                if (!ready.isCompleted) {
+                    ready.complete(snapshot(currentHost))
+                }
+                if (remainingTicks > 0) {
+                    remainingTicks--
+                    currentHost.input.tick()
+                    currentHost.input.tick()
+                    return@Host
+                }
+                pendingReply?.let {
+                    pendingReply = null
+                    it.complete(snapshot(currentHost))
+                }
+                while (true) {
+                    when (val action = actions.receive()) {
+                        is Action.Inspect -> action.reply.complete(snapshot(currentHost))
+                        is Action.Screenshot -> {
+                            val img = currentHost.pointer.composite(
+                                currentHost.screen.page1,
+                                currentHost.input.x,
+                                currentHost.input.y,
+                            )
+                            val pal = IntArray(Dac.COLOURS) { currentHost.dac.argb(it) }
+                            action.reply.complete(encodePng(img, pal))
+                        }
+                        is Action.SaveTitles -> {
+                            runCatching { currentHost.saves.readDirectory() }
+                            val titles = (0 until SaveSlot.NUM_SAVEGAMES).map { currentHost.saves.title(SaveSlot(it)) }
+                            action.reply.complete(titles)
+                        }
+                        is Action.Move -> {
+                            currentHost.input.move(action.x.coerceIn(0, 319), action.y.coerceIn(0, 199))
+                            pendingReply = action.reply
+                            return@Host
+                        }
+                        is Action.Click -> {
+                            val x = action.x.coerceIn(0, 319)
+                            val y = action.y.coerceIn(0, 199)
+                            currentHost.input.move(x, y)
+                            if (action.right) {
+                                currentHost.input.button(left = false, right = true)
+                                currentHost.input.button(left = false, right = false)
+                            } else {
+                                currentHost.input.button(left = true, right = false)
+                                currentHost.input.button(left = false, right = false)
+                            }
+                            remainingTicks = 2
+                            pendingReply = action.reply
+                            return@Host
+                        }
+                        is Action.Key -> {
+                            currentHost.input.key(action.biosCode)
+                            remainingTicks = 1
+                            pendingReply = action.reply
+                            return@Host
+                        }
+                        is Action.Tick -> {
+                            remainingTicks = action.count.coerceIn(1, 120) - 1
+                            currentHost.input.tick()
+                            currentHost.input.tick()
+                            pendingReply = action.reply
+                            return@Host
+                        }
+                    }
+                }
+            },
+            saves = saves,
+        )
+        host = currentHost
+
+        val natives = HostNatives(currentHost)
+        val tracking = Natives { call, name, args ->
+            latestVm = call.vm
+            if (name == "flush_input_events") flushed = true
+            natives.call(call, name, args)
+        }
+
+        job = scope.launch {
+            val finished: SessionEnd = try {
+                boot(res, tracking, onDestroyed = currentHost::objectDestroyed)
+                SessionEnd.Quit
+            } catch (e: UnimplementedNative) {
+                SessionEnd.Stopped(e)
+            } catch (e: VmFault) {
+                SessionEnd.Faulted(e)
+            }
+            end = finished
+            val snap = snapshot(currentHost)
+            if (!ready.isCompleted) ready.complete(snap)
+            pendingReply?.let {
+                pendingReply = null
+                it.complete(snap)
+            }
+            while (true) {
+                val action = actions.tryReceive().getOrNull() ?: break
+                completeEnded(action, currentHost, snap)
+            }
+        }
+        ready.await()
+    }
+
+    fun state(): DriverState = runBlocking {
+        val h = host ?: return@runBlocking DriverState("idle", "call start first", 0, 0, false, 0)
+        if (end != null) return@runBlocking snapshot(h)
+        val reply = CompletableDeferred<DriverState>()
+        actions.send(Action.Inspect(reply))
+        reply.await()
+    }
+
+    fun screenshotPng(): ByteArray = runBlocking {
+        val h = requireNotNull(host) { "game not started; call start first" }
+        if (end != null) {
+            val img = h.pointer.composite(h.screen.page1, h.input.x, h.input.y)
+            val pal = IntArray(Dac.COLOURS) { h.dac.argb(it) }
+            return@runBlocking encodePng(img, pal)
+        }
+        val reply = CompletableDeferred<ByteArray>()
+        actions.send(Action.Screenshot(reply))
+        reply.await()
+    }
+
+    fun move(x: Int, y: Int): DriverState = runBlocking {
+        val h = requireNotNull(host) { "game not started; call start first" }
+        if (end != null) return@runBlocking snapshot(h)
+        val reply = CompletableDeferred<DriverState>()
+        actions.send(Action.Move(x, y, reply))
+        reply.await()
+    }
+
+    fun click(x: Int, y: Int, right: Boolean = false): DriverState = runBlocking {
+        val h = requireNotNull(host) { "game not started; call start first" }
+        if (end != null) return@runBlocking snapshot(h)
+        val reply = CompletableDeferred<DriverState>()
+        actions.send(Action.Click(x, y, right, reply))
+        reply.await()
+    }
+
+    fun key(nameOrChar: String): DriverState = runBlocking {
+        val h = requireNotNull(host) { "game not started; call start first" }
+        if (end != null) return@runBlocking snapshot(h)
+        val code = parseBiosKey(nameOrChar)
+            ?: throw IllegalArgumentException("unknown key: $nameOrChar")
+        val reply = CompletableDeferred<DriverState>()
+        actions.send(Action.Key(code, reply))
+        reply.await()
+    }
+
+    fun tick(count: Int = 2): DriverState = runBlocking {
+        val h = requireNotNull(host) { "game not started; call start first" }
+        if (end != null) return@runBlocking snapshot(h)
+        val reply = CompletableDeferred<DriverState>()
+        actions.send(Action.Tick(count, reply))
+        reply.await()
+    }
+
+    fun saveTitles(): List<String> = runBlocking {
+        val h = requireNotNull(host) { "game not started; call start first" }
+        if (end != null) {
+            runCatching { h.saves.readDirectory() }
+            return@runBlocking (0 until SaveSlot.NUM_SAVEGAMES).map { h.saves.title(SaveSlot(it)) }
+        }
+        val reply = CompletableDeferred<List<String>>()
+        actions.send(Action.SaveTitles(reply))
+        reply.await()
+    }
+
+    private fun completeEnded(action: Action, h: Host, snap: DriverState) {
+        when (action) {
+            is Action.Inspect -> action.reply.complete(snap)
+            is Action.Move -> action.reply.complete(snap)
+            is Action.Click -> action.reply.complete(snap)
+            is Action.Key -> action.reply.complete(snap)
+            is Action.Tick -> action.reply.complete(snap)
+            is Action.Screenshot -> {
+                val img = h.pointer.composite(h.screen.page1, h.input.x, h.input.y)
+                val pal = IntArray(Dac.COLOURS) { h.dac.argb(it) }
+                action.reply.complete(encodePng(img, pal))
+            }
+            is Action.SaveTitles -> {
+                val titles = (0 until SaveSlot.NUM_SAVEGAMES).map { h.saves.title(SaveSlot(it)) }
+                action.reply.complete(titles)
+            }
+        }
+    }
+
+    private fun snapshot(h: Host): DriverState {
+        val (status, detail) = when (val e = end) {
+            null -> "running" to null
+            SessionEnd.Quit -> "quit" to null
+            is SessionEnd.Stopped -> "stopped" to e.reason.name
+            is SessionEnd.Faulted -> "faulted" to e.fault.message
+        }
+        return DriverState(
+            status = status,
+            detail = detail,
+            pointerX = h.input.x,
+            pointerY = h.input.y,
+            pointerVisible = h.pointer.visible,
+            screenVersion = h.screen.version,
+            party = readPartyState(),
+        )
+    }
+
+    private fun readPartyState(): PartyState? {
+        val vm = latestVm ?: return null
+        val kernel = vm.objects[0] ?: return null
+        if (kernel.cls.name != "kernel") return null
+        val offsets = kernelOffsets ?: buildMap {
+            for (slot in kernel.cls.slots) {
+                for ((tag, value) in vm.res.table(slot.program.exports.value)) {
+                    if (tag in PARTY_TAGS) {
+                        val rel = value.substringBefore(',').toIntOrNull() ?: continue
+                        put(tag, slot.staticBase + rel)
+                    }
+                }
+            }
+        }.also { kernelOffsets = it }
+        val lvlOff = offsets["B:party_lvl"] ?: return null
+        val xOff = offsets["B:party_x"] ?: return null
+        val yOff = offsets["B:party_y"] ?: return null
+        val fdirOff = offsets["B:party_fdir"] ?: return null
+        return PartyState(
+            level = vm.memory.u8(kernel.memory + lvlOff),
+            x = vm.memory.u8(kernel.memory + xOff),
+            y = vm.memory.u8(kernel.memory + yOff),
+            facing = vm.memory.u8(kernel.memory + fdirOff),
+        )
+    }
+
+    private suspend fun stopInternal() {
+        job?.cancelAndJoin()
+        job = null
+        actions.close()
+    }
+
+    override fun close() {
+        runBlocking { stopInternal() }
+        dispatcher.close()
+        executor.shutdownNow()
+    }
+
+    companion object {
+        private val PARTY_TAGS = setOf("B:party_lvl", "B:party_x", "B:party_y", "B:party_fdir")
+
+        fun parseBiosKey(name: String): Int? = when (name.lowercase()) {
+            "enter", "return" -> 0x1C0D
+            "escape", "esc" -> 0x011B
+            "backspace" -> 0x0E08
+            "tab" -> 0x0F09
+            "space" -> 0x3920
+            "up" -> 0x4800
+            "down" -> 0x5000
+            "left" -> 0x4B00
+            "right" -> 0x4D00
+            "home" -> 0x4700
+            "end" -> 0x4F00
+            "pageup", "pgup" -> 0x4900
+            "pagedown", "pgdn" -> 0x5100
+            "f1" -> 0x3B00
+            "f2" -> 0x3C00
+            "f3" -> 0x3D00
+            "f4" -> 0x3E00
+            "f5" -> 0x3F00
+            "f6" -> 0x4000
+            "f7" -> 0x4100
+            "f8" -> 0x4200
+            "f9" -> 0x4300
+            "f10" -> 0x4400
+            else -> if (name.length == 1 && name[0].code in 0x20..0x7E) {
+                name[0].code
+            } else {
+                null
+            }
+        }
+    }
+}

@@ -1,0 +1,92 @@
+package dev.pelotasplus.eob3.agentserver
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.int
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import org.junit.jupiter.api.Assumptions.assumeTrue
+import java.io.File
+import java.util.Base64
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
+import kotlin.test.assertTrue
+
+class McpServerTest {
+    private val json = Json { ignoreUnknownKeys = true }
+    private val gameDir = File("../EOB3")
+
+    private fun call(server: McpServer, id: Int, method: String, params: String = "{}") =
+        json.parseToJsonElement(
+            server.handle("""{"jsonrpc":"2.0","id":$id,"method":"$method","params":$params}""")!!,
+        ).jsonObject
+
+    private fun toolCall(server: McpServer, id: Int, name: String, args: String = "{}") =
+        call(server, id, "tools/call", """{"name":"$name","arguments":$args}""")["result"]!!.jsonObject
+
+    @Test fun `initialize, ping and tools list work without game data`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val init = call(server, 1, "initialize", """{"protocolVersion":"2024-11-05"}""")
+            assertEquals("eob3-agent", init["result"]!!.jsonObject["serverInfo"]!!.jsonObject["name"]!!.jsonPrimitive.content)
+
+            val ping = call(server, 2, "ping")
+            assertNotNull(ping["result"])
+
+            val list = call(server, 3, "tools/list")["result"]!!.jsonObject["tools"]!!.jsonArray
+            val names = list.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
+            assertTrue(setOf("start", "state", "screenshot", "move", "click", "key", "tick", "save_list").all { it in names })
+        }
+    }
+
+    @Test fun `agent can boot, take a PNG screenshot, load Quick Start Party, read party state and walk forward`() {
+        assumeTrue(File(gameDir, "EYE.RES").isFile, "game data not staged")
+
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+
+            val started = json.parseToJsonElement(
+                toolCall(server, 1, "start")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals("running", started["status"]!!.jsonPrimitive.content)
+
+            // Screenshot returns a valid PNG
+            val shot = toolCall(server, 2, "screenshot")["content"]!!.jsonArray[0].jsonObject
+            assertEquals("image", shot["type"]!!.jsonPrimitive.content)
+            assertEquals("image/png", shot["mimeType"]!!.jsonPrimitive.content)
+            val pngBytes = Base64.getDecoder().decode(shot["data"]!!.jsonPrimitive.content)
+            assertEquals(0x89.toByte(), pngBytes[0])
+            assertEquals('P'.code.toByte(), pngBytes[1])
+            assertEquals('N'.code.toByte(), pngBytes[2])
+            assertEquals('G'.code.toByte(), pngBytes[3])
+
+            // Click Continue the Quest -> Restore Game menu
+            toolCall(server, 3, "click", """{"x":159,"y":121}""")
+
+            // Check save_list
+            val saves = json.parseToJsonElement(
+                toolCall(server, 4, "save_list")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject["slots"]!!.jsonArray
+            assertEquals("Quick Start Party", saves[0].jsonObject["title"]!!.jsonPrimitive.content)
+
+            // Click Quick Start Party -> Level 3 (graveyard)
+            val loaded = json.parseToJsonElement(
+                toolCall(server, 5, "click", """{"x":70,"y":21}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            val partyBefore = loaded["party"]!!.jsonObject
+            assertEquals(3, partyBefore["level"]!!.jsonPrimitive.int)
+            val xBefore = partyBefore["x"]!!.jsonPrimitive.int
+            val yBefore = partyBefore["y"]!!.jsonPrimitive.int
+
+            // Click forward arrow -> party coordinates change
+            val stepped = json.parseToJsonElement(
+                toolCall(server, 6, "click", """{"x":146,"y":132}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            val partyAfter = stepped["party"]!!.jsonObject
+            assertEquals(3, partyAfter["level"]!!.jsonPrimitive.int)
+            assertNotEquals(xBefore to yBefore, partyAfter["x"]!!.jsonPrimitive.int to partyAfter["y"]!!.jsonPrimitive.int)
+        }
+    }
+}

@@ -1,0 +1,242 @@
+package dev.pelotasplus.eob3.agentserver
+
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
+import kotlinx.serialization.json.JsonNull
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.buildJsonArray
+import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
+import kotlinx.serialization.json.putJsonObject
+import java.util.Base64
+
+class McpServer(private val driver: GameDriver) {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    fun handle(line: String): String? {
+        if (line.isBlank()) return null
+        val message = runCatching { json.parseToJsonElement(line).jsonObject }.getOrNull()
+            ?: return response(JsonNull, error = rpcError(PARSE_ERROR, "not JSON"))
+
+        val id = message["id"] ?: return null
+        return when (message["method"]?.jsonPrimitive?.content) {
+            "initialize" -> response(
+                id,
+                result = buildJsonObject {
+                    put(
+                        "protocolVersion",
+                        message["params"]?.jsonObject?.get("protocolVersion") ?: JsonPrimitive(PROTOCOL),
+                    )
+                    putJsonObject("capabilities") {
+                        putJsonObject("tools") { put("listChanged", false) }
+                    }
+                    putJsonObject("serverInfo") {
+                        put("name", "eob3-agent")
+                        put("version", "0.1")
+                    }
+                    put("instructions", INSTRUCTIONS)
+                },
+            )
+            "ping" -> response(id, result = JsonObject(emptyMap()))
+            "tools/list" -> response(id, result = buildJsonObject { put("tools", TOOLS) })
+            "tools/call" -> {
+                val params = message["params"]?.jsonObject
+                val name = params?.get("name")?.jsonPrimitive?.content.orEmpty()
+                val args = params?.get("arguments") as? JsonObject ?: JsonObject(emptyMap())
+                response(id, result = callTool(name, args))
+            }
+            else -> response(id, error = rpcError(METHOD_NOT_FOUND, "no such method"))
+        }
+    }
+
+    private fun callTool(name: String, args: JsonObject): JsonObject = try {
+        when (name) {
+            "start" -> textResult(formatState(driver.start()))
+            "state" -> textResult(formatState(driver.state()))
+            "screenshot" -> {
+                val png = driver.screenshotPng()
+                val b64 = Base64.getEncoder().encodeToString(png)
+                buildJsonObject {
+                    putJsonArray("content") {
+                        addJsonObject {
+                            put("type", "image")
+                            put("data", b64)
+                            put("mimeType", "image/png")
+                        }
+                    }
+                }
+            }
+            "move" -> {
+                val x = args["x"]?.jsonPrimitive?.intOrNull ?: error("missing integer x")
+                val y = args["y"]?.jsonPrimitive?.intOrNull ?: error("missing integer y")
+                textResult(formatState(driver.move(x, y)))
+            }
+            "click" -> {
+                val x = args["x"]?.jsonPrimitive?.intOrNull ?: error("missing integer x")
+                val y = args["y"]?.jsonPrimitive?.intOrNull ?: error("missing integer y")
+                val right = args["button"]?.jsonPrimitive?.content?.equals("right", ignoreCase = true) == true
+                textResult(formatState(driver.click(x, y, right)))
+            }
+            "key" -> {
+                val key = args["key"]?.jsonPrimitive?.content ?: error("missing string key")
+                textResult(formatState(driver.key(key)))
+            }
+            "tick" -> {
+                val count = args["count"]?.jsonPrimitive?.intOrNull ?: 2
+                textResult(formatState(driver.tick(count)))
+            }
+            "save_list" -> {
+                val titles = driver.saveTitles()
+                val body = buildJsonObject {
+                    putJsonArray("slots") {
+                        titles.forEachIndexed { idx, title ->
+                            addJsonObject {
+                                put("slot", idx + 1)
+                                put("title", title)
+                            }
+                        }
+                    }
+                }
+                textResult(body.toString())
+            }
+            else -> errorResult("unknown tool: $name")
+        }
+    } catch (t: Throwable) {
+        errorResult(t.message ?: t::class.simpleName ?: "error")
+    }
+
+    private fun formatState(s: DriverState): String = buildJsonObject {
+        put("status", s.status)
+        if (s.detail != null) put("detail", s.detail)
+        putJsonObject("pointer") {
+            put("x", s.pointerX)
+            put("y", s.pointerY)
+            put("visible", s.pointerVisible)
+        }
+        put("screenVersion", s.screenVersion)
+        s.party?.let { p ->
+            putJsonObject("party") {
+                put("level", p.level)
+                put("x", p.x)
+                put("y", p.y)
+                put("facing", FACING_NAMES.getOrElse(p.facing) { p.facing.toString() })
+            }
+        }
+    }.toString()
+
+    private fun textResult(text: String) = buildJsonObject {
+        putJsonArray("content") {
+            addJsonObject {
+                put("type", "text")
+                put("text", text)
+            }
+        }
+    }
+
+    private fun errorResult(message: String) = buildJsonObject {
+        put("isError", true)
+        putJsonArray("content") {
+            addJsonObject {
+                put("type", "text")
+                put("text", message)
+            }
+        }
+    }
+
+    private fun response(id: JsonElement, result: JsonElement? = null, error: JsonObject? = null): String =
+        buildJsonObject {
+            put("jsonrpc", "2.0")
+            put("id", id)
+            if (error != null) put("error", error) else put("result", result ?: JsonNull)
+        }.toString()
+
+    private fun rpcError(code: Int, message: String) = buildJsonObject {
+        put("code", code)
+        put("message", message)
+    }
+
+    companion object {
+        private const val PROTOCOL = "2024-11-05"
+        private const val PARSE_ERROR = -32700
+        private const val METHOD_NOT_FOUND = -32601
+        private val FACING_NAMES = listOf("N", "E", "S", "W")
+
+        private const val INSTRUCTIONS =
+            "Control Eye of the Beholder III headlessly. Call `start` first to boot to the title screen, " +
+                "`screenshot` to inspect the 320x200 VGA screen, `state` to read live party coordinates/level/facing, " +
+                "and `click`, `move`, `key`, `tick` to play."
+
+        private fun tool(
+            name: String,
+            description: String,
+            required: List<String> = emptyList(),
+            props: Map<String, Pair<String, String>> = emptyMap(),
+        ) = buildJsonObject {
+            put("name", name)
+            put("description", description)
+            putJsonObject("inputSchema") {
+                put("type", "object")
+                putJsonObject("properties") {
+                    for ((k, v) in props) {
+                        putJsonObject(k) {
+                            put("type", v.first)
+                            put("description", v.second)
+                        }
+                    }
+                }
+                if (required.isNotEmpty()) {
+                    putJsonArray("required") { required.forEach { add(it) } }
+                }
+            }
+        }
+
+        val TOOLS = buildJsonArray {
+            add(tool("start", "Boot (or reset) EYE.RES to the title screen."))
+            add(tool("state", "Read current status, pointer, screen version, and party level/x/y/facing."))
+            add(tool("screenshot", "Return the current 320x200 VGA screen as a PNG image."))
+            add(
+                tool(
+                    "move",
+                    "Move the mouse pointer to game coordinates (0..319, 0..199).",
+                    required = listOf("x", "y"),
+                    props = mapOf("x" to ("integer" to "X (0..319)"), "y" to ("integer" to "Y (0..199)")),
+                ),
+            )
+            add(
+                tool(
+                    "click",
+                    "Click at game coordinates (0..319, 0..199).",
+                    required = listOf("x", "y"),
+                    props = mapOf(
+                        "x" to ("integer" to "X (0..319)"),
+                        "y" to ("integer" to "Y (0..199)"),
+                        "button" to ("string" to "left (default) or right"),
+                    ),
+                ),
+            )
+            add(
+                tool(
+                    "key",
+                    "Press a key (Up, Down, Left, Right, Enter, Escape, Space, Tab, Backspace, F1-F10, or ASCII char).",
+                    required = listOf("key"),
+                    props = mapOf("key" to ("string" to "Key name or character")),
+                ),
+            )
+            add(
+                tool(
+                    "tick",
+                    "Advance timer ticks (each count = 1/30 s game tick).",
+                    props = mapOf("count" to ("integer" to "Number of ticks (1..120, default 2)")),
+                ),
+            )
+            add(tool("save_list", "List the 12 savegame slot titles from SAVEGAME.DIR."))
+        }
+    }
+}

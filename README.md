@@ -25,6 +25,17 @@ Stage `EYE.RES` into the git-ignored Compose resources folder, then run desktop 
 ./gradlew :app:stageGameData                     # copies ../EOB3/EYE.RES (-PeobGame=<dir> overrides)
 ./gradlew :app:run                               # desktop
 ./gradlew :app:wasmJsBrowserDevelopmentRun       # web
+./gradlew :androidApp:assembleDebug              # android
+./gradlew :app:compileKotlinIosSimulatorArm64    # iOS
+```
+
+## The agent server (MCP)
+
+A headless stdio MCP server drives the engine directly (`start`, `state`, `screenshot`, `move`, `click`, `key`, `tick`, `save_list`):
+
+```bash
+./gradlew :agentServer:installDist
+agentServer/build/install/eob3-agent/bin/eob3-agent ../EOB3
 ```
 
 ## The probe
