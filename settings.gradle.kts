@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 
 include(":engine")
 include(":probe")
+include(":app")

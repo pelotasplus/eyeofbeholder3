@@ -1,0 +1,34 @@
+package dev.pelotasplus.eob3.app
+
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.unit.IntOffset
+import dev.pelotasplus.eob3.engine.gfx.Screen
+
+class Viewport(val canvasW: Float, val canvasH: Float) {
+    val rect: Rect = run {
+        if (canvasW <= 0f || canvasH <= 0f) {
+            Rect.Zero
+        } else if (canvasW / canvasH > ASPECT) {
+            val h = canvasH
+            val w = h * ASPECT
+            Rect(Offset((canvasW - w) / 2f, 0f), Size(w, h))
+        } else {
+            val w = canvasW
+            val h = w / ASPECT
+            Rect(Offset(0f, (canvasH - h) / 2f), Size(w, h))
+        }
+    }
+
+    fun toGame(x: Float, y: Float): IntOffset {
+        if (rect.width <= 0f || rect.height <= 0f) return IntOffset.Zero
+        val gx = (((x - rect.left) / rect.width) * Screen.WIDTH).toInt().coerceIn(0, Screen.WIDTH - 1)
+        val gy = (((y - rect.top) / rect.height) * Screen.HEIGHT).toInt().coerceIn(0, Screen.HEIGHT - 1)
+        return IntOffset(gx, gy)
+    }
+
+    companion object {
+        private const val ASPECT = 4f / 3f
+    }
+}

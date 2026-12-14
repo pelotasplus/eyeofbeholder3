@@ -1,0 +1,102 @@
+package dev.pelotasplus.eob3.app
+
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.focusable
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.FilterQuality
+import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.key.utf16CodePoint
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isPrimaryPressed
+import androidx.compose.ui.input.pointer.isSecondaryPressed
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
+import dev.pelotasplus.eob3.engine.host.Session
+import kotlin.math.roundToInt
+
+@Composable
+fun GameCanvas(
+    image: ImageBitmap,
+    session: Session,
+    modifier: Modifier = Modifier,
+) {
+    val focusRequester = remember { FocusRequester() }
+    var viewport by remember { mutableStateOf(Viewport(0f, 0f)) }
+
+    LaunchedEffect(Unit) {
+        focusRequester.requestFocus()
+    }
+
+    Canvas(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Color.Black)
+            .hideOsCursor()
+            .focusRequester(focusRequester)
+            .focusable()
+            .onSizeChanged { size ->
+                viewport = Viewport(size.width.toFloat(), size.height.toFloat())
+            }
+            .onKeyEvent { event ->
+                if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                val ch = event.utf16CodePoint.takeIf { it > 0 }?.toChar()
+                val code = biosKey(event.key, ch) ?: return@onKeyEvent false
+                session.key(code)
+                true
+            }
+            .pointerInput(session) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent()
+                        when (event.type) {
+                            PointerEventType.Exit -> {
+                                session.button(left = false, right = false)
+                            }
+                            PointerEventType.Press, PointerEventType.Release, PointerEventType.Move -> {
+                                if (event.type == PointerEventType.Press) {
+                                    focusRequester.requestFocus()
+                                }
+                                val change = event.changes.firstOrNull()
+                                if (change != null) {
+                                    val pt = viewport.toGame(change.position.x, change.position.y)
+                                    session.move(pt.x, pt.y)
+                                }
+                                session.button(
+                                    left = event.buttons.isPrimaryPressed,
+                                    right = event.buttons.isSecondaryPressed,
+                                )
+                            }
+                            else -> Unit
+                        }
+                    }
+                }
+            },
+    ) {
+        val dst = viewport.rect
+        if (dst.width > 0f && dst.height > 0f) {
+            drawImage(
+                image = image,
+                dstOffset = IntOffset(dst.left.roundToInt(), dst.top.roundToInt()),
+                dstSize = IntSize(dst.width.roundToInt(), dst.height.roundToInt()),
+                filterQuality = FilterQuality.None,
+            )
+        }
+    }
+}

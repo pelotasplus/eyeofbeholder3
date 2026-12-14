@@ -1,0 +1,113 @@
+package dev.pelotasplus.eob3.app
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.dp
+import dev.pelotasplus.eob3.app.generated.resources.Res
+import dev.pelotasplus.eob3.engine.host.Clock
+import dev.pelotasplus.eob3.engine.host.Session
+import dev.pelotasplus.eob3.engine.host.SessionEnd
+import dev.pelotasplus.eob3.engine.res.ResFile
+import org.jetbrains.compose.resources.ExperimentalResourceApi
+
+@OptIn(ExperimentalResourceApi::class)
+@Composable
+fun App() {
+    var loadError by remember { mutableStateOf<String?>(null) }
+    var session by remember { mutableStateOf<Session?>(null) }
+    var end by remember { mutableStateOf<SessionEnd?>(null) }
+
+    LaunchedEffect(Unit) {
+        val bytes = try {
+            Res.readBytes("files/eob3/EYE.RES")
+        } catch (t: Throwable) {
+            loadError = "Game data is not staged.\nRun: ./gradlew :app:stageGameData\n(${t.message})"
+            return@LaunchedEffect
+        }
+        val res = ResFile(bytes)
+        session = Session(
+            res = res,
+            clock = Clock { n -> repeat(n) { withFrameNanos {} } },
+            pause = { withFrameNanos {} },
+        )
+    }
+
+    val currentSession = session
+    if (loadError != null) {
+        OverlayMessage(loadError!!)
+        return
+    }
+    if (currentSession == null) {
+        OverlayMessage("Loading EYE.RES…")
+        return
+    }
+
+    LaunchedEffect(currentSession) {
+        end = currentSession.run()
+    }
+
+    LaunchedEffect(currentSession, end) {
+        if (end != null) return@LaunchedEffect
+        val ticker = Ticker()
+        while (true) {
+            withFrameNanos { nanos ->
+                repeat(ticker.advance(nanos)) { currentSession.tick() }
+            }
+        }
+    }
+
+    val version by currentSession.frameVersion.collectAsState()
+    val image = remember(currentSession, version) {
+        currentSession.frame().toImageBitmap(currentSession.palette())
+    }
+
+    Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
+        if (end is SessionEnd.Quit) {
+            OverlayMessage("Session ended.")
+        } else {
+            GameCanvas(image = image, session = currentSession)
+            when (val status = end) {
+                is SessionEnd.Stopped -> OverlayBanner("Stopped at unimplemented native: ${status.reason.name}")
+                is SessionEnd.Faulted -> OverlayBanner("VM fault: ${status.fault.message}")
+                else -> Unit
+            }
+        }
+    }
+}
+
+@Composable
+private fun OverlayMessage(text: String) {
+    Box(
+        modifier = Modifier.fillMaxSize().background(Color.Black).padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = text, color = Color.White)
+    }
+}
+
+@Composable
+private fun OverlayBanner(text: String) {
+    Box(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(Color(0xAA000000))
+            .padding(24.dp),
+        contentAlignment = Alignment.Center,
+    ) {
+        Text(text = text, color = Color.White)
+    }
+}

@@ -17,6 +17,16 @@ eob/
 └── eyeofbeholder3/
 ```
 
+## The app
+
+Stage `EYE.RES` into the git-ignored Compose resources folder, then run desktop or web:
+
+```bash
+./gradlew :app:stageGameData                     # copies ../EOB3/EYE.RES (-PeobGame=<dir> overrides)
+./gradlew :app:run                               # desktop
+./gradlew :app:wasmJsBrowserDevelopmentRun       # web
+```
+
 ## The probe
 
 ```bash
