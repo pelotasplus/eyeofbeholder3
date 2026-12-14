@@ -38,8 +38,10 @@ class McpServerTest {
             val list = call(server, 3, "tools/list")["result"]!!.jsonObject["tools"]!!.jsonArray
             val names = list.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
             assertTrue(
-                setOf("start", "state", "screenshot", "move", "click", "key", "tick", "save_list", "party", "entities", "look", "step")
-                    .all { it in names },
+                setOf(
+                    "start", "state", "screenshot", "move", "click", "key", "tick",
+                    "save_list", "party", "entities", "look", "step", "inventory", "ascii_map",
+                ).all { it in names },
             )
         }
     }
@@ -107,6 +109,18 @@ class McpServerTest {
             assertTrue(members.all { it.jsonObject["name"]!!.jsonPrimitive.content.isNotBlank() })
             assertTrue(members.all { it.jsonObject["hp"]!!.jsonPrimitive.int > 0 })
             assertTrue(looked["entities"]!!.jsonArray.isNotEmpty())
+
+            // Inventory lists items for the 4 Quick Start PCs
+            val inv = json.parseToJsonElement(
+                toolCall(server, 9, "inventory")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(4, inv.size)
+            assertTrue(inv.any { it.jsonObject["items"]!!.jsonArray.isNotEmpty() })
+
+            // ASCII map renders party header and grid
+            val mapText = toolCall(server, 10, "ascii_map", """{"radius":4}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertTrue(mapText.startsWith("Level 3 "))
+            assertTrue(mapText.lines().size >= 10)
         }
     }
 }

@@ -59,6 +59,8 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         class SaveTitles(val reply: CompletableDeferred<List<String>>) : Action
         class Party(val reply: CompletableDeferred<List<PcInfo>>) : Action
         class Entities(val radius: Int, val reply: CompletableDeferred<List<EntityInfo>>) : Action
+        class Inventory(val slot: Int?, val reply: CompletableDeferred<List<PcInventory>>) : Action
+        class AsciiMap(val radius: Int, val reply: CompletableDeferred<String>) : Action
     }
 
     private var job: Job? = null
@@ -139,6 +141,21 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
                                 emptyList()
                             }
                             action.reply.complete(list)
+                        }
+                        is Action.Inventory -> {
+                            val list = latestVm?.let { inspector.readInventory(it, action.slot) }.orEmpty()
+                            action.reply.complete(list)
+                        }
+                        is Action.AsciiMap -> {
+                            val vm = latestVm
+                            val party = vm?.let { inspector.readPartyState(it) }
+                            val text = if (vm != null && party != null) {
+                                val nearby = inspector.readNearbyEntities(vm, party, action.radius)
+                                inspector.renderAsciiMap(party, nearby, action.radius)
+                            } else {
+                                "no active party"
+                            }
+                            action.reply.complete(text)
                         }
                         is Action.Move -> {
                             currentHost.input.move(action.x.coerceIn(0, 319), action.y.coerceIn(0, 199))
@@ -296,6 +313,26 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         reply.await()
     }
 
+    fun inventory(slot: Int? = null): List<PcInventory> = runBlocking {
+        requireNotNull(host) { "game not started; call start first" }
+        if (end != null) return@runBlocking latestVm?.let { inspector.readInventory(it, slot) }.orEmpty()
+        val reply = CompletableDeferred<List<PcInventory>>()
+        actions.send(Action.Inventory(slot, reply))
+        reply.await()
+    }
+
+    fun asciiMap(radius: Int = 6): String = runBlocking {
+        requireNotNull(host) { "game not started; call start first" }
+        if (end != null) {
+            val vm = latestVm ?: return@runBlocking "no active party"
+            val p = inspector.readPartyState(vm) ?: return@runBlocking "no active party"
+            return@runBlocking inspector.renderAsciiMap(p, inspector.readNearbyEntities(vm, p, radius), radius)
+        }
+        val reply = CompletableDeferred<String>()
+        actions.send(Action.AsciiMap(radius.coerceIn(1, 16), reply))
+        reply.await()
+    }
+
     fun step(direction: String): DriverState {
         val keyName = when (direction.lowercase()) {
             "forward", "f", "up" -> "up"
@@ -327,6 +364,8 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
             }
             is Action.Party -> action.reply.complete(latestVm?.let { inspector.readPartyMembers(it) }.orEmpty())
             is Action.Entities -> action.reply.complete(emptyList())
+            is Action.Inventory -> action.reply.complete(latestVm?.let { inspector.readInventory(it, action.slot) }.orEmpty())
+            is Action.AsciiMap -> action.reply.complete("no active party")
         }
     }
 

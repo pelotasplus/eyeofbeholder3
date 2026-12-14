@@ -26,6 +26,18 @@ data class EntityInfo(
     val distance: Int,
 )
 
+data class InventoryItem(
+    val invSlot: Int,
+    val itemIndex: Int,
+    val className: String,
+)
+
+data class PcInventory(
+    val slot: Int,
+    val name: String,
+    val items: List<InventoryItem>,
+)
+
 class WorldInspector {
     private val exportCache = mutableMapOf<ObjectClass, Map<String, Int>>()
 
@@ -123,5 +135,62 @@ class WorldInspector {
             region = vm.memory.u8(inst.memory + regionOff),
             distance = dist,
         )
+    }
+
+    fun readInventory(vm: Vm, pcSlot: Int? = null): List<PcInventory> {
+        val out = mutableListOf<PcInventory>()
+        for (idx in 32..47) {
+            val inst = vm.objects[idx] ?: continue
+            val exp = exportsOf(vm, inst.cls)
+            val nameOff = exp["B:name"] ?: continue
+            val pcNumOff = exp["B:PC_num"] ?: continue
+            val invOff = exp["W:inventory"] ?: continue
+            val slot = vm.memory.u8(inst.memory + pcNumOff)
+            if (slot !in 0..5) continue
+            if (pcSlot != null && slot != pcSlot) continue
+            val items = mutableListOf<InventoryItem>()
+            for (s in 0 until 26) {
+                val itemIdx = vm.memory.u16(inst.memory + invOff + s * 2).toShort().toInt()
+                if (itemIdx <= 0) continue
+                val clsName = vm.objects[itemIdx]?.cls?.name ?: "obj#$itemIdx"
+                items += InventoryItem(invSlot = s, itemIndex = itemIdx, className = clsName)
+            }
+            out += PcInventory(
+                slot = slot,
+                name = vm.memory.cString(inst.memory + nameOff),
+                items = items,
+            )
+        }
+        return out.sortedBy { it.slot }
+    }
+
+    fun renderAsciiMap(party: PartyState, entities: List<EntityInfo>, radius: Int): String {
+        val r = radius.coerceIn(1, 16)
+        val byCoord = entities.groupBy { it.x to it.y }
+        val partyGlyph = when (party.facing) {
+            0 -> '^'
+            1 -> '>'
+            2 -> 'v'
+            3 -> '<'
+            else -> '@'
+        }
+        return buildString {
+            appendLine("Level ${party.level} party=(${party.x},${party.y}) facing=$partyGlyph radius=$r")
+            for (dy in -r..r) {
+                val y = party.y + dy
+                append(y.toString().padStart(2))
+                append(' ')
+                for (dx in -r..r) {
+                    val x = party.x + dx
+                    val ch = when {
+                        dx == 0 && dy == 0 -> partyGlyph
+                        (x to y) in byCoord -> byCoord[x to y]!!.first().name.firstOrNull()?.uppercaseChar() ?: 'E'
+                        else -> '.'
+                    }
+                    append(ch)
+                }
+                appendLine()
+            }
+        }
     }
 }

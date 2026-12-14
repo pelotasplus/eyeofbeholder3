@@ -127,6 +127,32 @@ class McpServer(private val driver: GameDriver) {
                 val dir = args["direction"]?.jsonPrimitive?.content ?: error("missing string direction")
                 textResult(formatState(driver.step(dir)))
             }
+            "inventory" -> {
+                val slot = args["slot"]?.jsonPrimitive?.intOrNull
+                val inv = driver.inventory(slot)
+                val body = buildJsonArray {
+                    for (pc in inv) {
+                        addJsonObject {
+                            put("slot", pc.slot)
+                            put("name", pc.name)
+                            putJsonArray("items") {
+                                for (it in pc.items) {
+                                    addJsonObject {
+                                        put("invSlot", it.invSlot)
+                                        put("itemIndex", it.itemIndex)
+                                        put("className", it.className)
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                textResult(body.toString())
+            }
+            "ascii_map" -> {
+                val radius = args["radius"]?.jsonPrimitive?.intOrNull ?: 6
+                textResult(driver.asciiMap(radius))
+            }
             else -> errorResult("unknown tool: $name")
         }
     } catch (t: Throwable) {
@@ -310,6 +336,20 @@ class McpServer(private val driver: GameDriver) {
                     "Move or turn the party in the dungeon.",
                     required = listOf("direction"),
                     props = mapOf("direction" to ("string" to "forward, back, left, right, turn_left, or turn_right")),
+                ),
+            )
+            add(
+                tool(
+                    "inventory",
+                    "Inspect equipped and backpack items for a party member (or all active PCs).",
+                    props = mapOf("slot" to ("integer" to "Optional PC slot 0..5")),
+                ),
+            )
+            add(
+                tool(
+                    "ascii_map",
+                    "Render an ASCII top-down map around the party showing facing and nearby entities.",
+                    props = mapOf("radius" to ("integer" to "Chebyshev radius 1..16 (default 6)")),
                 ),
             )
         }
