@@ -57,12 +57,13 @@ fun App() {
                 // Optional until staged
             }
         }
+        saveFiles.putAll(SavePersistence.loadOverlay())
         val res = ResFile(bytes)
         session = Session(
             res = res,
             clock = Clock { n -> repeat(n) { withFrameNanos {} } },
             pause = { withFrameNanos {} },
-            saves = SaveStore(saveFiles),
+            saves = SaveStore(saveFiles, onWrite = SavePersistence::persist),
         )
     }
 

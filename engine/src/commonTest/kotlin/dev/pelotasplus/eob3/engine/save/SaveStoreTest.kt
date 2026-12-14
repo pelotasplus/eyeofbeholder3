@@ -50,4 +50,16 @@ class SaveStoreTest {
         assertFailsWith<VmFault> { SaveSlot(12) }
         assertFailsWith<VmFault> { SaveSlot(-1) }
     }
+
+    @Test fun `onWrite callback receives normalized filename and defensive copy`() {
+        val written = mutableListOf<Pair<String, ByteArray>>()
+        val store = SaveStore(onWrite = { name, bytes -> written += name to bytes })
+        val payload = byteArrayOf(10, 20, 30)
+        store.write("savegame\\items_01.bin", payload)
+        payload[0] = 99
+
+        assertEquals(1, written.size)
+        assertEquals("ITEMS_01.BIN", written[0].first)
+        assertContentEquals(byteArrayOf(10, 20, 30), written[0].second)
+    }
 }

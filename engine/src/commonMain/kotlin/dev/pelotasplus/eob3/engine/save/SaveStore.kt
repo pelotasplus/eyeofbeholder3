@@ -17,7 +17,10 @@ value class SaveSlot(val value: Int) {
     }
 }
 
-class SaveStore(initial: Map<String, ByteArray> = emptyMap()) {
+class SaveStore(
+    initial: Map<String, ByteArray> = emptyMap(),
+    private val onWrite: (String, ByteArray) -> Unit = { _, _ -> },
+) {
     private val files = mutableMapOf<String, ByteArray>()
     private val titles = Array(SaveSlot.NUM_SAVEGAMES) { "" }
 
@@ -30,7 +33,10 @@ class SaveStore(initial: Map<String, ByteArray> = emptyMap()) {
     fun read(name: String): ByteArray? = files[normalize(name)]?.copyOf()
 
     fun write(name: String, data: ByteArray) {
-        files[normalize(name)] = data.copyOf()
+        val key = normalize(name)
+        val copy = data.copyOf()
+        files[key] = copy
+        onWrite(key, copy.copyOf())
     }
 
     fun exists(name: String): Boolean = normalize(name) in files
