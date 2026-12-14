@@ -1,0 +1,165 @@
+package dev.pelotasplus.eob3.engine.host
+
+import dev.pelotasplus.eob3.engine.res.Le
+import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.vm.Asm
+import dev.pelotasplus.eob3.engine.vm.ObjectSpec
+import dev.pelotasplus.eob3.engine.vm.Opcode.*
+import dev.pelotasplus.eob3.engine.vm.syntheticGame
+import kotlinx.coroutines.async
+import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+
+class SessionTest {
+    private fun pointerShape(): ByteArray {
+        val frame = Le()
+            .u16(1).u16(1)
+            .u8(0).u16(0 or 0x8000).u8(1).u8(2).u8(0).u8(7)
+            .u8(0xFF)
+            .toByteArray()
+        val total = 10 + frame.size
+        return Le().u32(total.toLong()).u16(1).u32(10L).bytes(frame).toByteArray()
+    }
+
+    private fun palette256(): ByteArray {
+        val header = 26
+        val le = Le().u16(256).u16(header)
+        repeat(11) { f -> le.u16(header + 256 * 3 + f * 256) }
+        repeat(256) { i -> le.u8(i and 63).u8(i and 63).u8(i and 63) }
+        repeat(11) { repeat(256) { i -> le.u8(i) } }
+        return le.toByteArray()
+    }
+
+    private fun simpleQuitGame(): ResFile {
+        val start = Asm().run {
+            val create = handler(2)
+            shtc(0)
+            end()
+            ObjectSpec(10, "start", exports = listOf("M:0" to "$create"), body = build())
+        }
+        return syntheticGame(listOf(start))
+    }
+
+    private fun waitAndCallUnknownGame(): ResFile {
+        // start registers KEYDOWN -> M:5, then loops dispatch_event() until M:5 calls load_level()
+        val start = Asm().run {
+            val create = handler(2)
+            // init_interface()
+            op(RCRS).u16(0).op(CALL).u8(0)
+            // notify(2000, 5, 17, -1)
+            op(RCRS).u16(1).push().intc(2000).push().shtc(5).push().shtc(17).push().op(LNGC).u32(-1).op(CALL).u8(4)
+            // loop: dispatch_event(); jmp loop
+            val loop = here
+            op(RCRS).u16(2).op(CALL).u8(0)
+            op(BRA).u16(loop)
+            end()
+            val onKey = handler(2)
+            op(RCRS).u16(3).op(CALL).u8(0)
+            end()
+            ObjectSpec(
+                10,
+                "start",
+                exports = listOf("M:0" to "$create", "M:5" to "$onKey"),
+                imports = listOf(
+                    "C:init_interface" to "0",
+                    "C:notify" to "1",
+                    "C:dispatch_event" to "2",
+                    "C:load_level" to "3",
+                ),
+                body = build(),
+            )
+        }
+        return syntheticGame(listOf(start), listOf("init_interface", "notify", "dispatch_event", "load_level"))
+    }
+
+    @Test fun `a game that ends normally is Quit`() = runTest {
+        val session = Session(simpleQuitGame(), Clock {}, pause = { yield() })
+        assertEquals(SessionEnd.Quit, session.run())
+    }
+
+    @Test fun `input wakes the parked session and a menu handler reaching an unknown native ends Stopped with its name`() = runTest {
+        val session = Session(waitAndCallUnknownGame(), Clock {}, pause = { yield() })
+        val result = async { session.run() }
+        repeat(5) { yield() }
+
+        session.key(0x1E61)
+        val end = result.await()
+        val stopped = assertIs<SessionEnd.Stopped>(end)
+        assertEquals("load_level", stopped.reason.name)
+    }
+
+    @Test fun `cancelling the job while parked or mid-script ends without a fault`() = runTest {
+        val session = Session(waitAndCallUnknownGame(), Clock {}, pause = { yield() })
+        val job = async { session.run() }
+        repeat(5) { yield() }
+        job.cancel()
+        job.join()
+        assertTrue(job.isCancelled)
+    }
+
+    @Test fun `frameVersion moves when page 1 is refreshed, the DAC changes, or the visible pointer moves`() = runTest {
+        val start = Asm().run {
+            val create = handler(2)
+            // init_graphics()
+            op(RCRS).u16(0).op(CALL).u8(0)
+            // init_interface()
+            op(RCRS).u16(1).op(CALL).u8(0)
+            // set_palette(0, 52)
+            op(RCRS).u16(2).push().shtc(0).push().shtc(52).op(CALL).u8(2)
+            // wipe_window(1, 3)
+            op(RCRS).u16(3).push().shtc(1).push().shtc(3).op(CALL).u8(2)
+            // refresh_window(1, 0)
+            op(RCRS).u16(4).push().shtc(1).push().shtc(0).op(CALL).u8(2)
+            // set_mouse_pointer(54, 0, 0, 0, 0, 0, 0)
+            op(RCRS).u16(5).push().shtc(54).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).op(CALL).u8(7)
+            // show_mouse()
+            op(RCRS).u16(6).op(CALL).u8(0)
+            // park
+            val loop = here
+            op(RCRS).u16(7).op(CALL).u8(0)
+            op(BRA).u16(loop)
+            end()
+            ObjectSpec(
+                10,
+                "start",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf(
+                    "C:init_graphics" to "0",
+                    "C:init_interface" to "1",
+                    "C:set_palette" to "2",
+                    "C:wipe_window" to "3",
+                    "C:refresh_window" to "4",
+                    "C:set_mouse_pointer" to "5",
+                    "C:show_mouse" to "6",
+                    "C:dispatch_event" to "7",
+                ),
+                body = build(),
+            )
+        }
+        val res = syntheticGame(
+            listOf(start),
+            listOf("init_graphics", "init_interface", "set_palette", "wipe_window", "refresh_window", "set_mouse_pointer", "show_mouse", "dispatch_event"),
+            extra = mapOf(52 to palette256(), 54 to pointerShape()),
+        )
+        val session = Session(res, Clock {}, pause = { yield() })
+        val v0 = session.frameVersion.value
+        val job = async { session.run() }
+        repeat(5) { yield() }
+
+        val v1 = session.frameVersion.value
+        assertTrue(v1 > v0, "expected frameVersion to advance after refresh/DAC/pointer")
+        assertEquals(3, session.frame()[0, 0])
+
+        session.move(10, 10)
+        val v2 = session.frameVersion.value
+        assertTrue(v2 > v1, "expected frameVersion to advance when visible pointer moves")
+        assertEquals(7, session.frame()[10, 10])
+
+        job.cancel()
+        job.join()
+    }
+}

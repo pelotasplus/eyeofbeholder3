@@ -1,0 +1,105 @@
+package dev.pelotasplus.eob3.engine.host
+
+import dev.pelotasplus.eob3.engine.gfx.Bitmap8
+import dev.pelotasplus.eob3.engine.gfx.Dac
+import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.vm.Natives
+import dev.pelotasplus.eob3.engine.vm.VmFault
+import dev.pelotasplus.eob3.engine.vm.boot
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+
+sealed interface SessionEnd {
+    data object Quit : SessionEnd
+    class Stopped(val reason: UnimplementedNative) : SessionEnd
+    class Faulted(val fault: VmFault) : SessionEnd
+}
+
+class Session(
+    private val res: ResFile,
+    clock: Clock,
+    private val pause: suspend () -> Unit = {},
+    private val stepsPerSlice: Int = 20_000,
+    seed: Long = 0,
+) {
+    private val wake = Channel<Unit>(Channel.CONFLATED)
+    private var pointerMoveVersion = 0L
+    private val _frameVersion = MutableStateFlow(0L)
+    val frameVersion: StateFlow<Long> = _frameVersion.asStateFlow()
+
+    private val host = Host(
+        res = res,
+        clock = Clock { n ->
+            syncFrame()
+            clock.vblanks(n)
+        },
+        idle = {
+            syncFrame()
+            wake.receive()
+        },
+        seed = seed,
+    )
+
+    suspend fun run(): SessionEnd {
+        val budget = PacedBudget(stepsPerSlice) {
+            syncFrame()
+            pause()
+        }
+        val natives = HostNatives(host)
+        val tracking = Natives { call, name, args ->
+            try {
+                natives.call(call, name, args)
+            } finally {
+                syncFrame()
+            }
+        }
+        return try {
+            boot(res, tracking, budget = budget, onDestroyed = host::objectDestroyed)
+            syncFrame()
+            SessionEnd.Quit
+        } catch (e: UnimplementedNative) {
+            syncFrame()
+            SessionEnd.Stopped(e)
+        } catch (e: VmFault) {
+            syncFrame()
+            SessionEnd.Faulted(e)
+        }
+    }
+
+    fun frame(): Bitmap8 = host.pointer.composite(host.screen.page1, host.input.x, host.input.y)
+
+    fun palette(): IntArray = IntArray(Dac.COLOURS) { host.dac.argb(it) }
+
+    fun move(x: Int, y: Int) {
+        val prevX = host.input.x
+        val prevY = host.input.y
+        host.input.move(x, y)
+        if ((host.input.x != prevX || host.input.y != prevY) && host.pointer.visible) {
+            pointerMoveVersion++
+            syncFrame()
+        }
+        wake.trySend(Unit)
+    }
+
+    fun button(left: Boolean, right: Boolean) {
+        host.input.button(left, right)
+        wake.trySend(Unit)
+    }
+
+    fun key(bios: Int) {
+        host.input.key(bios)
+        wake.trySend(Unit)
+    }
+
+    fun tick() {
+        host.input.tick()
+        wake.trySend(Unit)
+    }
+
+    private fun syncFrame() {
+        _frameVersion.value =
+            host.screen.version + host.dac.version + host.pointer.version + pointerMoveVersion
+    }
+}
