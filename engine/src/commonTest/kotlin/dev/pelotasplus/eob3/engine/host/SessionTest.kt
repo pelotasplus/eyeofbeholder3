@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.engine.host
 
+import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.vm.Asm
@@ -161,5 +162,24 @@ class SessionTest {
 
         job.cancel()
         job.join()
+    }
+
+    @Test fun `session stops audio on exit, cancellation, and mute`() = runTest {
+        var stops = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) = Unit
+            override fun stopAll() { stops++ }
+        }
+        val session = Session(simpleQuitGame(), Clock {}, pause = { yield() }, soundSink = sink)
+        session.setMuted(true)
+        assertTrue(session.muted)
+        assertEquals(1, stops)
+
+        session.setMuted(false)
+        assertEquals(false, session.muted)
+        assertEquals(1, stops)
+
+        assertEquals(SessionEnd.Quit, session.run())
+        assertEquals(2, stops)
     }
 }

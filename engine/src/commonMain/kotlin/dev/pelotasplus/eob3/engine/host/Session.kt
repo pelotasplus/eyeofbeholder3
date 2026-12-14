@@ -71,6 +71,8 @@ class Session(
         } catch (e: VmFault) {
             syncFrame()
             SessionEnd.Faulted(e)
+        } finally {
+            host.sound.shutdown()
         }
     }
 
@@ -97,6 +99,17 @@ class Session(
     fun key(bios: Int) {
         host.input.key(bios)
         wake.trySend(Unit)
+    }
+
+    val muted: Boolean get() = !host.sound.enabled
+
+    fun setMuted(muted: Boolean) {
+        host.sound.enabled = !muted
+        if (muted) host.sound.shutdown()
+    }
+
+    fun stopAudio() {
+        host.sound.shutdown()
     }
 
     fun tick() {
