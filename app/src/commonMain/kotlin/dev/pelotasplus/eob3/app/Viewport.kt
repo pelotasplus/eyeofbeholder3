@@ -6,18 +6,25 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.unit.IntOffset
 import dev.pelotasplus.eob3.engine.gfx.Screen
 
-class Viewport(val canvasW: Float, val canvasH: Float) {
+class Viewport(
+    val canvasW: Float,
+    val canvasH: Float,
+    val integerScale: Boolean = false,
+) {
     val rect: Rect = run {
         if (canvasW <= 0f || canvasH <= 0f) {
             Rect.Zero
-        } else if (canvasW / canvasH > ASPECT) {
-            val h = canvasH
-            val w = h * ASPECT
-            Rect(Offset((canvasW - w) / 2f, 0f), Size(w, h))
+        } else if (integerScale) {
+            val k = minOf((canvasW / Screen.WIDTH).toInt(), (canvasH / CRT_HEIGHT).toInt())
+            if (k >= 1) {
+                val w = (Screen.WIDTH * k).toFloat()
+                val h = (CRT_HEIGHT * k).toFloat()
+                Rect(Offset((canvasW - w) / 2f, (canvasH - h) / 2f), Size(w, h))
+            } else {
+                aspectFit(canvasW, canvasH)
+            }
         } else {
-            val w = canvasW
-            val h = w / ASPECT
-            Rect(Offset(0f, (canvasH - h) / 2f), Size(w, h))
+            aspectFit(canvasW, canvasH)
         }
     }
 
@@ -30,5 +37,17 @@ class Viewport(val canvasW: Float, val canvasH: Float) {
 
     companion object {
         private const val ASPECT = 4f / 3f
+        private const val CRT_HEIGHT = 240
+
+        private fun aspectFit(canvasW: Float, canvasH: Float): Rect =
+            if (canvasW / canvasH > ASPECT) {
+                val h = canvasH
+                val w = h * ASPECT
+                Rect(Offset((canvasW - w) / 2f, 0f), Size(w, h))
+            } else {
+                val w = canvasW
+                val h = w / ASPECT
+                Rect(Offset(0f, (canvasH - h) / 2f), Size(w, h))
+            }
     }
 }

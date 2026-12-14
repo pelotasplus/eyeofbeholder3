@@ -24,4 +24,19 @@ class ViewportTest {
         assertEquals(53, vp.rect.left.roundToInt())
         assertEquals(0, vp.rect.top.roundToInt())
     }
+
+    @Test fun `integerScale picks largest integer multiple of 320x240 and zero canvas returns Zero`() {
+        val vp = Viewport(1000f, 800f, integerScale = true)
+        assertEquals(960, vp.rect.width.roundToInt())
+        assertEquals(720, vp.rect.height.roundToInt())
+        assertEquals(20, vp.rect.left.roundToInt())
+        assertEquals(40, vp.rect.top.roundToInt())
+
+        val tiny = Viewport(200f, 200f, integerScale = true)
+        assertEquals(200, tiny.rect.width.roundToInt())
+        assertEquals(150, tiny.rect.height.roundToInt())
+
+        val zero = Viewport(0f, 0f)
+        assertEquals(IntOffset.Zero, zero.toGame(50f, 50f))
+    }
 }
