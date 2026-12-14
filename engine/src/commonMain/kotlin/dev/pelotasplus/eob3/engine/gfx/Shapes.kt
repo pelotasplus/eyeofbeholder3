@@ -7,6 +7,13 @@ fun Screen.drawDot(id: WindowId, x: Int, y: Int, colour: Int) {
     p.put(x - p.x0, y - p.y0, colour)
 }
 
+fun Screen.readDot(id: WindowId, x: Int, y: Int): Int {
+    val p = pane(id)
+    val px = x - p.x0
+    val py = y - p.y0
+    return if (p.contains(px, py)) p.read(px, py) else 0
+}
+
 fun Screen.drawLine(id: WindowId, x1: Int, y1: Int, x2: Int, y2: Int, colour: Int) {
     val p = pane(id)
     var x = x1 - p.x0
@@ -154,5 +161,89 @@ fun Screen.magicField(p: Int, redfield: Int, yelfield: Int, sparkle: Int) {
                 lpy += 12
             }
         }
+    }
+}
+
+suspend fun Screen.doDots(
+    view: WindowId,
+    scrn: WindowId,
+    expX: Int,
+    expY: Int,
+    initialScale: Int,
+    power: Int,
+    dotCount: Int,
+    life: Int,
+    upval: Int,
+    colorAt: (Int) -> Int,
+    rnd: (Int, Int) -> Int,
+    waitVblanks: suspend (Int) -> Unit,
+) {
+    val floors = intArrayOf(119, 103, 79, 63)
+    val floor = floors[initialScale.coerceIn(0, 3)]
+    val scale = if (initialScale > 0) initialScale - 1 else 0
+    val roof = 0
+    val lwall = -100
+    val rwall = 276
+    val viewPane = pane(view)
+    val lside = viewPane.x0
+    val rside = viewPane.x1
+    val top = viewPane.y0
+    val bottom = viewPane.y1
+    val dots = dotCount.coerceIn(0, 150)
+    if (dots == 0 || life <= 0) return
+
+    val xpos = IntArray(dots)
+    val ypos = IntArray(dots)
+    val xvel = IntArray(dots)
+    val yvel = IntArray(dots)
+    val color = IntArray(dots)
+    val colcnt = IntArray(dots)
+    val colidx = IntArray(dots)
+
+    val shiftUp = (8 - upval).coerceIn(0, 30)
+    for (i in 0 until dots) {
+        xvel[i] = rnd(0, power) - (power shr 1)
+        yvel[i] = rnd(0, power) - (power shr 1) - (power shr shiftUp)
+        colcnt[i] = rnd((4 shl 8) / life, (8 shl 8) / life)
+        colidx[i] = scale shl 8
+    }
+
+    var active = 2
+    var frames = 0
+    while (active != 0 && frames++ < 200) {
+        if (active != 2) {
+            for (i in dots - 1 downTo 0) {
+                val px = ((xpos[i] shr 6) shr scale) + expX
+                val py = (((ypos[i] shr 6) shr scale) + expY).coerceAtMost(floor)
+                if (px in lside..rside && py in top..bottom) drawDot(scrn, px, py, color[i])
+            }
+        }
+        active = 0
+        for (i in 0 until dots) {
+            if (xvel[i] > 0) xvel[i] -= 1 else xvel[i] += 1
+            xpos[i] += xvel[i]
+            yvel[i] += 5
+            ypos[i] += yvel[i]
+            colidx[i] += colcnt[i]
+
+            val px = ((xpos[i] shr 6) shr scale) + expX
+            var py = ((ypos[i] shr 6) shr scale) + expY
+            if (py >= floor || py < roof) yvel[i] = -(yvel[i] shr 1)
+            if (px >= rwall || px < lwall) xvel[i] = -(xvel[i] shr 1)
+            if (py > floor) py = floor
+
+            val mask = readDot(view, px, py)
+            color[i] = readDot(scrn, px, py)
+            val pixcol = colorAt(colidx[i] ushr 8)
+            if (pixcol != 0) {
+                active = 1
+                if (mask == 0 && px in lside..rside && py in top..bottom) {
+                    drawDot(scrn, px, py, pixcol)
+                }
+            } else {
+                colcnt[i] = 0
+            }
+        }
+        waitVblanks(2)
     }
 }

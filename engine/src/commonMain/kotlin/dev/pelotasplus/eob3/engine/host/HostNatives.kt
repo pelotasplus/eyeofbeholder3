@@ -4,6 +4,7 @@ import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.events.dispatch
 import dev.pelotasplus.eob3.engine.gfx.TextWindowId
 import dev.pelotasplus.eob3.engine.gfx.WindowId
+import dev.pelotasplus.eob3.engine.gfx.doDots
 import dev.pelotasplus.eob3.engine.gfx.drawBitmap
 import dev.pelotasplus.eob3.engine.gfx.drawDot
 import dev.pelotasplus.eob3.engine.gfx.drawLine
@@ -81,11 +82,32 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "draw_dot" -> {
-            host.screen.drawDot(WindowId(args[0]), args[1], args[2], args[3])
+            val page = WindowId(args[0])
+            host.lastGfxPage = page
+            host.lastGfxX = args[1]
+            host.lastGfxY = args[2]
+            host.screen.drawDot(page, args[1], args[2], args[3])
             0
         }
         "draw_line" -> {
-            host.screen.drawLine(WindowId(args[0]), args[1], args[2], args[3], args[4], args[5])
+            val page = WindowId(args[0])
+            host.lastGfxPage = page
+            host.lastGfxX = args[3]
+            host.lastGfxY = args[4]
+            host.screen.drawLine(page, args[1], args[2], args[3], args[4], args[5])
+            0
+        }
+        "line_to" -> {
+            var i = 0
+            while (i + 2 < args.size) {
+                val cx = args[i]
+                val cy = args[i + 1]
+                val cc = args[i + 2]
+                host.screen.drawLine(host.lastGfxPage, host.lastGfxX, host.lastGfxY, cx, cy, cc)
+                host.lastGfxX = cx
+                host.lastGfxY = cy
+                i += 3
+            }
             0
         }
         "draw_rectangle" -> {
@@ -180,7 +202,30 @@ class HostNatives(private val host: Host) : Natives {
             host.screen.magicField(args[0], args[1], args[2], args[3])
             0
         }
-        "do_dots", "do_ice" -> {
+        "do_dots" -> {
+            val colorsPtr = VmPointer(args[9])
+            host.pointer.hide()
+            try {
+                host.screen.doDots(
+                    view = WindowId(args[0]),
+                    scrn = WindowId(args[1]),
+                    expX = args[2],
+                    expY = args[3],
+                    initialScale = args[4],
+                    power = args[5],
+                    dotCount = args[6],
+                    life = args[7],
+                    upval = args[8],
+                    colorAt = { idx -> call.vm.memory.u8(colorsPtr + idx) },
+                    rnd = { lo, hi -> if (hi <= lo) lo else host.random.nextInt(lo, hi + 1) },
+                    waitVblanks = { n -> host.clock.vblanks(n) },
+                )
+            } finally {
+                host.pointer.show()
+            }
+            0
+        }
+        "do_ice" -> {
             host.screen.refresh(WindowId(args[0]), WindowId(args[1]))
             host.clock.vblanks(1)
             0

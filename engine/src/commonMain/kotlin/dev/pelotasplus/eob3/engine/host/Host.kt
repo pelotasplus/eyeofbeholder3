@@ -43,6 +43,10 @@ class Host(
     val pointer = Pointer(res)
     val random = Random(seed)
 
+    internal var lastGfxPage: dev.pelotasplus.eob3.engine.gfx.WindowId = dev.pelotasplus.eob3.engine.gfx.WindowId.PAGE1
+    internal var lastGfxX: Int = 0
+    internal var lastGfxY: Int = 0
+
     private var currentMemory: Memory? = null
     private var titleRegionMemory: Memory? = null
     private var titleRegionBase: VmPointer? = null
