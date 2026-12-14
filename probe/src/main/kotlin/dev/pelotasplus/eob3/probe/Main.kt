@@ -1,6 +1,8 @@
 package dev.pelotasplus.eob3.probe
 
 import dev.pelotasplus.eob3.engine.res.*
+import dev.pelotasplus.eob3.engine.vm.Program
+import dev.pelotasplus.eob3.engine.vm.ResourceId
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
@@ -24,7 +26,24 @@ fun main(args: Array<String>) {
         "census" -> writeCensus(args.drop(1))
         "render" -> render(args.drop(1))
         "natives" -> writeNatives(args.drop(1))
+        "exports" -> printExports(args.drop(1))
         else -> usage()
+    }
+}
+
+fun classExports(res: ResFile, className: String): List<Pair<String, String>> {
+    val names = res.nameToId()
+    val codeId = names[className]
+        ?: throw IllegalArgumentException("no class named \"$className\"")
+    val program = Program(ResourceId(codeId), res.bytesOf(codeId))
+    return res.table(program.exports.value)
+}
+
+private fun printExports(args: List<String>) {
+    if (args.size != 2) usage()
+    val res = ResFile(File(args[0]).readBytes())
+    for ((k, v) in classExports(res, args[1])) {
+        println("$k = $v")
     }
 }
 
@@ -77,6 +96,7 @@ private fun usage(): Nothing {
           census <EYE.RES> <out.json>
           render <EYE.RES> <bitmap id> <palette id> <out dir>
           natives <EYE.RES> <out.json>
+          exports <EYE.RES> <className>
         """.trimIndent(),
     )
     exitProcess(2)
