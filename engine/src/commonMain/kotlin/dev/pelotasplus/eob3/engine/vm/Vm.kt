@@ -12,6 +12,7 @@ class Vm(
     private val natives: Natives,
     internal val budget: StepBudget = StepBudget {},
     lowMemory: ByteArray = ByteArray(Memory.REGION_LIMIT),
+    private val onDestroyed: (ObjectIndex) -> Unit = {},
 ) {
     val memory = Memory(lowMemory)
     val objects = arrayOfNulls<Instance>(ObjectIndex.NUM_OBJECTS)
@@ -71,6 +72,7 @@ class Vm(
 
     internal suspend fun destroyObject(base: Int, index: ObjectIndex): Int {
         val result = send(base, index, MessageNumber.DESTROY, emptyList())
+        onDestroyed(index)
         destroyInstance(index)
         return result
     }

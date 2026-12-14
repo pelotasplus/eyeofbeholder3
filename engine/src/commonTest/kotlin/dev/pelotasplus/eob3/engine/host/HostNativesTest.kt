@@ -1,0 +1,266 @@
+package dev.pelotasplus.eob3.engine.host
+
+import dev.pelotasplus.eob3.engine.events.EventType
+import dev.pelotasplus.eob3.engine.gfx.WindowId
+import dev.pelotasplus.eob3.engine.res.Le
+import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.SyntheticRes
+import dev.pelotasplus.eob3.engine.vm.Asm
+import dev.pelotasplus.eob3.engine.vm.MessageNumber
+import dev.pelotasplus.eob3.engine.vm.ObjectIndex
+import dev.pelotasplus.eob3.engine.vm.ObjectSpec
+import dev.pelotasplus.eob3.engine.vm.Opcode.*
+import dev.pelotasplus.eob3.engine.vm.ResourceId
+import dev.pelotasplus.eob3.engine.vm.RuntimeNatives
+import dev.pelotasplus.eob3.engine.vm.Vm
+import dev.pelotasplus.eob3.engine.vm.syntheticGame
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class HostNativesTest {
+    private fun font(): ByteArray {
+        val a = intArrayOf(15, 15, 15, 15, 0, 15, 15, 15, 15, 15, 0, 15, 15, 0, 15)
+        val glyphs = Array(128) { c ->
+            if (c == 'A'.code) Le().u16(3).bytes(*a).toByteArray() else Le().u16(0).toByteArray()
+        }
+        val le = Le().u16(128).u16(5).u32(0)
+        repeat(256) { le.u8(it) }
+        var at = 8 + 256 + 128 * 2
+        for (g in glyphs) {
+            le.u16(at)
+            at += g.size
+        }
+        glyphs.forEach { le.bytes(it) }
+        return le.toByteArray()
+    }
+
+    private fun palette(count: Int, fades: Int): ByteArray {
+        val header = 26
+        val le = Le().u16(count).u16(header)
+        repeat(fades) { f -> le.u16(header + count * 3 + f * count) }
+        repeat(count) { i -> le.u8(i and 63).u8(i and 63).u8(i and 63) }
+        repeat(fades) { repeat(count) { i -> le.u8(i) } }
+        return le.toByteArray()
+    }
+
+    private fun pointerShape(): ByteArray {
+        val frame = Le()
+            .u16(1).u16(1)
+            .u8(0).u16(0 or 0x8000).u8(1).u8(2).u8(0).u8(7)
+            .u8(0xFF)
+            .toByteArray()
+        val total = 10 + frame.size
+        return Le().u32(total.toLong()).u16(1).u32(10L).bytes(frame).toByteArray()
+    }
+
+    private fun extraRes(): Map<Int, ByteArray> = mapOf(
+        50 to font(),
+        51 to Le().latin1("S:A").u8(0).toByteArray(),
+        52 to palette(256, 11),
+        53 to palette(32, 11),
+        54 to pointerShape(),
+    )
+
+    private fun callScript(specId: Int, nativeName: String, args: List<Int>): ObjectSpec = Asm().run {
+        val create = handler(2)
+        op(RCRS).u16(0)
+        for (a in args) {
+            push()
+            op(LNGC).u32(a)
+        }
+        op(CALL).u8(args.size)
+        end()
+        ObjectSpec(
+            specId,
+            "caller$specId",
+            exports = listOf("M:0" to "$create"),
+            imports = listOf("C:$nativeName" to "0"),
+            body = build(),
+        )
+    }
+
+    private fun gameWith(specs: List<ObjectSpec>, natives: List<String>): ResFile =
+        syntheticGame(specs, natives, extra = extraRes())
+
+    @Test fun `assign_subwindow answers the window number`() = runTest {
+        val res = gameWith(listOf(callScript(10, "assign_subwindow", listOf(1, 0, 10, 20, 30, 40))), listOf("assign_subwindow"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+
+        assertEquals(4, vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()))
+        val pane = host.screen.pane(WindowId(4))
+        assertEquals(10, pane.x0)
+        assertEquals(40, pane.y1)
+    }
+
+    @Test fun `print in a text window draws into its pane`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            // text_window(0, 0)
+            op(RCRS).u16(0).push().shtc(0).push().shtc(0).op(CALL).u8(2)
+            // text_style(0, 50, 0)
+            op(RCRS).u16(1).push().shtc(0).push().shtc(50).push().shtc(0).op(CALL).u8(3)
+            // text_xy(0, 2, 3)
+            op(RCRS).u16(2).push().shtc(0).push().shtc(2).push().shtc(3).op(CALL).u8(3)
+            // print(0, 51)
+            op(RCRS).u16(3).push().shtc(0).push().shtc(51).op(CALL).u8(2)
+            end()
+            ObjectSpec(
+                10,
+                "printer",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf(
+                    "C:text_window" to "0",
+                    "C:text_style" to "1",
+                    "C:text_xy" to "2",
+                    "C:print" to "3",
+                ),
+                body = build(),
+            )
+        }
+        val res = gameWith(listOf(script), listOf("text_window", "text_style", "text_xy", "print"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(15, host.screen.page1[2, 3])
+        assertEquals(0, host.screen.page1[3, 4])
+    }
+
+    @Test fun `dispatch_event runs the notified handler with parameter and owner`() = runTest {
+        val driver = Asm().run {
+            val create = handler(2)
+            // notify(2, 5, KEYDOWN=17, -1)
+            op(RCRS).u16(0).push().shtc(2).push().shtc(5).push().shtc(17).push().op(LNGC).u32(-1).op(CALL).u8(4)
+            // post_event(9, KEYDOWN=17, 65)
+            op(RCRS).u16(1).push().shtc(9).push().shtc(17).push().shtc(65).op(CALL).u8(3)
+            // dispatch_event()
+            op(RCRS).u16(2).op(CALL).u8(0)
+            end()
+            ObjectSpec(
+                10,
+                "driver",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf("C:notify" to "0", "C:post_event" to "1", "C:dispatch_event" to "2"),
+                body = build(),
+            )
+        }
+        val target = Asm().run {
+            val onKey = handler(2)
+            // pokemem(0x100, param + owner)
+            op(RCRS).u16(0).push().op(LNGC).u32(0x100).push()
+            op(LAD).u16(0).push().op(LAD).u16(0xFFFC).op(ADD)
+            op(CALL).u8(2)
+            end()
+            ObjectSpec(
+                11,
+                "target",
+                exports = listOf("M:5" to "$onKey"),
+                imports = listOf("C:pokemem" to "0"),
+                body = build(),
+            )
+        }
+        val res = gameWith(listOf(driver, target), listOf("notify", "post_event", "dispatch_event", "pokemem"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.createInstance(ObjectIndex(2), ResourceId(11))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
+    }
+
+    @Test fun `set_palette of 256 colours waits 16 vblanks, of 32 waits 2`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).push().shtc(0).push().shtc(52).op(CALL).u8(2)
+            op(RCRS).u16(0).push().shtc(2).push().shtc(53).op(CALL).u8(2)
+            end()
+            ObjectSpec(10, "pal", exports = listOf("M:0" to "$create"), imports = listOf("C:set_palette" to "0"), body = build())
+        }
+        val waits = mutableListOf<Int>()
+        val res = gameWith(listOf(script), listOf("set_palette"))
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(listOf(16, 2), waits)
+    }
+
+    @Test fun `init_interface after a hide shows the pointer on the next show`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0) // hide_mouse
+            op(RCRS).u16(1).op(CALL).u8(0) // init_interface
+            op(RCRS).u16(2).push().shtc(54).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).op(CALL).u8(7) // set_mouse_pointer
+            op(RCRS).u16(3).op(CALL).u8(0) // show_mouse
+            end()
+            ObjectSpec(
+                10,
+                "ptr",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf(
+                    "C:hide_mouse" to "0",
+                    "C:init_interface" to "1",
+                    "C:set_mouse_pointer" to "2",
+                    "C:show_mouse" to "3",
+                ),
+                body = build(),
+            )
+        }
+        val res = gameWith(listOf(script), listOf("hide_mouse", "init_interface", "set_mouse_pointer", "show_mouse"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertTrue(host.pointer.visible)
+    }
+
+    @Test fun `an unknown native is UnimplementedNative with its name`() = runTest {
+        val res = gameWith(listOf(callScript(10, "load_level", emptyList())), listOf("load_level"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+
+        val ex = assertFailsWith<UnimplementedNative> {
+            vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+        }
+        assertEquals("load_level", ex.name)
+    }
+
+    @Test fun `destroy_object cancels the object's requests and releases its windows`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).push().shtc(1).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(10).push().shtc(10).op(CALL).u8(6)
+            op(RCRS).u16(1).push().shtc(1).push().shtc(5).push().shtc(17).push().shtc(65).op(CALL).u8(4)
+            end()
+            ObjectSpec(
+                10,
+                "owned",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf("C:assign_subwindow" to "0", "C:notify" to "1"),
+                body = build(),
+            )
+        }
+        val res = gameWith(listOf(script), listOf("assign_subwindow", "notify"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createProgram(ObjectIndex(1), ResourceId(10))
+
+        assertTrue(host.screen.paneOrNull(WindowId(4)) != null)
+        assertEquals(1, host.notifications.requests(EventType.KEYDOWN).size)
+
+        vm.destroyObject(ObjectIndex(1))
+
+        assertFalse(host.screen.paneOrNull(WindowId(4)) != null)
+        assertEquals(0, host.notifications.requests(EventType.KEYDOWN).size)
+    }
+}

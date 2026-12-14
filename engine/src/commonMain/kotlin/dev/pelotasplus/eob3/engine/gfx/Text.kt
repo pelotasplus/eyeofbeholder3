@@ -42,6 +42,10 @@ class TextWindows(private val screen: Screen, private val res: ResFile, private 
 
     private val tws = Array(TextWindowId.COUNT) { Tw() }
 
+    fun reset() {
+        for (i in tws.indices) tws[i] = Tw()
+    }
+
     fun window(tw: TextWindowId, wnd: WindowId) {
         tws[tw.value].window = wnd
     }

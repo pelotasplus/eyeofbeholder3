@@ -121,6 +121,15 @@ class Screen {
         for (py in 0 until p.height) for (px in 0 until p.width) p.put(px, py, colour)
     }
 
+    fun reset() {
+        for (i in WindowId.FIRST_FREE until WindowId.LIMIT) {
+            panes[i] = null
+            owners[i] = NO_OWNER
+        }
+        pane(WindowId.PAGE1).buffer.fill(0)
+        pane(WindowId.PAGE2).buffer.fill(0)
+    }
+
     /** Copies [src]'s pane onto [target]'s, both from their pane-relative (0,0), clipped to both. */
     fun refresh(src: WindowId, target: WindowId) {
         val from = pane(src)

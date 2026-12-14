@@ -20,11 +20,12 @@ suspend fun boot(
     wrap: (Natives) -> Natives = { it },
     budget: StepBudget = StepBudget {},
     lowMemory: ByteArray = ByteArray(Memory.REGION_LIMIT),
+    onDestroyed: (ObjectIndex) -> Unit = {},
 ): BootEnd {
     val start = ResourceId(res.nameToId()["start"] ?: throw VmFault("the game has no program named start"))
     val launched = mutableListOf<List<String>>()
     repeat(MAX_RUNS) {
-        val vm = Vm(res, wrap(RuntimeNatives(host)), budget, lowMemory)
+        val vm = Vm(res, wrap(RuntimeNatives(host)), budget, lowMemory, onDestroyed)
         try {
             vm.createProgram(ObjectIndex.BOOTSTRAP, start)
             vm.destroyObject(ObjectIndex.BOOTSTRAP)

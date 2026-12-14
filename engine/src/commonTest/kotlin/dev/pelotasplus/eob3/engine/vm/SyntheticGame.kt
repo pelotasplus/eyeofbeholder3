@@ -21,8 +21,13 @@ class ObjectSpec(
  * A resource file holding [objects], with [natives] named in slot order. Code ids must lie in 10..63;
  * the import and export dictionaries take ids from 64 up.
  */
-fun syntheticGame(objects: List<ObjectSpec>, natives: List<String> = emptyList()): ResFile {
+fun syntheticGame(
+    objects: List<ObjectSpec>,
+    natives: List<String> = emptyList(),
+    extra: Map<Int, ByteArray> = emptyMap(),
+): ResFile {
     val resources = mutableMapOf<Int, ByteArray>()
+    resources.putAll(extra)
     val names = mutableListOf<Pair<String, String>>()
     var nextDictionary = 64
     for (o in objects) {
