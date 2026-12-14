@@ -21,6 +21,7 @@ class Dac {
     }
 
     fun argb(index: Int): Int {
+        require(index in 0 until COLOURS) { "colour $index is past 255" }
         val at = index * 3
         return (0xFF shl 24) or
             (expandVga6Bit(rgb[at].toInt()) shl 16) or

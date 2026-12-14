@@ -24,6 +24,18 @@ class ScreenTest {
         assertEquals(1L, bmp.version)
     }
 
+    @Test fun `releaseOwnedBy skips free slots and Dac argb checks bounds`() {
+        val w = screen.assignWindow(owner, 0, 0, 3, 3)
+        screen.releaseOwnedBy(ObjectIndex(-1))
+        assertEquals(4, screen.pane(w).width)
+        val err = assertFailsWith<VmFault> { screen.release(WindowId(2)) }
+        assertTrue(err.message!!.contains("reserved"))
+
+        val dac = Dac()
+        assertFailsWith<IllegalArgumentException> { dac.argb(-1) }
+        assertFailsWith<IllegalArgumentException> { dac.argb(256) }
+    }
+
     @Test fun `the first subwindow after init is 4, and numbers are reused lowest first`() {
         val a = screen.assignSubwindow(owner, WindowId.PAGE2, 0, 0, 9, 9)
         val b = screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9)

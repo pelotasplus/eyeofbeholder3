@@ -105,14 +105,17 @@ class Screen {
     /** Frees [id]; a free number is left as it is. */
     fun release(id: WindowId) {
         check(id)
-        if (id.value < WindowId.FIRST_FREE) throw VmFault("$id is a page and cannot be released")
+        if (id.value < WindowId.FIRST_FREE) {
+            val kind = if (id.value <= 1) "a page" else "reserved"
+            throw VmFault("$id is $kind and cannot be released")
+        }
         panes[id.value] = null
         owners[id.value] = NO_OWNER
     }
 
     fun releaseOwnedBy(owner: ObjectIndex) {
         for (i in WindowId.FIRST_FREE until WindowId.LIMIT) {
-            if (owners[i] == owner.value) release(WindowId(i))
+            if (panes[i] != null && owners[i] == owner.value) release(WindowId(i))
         }
     }
 
