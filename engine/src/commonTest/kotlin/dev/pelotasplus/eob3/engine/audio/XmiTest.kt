@@ -1,0 +1,72 @@
+package dev.pelotasplus.eob3.engine.audio
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertTrue
+
+class XmiTest {
+    private fun be32(v: Int): ByteArray = byteArrayOf(
+        (v ushr 24).toByte(),
+        (v ushr 16).toByte(),
+        (v ushr 8).toByte(),
+        v.toByte(),
+    )
+
+    private fun chunk(tag: String, payload: ByteArray): ByteArray {
+        val pad = if (payload.size % 2 == 1) byteArrayOf(0) else byteArrayOf()
+        return tag.encodeToByteArray() + be32(payload.size) + payload + pad
+    }
+
+    private fun form(type: String, vararg children: ByteArray): ByteArray {
+        var body = type.encodeToByteArray()
+        for (c in children) body += c
+        return chunk("FORM", body)
+    }
+
+    private fun cat(type: String, vararg children: ByteArray): ByteArray {
+        var body = type.encodeToByteArray()
+        for (c in children) body += c
+        return chunk("CAT ", body)
+    }
+
+    @Test fun `parses FORM XDIR + CAT XMID with intervals, program change and timed note`() {
+        // EVNT:
+        // t=0: Program Change ch0 -> prog 5 (0xC0 0x05)
+        // delay 127 + 3 = 130 ticks (0x7F, 0x03)
+        // t=130: Note On ch0, note 60, vel 100, duration 200 (VLQ: 0x81, 0x48 = 128 + 72 = 200)
+        // delay 10 (0x0A)
+        // t=140: End of Track (0xFF 0x2F 0x00)
+        val evnt = byteArrayOf(
+            0xC0.toByte(), 0x05,
+            0x7F, 0x03,
+            0x90.toByte(), 60, 100, 0x81.toByte(), 0x48,
+            0x0A,
+            0xFF.toByte(), 0x2F, 0x00,
+        )
+        val xmiBytes = form("XDIR", chunk("INFO", byteArrayOf(1, 0))) +
+            cat("XMID", form("XMID", chunk("EVNT", evnt)))
+
+        val sequences = parseXmi(xmiBytes)
+        assertEquals(1, sequences.size)
+        val events = sequences[0].events
+        // Program Change at 0, Note On at 130, Note Off at 330 (130 + 200)
+        assertEquals(3, events.size)
+        assertEquals(0, events[0].tick)
+        assertEquals(0xC0, events[0].status)
+        assertEquals(5, events[0].data1)
+
+        assertEquals(130, events[1].tick)
+        assertEquals(0x90, events[1].status)
+        assertEquals(60, events[1].data1)
+        assertEquals(100, events[1].data2)
+
+        assertEquals(330, events[2].tick)
+        assertEquals(0x80, events[2].status)
+        assertEquals(60, events[2].data1)
+        assertEquals(0, events[2].data2)
+    }
+
+    @Test fun `returns empty list for non-XMI bytes`() {
+        assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
+    }
+}
