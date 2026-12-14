@@ -5,7 +5,9 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class SaveStoreTest {
     @Test fun `readDirectory parses 12 CRLF titles and truncates to 26 chars`() {
@@ -61,5 +63,28 @@ class SaveStoreTest {
         assertEquals(1, written.size)
         assertEquals("ITEMS_01.BIN", written[0].first)
         assertContentEquals(byteArrayOf(10, 20, 30), written[0].second)
+    }
+
+    @Test fun `copy isolates destination from source and returns false when source is missing`() {
+        val written = mutableListOf<String>()
+        val store = SaveStore(
+            mapOf("LVL01_00.BIN" to byteArrayOf(1, 2, 3)),
+            onWrite = { name, _ -> written += name },
+        )
+        assertFalse(store.copy("MISSING.BIN", "LVL01.TMP"))
+        assertTrue(store.copy("lvl01_00.bin", "LVL01.TMP"))
+        assertEquals(listOf("LVL01.TMP"), written)
+
+        store.write("LVL01.TMP", byteArrayOf(9, 9, 9))
+        assertContentEquals(byteArrayOf(1, 2, 3), store.read("LVL01_00.BIN"))
+        assertContentEquals(byteArrayOf(9, 9, 9), store.read("LVL01.TMP"))
+    }
+
+    @Test fun `writeDirectory invokes onWrite for SAVEGAME DIR`() {
+        val written = mutableListOf<String>()
+        val store = SaveStore(onWrite = { name, _ -> written += name })
+        store.setTitle(SaveSlot(0), "Test Party")
+        store.writeDirectory()
+        assertEquals(listOf("SAVEGAME.DIR"), written)
     }
 }
