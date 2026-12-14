@@ -12,6 +12,18 @@ class ScreenTest {
     private val owner = ObjectIndex(5)
     private val screen = Screen()
 
+    @Test fun `Bitmap8 get and set reject out-of-bounds coordinates`() {
+        val bmp = Bitmap8(4, 3)
+        assertFailsWith<IllegalArgumentException> { bmp[-1, 0] }
+        assertFailsWith<IllegalArgumentException> { bmp[4, 0] }
+        assertFailsWith<IllegalArgumentException> { bmp[0, 3] }
+        assertFailsWith<IllegalArgumentException> { bmp[4, 2] = 1 }
+        assertFailsWith<IllegalArgumentException> { bmp[0, -1] = 1 }
+        bmp[3, 2] = 7
+        assertEquals(7, bmp[3, 2])
+        assertEquals(1L, bmp.version)
+    }
+
     @Test fun `the first subwindow after init is 4, and numbers are reused lowest first`() {
         val a = screen.assignSubwindow(owner, WindowId.PAGE2, 0, 0, 9, 9)
         val b = screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9)

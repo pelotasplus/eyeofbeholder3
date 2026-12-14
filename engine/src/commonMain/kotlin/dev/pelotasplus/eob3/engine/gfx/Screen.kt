@@ -17,7 +17,10 @@ value class WindowId(val value: Int) {
     }
 }
 
-/** 8-bit pixels, row-major. [version] bumps on every write. */
+/**
+ * 8-bit pixels, row-major. [version] bumps on every write.
+ * Treat [pixels] as read-only; all writes must go through [set] or [fill].
+ */
 class Bitmap8(val width: Int, val height: Int, val pixels: ByteArray = ByteArray(width * height)) {
     init {
         require(width > 0 && height > 0 && pixels.size == width * height) { "${width}x$height over ${pixels.size} bytes" }
@@ -26,9 +29,13 @@ class Bitmap8(val width: Int, val height: Int, val pixels: ByteArray = ByteArray
     var version: Long = 0
         private set
 
-    operator fun get(x: Int, y: Int): Int = pixels[y * width + x].toInt() and 0xFF
+    operator fun get(x: Int, y: Int): Int {
+        require(x in 0 until width && y in 0 until height) { "($x,$y) out of ${width}x$height" }
+        return pixels[y * width + x].toInt() and 0xFF
+    }
 
     operator fun set(x: Int, y: Int, colour: Int) {
+        require(x in 0 until width && y in 0 until height) { "($x,$y) out of ${width}x$height" }
         pixels[y * width + x] = colour.toByte()
         version++
     }
