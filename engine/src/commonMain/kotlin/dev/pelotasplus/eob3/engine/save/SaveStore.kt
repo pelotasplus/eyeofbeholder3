@@ -1,0 +1,61 @@
+package dev.pelotasplus.eob3.engine.save
+
+import dev.pelotasplus.eob3.engine.vm.VmFault
+import kotlin.jvm.JvmInline
+
+@JvmInline
+value class SaveSlot(val value: Int) {
+    init {
+        if (value !in 0 until NUM_SAVEGAMES) throw VmFault("save slot $value is out of range")
+    }
+
+    override fun toString() = "save slot $value"
+
+    companion object {
+        const val NUM_SAVEGAMES = 12
+        const val MAX_TITLE_LEN = 26
+    }
+}
+
+class SaveStore(initial: Map<String, ByteArray> = emptyMap()) {
+    private val files = mutableMapOf<String, ByteArray>()
+    private val titles = Array(SaveSlot.NUM_SAVEGAMES) { "" }
+
+    init {
+        for ((name, data) in initial) {
+            files[normalize(name)] = data.copyOf()
+        }
+    }
+
+    fun read(name: String): ByteArray? = files[normalize(name)]?.copyOf()
+
+    fun write(name: String, data: ByteArray) {
+        files[normalize(name)] = data.copyOf()
+    }
+
+    fun exists(name: String): Boolean = normalize(name) in files
+
+    fun readDirectory() {
+        val raw = read(SAVEDIR_NAME) ?: throw VmFault("$SAVEDIR_NAME is missing")
+        val lines = raw.decodeToString().replace("\r\n", "\n").split("\n")
+        for (i in 0 until SaveSlot.NUM_SAVEGAMES) {
+            titles[i] = lines.getOrElse(i) { "" }.take(SaveSlot.MAX_TITLE_LEN)
+        }
+    }
+
+    fun writeDirectory() {
+        val text = titles.joinToString("\r\n", postfix = "\r\n")
+        write(SAVEDIR_NAME, text.encodeToByteArray())
+    }
+
+    fun title(slot: SaveSlot): String = titles[slot.value]
+
+    fun setTitle(slot: SaveSlot, title: String) {
+        titles[slot.value] = title.take(SaveSlot.MAX_TITLE_LEN)
+    }
+
+    companion object {
+        const val SAVEDIR_NAME = "SAVEGAME.DIR"
+        private fun normalize(name: String) = name.substringAfterLast('/').substringAfterLast('\\').uppercase()
+    }
+}

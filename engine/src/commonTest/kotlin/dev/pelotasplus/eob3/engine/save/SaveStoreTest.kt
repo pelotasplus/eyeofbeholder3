@@ -1,0 +1,53 @@
+package dev.pelotasplus.eob3.engine.save
+
+import dev.pelotasplus.eob3.engine.vm.VmFault
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
+
+class SaveStoreTest {
+    @Test fun `readDirectory parses 12 CRLF titles and truncates to 26 chars`() {
+        val longTitle = "123456789012345678901234567890"
+        val dir = buildString {
+            append("Quick Start Party\r\n")
+            append("$longTitle\r\n")
+            repeat(10) { append("Empty\r\n") }
+        }.encodeToByteArray()
+
+        val store = SaveStore(mapOf("savegame.dir" to dir))
+        store.readDirectory()
+
+        assertEquals("Quick Start Party", store.title(SaveSlot(0)))
+        assertEquals(longTitle.take(26), store.title(SaveSlot(1)))
+        assertEquals("Empty", store.title(SaveSlot(11)))
+    }
+
+    @Test fun `setTitle and writeDirectory round-trip through SaveStore`() {
+        val store = SaveStore()
+        store.setTitle(SaveSlot(0), "Quick Start Party")
+        store.setTitle(SaveSlot(3), "Temple Level 1")
+        store.writeDirectory()
+
+        val reloaded = SaveStore(mapOf("SAVEGAME.DIR" to store.read("savegame.dir")!!))
+        reloaded.readDirectory()
+
+        assertEquals("Quick Start Party", reloaded.title(SaveSlot(0)))
+        assertEquals("Temple Level 1", reloaded.title(SaveSlot(3)))
+        assertEquals("", reloaded.title(SaveSlot(1)))
+    }
+
+    @Test fun `file lookup is case-insensitive and strips path prefixes`() {
+        val store = SaveStore(mapOf("SAVEGAME/items_00.bin" to byteArrayOf(1, 2, 3)))
+        assertContentEquals(byteArrayOf(1, 2, 3), store.read("ITEMS_00.BIN"))
+        assertNull(store.read("MISSING.BIN"))
+    }
+
+    @Test fun `missing SAVEGAME DIR and out-of-range slot fault`() {
+        val store = SaveStore()
+        assertFailsWith<VmFault> { store.readDirectory() }
+        assertFailsWith<VmFault> { SaveSlot(12) }
+        assertFailsWith<VmFault> { SaveSlot(-1) }
+    }
+}
