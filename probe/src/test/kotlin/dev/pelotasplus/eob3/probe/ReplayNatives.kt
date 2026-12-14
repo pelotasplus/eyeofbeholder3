@@ -57,7 +57,5 @@ class ReplayNatives(private val trace: List<TraceEntry>) {
 
     private companion object {
         val VM_OWNED = setOf("create_program", "create_object", "destroy_object", "peekmem", "pokemem", "launch")
-        val RETURNS_A_VALUE = setOf("create_program", "create_object", "destroy_object", "peekmem")
-        val TAKES_STRINGS = setOf("launch")
     }
 }

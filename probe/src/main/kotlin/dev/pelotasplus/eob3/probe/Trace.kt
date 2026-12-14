@@ -36,3 +36,30 @@ private val json = Json { ignoreUnknownKeys = true }
 
 fun loadTrace(file: File = File("fixtures/eob3/trace-boot-to-title.json")): List<TraceEntry> =
     json.decodeFromString<Trace>(file.readText()).calls
+
+val RETURNS_A_VALUE = setOf(
+    "peekmem",
+    "create_program",
+    "create_object",
+    "destroy_object",
+    "assign_window",
+    "assign_subwindow",
+    "absv",
+    "minv",
+    "maxv",
+    "mouse_in_window",
+    "mouse_XY",
+    "get_x1",
+    "get_x2",
+    "get_y1",
+    "get_y2",
+    "get_text_x",
+    "get_text_y",
+    "peek_event",
+)
+
+val TAKES_STRINGS = setOf("launch")
+
+fun List<TraceEntry>.filterNoOpDispatches(): List<TraceEntry> = filterIndexed { i, entry ->
+    entry.name != "dispatch_event" || (i + 1 < size && this[i + 1].depth > entry.depth)
+}
