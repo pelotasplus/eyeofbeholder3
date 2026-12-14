@@ -1,0 +1,48 @@
+package dev.pelotasplus.eob3.engine.audio
+
+import kotlin.test.Test
+import kotlin.test.assertContentEquals
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+
+class XmiToMidiTest {
+    @Test fun `converts XmiSequence to valid SMF Type 0 header and track`() {
+        val seq = XmiSequence(
+            events = listOf(
+                MidiEvent(tick = 0, status = 0xC0, data1 = 5),
+                MidiEvent(tick = 120, status = 0x90, data1 = 60, data2 = 100),
+                MidiEvent(tick = 240, status = 0x80, data1 = 60, data2 = 0),
+            ),
+            durationTicks = 240,
+        )
+        val smf = seq.toSmf()
+
+        // MThd header: "MThd", len=6, format=0, ntrks=1, division=60
+        assertContentEquals(
+            byteArrayOf(
+                'M'.code.toByte(), 'T'.code.toByte(), 'h'.code.toByte(), 'd'.code.toByte(),
+                0, 0, 0, 6,
+                0, 0,
+                0, 1,
+                0, 60,
+            ),
+            smf.copyOfRange(0, 14),
+        )
+        // MTrk tag at offset 14
+        assertEquals("MTrk", smf.copyOfRange(14, 18).decodeToString())
+        val trackLen = ((smf[18].toInt() and 0xFF) shl 24) or
+            ((smf[19].toInt() and 0xFF) shl 16) or
+            ((smf[20].toInt() and 0xFF) shl 8) or
+            (smf[21].toInt() and 0xFF)
+        assertEquals(smf.size - 22, trackLen)
+        // Ends with delta 0 + FF 2F 00
+        assertContentEquals(
+            byteArrayOf(0x00, 0xFF.toByte(), 0x2F, 0x00),
+            smf.copyOfRange(smf.size - 4, smf.size),
+        )
+    }
+
+    @Test fun `xmiToSmf returns null for invalid bytes`() {
+        assertNull(xmiToSmf(byteArrayOf(1, 2, 3)))
+    }
+}

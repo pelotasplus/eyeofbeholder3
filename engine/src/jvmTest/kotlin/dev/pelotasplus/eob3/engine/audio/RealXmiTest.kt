@@ -1,8 +1,11 @@
 package dev.pelotasplus.eob3.engine.audio
 
 import dev.pelotasplus.eob3.engine.res.ResFile
+import java.io.ByteArrayInputStream
 import java.io.File
+import javax.sound.midi.MidiSystem
 import kotlin.test.Test
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class RealXmiTest {
@@ -26,6 +29,9 @@ class RealXmiTest {
                 val seqs = parseXmi(bytes)
                 assertTrue(seqs.isNotEmpty(), "res ${entry.id} produced no XMI sequences")
                 assertTrue(seqs[0].events.isNotEmpty(), "res ${entry.id} produced no MIDI events")
+                val smf = assertNotNull(xmiToSmf(bytes), "res ${entry.id} failed SMF conversion")
+                val midiSeq = MidiSystem.getSequence(ByteArrayInputStream(smf))
+                assertTrue(midiSeq.tracks.isNotEmpty(), "res ${entry.id} SMF had no tracks")
                 count++
             }
         }
