@@ -158,7 +158,6 @@ internal class Execution(
                 Opcode.BRK -> fault("BRK", at)
 
                 Opcode.END -> return top
-                else -> fault("opcode $op", at)
             }
         }
     }
