@@ -13,6 +13,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
@@ -37,11 +38,12 @@ fun GameCanvas(
     image: ImageBitmap,
     session: Session,
     modifier: Modifier = Modifier,
+    integerScale: Boolean = false,
     onToggleMute: () -> Unit = {},
     onToggleFullscreen: () -> Unit = {},
 ) {
     val focusRequester = remember { FocusRequester() }
-    var viewport by remember { mutableStateOf(Viewport(0f, 0f)) }
+    var viewport by remember { mutableStateOf(Viewport(0f, 0f, integerScale)) }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -53,9 +55,10 @@ fun GameCanvas(
             .background(Color.Black)
             .hideOsCursor()
             .focusRequester(focusRequester)
+            .onFocusChanged { if (!it.isFocused) session.button(left = false, right = false) }
             .focusable()
             .onSizeChanged { size ->
-                viewport = Viewport(size.width.toFloat(), size.height.toFloat())
+                viewport = Viewport(size.width.toFloat(), size.height.toFloat(), integerScale)
             }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
