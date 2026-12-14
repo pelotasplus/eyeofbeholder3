@@ -11,6 +11,7 @@ import dev.pelotasplus.eob3.engine.gfx.drawRect
 import dev.pelotasplus.eob3.engine.gfx.fillRect
 import dev.pelotasplus.eob3.engine.gfx.hashRect
 import dev.pelotasplus.eob3.engine.gfx.lightFade
+import dev.pelotasplus.eob3.engine.gfx.magicField
 import dev.pelotasplus.eob3.engine.gfx.setPalette
 import dev.pelotasplus.eob3.engine.gfx.solidBarGraph
 import dev.pelotasplus.eob3.engine.gfx.visibleBitmapRect
@@ -158,6 +159,32 @@ class HostNatives(private val host: Host) : Natives {
             host.screen.refresh(WindowId(args[0]), WindowId(args[1]))
             0
         }
+        "pixel_fade" -> {
+            host.screen.refresh(WindowId(args[0]), WindowId(args[1]))
+            host.clock.vblanks(args[2].coerceAtLeast(0))
+            0
+        }
+        "read_palette" -> {
+            val base = (args[0] and 0xFF) * 3
+            val r = host.dac.rgb[base].toInt() and 0x3F
+            val g = host.dac.rgb[base + 1].toInt() and 0x3F
+            val b = host.dac.rgb[base + 2].toInt() and 0x3F
+            (r shl 12) or (g shl 6) or b
+        }
+        "write_palette" -> {
+            val v = args[1]
+            host.dac.set(args[0] and 0xFF, (v ushr 12) and 0x3F, (v ushr 6) and 0x3F, v and 0x3F)
+            0
+        }
+        "magic_field" -> {
+            host.screen.magicField(args[0], args[1], args[2], args[3])
+            0
+        }
+        "do_dots", "do_ice" -> {
+            host.screen.refresh(WindowId(args[0]), WindowId(args[1]))
+            host.clock.vblanks(1)
+            0
+        }
         "get_x1" -> host.screen.pane(WindowId(args[0])).x0
         "get_x2" -> host.screen.pane(WindowId(args[0])).x1
         "get_y1" -> host.screen.pane(WindowId(args[0])).y0
@@ -208,6 +235,16 @@ class HostNatives(private val host: Host) : Natives {
             }
             0
         }
+        "dprint" -> {
+            host.withMemory(call.vm.memory) {
+                val tw = TextWindowId(0)
+                host.text.color(tw, 15, 4)
+                host.text.color(tw, 0, 255)
+                val fmt = call.vm.memory.cString(VmPointer(args[0]))
+                host.text.sprint(tw, fmt, args.drop(1))
+            }
+            0
+        }
         "home" -> {
             host.text.home(TextWindowId(args[0]))
             0
@@ -240,6 +277,20 @@ class HostNatives(private val host: Host) : Natives {
         }
         "post_event" -> {
             host.queue.add(EventType(args[1]), args[2], args[0])
+            0
+        }
+        "send_event" -> {
+            host.queue.add(EventType(args[1]), args[2], args[0])
+            while (host.queue.peek() != null) {
+                dispatch(call, host.queue, host.notifications, host.idle)
+            }
+            0
+        }
+        "getkey" -> {
+            while (host.queue.find(EventType.KEYDOWN, -1) == null) {
+                host.idle()
+            }
+            host.queue.remove(EventType.KEYDOWN, -1, -1)
             0
         }
         "flush_input_events" -> {
@@ -302,6 +353,44 @@ class HostNatives(private val host: Host) : Natives {
         "step_region" -> stepRegion(args[0], args[1])
         "distance" -> distance(args[0], args[1], args[2], args[3])
         "seek_direction" -> seekDirection(args[0], args[1], args[2], args[3])
+        "spell_request" -> {
+            val stat = VmPointer(args[0])
+            val cnt = VmPointer(args[1])
+            val toff = if (args[2] != 0) 110 else 10
+            val num = args[3]
+            var needed = 0
+            for (i in 0 until num) {
+                val n = call.vm.memory.u8(stat + (toff + i)).toByte().toInt()
+                val h = call.vm.memory.u8(cnt + (toff + i)).toByte().toInt()
+                if (n != -1 && h < n) {
+                    needed = 1
+                    break
+                }
+            }
+            needed
+        }
+        "spell_list" -> {
+            val cnt = VmPointer(args[0])
+            val typ = args[1]
+            val lvl = args[2]
+            val list = VmPointer(args[3])
+            val max = args[4]
+            val l = 10 * (lvl - 1)
+            val base = (if (typ != 0) 110 else 10) + l
+            var num = 0
+            for (i in 0 until 10) {
+                val m = i + l
+                val n = call.vm.memory.u8(cnt + (base + i)).toByte().toInt()
+                if (n < 0) continue
+                for (j in 0 until n) {
+                    if (num >= max) break
+                    call.vm.memory.setU8(list + num, m)
+                    num++
+                }
+                if (num >= max) break
+            }
+            num
+        }
 
         "absv" -> abs(args[0])
         "minv" -> minOf(args[0], args[1])
@@ -389,7 +478,7 @@ class HostNatives(private val host: Host) : Natives {
         "init_sound", "shutdown_sound", "sound_effect", "load_sound_block",
         "play_sequence", "load_music", "unload_music", "set_sound_status",
         "beep", "standby_cursor", "resume_cursor", "lock_mouse", "unlock_mouse",
-        "thrash_cache", "create_initial_binary_files" -> 0
+        "thrash_cache", "diagnose", "create_initial_binary_files" -> 0
 
         "flush_cache" -> 1
         "heapfree" -> 0x100000

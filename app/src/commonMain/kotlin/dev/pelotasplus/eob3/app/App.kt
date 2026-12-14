@@ -42,9 +42,12 @@ fun App() {
         val saveFiles = mutableMapOf<String, ByteArray>()
         val initialSaves = buildList {
             add(SaveStore.SAVEDIR_NAME)
-            add("ITEMS_00.BIN")
-            for (lvl in 1..14) {
-                add("LVL${lvl.toString().padStart(2, '0')}_00.BIN")
+            for (slot in 0..1) {
+                val s = slot.toString().padStart(2, '0')
+                add("ITEMS_$s.BIN")
+                for (lvl in 1..14) {
+                    add("LVL${lvl.toString().padStart(2, '0')}_$s.BIN")
+                }
             }
         }
         for (name in initialSaves) {

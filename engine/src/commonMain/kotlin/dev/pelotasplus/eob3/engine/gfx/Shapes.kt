@@ -111,3 +111,48 @@ fun Screen.solidBarGraph(
     if (clamped != min && grayx == blft) grayx = blft + 1
     if (grayx != blft) fillRect(WindowId.PAGE2, blft, btop, grayx, bbtm, colour)
 }
+
+fun Screen.magicField(p: Int, redfield: Int, yelfield: Int, sparkle: Int) {
+    val xs = intArrayOf(8, 80)
+    val ys = intArrayOf(2, 54, 106)
+    var red = 0x23
+    var yel = 0x37
+    if (sparkle != -1) {
+        red += sparkle
+        yel += sparkle
+    }
+    val x = xs[p and 1] + 176
+    val y = ys[(p ushr 1).coerceIn(0, 2)]
+    when {
+        redfield != 0 && yelfield == 0 -> drawRect(WindowId.PAGE2, x, y, x + 63, y + 49, red)
+        yelfield != 0 && redfield == 0 -> drawRect(WindowId.PAGE2, x, y, x + 63, y + 49, yel)
+        else -> {
+            var lp = 0
+            while (lp < 64) {
+                val cx = x + lp
+                if (redfield != 0) {
+                    drawLine(WindowId.PAGE2, cx, y, cx + 7, y, red)
+                    drawLine(WindowId.PAGE2, cx + 8, y + 49, cx + 15, y + 49, red)
+                }
+                if (yelfield != 0) {
+                    drawLine(WindowId.PAGE2, cx + 8, y, cx + 15, y, yel)
+                    drawLine(WindowId.PAGE2, cx, y + 49, cx + 7, y + 49, yel)
+                }
+                lp += 16
+            }
+            var lpy = 1
+            while (lpy < 48) {
+                val cy = y + lpy - 1
+                if (yelfield != 0) {
+                    drawLine(WindowId.PAGE2, x, cy + 1, x, cy + 6, yel)
+                    drawLine(WindowId.PAGE2, x + 63, cy + 7, x + 63, cy + 12, yel)
+                }
+                if (redfield != 0) {
+                    drawLine(WindowId.PAGE2, x, cy + 7, x, cy + 12, red)
+                    drawLine(WindowId.PAGE2, x + 63, cy + 1, x + 63, cy + 6, red)
+                }
+                lpy += 12
+            }
+        }
+    }
+}
