@@ -14,8 +14,44 @@ class DungeonMathTest {
     @Test fun `distance and seekDirection match Euclidean ceiling and octal bearing`() {
         assertEquals(0, distance(5, 5, 5, 5))
         assertEquals(5, distance(0, 0, 3, 4))
+        assertEquals(2, distance(0, 0, 1, 1))
+        assertEquals(31, distance(0, 0, 31, 31))
         assertEquals(-1, seekDirection(5, 5, 5, 5))
         assertEquals(0, seekDirection(5, 5, 5, 2))
+        assertEquals(1, seekDirection(5, 5, 8, 2))
+        assertEquals(2, seekDirection(5, 5, 8, 5))
         assertEquals(3, seekDirection(5, 5, 8, 8))
+        assertEquals(4, seekDirection(5, 5, 5, 8))
+        assertEquals(5, seekDirection(5, 5, 2, 8))
+        assertEquals(6, seekDirection(5, 5, 2, 5))
+        assertEquals(7, seekDirection(5, 5, 2, 2))
+    }
+
+    @Test fun `stepSquareX, stepSquareY and stepRegion traverse quadrant sub-tiles`() {
+        // Region quadrants: 0=NW, 1=NE, 2=SW, 3=SE
+        assertEquals(10, stepSquareX(10, r = 0, dir = 1))
+        assertEquals(11, stepSquareX(10, r = 1, dir = 1))
+        assertEquals(9, stepSquareX(10, r = 0, dir = 3))
+        assertEquals(10, stepSquareX(10, r = 1, dir = 3))
+
+        assertEquals(9, stepSquareY(10, r = 0, dir = 0))
+        assertEquals(10, stepSquareY(10, r = 2, dir = 0))
+        assertEquals(10, stepSquareY(10, r = 0, dir = 2))
+        assertEquals(11, stepSquareY(10, r = 2, dir = 2))
+
+        assertEquals(2, stepRegion(0, dir = 0))
+        assertEquals(2, stepRegion(0, dir = 2))
+        assertEquals(1, stepRegion(0, dir = 1))
+        assertEquals(1, stepRegion(0, dir = 3))
+    }
+
+    @Test fun `diagonal and double-forward movement types step correctly`() {
+        // Facing North (0): ML = (-1, -1), MR = (+1, -1), MM = (0, -2)
+        assertEquals(9, stepX(10, fdir = 0, mtype = 7, distance = 1))
+        assertEquals(9, stepY(10, fdir = 0, mtype = 7, distance = 1))
+        assertEquals(11, stepX(10, fdir = 0, mtype = 9, distance = 1))
+        assertEquals(9, stepY(10, fdir = 0, mtype = 9, distance = 1))
+        assertEquals(10, stepX(10, fdir = 0, mtype = 8, distance = 1))
+        assertEquals(8, stepY(10, fdir = 0, mtype = 8, distance = 1))
     }
 }
