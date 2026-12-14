@@ -1,0 +1,189 @@
+package dev.pelotasplus.eob3.engine.events
+
+import dev.pelotasplus.eob3.engine.vm.Asm
+import dev.pelotasplus.eob3.engine.vm.MessageNumber
+import dev.pelotasplus.eob3.engine.vm.NativeCall
+import dev.pelotasplus.eob3.engine.vm.Natives
+import dev.pelotasplus.eob3.engine.vm.ObjectIndex
+import dev.pelotasplus.eob3.engine.vm.ObjectSpec
+import dev.pelotasplus.eob3.engine.vm.Opcode.*
+import dev.pelotasplus.eob3.engine.vm.ResourceId
+import dev.pelotasplus.eob3.engine.vm.Vm
+import dev.pelotasplus.eob3.engine.vm.syntheticGame
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class NotificationsTest {
+    private val driver = Asm().run {
+        val create = handler(2)
+        op(RCRS).u16(0).op(CALL).u8(0)
+        end()
+        ObjectSpec(10, "driver", exports = listOf("M:0" to "$create"), imports = listOf("C:tick" to "0"), body = build())
+    }
+
+    private fun listener(id: Int, msg: Int, actionNative: Int): ObjectSpec = Asm().run {
+        val h = handler(2)
+        op(RCRS).u16(0).push()
+        op(LAD).u16(0).push()
+        op(LAD).u16(0xFFFC).op(CALL).u8(2)
+        end()
+        ObjectSpec(
+            id,
+            "listener$id",
+            exports = listOf("M:$msg" to "$h"),
+            imports = listOf("C:act$actionNative" to "0"),
+            body = build(),
+        )
+    }
+
+    private fun setup(
+        onAct: (Int, Int, Int) -> Unit,
+        onTick: suspend (NativeCall) -> Unit,
+    ): Vm {
+        val specs = listOf(
+            driver,
+            listener(11, 5, 1),
+            listener(12, 6, 2),
+        )
+        val vm = Vm(
+            syntheticGame(specs, listOf("tick", "act1", "act2")),
+            Natives { call, name, args ->
+                when (name) {
+                    "tick" -> {
+                        onTick(call)
+                        0
+                    }
+                    "act1" -> {
+                        onAct(1, args[0], args[1])
+                        0
+                    }
+                    "act2" -> {
+                        onAct(2, args[0], args[1])
+                        0
+                    }
+                    else -> error("unexpected $name")
+                }
+            },
+        )
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.createInstance(ObjectIndex(2), ResourceId(11))
+        vm.createInstance(ObjectIndex(3), ResourceId(12))
+        return vm
+    }
+
+    @Test fun `requests run in registration order with parameter and owner as arguments`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val log = mutableListOf<Triple<Int, Int, Int>>()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, 0x1E61)
+        notes.add(ObjectIndex(3), MessageNumber(6), EventType.KEYDOWN, -1)
+        queue.add(EventType.KEYDOWN, 0x1E61, 42)
+
+        val vm = setup({ who, p, o -> log.add(Triple(who, p, o)) }) { call ->
+            dispatch(call, queue, notes) { error("should not idle") }
+        }
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(listOf(Triple(1, 0x1E61, 42), Triple(2, 0x1E61, 42)), log)
+    }
+
+    @Test fun `a removed event is skipped by dispatch`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val log = mutableListOf<Int>()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
+        queue.add(EventType.KEYDOWN, 65, -1)
+        queue.remove(EventType.KEYDOWN, 65, -1)
+
+        var idled = 0
+        val vm = setup({ who, _, _ -> log.add(who) }) { call ->
+            dispatch(call, queue, notes) { idled++ }
+        }
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(emptyList(), log)
+        assertEquals(0, idled)
+    }
+
+    @Test fun `a handler that cancels the next request stops it running`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val log = mutableListOf<Int>()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.CLICK, -1)
+        notes.add(ObjectIndex(3), MessageNumber(6), EventType.CLICK, -1)
+        queue.add(EventType.CLICK, 0, -1)
+
+        val vm = setup({ who, _, _ ->
+            log.add(who)
+            if (who == 1) notes.cancel(ObjectIndex(3), MessageNumber(6), EventType.CLICK, -1)
+        }) { call ->
+            dispatch(call, queue, notes) {}
+        }
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(listOf(1), log)
+    }
+
+    @Test fun `flush_input_events inside a handler stops the rest of the chain`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val log = mutableListOf<Int>()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
+        notes.add(ObjectIndex(3), MessageNumber(6), EventType.KEYDOWN, -1)
+        queue.add(EventType.KEYDOWN, 65, -1)
+
+        val vm = setup({ who, _, _ ->
+            log.add(who)
+            if (who == 1) queue.flushInput()
+        }) { call ->
+            dispatch(call, queue, notes) {}
+        }
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(listOf(1), log)
+    }
+
+    @Test fun `a system event waits behind a queued app event`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val log = mutableListOf<Int>()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
+        notes.add(ObjectIndex(3), MessageNumber(6), EventType.FIRST_APP_EVENT, -1)
+        queue.add(EventType.KEYDOWN, 65, -1)
+        queue.add(EventType.FIRST_APP_EVENT, 99, -1)
+
+        val vm = setup({ who, _, _ -> log.add(who) }) { call ->
+            repeat(3) { dispatch(call, queue, notes) {} }
+        }
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(listOf(2, 1), log)
+    }
+
+    @Test fun `an empty queue calls idle and returns`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        var idled = 0
+
+        val vm = setup({ _, _, _ -> }) { call ->
+            dispatch(call, queue, notes) { idled++ }
+        }
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(1, idled)
+    }
+
+    @Test fun `cancelAll removes every request of that client and no other`() {
+        val notes = Notifications()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
+        notes.add(ObjectIndex(2), MessageNumber(6), EventType.CLICK, -1)
+        notes.add(ObjectIndex(3), MessageNumber(5), EventType.KEYDOWN, -1)
+
+        notes.cancelAll(ObjectIndex(2))
+
+        assertEquals(1, notes.requests(EventType.KEYDOWN).size)
+        assertEquals(ObjectIndex(3), notes.requests(EventType.KEYDOWN)[0].client)
+        assertEquals(0, notes.requests(EventType.CLICK).size)
+    }
+}

@@ -1,0 +1,87 @@
+package dev.pelotasplus.eob3.engine.events
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class EventQueueTest {
+    @Test fun `fetch is first in first out`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 0x1E61, -1)
+        queue.add(EventType.CLICK, 0, 7)
+
+        val first = queue.fetch()
+        assertNotNull(first)
+        assertEquals(EventType.KEYDOWN, first.type)
+        assertEquals(0x1E61, first.parameter)
+        assertEquals(-1, first.owner)
+
+        val second = queue.fetch()
+        assertNotNull(second)
+        assertEquals(EventType.CLICK, second.type)
+        assertEquals(0, second.parameter)
+        assertEquals(7, second.owner)
+
+        assertNull(queue.fetch())
+    }
+
+    @Test fun `the 128th event overwrites the oldest`() {
+        val queue = EventQueue()
+        for (i in 1..128) {
+            queue.add(EventType.FIRST_APP_EVENT, i, -1)
+        }
+        val first = queue.fetch()
+        assertNotNull(first)
+        assertEquals(2, first.parameter)
+
+        var count = 1
+        var last = first.parameter
+        while (true) {
+            val ev = queue.fetch() ?: break
+            count++
+            last = ev.parameter
+        }
+        assertEquals(127, count)
+        assertEquals(128, last)
+    }
+
+    @Test fun `a timer request for 5 matches heartbeat 7`() {
+        assertTrue(matchParameter(EventType.TIMER, 7, 5))
+        assertTrue(matchParameter(EventType.TIMER, 5, 5))
+        assertFalse(matchParameter(EventType.TIMER, 4, 5))
+        assertTrue(matchParameter(EventType.TIMER, 1, -1))
+        assertFalse(matchParameter(EventType.FREE, 5, -1))
+    }
+
+    @Test fun `a mouse move replaces the queued one's parameter`() {
+        val queue = EventQueue()
+        queue.add(EventType.MOUSEMOVE, (10 shl 16) or 20, -1)
+        val existing = queue.find(EventType.MOUSEMOVE, -1)
+        assertNotNull(existing)
+        existing.parameter = (30 shl 16) or 40
+
+        val fetched = queue.fetch()
+        assertNotNull(fetched)
+        assertEquals((30 shl 16) or 40, fetched.parameter)
+        assertNull(queue.fetch())
+    }
+
+    @Test fun `remove marks matching slots free in place`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, 1)
+        queue.add(EventType.KEYDOWN, 66, 2)
+        queue.remove(EventType.KEYDOWN, 65, -1)
+
+        val first = queue.fetch()
+        assertNotNull(first)
+        assertEquals(EventType.FREE, first.type)
+
+        val second = queue.fetch()
+        assertNotNull(second)
+        assertEquals(EventType.KEYDOWN, second.type)
+        assertEquals(66, second.parameter)
+    }
+}
