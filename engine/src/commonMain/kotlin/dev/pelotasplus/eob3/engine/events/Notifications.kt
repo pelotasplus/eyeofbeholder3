@@ -78,6 +78,20 @@ class Notifications {
         }
     }
 
+    fun cancelEntityRequests() {
+        for (ev in 1 until EventType.NUM_EVTYPES) {
+            val bucket = byType[ev]
+            val it = bucket.iterator()
+            while (it.hasNext()) {
+                val req = it.next()
+                if (req.client.value !in 0 until ObjectIndex.NUM_ENTITIES) continue
+                req.active = false
+                it.remove()
+                count--
+            }
+        }
+    }
+
     fun requests(type: EventType): List<Request> {
         if (type.value !in 0 until EventType.NUM_EVTYPES) return emptyList()
         return byType[type.value].toList()

@@ -21,6 +21,7 @@ value class MessageNumber(val value: Int) {
     companion object {
         val CREATE = MessageNumber(0)
         val DESTROY = MessageNumber(1)
+        val RESTORE = MessageNumber(2)
     }
 }
 

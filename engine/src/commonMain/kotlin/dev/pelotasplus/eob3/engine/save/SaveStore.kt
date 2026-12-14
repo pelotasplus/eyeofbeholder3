@@ -35,6 +35,12 @@ class SaveStore(initial: Map<String, ByteArray> = emptyMap()) {
 
     fun exists(name: String): Boolean = normalize(name) in files
 
+    fun copy(src: String, dst: String): Boolean {
+        val data = read(src) ?: return false
+        write(dst, data)
+        return true
+    }
+
     fun readDirectory() {
         val raw = read(SAVEDIR_NAME) ?: throw VmFault("$SAVEDIR_NAME is missing")
         val lines = raw.decodeToString().replace("\r\n", "\n").split("\n")

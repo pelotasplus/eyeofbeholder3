@@ -109,6 +109,12 @@ class Screen {
         }
     }
 
+    fun releaseEntityWindows() {
+        for (i in WindowId.FIRST_FREE until WindowId.LIMIT) {
+            if (owners[i] in 0 until ObjectIndex.NUM_ENTITIES) release(WindowId(i))
+        }
+    }
+
     fun pane(id: WindowId): Pane {
         check(id)
         return panes[id.value] ?: throw VmFault("$id is not assigned")
