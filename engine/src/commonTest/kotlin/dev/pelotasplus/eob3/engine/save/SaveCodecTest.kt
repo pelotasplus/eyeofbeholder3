@@ -103,4 +103,48 @@ class SaveCodecTest {
         assertNotNull(screen.paneOrNull(progWnd))
         assertEquals(listOf(ObjectIndex(2001)), notes.requests(EventType.KEYDOWN).map { it.client })
     }
+
+    @Test fun `restoreRange destroys cleared slots, releases in-place resources, and skips RESTORE when restoring is false`() = runTest {
+        val restoredValues = mutableListOf<Int>()
+        val destroyed = mutableListOf<ObjectIndex>()
+        val released = mutableListOf<ObjectIndex>()
+        val store = SaveStore()
+        val res = syntheticGame(listOf(itemSpec, driverSpec), listOf("restored", "go"))
+
+        lateinit var vm: Vm
+        vm = Vm(
+            res,
+            Natives { call, name, args ->
+                when (name) {
+                    "restored" -> {
+                        restoredValues += args[0]
+                        0
+                    }
+                    "go" -> {
+                        restoreRange(call, store, "SNAP.BIN", 0, 3, restoring = false) { released += it }
+                        0
+                    }
+                    else -> error(name)
+                }
+            },
+            onDestroyed = { destroyed += it },
+        )
+
+        // Save slot 1 only (slots 0, 2, 3 empty)
+        val saved = vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.memory.setU16(saved.memory + 4, 0xBEEF)
+        saveRange(vm, store, "SNAP.BIN", 0, 3)
+
+        // Mutate slot 1 in place and add slot 2, then restore with restoring=false
+        vm.memory.setU16(saved.memory + 4, 0x0001)
+        vm.createInstance(ObjectIndex(2), ResourceId(10))
+        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList())
+
+        assertEquals(0xBEEF, vm.memory.u16(vm.objects[1]!!.memory + 4))
+        assertNull(vm.objects[2])
+        assertEquals(listOf(ObjectIndex(1)), released)
+        assertEquals(listOf(ObjectIndex(2)), destroyed)
+        assertEquals(emptyList(), restoredValues)
+    }
 }
