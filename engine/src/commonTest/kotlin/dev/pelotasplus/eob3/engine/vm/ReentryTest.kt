@@ -128,7 +128,8 @@ class ReentryTest {
         var depth = 0
         val vm = vm { call ->
             if (depth++ > 0) throw VmFault("inner")
-            assertFailsWith<VmFault> { call.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
+            val err = assertFailsWith<VmFault> { call.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
+            assertEquals("inner", err.message)
             call.send(ObjectIndex(2), MessageNumber(5), listOf(1))
         }
         assertEquals(42, vm.create())
@@ -167,5 +168,18 @@ class ReentryTest {
         assertEquals(0, exiting.live)
         assertEquals(2, exiting.poke())
         assertEquals(notInnermost, assertFailsWith<VmFault> { kept!!.send(ObjectIndex(2), MessageNumber(5), listOf(1)) }.message)
+    }
+
+    @Test fun `cancelling a coroutine parked in a native unwinds live count and leaves VM open`() = runTest {
+        val parked = CompletableDeferred<Unit>()
+        val never = CompletableDeferred<Unit>()
+        val vm = vm { parked.complete(Unit); never.await(); 0 }
+        val job = async { vm.create() }
+        parked.await()
+        job.cancel()
+        job.join()
+
+        assertEquals(0, vm.live)
+        assertEquals(2, vm.poke())
     }
 }
