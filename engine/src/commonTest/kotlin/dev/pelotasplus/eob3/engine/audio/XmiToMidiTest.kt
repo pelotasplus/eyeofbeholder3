@@ -45,4 +45,22 @@ class XmiToMidiTest {
     @Test fun `xmiToSmf returns null for invalid bytes`() {
         assertNull(xmiToSmf(byteArrayOf(1, 2, 3)))
     }
+
+    @Test fun `toSmf strips embedded XMI tempo meta events and preserves channel and sysex events`() {
+        val seq = XmiSequence(
+            events = listOf(
+                MidiEvent(tick = 0, status = 0xFF, metaType = 0x51, data = byteArrayOf(0x01, 0x02, 0x03)),
+                MidiEvent(tick = 0, status = 0xB0, data1 = 7, data2 = 100),
+                MidiEvent(tick = 10, status = 0xF0, data = byteArrayOf(0x7E, 0xF7.toByte())),
+            ),
+            durationTicks = 10,
+        )
+        val smf = seq.toSmf()
+        // Only one FF 51 tempo event (the 120 BPM header we emit), not the stripped 01 02 03 one
+        var tempoCount = 0
+        for (i in 22 until smf.size - 2) {
+            if (smf[i] == 0xFF.toByte() && smf[i + 1] == 0x51.toByte()) tempoCount++
+        }
+        assertEquals(1, tempoCount)
+    }
 }

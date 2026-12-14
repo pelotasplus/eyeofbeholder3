@@ -69,4 +69,29 @@ class XmiTest {
     @Test fun `returns empty list for non-XMI bytes`() {
         assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
     }
+
+    @Test fun `parses control change, pitch bend, channel pressure, sysex and multiple sequences`() {
+        val evnt1 = byteArrayOf(
+            0xB1.toByte(), 0x07, 0x64, // CC7 vol=100 ch1
+            0xD1.toByte(), 0x40,       // channel pressure
+            0xE1.toByte(), 0x00, 0x40, // pitch bend center
+            0xF0.toByte(), 0x02, 0x7E, 0xF7.toByte(), // SysEx 2 bytes
+            0xFF.toByte(), 0x2F, 0x00,
+        )
+        val evnt2 = byteArrayOf(
+            0x92.toByte(), 64, 90, 12,
+            0xFF.toByte(), 0x2F, 0x00,
+        )
+        val xmiBytes = cat(
+            "XMID",
+            form("XMID", chunk("EVNT", evnt1)),
+            form("XMID", chunk("EVNT", evnt2)),
+        )
+        val seqs = parseXmi(xmiBytes)
+        assertEquals(2, seqs.size)
+        assertEquals(listOf(0xB1, 0xD1, 0xE1, 0xF0), seqs[0].events.map { it.status })
+        assertEquals(2, seqs[0].events[3].data!!.size)
+        assertEquals(2, seqs[1].events.size)
+        assertEquals(12, seqs[1].durationTicks)
+    }
 }
