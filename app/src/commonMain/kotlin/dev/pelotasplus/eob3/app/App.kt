@@ -32,6 +32,7 @@ fun App() {
     var loadError by remember { mutableStateOf<String?>(null) }
     var session by remember { mutableStateOf<Session?>(null) }
     var end by remember { mutableStateOf<SessionEnd?>(null) }
+    var muted by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val bytes = try {
@@ -106,7 +107,26 @@ fun App() {
         if (end is SessionEnd.Quit) {
             OverlayMessage("Session ended.")
         } else {
-            GameCanvas(image = image, session = currentSession)
+            GameCanvas(
+                image = image,
+                session = currentSession,
+                onToggleMute = {
+                    val next = !muted
+                    muted = next
+                    currentSession.setMuted(next)
+                },
+            )
+            if (muted) {
+                Box(
+                    modifier = Modifier
+                        .align(Alignment.TopEnd)
+                        .padding(12.dp)
+                        .background(Color(0xAA000000))
+                        .padding(horizontal = 8.dp, vertical = 4.dp),
+                ) {
+                    Text(text = "MUTED (F12)", color = Color.White)
+                }
+            }
             when (val status = end) {
                 is SessionEnd.Stopped -> OverlayBanner("Stopped at unimplemented native: ${status.reason.name}")
                 is SessionEnd.Faulted -> OverlayBanner("VM fault: ${status.fault.message}")

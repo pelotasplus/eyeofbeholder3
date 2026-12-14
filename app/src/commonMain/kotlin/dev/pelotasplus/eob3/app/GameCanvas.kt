@@ -16,6 +16,7 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
@@ -36,6 +37,7 @@ fun GameCanvas(
     image: ImageBitmap,
     session: Session,
     modifier: Modifier = Modifier,
+    onToggleMute: () -> Unit = {},
 ) {
     val focusRequester = remember { FocusRequester() }
     var viewport by remember { mutableStateOf(Viewport(0f, 0f)) }
@@ -56,6 +58,10 @@ fun GameCanvas(
             }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                if (event.key == Key.F12) {
+                    onToggleMute()
+                    return@onKeyEvent true
+                }
                 val ch = event.utf16CodePoint.takeIf { it > 0 }?.toChar()
                 val code = biosKey(event.key, ch) ?: return@onKeyEvent false
                 session.key(code)
