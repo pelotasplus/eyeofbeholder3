@@ -24,6 +24,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import java.io.File
+import java.security.MessageDigest
 import java.util.concurrent.Executors
 
 data class PartyState(
@@ -302,6 +303,11 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         val reply = CompletableDeferred<ByteArray>()
         actions.send(Action.Screenshot(reply))
         reply.await()
+    }
+
+    fun frameHash(): String {
+        val digest = MessageDigest.getInstance("SHA-256").digest(screenshotPng())
+        return digest.joinToString("") { "%02x".format(it) }
     }
 
     fun move(x: Int, y: Int): DriverState = runBlocking {

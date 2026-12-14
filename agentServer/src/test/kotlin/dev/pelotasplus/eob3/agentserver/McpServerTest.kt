@@ -39,7 +39,7 @@ class McpServerTest {
             val names = list.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
             assertTrue(
                 setOf(
-                    "start", "state", "screenshot", "move", "click", "key", "tick",
+                    "start", "state", "screenshot", "frame_hash", "move", "click", "key", "tick",
                     "save_list", "party", "entities", "look", "step", "walk_path", "inventory", "ascii_map",
                     "audio_log", "load_save", "inspect_object",
                 ).all { it in names },
@@ -154,6 +154,12 @@ class McpServerTest {
                 toolCall(server, 16, "walk_path", """{"steps":["forward","turn_right","turn_left"]}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject
             assertEquals(3, walked["completed"]!!.jsonPrimitive.int)
+
+            // frame_hash returns a 64-char hex SHA-256
+            val hash = json.parseToJsonElement(
+                toolCall(server, 17, "frame_hash")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject["sha256"]!!.jsonPrimitive.content
+            assertEquals(64, hash.length)
         }
     }
 }

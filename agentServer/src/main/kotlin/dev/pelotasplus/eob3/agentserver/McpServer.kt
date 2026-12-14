@@ -75,6 +75,7 @@ class McpServer(private val driver: GameDriver) {
                     }
                 }
             }
+            "frame_hash" -> textResult(buildJsonObject { put("sha256", driver.frameHash()) }.toString())
             "move" -> {
                 val x = args["x"]?.jsonPrimitive?.intOrNull ?: error("missing integer x")
                 val y = args["y"]?.jsonPrimitive?.intOrNull ?: error("missing integer y")
@@ -323,6 +324,7 @@ class McpServer(private val driver: GameDriver) {
             add(tool("start", "Boot (or reset) EYE.RES to the title screen."))
             add(tool("state", "Read current status, pointer, screen version, and party level/x/y/facing."))
             add(tool("screenshot", "Return the current 320x200 VGA screen as a PNG image."))
+            add(tool("frame_hash", "Return the SHA-256 hex digest of the current composited 320x200 frame PNG."))
             add(
                 tool(
                     "move",
