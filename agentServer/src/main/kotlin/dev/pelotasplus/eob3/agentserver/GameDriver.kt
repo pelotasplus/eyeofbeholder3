@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.agentserver
 
+import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.gfx.Dac
 import dev.pelotasplus.eob3.engine.host.Clock
 import dev.pelotasplus.eob3.engine.host.Host
@@ -30,6 +31,12 @@ data class PartyState(
     val x: Int,
     val y: Int,
     val facing: Int,
+)
+
+data class AudioEvent(
+    val kind: String,
+    val bytes: Int,
+    val sampleRate: Int? = null,
 )
 
 data class DriverState(
@@ -69,6 +76,28 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
     private var latestVm: Vm? = null
     private var end: SessionEnd? = null
     private val inspector = WorldInspector()
+    private val audioEventsLock = Any()
+    private val audioEvents = ArrayDeque<AudioEvent>()
+
+    private fun recordAudio(ev: AudioEvent) {
+        synchronized(audioEventsLock) {
+            if (audioEvents.size >= 64) audioEvents.removeFirst()
+            audioEvents.addLast(ev)
+        }
+    }
+
+    fun audioLog(clear: Boolean = false): List<AudioEvent> = synchronized(audioEventsLock) {
+        val copy = audioEvents.toList()
+        if (clear) audioEvents.clear()
+        copy
+    }
+
+    fun loadSave(slot: Int = 1): DriverState {
+        require(slot in 1..SaveSlot.NUM_SAVEGAMES) { "slot must be in 1..${SaveSlot.NUM_SAVEGAMES}" }
+        click(159, 121)
+        val rowY = 21 + (slot - 1) * 14
+        return click(70, rowY)
+    }
 
     fun start(): DriverState = runBlocking {
         stopInternal()
@@ -86,6 +115,21 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         actions = Channel(Channel.UNLIMITED)
         end = null
         latestVm = null
+        synchronized(audioEventsLock) { audioEvents.clear() }
+
+        val audioSink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) {
+                recordAudio(AudioEvent("sample", pcmUnsigned8.size, sampleRate))
+            }
+
+            override fun playSequence(xmi: ByteArray) {
+                recordAudio(AudioEvent("sequence", xmi.size))
+            }
+
+            override fun stopAll() {
+                recordAudio(AudioEvent("stop", 0))
+            }
+        }
 
         val ready = CompletableDeferred<DriverState>()
         var flushed = false
@@ -194,6 +238,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
                 }
             },
             saves = saves,
+            soundSink = audioSink,
         )
         host = currentHost
 

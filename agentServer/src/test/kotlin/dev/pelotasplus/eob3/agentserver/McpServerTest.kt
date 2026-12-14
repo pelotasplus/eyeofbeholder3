@@ -41,6 +41,7 @@ class McpServerTest {
                 setOf(
                     "start", "state", "screenshot", "move", "click", "key", "tick",
                     "save_list", "party", "entities", "look", "step", "inventory", "ascii_map",
+                    "audio_log", "load_save",
                 ).all { it in names },
             )
         }
@@ -121,6 +122,23 @@ class McpServerTest {
             val mapText = toolCall(server, 10, "ascii_map", """{"radius":4}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
             assertTrue(mapText.startsWith("Level 3 "))
             assertTrue(mapText.lines().size >= 10)
+
+            // audio_log records real sound/music events
+            val audio = json.parseToJsonElement(
+                toolCall(server, 11, "audio_log", """{"clear":true}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertTrue(audio.isNotEmpty())
+            val audioAfterClear = json.parseToJsonElement(
+                toolCall(server, 12, "audio_log")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(0, audioAfterClear.size)
+
+            // Restart and load slot 1 via load_save convenience tool
+            toolCall(server, 13, "start")
+            val quickLoaded = json.parseToJsonElement(
+                toolCall(server, 14, "load_save", """{"slot":1}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(3, quickLoaded["party"]!!.jsonObject["level"]!!.jsonPrimitive.int)
         }
     }
 }

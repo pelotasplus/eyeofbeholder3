@@ -7,6 +7,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.add
 import kotlinx.serialization.json.addJsonObject
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
@@ -152,6 +153,24 @@ class McpServer(private val driver: GameDriver) {
             "ascii_map" -> {
                 val radius = args["radius"]?.jsonPrimitive?.intOrNull ?: 6
                 textResult(driver.asciiMap(radius))
+            }
+            "audio_log" -> {
+                val clear = args["clear"]?.jsonPrimitive?.booleanOrNull ?: false
+                val events = driver.audioLog(clear)
+                val body = buildJsonArray {
+                    for (ev in events) {
+                        addJsonObject {
+                            put("kind", ev.kind)
+                            put("bytes", ev.bytes)
+                            if (ev.sampleRate != null) put("sampleRate", ev.sampleRate)
+                        }
+                    }
+                }
+                textResult(body.toString())
+            }
+            "load_save" -> {
+                val slot = args["slot"]?.jsonPrimitive?.intOrNull ?: 1
+                textResult(formatState(driver.loadSave(slot)))
             }
             else -> errorResult("unknown tool: $name")
         }
@@ -350,6 +369,20 @@ class McpServer(private val driver: GameDriver) {
                     "ascii_map",
                     "Render an ASCII top-down map around the party showing facing and nearby entities.",
                     props = mapOf("radius" to ("integer" to "Chebyshev radius 1..16 (default 6)")),
+                ),
+            )
+            add(
+                tool(
+                    "audio_log",
+                    "Return recent sound effect and music events triggered by the game.",
+                    props = mapOf("clear" to ("boolean" to "Clear the log after reading (default false)")),
+                ),
+            )
+            add(
+                tool(
+                    "load_save",
+                    "From the title screen, open Continue the Quest and load save slot 1..12 (default 1 = Quick Start Party).",
+                    props = mapOf("slot" to ("integer" to "Save slot 1..12 (default 1)")),
                 ),
             )
         }
