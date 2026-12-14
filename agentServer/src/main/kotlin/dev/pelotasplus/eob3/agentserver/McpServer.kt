@@ -91,6 +91,11 @@ class McpServer(private val driver: GameDriver) {
                 val key = args["key"]?.jsonPrimitive?.content ?: error("missing string key")
                 textResult(formatState(driver.key(key)))
             }
+            "keys" -> {
+                val seq = args["keys"]?.jsonArray?.map { it.jsonPrimitive.content }
+                    ?: error("missing string array keys")
+                textResult(formatState(driver.keys(seq)))
+            }
             "tick" -> {
                 val count = args["count"]?.jsonPrimitive?.intOrNull ?: 2
                 textResult(formatState(driver.tick(count)))
@@ -351,6 +356,14 @@ class McpServer(private val driver: GameDriver) {
                     "Press a key (Up, Down, Left, Right, Enter, Escape, Space, Tab, Backspace, F1-F10, or ASCII char).",
                     required = listOf("key"),
                     props = mapOf("key" to ("string" to "Key name or character")),
+                ),
+            )
+            add(
+                tool(
+                    "keys",
+                    "Press a sequence of keys in order (returns the final state).",
+                    required = listOf("keys"),
+                    props = mapOf("keys" to ("array" to "Array of key names or single ASCII characters")),
                 ),
             )
             add(

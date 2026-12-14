@@ -336,6 +336,15 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         reply.await()
     }
 
+    fun keys(sequence: List<String>): DriverState {
+        var latest = state()
+        for (k in sequence) {
+            if (latest.status != "running") break
+            latest = key(k)
+        }
+        return latest
+    }
+
     fun tick(count: Int = 2): DriverState = runBlocking {
         val h = requireNotNull(host) { "game not started; call start first" }
         if (end != null) return@runBlocking snapshot(h)
