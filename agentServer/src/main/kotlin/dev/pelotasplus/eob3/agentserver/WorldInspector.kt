@@ -45,6 +45,12 @@ data class ObjectFields(
     val fields: Map<String, Int>,
 )
 
+data class ObjectSummary(
+    val index: Int,
+    val className: String,
+    val name: String?,
+)
+
 class WorldInspector {
     private val exportCache = mutableMapOf<ObjectClass, Map<String, Int>>()
 
@@ -225,5 +231,23 @@ class WorldInspector {
             name = strName,
             fields = fields,
         )
+    }
+
+    fun listObjects(vm: Vm, fromIndex: Int, toIndex: Int): List<ObjectSummary> {
+        val lo = fromIndex.coerceIn(0, vm.objects.size - 1)
+        val hi = toIndex.coerceIn(lo, vm.objects.size - 1)
+        val out = mutableListOf<ObjectSummary>()
+        for (idx in lo..hi) {
+            val inst = vm.objects[idx] ?: continue
+            val exp = exportsOf(vm, inst.cls)
+            val nameOff = exp["B:name"]
+            val strName = if (nameOff != null && nameOff < inst.cls.instanceSize) {
+                vm.memory.cString(inst.memory + nameOff).ifBlank { null }
+            } else {
+                null
+            }
+            out += ObjectSummary(index = idx, className = inst.cls.name, name = strName)
+        }
+        return out
     }
 }

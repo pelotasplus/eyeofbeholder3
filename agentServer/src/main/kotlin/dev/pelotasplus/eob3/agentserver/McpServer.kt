@@ -203,6 +203,21 @@ class McpServer(private val driver: GameDriver) {
                 }
                 textResult(body.toString())
             }
+            "list_objects" -> {
+                val from = args["from"]?.jsonPrimitive?.intOrNull ?: 0
+                val to = args["to"]?.jsonPrimitive?.intOrNull ?: 63
+                val list = driver.listObjects(from, to)
+                val body = buildJsonArray {
+                    for (o in list) {
+                        addJsonObject {
+                            put("index", o.index)
+                            put("className", o.className)
+                            if (o.name != null) put("name", o.name)
+                        }
+                    }
+                }
+                textResult(body.toString())
+            }
             else -> errorResult("unknown tool: $name")
         }
     } catch (t: Throwable) {
@@ -439,6 +454,16 @@ class McpServer(private val driver: GameDriver) {
                     "Inspect all exported fields of any live VM object by index (PC, monster, item, door, kernel).",
                     required = listOf("index"),
                     props = mapOf("index" to ("integer" to "VM object index (0..2047)")),
+                ),
+            )
+            add(
+                tool(
+                    "list_objects",
+                    "List live VM objects in an index range (default 0..63; level entities are 1000..1999, programs 2000..2047).",
+                    props = mapOf(
+                        "from" to ("integer" to "Start object index (default 0)"),
+                        "to" to ("integer" to "End object index inclusive (default 63)"),
+                    ),
                 ),
             )
         }

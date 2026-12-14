@@ -41,7 +41,7 @@ class McpServerTest {
                 setOf(
                     "start", "state", "screenshot", "frame_hash", "move", "click", "key", "keys", "tick",
                     "save_list", "party", "entities", "look", "step", "walk_path", "inventory", "ascii_map",
-                    "audio_log", "load_save", "inspect_object",
+                    "audio_log", "load_save", "inspect_object", "list_objects",
                 ).all { it in names },
             )
         }
@@ -166,6 +166,12 @@ class McpServerTest {
                 toolCall(server, 18, "keys", """{"keys":["c","Escape"]}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject
             assertEquals("running", afterKeys["status"]!!.jsonPrimitive.content)
+
+            // list_objects lists kernel at index 0
+            val objs = json.parseToJsonElement(
+                toolCall(server, 19, "list_objects", """{"from":0,"to":50}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertTrue(objs.any { it.jsonObject["index"]!!.jsonPrimitive.int == 0 && it.jsonObject["className"]!!.jsonPrimitive.content == "kernel" })
         }
     }
 }

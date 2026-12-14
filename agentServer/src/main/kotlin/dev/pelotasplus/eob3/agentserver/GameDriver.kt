@@ -76,6 +76,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         class Inventory(val slot: Int?, val reply: CompletableDeferred<List<PcInventory>>) : Action
         class AsciiMap(val radius: Int, val reply: CompletableDeferred<String>) : Action
         class InspectObject(val index: Int, val reply: CompletableDeferred<ObjectFields?>) : Action
+        class ListObjects(val from: Int, val to: Int, val reply: CompletableDeferred<List<ObjectSummary>>) : Action
     }
 
     private var job: Job? = null
@@ -212,6 +213,10 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
                         is Action.InspectObject -> {
                             val fields = latestVm?.let { inspector.readObjectFields(it, action.index) }
                             action.reply.complete(fields)
+                        }
+                        is Action.ListObjects -> {
+                            val list = latestVm?.let { inspector.listObjects(it, action.from, action.to) }.orEmpty()
+                            action.reply.complete(list)
                         }
                         is Action.Move -> {
                             currentHost.input.move(action.x.coerceIn(0, 319), action.y.coerceIn(0, 199))
@@ -412,6 +417,14 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         reply.await()
     }
 
+    fun listObjects(from: Int = 0, to: Int = 63): List<ObjectSummary> = runBlocking {
+        requireNotNull(host) { "game not started; call start first" }
+        if (end != null) return@runBlocking latestVm?.let { inspector.listObjects(it, from, to) }.orEmpty()
+        val reply = CompletableDeferred<List<ObjectSummary>>()
+        actions.send(Action.ListObjects(from, to, reply))
+        reply.await()
+    }
+
     fun step(direction: String): DriverState {
         val keyName = when (direction.lowercase()) {
             "forward", "f", "up" -> "up"
@@ -466,6 +479,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
             is Action.Inventory -> action.reply.complete(latestVm?.let { inspector.readInventory(it, action.slot) }.orEmpty())
             is Action.AsciiMap -> action.reply.complete("no active party")
             is Action.InspectObject -> action.reply.complete(latestVm?.let { inspector.readObjectFields(it, action.index) })
+            is Action.ListObjects -> action.reply.complete(latestVm?.let { inspector.listObjects(it, action.from, action.to) }.orEmpty())
         }
     }
 
