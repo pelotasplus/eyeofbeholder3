@@ -1,0 +1,84 @@
+package dev.pelotasplus.eob3.engine.gfx
+
+import dev.pelotasplus.eob3.engine.res.Le
+import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.SyntheticRes
+import dev.pelotasplus.eob3.engine.vm.ResourceId
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+class PointerTest {
+    private fun singleFrameShape(): ByteArray {
+        // 2x2 frame: colour 7 at (0,0), colour 9 at (1,1), uncovered elsewhere
+        val frame = Le()
+            .u16(2).u16(2)
+            .u8(0).u16(0 or 0x8000).u8(1).u8(2).u8(0).u8(7)
+            .u8(1).u16(1 or 0x8000).u8(1).u8(2).u8(0).u8(9)
+            .u8(0xFF)
+            .toByteArray()
+        val total = 10 + frame.size
+        return Le().u32(total.toLong()).u16(1).u32(10L).bytes(frame).toByteArray()
+    }
+
+    private fun pointerRes(): ResFile = ResFile(SyntheticRes.build(mapOf(10 to singleFrameShape())))
+
+    @Test fun `the pointer is drawn at its hot spot over a copy of page 1, not into it`() {
+        val page = Bitmap8(10, 10)
+        page.fill(1)
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, hotX = 1, hotY = 1)
+        pointer.show()
+
+        val out = pointer.composite(page, 5, 5)
+        assertEquals(7, out[4, 4])
+        assertEquals(1, out[5, 4])
+        assertEquals(1, out[4, 5])
+        assertEquals(9, out[5, 5])
+        assertEquals(1, page[4, 4])
+        assertEquals(1, page[5, 5])
+    }
+
+    @Test fun `hidden twice needs two shows`() {
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.show()
+        assertTrue(pointer.visible)
+
+        pointer.hide()
+        pointer.hide()
+        assertFalse(pointer.visible)
+
+        pointer.show()
+        assertFalse(pointer.visible)
+
+        pointer.show()
+        assertTrue(pointer.visible)
+    }
+
+    @Test fun `shown twice then hidden once is hidden`() {
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.show()
+        pointer.show()
+        assertTrue(pointer.visible)
+
+        pointer.hide()
+        assertFalse(pointer.visible)
+    }
+
+    @Test fun `reset hides it at -1`() {
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.show()
+        assertTrue(pointer.visible)
+
+        pointer.reset()
+        assertFalse(pointer.visible)
+        pointer.set(ResourceId(10), 0, 0, 0)
+        assertFalse(pointer.visible)
+        pointer.show()
+        assertTrue(pointer.visible)
+    }
+}

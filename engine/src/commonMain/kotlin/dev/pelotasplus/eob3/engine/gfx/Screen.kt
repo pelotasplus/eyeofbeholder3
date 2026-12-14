@@ -114,6 +114,8 @@ class Screen {
         return panes[id.value] ?: throw VmFault("$id is not assigned")
     }
 
+    fun paneOrNull(id: WindowId): Pane? = panes.getOrNull(id.value)
+
     fun wipe(id: WindowId, colour: Int) {
         val p = pane(id)
         for (py in 0 until p.height) for (px in 0 until p.width) p.put(px, py, colour)

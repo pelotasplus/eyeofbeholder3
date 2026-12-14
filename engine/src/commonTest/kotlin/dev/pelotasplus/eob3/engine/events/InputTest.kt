@@ -1,0 +1,167 @@
+package dev.pelotasplus.eob3.engine.events
+
+import dev.pelotasplus.eob3.engine.gfx.Screen
+import dev.pelotasplus.eob3.engine.gfx.WindowId
+import dev.pelotasplus.eob3.engine.vm.MessageNumber
+import dev.pelotasplus.eob3.engine.vm.ObjectIndex
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+
+class InputTest {
+    private fun drain(queue: EventQueue): List<Pair<EventType, Int>> {
+        val out = mutableListOf<Pair<EventType, Int>>()
+        while (true) {
+            val ev = queue.fetch() ?: break
+            out.add(ev.type to ev.parameter)
+        }
+        return out
+    }
+
+    @Test fun `a move into a region window posts enter once, and leaving posts leave once`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.ENTER_REGION, wnd.value)
+        notes.add(ObjectIndex(1), MessageNumber(6), EventType.LEAVE_REGION, wnd.value)
+        val input = Input(queue, notes, screen).apply { enabled = true }
+
+        input.move(5, 5)
+        assertEquals(listOf(EventType.MOUSEMOVE to ((5 shl 16) or 5)), drain(queue))
+
+        input.move(12, 12)
+        assertEquals(
+            listOf(
+                EventType.MOUSEMOVE to ((12 shl 16) or 12),
+                EventType.ENTER_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+
+        input.move(15, 15)
+        assertEquals(listOf(EventType.MOUSEMOVE to ((15 shl 16) or 15)), drain(queue))
+
+        input.move(25, 25)
+        assertEquals(
+            listOf(
+                EventType.MOUSEMOVE to ((25 shl 16) or 25),
+                EventType.LEAVE_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+
+        input.move(30, 30)
+        assertEquals(listOf(EventType.MOUSEMOVE to ((30 shl 16) or 30)), drain(queue))
+    }
+
+    @Test fun `two moves leave one mouse-move event with the last position`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(10, 20)
+        input.move(30, 40)
+
+        assertEquals(listOf(EventType.MOUSEMOVE to ((40 shl 16) or 30)), drain(queue))
+    }
+
+    @Test fun `a left press inside a click-region window posts click, left click and the region events for that window only`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val w1 = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        val w2 = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 50, 50, 60, 60)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.LEFT_CLICK_REGION, w1.value)
+        notes.add(ObjectIndex(1), MessageNumber(6), EventType.LEFT_CLICK_REGION, w2.value)
+        notes.add(ObjectIndex(1), MessageNumber(7), EventType.CLICK_REGION, w1.value)
+        notes.add(ObjectIndex(1), MessageNumber(8), EventType.CLICK_REGION, w2.value)
+
+        val input = Input(queue, notes, screen).apply { enabled = true }
+        input.move(15, 15)
+        drain(queue)
+
+        input.button(left = true, right = false)
+        assertEquals(
+            listOf(
+                EventType.CLICK to 0,
+                EventType.LEFT_CLICK to 0,
+                EventType.LEFT_CLICK_REGION to w1.value,
+                EventType.CLICK_REGION to w1.value,
+            ),
+            drain(queue),
+        )
+    }
+
+    @Test fun `an ASCII key posts its low byte and an arrow posts the whole code`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.key(0x1E61) // 'a'
+        input.key(0x5000) // Down
+        input.key(0x4CF0) // KP_5
+
+        assertEquals(
+            listOf(
+                EventType.KEYDOWN to 0x61,
+                EventType.KEYDOWN to 0x5000,
+                EventType.KEYDOWN to 0x4CF0,
+            ),
+            drain(queue),
+        )
+    }
+
+    @Test fun `the timer posts every second tick and updates a queued one`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+
+        input.tick()
+        assertNull(queue.peek())
+
+        input.tick()
+        val first = queue.peek()
+        assertNotNull(first)
+        assertEquals(EventType.TIMER, first.type)
+        assertEquals(1, first.parameter)
+
+        input.tick()
+        input.tick()
+        assertEquals(listOf(EventType.TIMER to 2), drain(queue))
+    }
+
+    @Test fun `input before init_interface adds nothing`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen())
+
+        input.move(10, 10)
+        input.button(left = true, right = false)
+        input.key(0x1E61)
+        input.tick()
+        input.tick()
+
+        assertNull(queue.peek())
+    }
+
+    @Test fun `a move to the same point adds nothing`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(40, 50)
+        drain(queue)
+
+        input.move(40, 50)
+        assertNull(queue.peek())
+    }
+
+    @Test fun `a free window never holds the pointer`() {
+        val screen = Screen()
+        val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
+        input.move(15, 15)
+
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        assertTrue(input.mouseInWindow(wnd))
+
+        screen.release(wnd)
+        assertFalse(input.mouseInWindow(wnd))
+        assertFalse(input.mouseInWindow(WindowId(99)))
+    }
+}
