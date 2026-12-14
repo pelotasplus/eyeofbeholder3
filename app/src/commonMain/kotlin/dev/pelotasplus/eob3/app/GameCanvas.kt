@@ -38,6 +38,7 @@ fun GameCanvas(
     session: Session,
     modifier: Modifier = Modifier,
     onToggleMute: () -> Unit = {},
+    onToggleFullscreen: () -> Unit = {},
 ) {
     val focusRequester = remember { FocusRequester() }
     var viewport by remember { mutableStateOf(Viewport(0f, 0f)) }
@@ -58,6 +59,10 @@ fun GameCanvas(
             }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
+                if (event.key == Key.F11) {
+                    onToggleFullscreen()
+                    return@onKeyEvent true
+                }
                 if (event.key == Key.F12) {
                     onToggleMute()
                     return@onKeyEvent true

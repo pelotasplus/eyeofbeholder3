@@ -19,8 +19,19 @@ class KeysTest {
     }
 
     @Test fun `a key with no BIOS code is null`() {
+        assertNull(biosKey(Key.F11, null))
         assertNull(biosKey(Key.F12, null))
         assertNull(biosKey(Key.Unknown, 'é'))
         assertNull(biosKey(Key.ShiftLeft, null))
+    }
+
+    @Test fun `dungeon movement and function keys map to BIOS scan codes`() {
+        assertEquals(0x4800, biosKey(Key.DirectionUp, null))
+        assertEquals(0x4B00, biosKey(Key.DirectionLeft, null))
+        assertEquals(0x4D00, biosKey(Key.DirectionRight, null))
+        assertEquals(0x4700, biosKey(Key.MoveHome, null))
+        assertEquals(0x4900, biosKey(Key.PageUp, null))
+        assertEquals(0x3B00, biosKey(Key.F1, null))
+        assertEquals(0x4400, biosKey(Key.F10, null))
     }
 }

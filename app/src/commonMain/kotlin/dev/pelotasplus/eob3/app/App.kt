@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-fun App() {
+fun App(onToggleFullscreen: () -> Unit = {}) {
     var loadError by remember { mutableStateOf<String?>(null) }
     var session by remember { mutableStateOf<Session?>(null) }
     var end by remember { mutableStateOf<SessionEnd?>(null) }
@@ -115,6 +115,7 @@ fun App() {
                     muted = next
                     currentSession.setMuted(next)
                 },
+                onToggleFullscreen = onToggleFullscreen,
             )
             if (muted) {
                 Box(
