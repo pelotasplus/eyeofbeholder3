@@ -1,0 +1,3993 @@
+{
+  "source": "reference",
+  "actions": [
+    {
+      "after_call": 0,
+      "do": "hover",
+      "x": 160,
+      "y": 110
+    },
+    {
+      "after_call": 30,
+      "do": "hover",
+      "x": 160,
+      "y": 118
+    },
+    {
+      "after_call": 60,
+      "do": "key",
+      "key": 20480
+    },
+    {
+      "after_call": 89,
+      "do": "key",
+      "key": 18432
+    },
+    {
+      "after_call": 118,
+      "do": "click",
+      "x": 160,
+      "y": 118
+    }
+  ],
+  "calls": [
+    {
+      "call": 25,
+      "name": "dispatch_event",
+      "cycle": 60022293,
+      "depth": 0,
+      "args": [],
+      "ret": 0
+    },
+    {
+      "call": 66,
+      "name": "get_y1",
+      "cycle": 60022812,
+      "depth": 1,
+      "args": [
+        4
+      ],
+      "ret": 107
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 60023339,
+      "depth": 1,
+      "args": [
+        2001,
+        1,
+        70,
+        100,
+        248,
+        147
+      ],
+      "ret": 9
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 60023634,
+      "depth": 1,
+      "args": [
+        2001,
+        0,
+        70,
+        100,
+        248,
+        147
+      ],
+      "ret": 10
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 60023884,
+      "depth": 1,
+      "args": [
+        24,
+        9
+      ],
+      "ret": 590448
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 60024004,
+      "depth": 1,
+      "args": [
+        24,
+        185,
+        2
+      ],
+      "ret": 34
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60024449,
+      "depth": 1,
+      "args": [
+        24,
+        0,
+        255
+      ],
+      "ret": 624
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60024705,
+      "depth": 1,
+      "args": [
+        0
+      ],
+      "ret": 0
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60024768,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        136
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60024968,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        103
+      ],
+      "ret": 6750832
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60025071,
+      "depth": 1,
+      "args": [
+        24,
+        599
+      ],
+      "ret": 9253
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60034779,
+      "depth": 1,
+      "args": [
+        1
+      ],
+      "ret": 1
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60034842,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        137
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60035067,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        111
+      ],
+      "ret": 7275120
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60035170,
+      "depth": 1,
+      "args": [
+        24,
+        600
+      ],
+      "ret": 9254
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60049618,
+      "depth": 1,
+      "args": [
+        2
+      ],
+      "ret": 2
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60049681,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        138
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60049906,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        119
+      ],
+      "ret": 7799408
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60050009,
+      "depth": 1,
+      "args": [
+        24,
+        601
+      ],
+      "ret": 9255
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60064688,
+      "depth": 1,
+      "args": [
+        3
+      ],
+      "ret": 3
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60064751,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        139
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60064976,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        127
+      ],
+      "ret": 8323696
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60065079,
+      "depth": 1,
+      "args": [
+        24,
+        602
+      ],
+      "ret": 9256
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60087655,
+      "depth": 1,
+      "args": [
+        4
+      ],
+      "ret": 4
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60087718,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        140
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60088219,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        135
+      ],
+      "ret": 8847984
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60088322,
+      "depth": 1,
+      "args": [
+        24,
+        603
+      ],
+      "ret": 9257
+    },
+    {
+      "call": 52,
+      "name": "refresh_window",
+      "cycle": 60102166,
+      "depth": 1,
+      "args": [
+        9,
+        10
+      ],
+      "ret": 50987263
+    },
+    {
+      "call": 63,
+      "name": "release_window",
+      "cycle": 60193515,
+      "depth": 1,
+      "args": [
+        10
+      ],
+      "ret": 63901504
+    },
+    {
+      "call": 63,
+      "name": "release_window",
+      "cycle": 60193633,
+      "depth": 1,
+      "args": [
+        9
+      ],
+      "ret": 63901504
+    },
+    {
+      "call": 25,
+      "name": "dispatch_event",
+      "cycle": 60236316,
+      "depth": 0,
+      "args": [],
+      "ret": 0
+    },
+    {
+      "call": 66,
+      "name": "get_y1",
+      "cycle": 60236886,
+      "depth": 1,
+      "args": [
+        5
+      ],
+      "ret": 115
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 60237413,
+      "depth": 1,
+      "args": [
+        2001,
+        1,
+        70,
+        100,
+        248,
+        147
+      ],
+      "ret": 9
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 60237708,
+      "depth": 1,
+      "args": [
+        2001,
+        0,
+        70,
+        100,
+        248,
+        147
+      ],
+      "ret": 10
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 60238178,
+      "depth": 1,
+      "args": [
+        24,
+        9
+      ],
+      "ret": 590448
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 60238298,
+      "depth": 1,
+      "args": [
+        24,
+        185,
+        2
+      ],
+      "ret": 42
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60238743,
+      "depth": 1,
+      "args": [
+        24,
+        0,
+        255
+      ],
+      "ret": 624
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60238999,
+      "depth": 1,
+      "args": [
+        4294967295
+      ],
+      "ret": 1
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60239064,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        137
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60239264,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        103
+      ],
+      "ret": 6750832
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60239367,
+      "depth": 1,
+      "args": [
+        24,
+        599
+      ],
+      "ret": 9253
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60249075,
+      "depth": 1,
+      "args": [
+        0
+      ],
+      "ret": 0
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60249138,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        136
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60249363,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        111
+      ],
+      "ret": 7275120
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60249466,
+      "depth": 1,
+      "args": [
+        24,
+        600
+      ],
+      "ret": 9254
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60263692,
+      "depth": 1,
+      "args": [
+        1
+      ],
+      "ret": 1
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60263755,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        137
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60263980,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        119
+      ],
+      "ret": 7799408
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60264083,
+      "depth": 1,
+      "args": [
+        24,
+        601
+      ],
+      "ret": 9255
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60278762,
+      "depth": 1,
+      "args": [
+        2
+      ],
+      "ret": 2
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60278825,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        138
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60279050,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        127
+      ],
+      "ret": 8323696
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60279153,
+      "depth": 1,
+      "args": [
+        24,
+        602
+      ],
+      "ret": 9256
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60302005,
+      "depth": 1,
+      "args": [
+        3
+      ],
+      "ret": 3
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60302068,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        139
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60302293,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        135
+      ],
+      "ret": 8847984
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60302396,
+      "depth": 1,
+      "args": [
+        24,
+        603
+      ],
+      "ret": 9257
+    },
+    {
+      "call": 52,
+      "name": "refresh_window",
+      "cycle": 60316240,
+      "depth": 1,
+      "args": [
+        9,
+        10
+      ],
+      "ret": 50987263
+    },
+    {
+      "call": 63,
+      "name": "release_window",
+      "cycle": 60407258,
+      "depth": 1,
+      "args": [
+        10
+      ],
+      "ret": 63901504
+    },
+    {
+      "call": 63,
+      "name": "release_window",
+      "cycle": 60407376,
+      "depth": 1,
+      "args": [
+        9
+      ],
+      "ret": 63901504
+    },
+    {
+      "call": 25,
+      "name": "dispatch_event",
+      "cycle": 60437887,
+      "depth": 0,
+      "args": [],
+      "ret": 63901504
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 60439128,
+      "depth": 1,
+      "args": [
+        2001,
+        1,
+        70,
+        100,
+        248,
+        147
+      ],
+      "ret": 9
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 60439423,
+      "depth": 1,
+      "args": [
+        2001,
+        0,
+        70,
+        100,
+        248,
+        147
+      ],
+      "ret": 10
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 60439673,
+      "depth": 1,
+      "args": [
+        24,
+        9
+      ],
+      "ret": 590448
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 60439793,
+      "depth": 1,
+      "args": [
+        24,
+        185,
+        2
+      ],
+      "ret": 50
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60440238,
+      "depth": 1,
+      "args": [
+        24,
+        0,
+        255
+      ],
+      "ret": 624
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60440494,
+      "depth": 1,
+      "args": [
+        4294967294
+      ],
+      "ret": 2
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60440559,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        138
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60440759,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        103
+      ],
+      "ret": 6750832
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60440862,
+      "depth": 1,
+      "args": [
+        24,
+        599
+      ],
+      "ret": 9253
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60450570,
+      "depth": 1,
+      "args": [
+        4294967295
+      ],
+      "ret": 1
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60450635,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        137
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60450860,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        111
+      ],
+      "ret": 7275120
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60450963,
+      "depth": 1,
+      "args": [
+        24,
+        600
+      ],
+      "ret": 9254
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60465189,
+      "depth": 1,
+      "args": [
+        0
+      ],
+      "ret": 0
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60465252,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        136
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60465477,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        119
+      ],
+      "ret": 7799408
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60465580,
+      "depth": 1,
+      "args": [
+        24,
+        601
+      ],
+      "ret": 9255
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60480259,
+      "depth": 1,
+      "args": [
+        1
+      ],
+      "ret": 1
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60480322,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        137
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60480547,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        127
+      ],
+      "ret": 8323696
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60480650,
+      "depth": 1,
+      "args": [
+        24,
+        602
+      ],
+      "ret": 9256
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60503502,
+      "depth": 1,
+      "args": [
+        2
+      ],
+      "ret": 2
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60503565,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        138
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60503790,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        135
+      ],
+      "ret": 8847984
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60503893,
+      "depth": 1,
+      "args": [
+        24,
+        603
+      ],
+      "ret": 9257
+    },
+    {
+      "call": 52,
+      "name": "refresh_window",
+      "cycle": 60517737,
+      "depth": 1,
+      "args": [
+        9,
+        10
+      ],
+      "ret": 50987263
+    },
+    {
+      "call": 63,
+      "name": "release_window",
+      "cycle": 60578475,
+      "depth": 1,
+      "args": [
+        10
+      ],
+      "ret": 63901504
+    },
+    {
+      "call": 63,
+      "name": "release_window",
+      "cycle": 60578593,
+      "depth": 1,
+      "args": [
+        9
+      ],
+      "ret": 63901504
+    },
+    {
+      "call": 25,
+      "name": "dispatch_event",
+      "cycle": 60588487,
+      "depth": 0,
+      "args": [],
+      "ret": 63901504
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 60589483,
+      "depth": 1,
+      "args": [
+        2001,
+        1,
+        70,
+        100,
+        248,
+        147
+      ],
+      "ret": 9
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 60589778,
+      "depth": 1,
+      "args": [
+        2001,
+        0,
+        70,
+        100,
+        248,
+        147
+      ],
+      "ret": 10
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 60590028,
+      "depth": 1,
+      "args": [
+        24,
+        9
+      ],
+      "ret": 590448
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 60590148,
+      "depth": 1,
+      "args": [
+        24,
+        185,
+        2
+      ],
+      "ret": 58
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60590593,
+      "depth": 1,
+      "args": [
+        24,
+        0,
+        255
+      ],
+      "ret": 624
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60590849,
+      "depth": 1,
+      "args": [
+        4294967295
+      ],
+      "ret": 1
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60590914,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        137
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60591114,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        103
+      ],
+      "ret": 6750832
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60591217,
+      "depth": 1,
+      "args": [
+        24,
+        599
+      ],
+      "ret": 9253
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60600925,
+      "depth": 1,
+      "args": [
+        0
+      ],
+      "ret": 0
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60600988,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        136
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60601213,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        111
+      ],
+      "ret": 7275120
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60601316,
+      "depth": 1,
+      "args": [
+        24,
+        600
+      ],
+      "ret": 9254
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60615542,
+      "depth": 1,
+      "args": [
+        1
+      ],
+      "ret": 1
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60615605,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        137
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60615830,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        119
+      ],
+      "ret": 7799408
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60615933,
+      "depth": 1,
+      "args": [
+        24,
+        601
+      ],
+      "ret": 9255
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60630612,
+      "depth": 1,
+      "args": [
+        2
+      ],
+      "ret": 2
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60630675,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        138
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60630900,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        127
+      ],
+      "ret": 8323696
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60631003,
+      "depth": 1,
+      "args": [
+        24,
+        602
+      ],
+      "ret": 9256
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 60653785,
+      "depth": 1,
+      "args": [
+        3
+      ],
+      "ret": 3
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 60653848,
+      "depth": 1,
+      "args": [
+        24,
+        15,
+        139
+      ],
+      "ret": 624
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 60654073,
+      "depth": 1,
+      "args": [
+        24,
+        71,
+        135
+      ],
+      "ret": 8847984
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 60654176,
+      "depth": 1,
+      "args": [
+        24,
+        603
+      ],
+      "ret": 9257
+    },
+    {
+      "call": 52,
+      "name": "refresh_window",
+      "cycle": 60668020,
+      "depth": 1,
+      "args": [
+        9,
+        10
+      ],
+      "ret": 50987263
+    },
+    {
+      "call": 63,
+      "name": "release_window",
+      "cycle": 60749695,
+      "depth": 1,
+      "args": [
+        10
+      ],
+      "ret": 63901504
+    },
+    {
+      "call": 63,
+      "name": "release_window",
+      "cycle": 60749813,
+      "depth": 1,
+      "args": [
+        9
+      ],
+      "ret": 63901504
+    },
+    {
+      "call": 97,
+      "name": "destroy_object",
+      "cycle": 60752801,
+      "depth": 0,
+      "args": [
+        2001
+      ],
+      "ret": 63242240
+    },
+    {
+      "call": 35,
+      "name": "hide_mouse",
+      "cycle": 60753030,
+      "depth": 1,
+      "args": [],
+      "ret": 63832836
+    },
+    {
+      "call": 60,
+      "name": "light_fade",
+      "cycle": 60755728,
+      "depth": 1,
+      "args": [
+        0,
+        0
+      ],
+      "ret": 63504384
+    },
+    {
+      "call": 53,
+      "name": "wipe_window",
+      "cycle": 63867950,
+      "depth": 1,
+      "args": [
+        0,
+        0
+      ],
+      "ret": 63242240
+    },
+    {
+      "call": 53,
+      "name": "wipe_window",
+      "cycle": 63884120,
+      "depth": 1,
+      "args": [
+        1,
+        0
+      ],
+      "ret": 63242240
+    },
+    {
+      "call": 96,
+      "name": "create_program",
+      "cycle": 63973766,
+      "depth": 0,
+      "args": [
+        0,
+        1382
+      ],
+      "ret": 0
+    },
+    {
+      "call": 89,
+      "name": "load_sound_block",
+      "cycle": 64163033,
+      "depth": 0,
+      "args": [
+        0,
+        8,
+        1087177247
+      ],
+      "ret": 0
+    },
+    {
+      "call": 51,
+      "name": "set_palette",
+      "cycle": 64186239,
+      "depth": 0,
+      "args": [
+        0,
+        335
+      ],
+      "ret": 11215929
+    },
+    {
+      "call": 30,
+      "name": "set_mouse_pointer",
+      "cycle": 65114819,
+      "depth": 0,
+      "args": [
+        186,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "ret": 1
+    },
+    {
+      "call": 31,
+      "name": "set_wait_pointer",
+      "cycle": 65116570,
+      "depth": 0,
+      "args": [
+        156,
+        8,
+        8
+      ],
+      "ret": 524288
+    },
+    {
+      "call": 49,
+      "name": "draw_bitmap",
+      "cycle": 65116833,
+      "depth": 0,
+      "args": [
+        1,
+        190,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ret": 9274
+    },
+    {
+      "call": 59,
+      "name": "color_fade",
+      "cycle": 65309465,
+      "depth": 0,
+      "args": [
+        1,
+        0
+      ],
+      "ret": 63504394
+    },
+    {
+      "call": 96,
+      "name": "create_program",
+      "cycle": 68404289,
+      "depth": 0,
+      "args": [
+        2001,
+        1381
+      ],
+      "ret": 2001
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68479753,
+      "depth": 1,
+      "args": [
+        2001,
+        0,
+        0,
+        0,
+        175,
+        119
+      ],
+      "ret": 4
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68480032,
+      "depth": 1,
+      "args": [
+        2001,
+        1,
+        0,
+        0,
+        175,
+        119
+      ],
+      "ret": 5
+    },
+    {
+      "call": 96,
+      "name": "create_program",
+      "cycle": 68480447,
+      "depth": 0,
+      "args": [
+        2002,
+        1385
+      ],
+      "ret": 2002
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68666372,
+      "depth": 1,
+      "args": [
+        2002,
+        0,
+        0,
+        0,
+        175,
+        119
+      ],
+      "ret": 6
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68666659,
+      "depth": 1,
+      "args": [
+        2002,
+        1,
+        0,
+        0,
+        175,
+        119
+      ],
+      "ret": 7
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 68666865,
+      "depth": 1,
+      "args": [
+        2,
+        7
+      ],
+      "ret": 458804
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68667053,
+      "depth": 1,
+      "args": [
+        2002,
+        0,
+        0,
+        119,
+        319,
+        199
+      ],
+      "ret": 8
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68667347,
+      "depth": 1,
+      "args": [
+        2002,
+        1,
+        0,
+        119,
+        319,
+        199
+      ],
+      "ret": 9
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68667645,
+      "depth": 1,
+      "args": [
+        2002,
+        1,
+        3,
+        125,
+        315,
+        196
+      ],
+      "ret": 10
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 68667863,
+      "depth": 1,
+      "args": [
+        5,
+        10
+      ],
+      "ret": 655490
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68668050,
+      "depth": 1,
+      "args": [
+        2002,
+        0,
+        289,
+        178,
+        319,
+        198
+      ],
+      "ret": 11
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 68668317,
+      "depth": 1,
+      "args": [
+        2002,
+        272,
+        15,
+        11
+      ],
+      "ret": 720896
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 68668510,
+      "depth": 1,
+      "args": [
+        2002,
+        272,
+        17,
+        27
+      ],
+      "ret": 1769472
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 68668703,
+      "depth": 1,
+      "args": [
+        2002,
+        272,
+        17,
+        67
+      ],
+      "ret": 13
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 68668908,
+      "depth": 1,
+      "args": [
+        2002,
+        272,
+        17,
+        99
+      ],
+      "ret": 14
+    },
+    {
+      "call": 96,
+      "name": "create_program",
+      "cycle": 68669293,
+      "depth": 0,
+      "args": [
+        2003,
+        2380
+      ],
+      "ret": 2003
+    },
+    {
+      "call": 96,
+      "name": "create_program",
+      "cycle": 68728526,
+      "depth": 0,
+      "args": [
+        2004,
+        1386
+      ],
+      "ret": 2004
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 68854236,
+      "depth": 1,
+      "args": [
+        2004,
+        257,
+        51,
+        4294967295
+      ],
+      "ret": 4294967295
+    },
+    {
+      "call": 96,
+      "name": "create_program",
+      "cycle": 68854433,
+      "depth": 0,
+      "args": [
+        2005,
+        2377
+      ],
+      "ret": 2005
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68959153,
+      "depth": 1,
+      "args": [
+        2005,
+        0,
+        0,
+        120,
+        116,
+        175
+      ],
+      "ret": 12
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68959514,
+      "depth": 1,
+      "args": [
+        2005,
+        1,
+        0,
+        120,
+        116,
+        175
+      ],
+      "ret": 13
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 68959744,
+      "depth": 1,
+      "args": [
+        4,
+        13
+      ],
+      "ret": 852072
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 68959864,
+      "depth": 1,
+      "args": [
+        4,
+        184,
+        0
+      ],
+      "ret": 474
+    },
+    {
+      "call": 34,
+      "name": "show_mouse",
+      "cycle": 68965241,
+      "depth": 0,
+      "args": [],
+      "ret": 50987263
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 68971452,
+      "depth": 0,
+      "args": [
+        0,
+        4,
+        179
+      ],
+      "ret": 11730944
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68971956,
+      "depth": 0,
+      "args": [
+        2002,
+        1,
+        4,
+        179,
+        286,
+        197
+      ],
+      "ret": 14
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 68972270,
+      "depth": 0,
+      "args": [
+        2002,
+        0,
+        4,
+        179,
+        286,
+        197
+      ],
+      "ret": 15
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 68972607,
+      "depth": 0,
+      "args": [
+        0,
+        14
+      ],
+      "ret": 917504
+    },
+    {
+      "call": 76,
+      "name": "text_refresh_window",
+      "cycle": 68972707,
+      "depth": 0,
+      "args": [
+        0,
+        15
+      ],
+      "ret": 131087
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 68972825,
+      "depth": 0,
+      "args": [
+        0,
+        184,
+        0
+      ],
+      "ret": 476
+    },
+    {
+      "call": 96,
+      "name": "create_program",
+      "cycle": 68973476,
+      "depth": 0,
+      "args": [
+        4294967295,
+        1374
+      ],
+      "ret": 2006
+    },
+    {
+      "call": 113,
+      "name": "read_save_directory",
+      "cycle": 69007760,
+      "depth": 0,
+      "args": [],
+      "ret": 1
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69040522,
+      "depth": 0,
+      "args": [
+        0
+      ],
+      "ret": 451312954
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69041358,
+      "depth": 0,
+      "args": [
+        1
+      ],
+      "ret": 451312981
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69042194,
+      "depth": 0,
+      "args": [
+        2
+      ],
+      "ret": 451313008
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69043030,
+      "depth": 0,
+      "args": [
+        3
+      ],
+      "ret": 451313035
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69043866,
+      "depth": 0,
+      "args": [
+        4
+      ],
+      "ret": 451313062
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69044702,
+      "depth": 0,
+      "args": [
+        5
+      ],
+      "ret": 451313089
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69045538,
+      "depth": 0,
+      "args": [
+        6
+      ],
+      "ret": 451313116
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69046374,
+      "depth": 0,
+      "args": [
+        7
+      ],
+      "ret": 451313143
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69047210,
+      "depth": 0,
+      "args": [
+        8
+      ],
+      "ret": 451313170
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69048046,
+      "depth": 0,
+      "args": [
+        9
+      ],
+      "ret": 451313197
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69048882,
+      "depth": 0,
+      "args": [
+        10
+      ],
+      "ret": 451313224
+    },
+    {
+      "call": 114,
+      "name": "savegame_title",
+      "cycle": 69049718,
+      "depth": 0,
+      "args": [
+        11
+      ],
+      "ret": 451313251
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 69051922,
+      "depth": 0,
+      "args": [
+        2006,
+        0,
+        16,
+        10,
+        175,
+        119
+      ],
+      "ret": 16
+    },
+    {
+      "call": 62,
+      "name": "assign_subwindow",
+      "cycle": 69052257,
+      "depth": 0,
+      "args": [
+        2006,
+        1,
+        16,
+        10,
+        175,
+        119
+      ],
+      "ret": 17
+    },
+    {
+      "call": 36,
+      "name": "mouse_XY",
+      "cycle": 69052753,
+      "depth": 0,
+      "args": [],
+      "ret": 7667871
+    },
+    {
+      "call": 64,
+      "name": "get_x1",
+      "cycle": 69052972,
+      "depth": 0,
+      "args": [
+        17
+      ],
+      "ret": 16
+    },
+    {
+      "call": 65,
+      "name": "get_x2",
+      "cycle": 69053109,
+      "depth": 0,
+      "args": [
+        17
+      ],
+      "ret": 175
+    },
+    {
+      "call": 66,
+      "name": "get_y1",
+      "cycle": 69053364,
+      "depth": 0,
+      "args": [
+        17
+      ],
+      "ret": 10
+    },
+    {
+      "call": 67,
+      "name": "get_y2",
+      "cycle": 69059678,
+      "depth": 0,
+      "args": [
+        17
+      ],
+      "ret": 119
+    },
+    {
+      "call": 49,
+      "name": "draw_bitmap",
+      "cycle": 69060326,
+      "depth": 0,
+      "args": [
+        7,
+        194,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "ret": 336733280
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69176487,
+      "depth": 0,
+      "args": [
+        2,
+        185,
+        2
+      ],
+      "ret": 484
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69176970,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        255
+      ],
+      "ret": 52
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69177166,
+      "depth": 0,
+      "args": [
+        2,
+        15,
+        144
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69177362,
+      "depth": 0,
+      "args": [
+        2,
+        16,
+        2
+      ],
+      "ret": 131124
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 69177538,
+      "depth": 0,
+      "args": [
+        2,
+        611
+      ],
+      "ret": 9313
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69193786,
+      "depth": 0,
+      "args": [
+        2,
+        184,
+        1
+      ],
+      "ret": 486
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69194225,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        255
+      ],
+      "ret": 52
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69194422,
+      "depth": 0,
+      "args": [
+        2,
+        15,
+        18
+      ],
+      "ret": 52
+    },
+    {
+      "call": 69,
+      "name": "set_x2",
+      "cycle": 69194603,
+      "depth": 0,
+      "args": [
+        7,
+        13
+      ],
+      "ret": 131085
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69194852,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        19
+      ],
+      "ret": 1245236
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69195009,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        1
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69196399,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        26
+      ],
+      "ret": 1703988
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69196556,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        2
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69198006,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        33
+      ],
+      "ret": 2162740
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69198163,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        3
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69199612,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        40
+      ],
+      "ret": 2621492
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69199769,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        4
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69201219,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        47
+      ],
+      "ret": 3080244
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69201376,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        5
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69202828,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        54
+      ],
+      "ret": 3538996
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69202985,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        6
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69204434,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        61
+      ],
+      "ret": 3997748
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69204591,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        7
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69206039,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        68
+      ],
+      "ret": 4456500
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69206196,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        8
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69207646,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        75
+      ],
+      "ret": 4915252
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69207803,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        9
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69209252,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        82
+      ],
+      "ret": 5374004
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69209409,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        10
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69211386,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        89
+      ],
+      "ret": 5832756
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69211543,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        11
+      ],
+      "ret": 52
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69213460,
+      "depth": 0,
+      "args": [
+        2,
+        0,
+        96
+      ],
+      "ret": 6291508
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69213617,
+      "depth": 0,
+      "args": [
+        2,
+        1178671057,
+        12
+      ],
+      "ret": 52
+    },
+    {
+      "call": 69,
+      "name": "set_x2",
+      "cycle": 69215542,
+      "depth": 0,
+      "args": [
+        7,
+        175
+      ],
+      "ret": 131247
+    },
+    {
+      "call": 52,
+      "name": "refresh_window",
+      "cycle": 69215669,
+      "depth": 0,
+      "args": [
+        7,
+        6
+      ],
+      "ret": 50987263
+    },
+    {
+      "call": 27,
+      "name": "flush_input_events",
+      "cycle": 69311061,
+      "depth": 0,
+      "args": [],
+      "ret": 1134878
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69344858,
+      "depth": 0,
+      "args": [
+        2002,
+        269,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69348462,
+      "depth": 0,
+      "args": [
+        2002,
+        270,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69352066,
+      "depth": 0,
+      "args": [
+        2002,
+        271,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69355670,
+      "depth": 0,
+      "args": [
+        2002,
+        272,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69386980,
+      "depth": 0,
+      "args": [
+        2002,
+        273,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69390767,
+      "depth": 0,
+      "args": [
+        2002,
+        274,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69394275,
+      "depth": 0,
+      "args": [
+        2002,
+        275,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69397783,
+      "depth": 0,
+      "args": [
+        2002,
+        276,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69401291,
+      "depth": 0,
+      "args": [
+        2002,
+        277,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69404799,
+      "depth": 0,
+      "args": [
+        2002,
+        278,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69408307,
+      "depth": 0,
+      "args": [
+        2002,
+        279,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69411815,
+      "depth": 0,
+      "args": [
+        2002,
+        280,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69415323,
+      "depth": 0,
+      "args": [
+        2002,
+        281,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69418831,
+      "depth": 0,
+      "args": [
+        2002,
+        282,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69422339,
+      "depth": 0,
+      "args": [
+        2002,
+        283,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69425847,
+      "depth": 0,
+      "args": [
+        2002,
+        284,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69429355,
+      "depth": 0,
+      "args": [
+        2002,
+        285,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69432863,
+      "depth": 0,
+      "args": [
+        2002,
+        286,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69436371,
+      "depth": 0,
+      "args": [
+        2002,
+        287,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 20,
+      "name": "cancel",
+      "cycle": 69440101,
+      "depth": 0,
+      "args": [
+        2002,
+        288,
+        4294967295,
+        4294967295
+      ],
+      "ret": 256
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 69443666,
+      "depth": 0,
+      "args": [
+        2002,
+        269,
+        17,
+        27
+      ],
+      "ret": 1769472
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 69443889,
+      "depth": 0,
+      "args": [
+        2002,
+        275,
+        15,
+        17
+      ],
+      "ret": 1114112
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 69444082,
+      "depth": 0,
+      "args": [
+        2002,
+        275,
+        17,
+        13
+      ],
+      "ret": 17
+    },
+    {
+      "call": 27,
+      "name": "flush_input_events",
+      "cycle": 69444406,
+      "depth": 0,
+      "args": [],
+      "ret": 4294922526
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 69477792,
+      "depth": 0,
+      "args": [
+        2006,
+        5,
+        17,
+        4294967295
+      ],
+      "ret": 19
+    },
+    {
+      "call": 19,
+      "name": "notify",
+      "cycle": 69478012,
+      "depth": 0,
+      "args": [
+        2006,
+        4,
+        2,
+        4294967295
+      ],
+      "ret": 4294967295
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69478651,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69478831,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 490
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69479260,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69479525,
+      "depth": 0,
+      "args": [
+        4294967284
+      ],
+      "ret": 12
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69479611,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69479863,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        19
+      ],
+      "ret": 1245262
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69480239,
+      "depth": 0,
+      "args": [
+        3,
+        451312954
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69491702,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69491882,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 491
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69492327,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69492592,
+      "depth": 0,
+      "args": [
+        4294967285
+      ],
+      "ret": 11
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69492678,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69492930,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        26
+      ],
+      "ret": 1704014
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69493306,
+      "depth": 0,
+      "args": [
+        3,
+        451312981
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69511962,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69512142,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 492
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69512587,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69512852,
+      "depth": 0,
+      "args": [
+        4294967286
+      ],
+      "ret": 10
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69512938,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69513190,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        33
+      ],
+      "ret": 2162766
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69513566,
+      "depth": 0,
+      "args": [
+        3,
+        451313008
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69532222,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69532402,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 493
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69532847,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69533112,
+      "depth": 0,
+      "args": [
+        4294967287
+      ],
+      "ret": 9
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69533198,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69533450,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        40
+      ],
+      "ret": 2621518
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69533826,
+      "depth": 0,
+      "args": [
+        3,
+        451313035
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69552688,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69552868,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 494
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69553313,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69553578,
+      "depth": 0,
+      "args": [
+        4294967288
+      ],
+      "ret": 8
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69553664,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69553916,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        47
+      ],
+      "ret": 3080270
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69554292,
+      "depth": 0,
+      "args": [
+        3,
+        451313062
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69572948,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69573128,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 495
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69573573,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69573838,
+      "depth": 0,
+      "args": [
+        4294967289
+      ],
+      "ret": 7
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69573924,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69574176,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        54
+      ],
+      "ret": 3539022
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69574552,
+      "depth": 0,
+      "args": [
+        3,
+        451313089
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69593503,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69593683,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 496
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69594128,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69594393,
+      "depth": 0,
+      "args": [
+        4294967290
+      ],
+      "ret": 6
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69594479,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69594731,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        61
+      ],
+      "ret": 3997774
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69595107,
+      "depth": 0,
+      "args": [
+        3,
+        451313116
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69613763,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69613943,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 497
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69614388,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69614653,
+      "depth": 0,
+      "args": [
+        4294967291
+      ],
+      "ret": 5
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69614739,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69614991,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        68
+      ],
+      "ret": 4456526
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69615367,
+      "depth": 0,
+      "args": [
+        3,
+        451313143
+      ],
+      "unwound": true
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69634023,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69634203,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 498
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69634648,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69634913,
+      "depth": 0,
+      "args": [
+        4294967292
+      ],
+      "ret": 4
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69634999,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69635251,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        75
+      ],
+      "ret": 4915278
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69635627,
+      "depth": 0,
+      "args": [
+        3,
+        451313170
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69654489,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69654669,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 499
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69655114,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69655379,
+      "depth": 0,
+      "args": [
+        4294967293
+      ],
+      "ret": 3
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69655465,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69655717,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        82
+      ],
+      "ret": 5374030
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69656093,
+      "depth": 0,
+      "args": [
+        3,
+        451313197
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69674749,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69674929,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 500
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69675374,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69675639,
+      "depth": 0,
+      "args": [
+        4294967294
+      ],
+      "ret": 2
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69675725,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69675977,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        89
+      ],
+      "ret": 5832782
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69676353,
+      "depth": 0,
+      "args": [
+        3,
+        451313224
+      ],
+      "ret": 78
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69695288,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69695468,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        0
+      ],
+      "ret": 501
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69695913,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69696178,
+      "depth": 0,
+      "args": [
+        4294967295
+      ],
+      "ret": 1
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69696264,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        21
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69696516,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        96
+      ],
+      "ret": 6291534
+    },
+    {
+      "call": 81,
+      "name": "sprint",
+      "cycle": 69696892,
+      "depth": 0,
+      "args": [
+        3,
+        451313251
+      ],
+      "unwound": true
+    },
+    {
+      "call": 72,
+      "name": "text_window",
+      "cycle": 69715548,
+      "depth": 0,
+      "args": [
+        3,
+        17
+      ],
+      "ret": 1114190
+    },
+    {
+      "call": 73,
+      "name": "text_style",
+      "cycle": 69715728,
+      "depth": 0,
+      "args": [
+        3,
+        184,
+        2
+      ],
+      "ret": 502
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69716173,
+      "depth": 0,
+      "args": [
+        3,
+        0,
+        255
+      ],
+      "ret": 78
+    },
+    {
+      "call": 14,
+      "name": "absv",
+      "cycle": 69716438,
+      "depth": 0,
+      "args": [
+        0
+      ],
+      "ret": 0
+    },
+    {
+      "call": 75,
+      "name": "text_color",
+      "cycle": 69716522,
+      "depth": 0,
+      "args": [
+        3,
+        15,
+        144
+      ],
+      "ret": 78
+    },
+    {
+      "call": 74,
+      "name": "text_xy",
+      "cycle": 69716774,
+      "depth": 0,
+      "args": [
+        3,
+        16,
+        110
+      ],
+      "ret": 7209038
+    },
+    {
+      "call": 80,
+      "name": "print",
+      "cycle": 69717150,
+      "depth": 0,
+      "args": [
+        3,
+        617
+      ],
+      "ret": 9314
+    },
+    {
+      "call": 52,
+      "name": "refresh_window",
+      "cycle": 69727339,
+      "depth": 0,
+      "args": [
+        17,
+        16
+      ],
+      "ret": 50987263
+    },
+    {
+      "call": 30,
+      "name": "set_mouse_pointer",
+      "cycle": 69825140,
+      "depth": 0,
+      "args": [
+        186,
+        0,
+        1,
+        1,
+        0,
+        0,
+        0
+      ],
+      "ret": 0
+    }
+  ],
+  "frames": [
+    {
+      "after_action": 0,
+      "frame_sha256": "00f5d1020cb4449cb9417ff43eea29e5907c53451a5588df2f2ec50ec128da29",
+      "palette_sha256": "506cd77fb5d7fce5e31d49755f29d5d49a033e5150c31494785651faafa84fa6"
+    },
+    {
+      "after_action": 1,
+      "frame_sha256": "f9d98fd70bbe58794457dbd295c1467d087e53852c496ec2d59de9db8ace5ca6",
+      "palette_sha256": "506cd77fb5d7fce5e31d49755f29d5d49a033e5150c31494785651faafa84fa6"
+    },
+    {
+      "after_action": 2,
+      "frame_sha256": "1bbe1f2d03ee3f46d11741fac4815f08aae0c81a46a48dd6d10a370ca75cb2ab",
+      "palette_sha256": "506cd77fb5d7fce5e31d49755f29d5d49a033e5150c31494785651faafa84fa6"
+    },
+    {
+      "after_action": 3,
+      "frame_sha256": "f9d98fd70bbe58794457dbd295c1467d087e53852c496ec2d59de9db8ace5ca6",
+      "palette_sha256": "506cd77fb5d7fce5e31d49755f29d5d49a033e5150c31494785651faafa84fa6"
+    }
+  ]
+}

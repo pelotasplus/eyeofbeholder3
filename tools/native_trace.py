@@ -86,6 +86,38 @@ def reg16(st, name):
     return st[name] if name in st else st["E" + name] & 0xFFFF
 
 
+def filter_noop_dispatches(entries):
+    """Drop dispatch_event calls that ran no nested call (D6)."""
+    return [
+        entry for i, entry in enumerate(entries)
+        if entry["name"] != "dispatch_event"
+        or (i + 1 < len(entries) and entries[i + 1]["depth"] > entry["depth"])
+    ]
+
+
+def record_call_stop(c, st, code, call_site, return_site, by_target, calls):
+    """Handle one breakpoint stop at call_site or return_site. Returns 'call', 'ret', 'stray', or None."""
+    here = st["CS"] * 16 + st["IP"]
+    if here not in (call_site, return_site):
+        return None
+    if st["CS"] != code:
+        return "stray"
+    if here == call_site:
+        raw = c.read(st["SS"], sp(st), 2 + 4 * MAX_ARGS)
+        argc = struct.unpack_from("<H", raw)[0]
+        if argc > MAX_ARGS:
+            raise RuntimeError(f"cycle {st['Cycles']}: {argc} arguments")
+        args = list(struct.unpack_from(f"<{argc}I", raw, 2))
+        offset, segment = struct.unpack_from("<HH", c.read(st["ES"], reg16(st, "DI"), 4))
+        target = segment * 16 + offset
+        if target not in by_target:
+            raise RuntimeError(f"cycle {st['Cycles']}: a call to {segment:04x}:{offset:04x}, in no slot")
+        calls.call(by_target[target], args, st["Cycles"], stack=st["SS"] * 16 + sp(st))
+        return "call"
+    calls.ret(reg16(st, "DX") << 16 | reg16(st, "AX"))
+    return "ret"
+
+
 def main():
     names = {int(k): v for k, v in capture.read_json(os.path.join(s.default_work(), "natives.json")).items()}
     c = s.current_client()
@@ -104,32 +136,16 @@ def main():
         st = run.resume_until_stop(seconds=120, poll=0.02)
         if run.is_abend(st):
             raise eob3.Abend(f"abend at cycle {st['Cycles']}: {run.abend_message(st)!r}")
-        here = st["CS"] * 16 + st["IP"]
         if ready and (st["CS"], st["IP"]) == (run.at.load + capture.WAIT_SITE[0], capture.WAIT_SITE[1]):
             break
         if st["Cycles"] == SKIP_INTRO:
             c.key("Escape")
-        if here not in (call_site, return_site):
-            continue
-        if st["CS"] != code:
+        kind = record_call_stop(c, st, code, call_site, return_site, by_target, calls)
+        if kind == "stray":
             stray += 1
-            continue
-        if here == call_site:
-            raw = c.read(st["SS"], sp(st), 2 + 4 * MAX_ARGS)
-            argc = struct.unpack_from("<H", raw)[0]
-            if argc > MAX_ARGS:
-                raise RuntimeError(f"cycle {st['Cycles']}: {argc} arguments")
-            args = list(struct.unpack_from(f"<{argc}I", raw, 2))
-            offset, segment = struct.unpack_from("<HH", c.read(st["ES"], reg16(st, "DI"), 4))
-            target = segment * 16 + offset
-            if target not in by_target:
-                raise RuntimeError(f"cycle {st['Cycles']}: a call to {segment:04x}:{offset:04x}, in no slot")
-            calls.call(by_target[target], args, st["Cycles"], stack=st["SS"] * 16 + sp(st))
-            if calls.entries[-1]["name"] == TITLE_READY and not ready:
-                ready = True
-                c.bp_add(wait_site)
-        else:
-            calls.ret(reg16(st, "DX") << 16 | reg16(st, "AX"))
+        elif kind == "call" and calls.entries[-1]["name"] == TITLE_READY and not ready:
+            ready = True
+            c.bp_add(wait_site)
     trace = {"source": "reference",
              "stopsAt": {"site": f"dispatcher, queue empty, after {TITLE_READY}", "cycle": st["Cycles"]},
              "strayHits": stray, "calls": calls.entries}
