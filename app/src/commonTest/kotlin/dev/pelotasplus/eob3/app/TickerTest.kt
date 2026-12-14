@@ -13,4 +13,17 @@ class TickerTest {
         }
         assertEquals(60, total)
     }
+
+    @Test fun `large frame gaps clamp to MAX_TICKS_PER_FRAME and backwards timestamps yield zero`() {
+        val ticker = Ticker()
+        assertEquals(0, ticker.advance(1_000_000_000L))
+        // 60-second sleep gap clamps to 4 ticks and clears remainder
+        assertEquals(Ticker.MAX_TICKS_PER_FRAME, ticker.advance(61_000_000_000L))
+        // Backwards clock yields 0
+        assertEquals(0, ticker.advance(60_000_000_000L))
+        // Reset establishes a new baseline
+        ticker.reset()
+        assertEquals(0, ticker.advance(100_000_000_000L))
+        assertEquals(1, ticker.advance(100_000_000_000L + 17_000_000L))
+    }
 }

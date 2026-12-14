@@ -21,6 +21,11 @@ class Ticker {
         }
     }
 
+    fun reset() {
+        lastNanos = null
+        accumulated = 0L
+    }
+
     companion object {
         const val TICKS_PER_SECOND = 60L
         const val ONE_SECOND_NANOS = 1_000_000_000L
