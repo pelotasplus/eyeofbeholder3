@@ -40,10 +40,19 @@ fun App() {
             return@LaunchedEffect
         }
         val saveFiles = mutableMapOf<String, ByteArray>()
-        try {
-            saveFiles[SaveStore.SAVEDIR_NAME] = Res.readBytes("files/eob3/SAVEGAME/SAVEGAME.DIR")
-        } catch (_: Throwable) {
-            // Optional until staged
+        val initialSaves = buildList {
+            add(SaveStore.SAVEDIR_NAME)
+            add("ITEMS_00.BIN")
+            for (lvl in 1..14) {
+                add("LVL${lvl.toString().padStart(2, '0')}_00.BIN")
+            }
+        }
+        for (name in initialSaves) {
+            try {
+                saveFiles[name] = Res.readBytes("files/eob3/SAVEGAME/$name")
+            } catch (_: Throwable) {
+                // Optional until staged
+            }
         }
         val res = ResFile(bytes)
         session = Session(

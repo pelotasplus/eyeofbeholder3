@@ -5,10 +5,36 @@ import dev.pelotasplus.eob3.engine.events.dispatch
 import dev.pelotasplus.eob3.engine.gfx.TextWindowId
 import dev.pelotasplus.eob3.engine.gfx.WindowId
 import dev.pelotasplus.eob3.engine.gfx.drawBitmap
+import dev.pelotasplus.eob3.engine.gfx.drawDot
+import dev.pelotasplus.eob3.engine.gfx.drawLine
+import dev.pelotasplus.eob3.engine.gfx.drawRect
+import dev.pelotasplus.eob3.engine.gfx.fillRect
+import dev.pelotasplus.eob3.engine.gfx.hashRect
 import dev.pelotasplus.eob3.engine.gfx.lightFade
 import dev.pelotasplus.eob3.engine.gfx.setPalette
+import dev.pelotasplus.eob3.engine.gfx.solidBarGraph
+import dev.pelotasplus.eob3.engine.gfx.visibleBitmapRect
+import dev.pelotasplus.eob3.engine.world.distance
+import dev.pelotasplus.eob3.engine.world.seekDirection
+import dev.pelotasplus.eob3.engine.world.stepFdir
+import dev.pelotasplus.eob3.engine.world.stepRegion
+import dev.pelotasplus.eob3.engine.world.stepSquareX
+import dev.pelotasplus.eob3.engine.world.stepSquareY
+import dev.pelotasplus.eob3.engine.world.stepX
+import dev.pelotasplus.eob3.engine.world.stepY
 import dev.pelotasplus.eob3.engine.res.decodePalette
+import dev.pelotasplus.eob3.engine.save.FIRST_ITEM
+import dev.pelotasplus.eob3.engine.save.FIRST_LVL_OBJ
+import dev.pelotasplus.eob3.engine.save.ITM_TMP_NAME
+import dev.pelotasplus.eob3.engine.save.LAST_ITEM
+import dev.pelotasplus.eob3.engine.save.LAST_LVL_OBJ
+import dev.pelotasplus.eob3.engine.save.NUM_LEVELS
 import dev.pelotasplus.eob3.engine.save.SaveSlot
+import dev.pelotasplus.eob3.engine.save.itemsBinName
+import dev.pelotasplus.eob3.engine.save.lvlBinName
+import dev.pelotasplus.eob3.engine.save.lvlTmpName
+import dev.pelotasplus.eob3.engine.save.restoreRange
+import dev.pelotasplus.eob3.engine.save.saveRange
 import dev.pelotasplus.eob3.engine.vm.MessageNumber
 import dev.pelotasplus.eob3.engine.vm.NativeCall
 import dev.pelotasplus.eob3.engine.vm.Natives
@@ -52,6 +78,54 @@ class HostNatives(private val host: Host) : Natives {
         "refresh_window" -> {
             host.screen.refresh(WindowId(args[0]), WindowId(args[1]))
             0
+        }
+        "draw_dot" -> {
+            host.screen.drawDot(WindowId(args[0]), args[1], args[2], args[3])
+            0
+        }
+        "draw_line" -> {
+            host.screen.drawLine(WindowId(args[0]), args[1], args[2], args[3], args[4], args[5])
+            0
+        }
+        "draw_rectangle" -> {
+            host.screen.drawRect(WindowId(args[0]), args[1], args[2], args[3], args[4], args[5])
+            0
+        }
+        "fill_rectangle" -> {
+            host.screen.fillRect(WindowId(args[0]), args[1], args[2], args[3], args[4], args[5])
+            0
+        }
+        "hash_rectangle" -> {
+            host.screen.hashRect(WindowId(args[0]), args[1], args[2], args[3], args[4], args[5])
+            0
+        }
+        "solid_bar_graph" -> {
+            host.screen.solidBarGraph(
+                args[0], args[1], args[2], args[3],
+                args[4], args[5], args[6],
+                args[7], args[8], args[9],
+                args[10], args[11], args[12], args[13],
+            )
+            0
+        }
+        "get_bitmap_height" -> {
+            val table = ResourceId(args[0])
+            val frames = host.framesOf(table)
+            val frame = frames.getOrNull(args[1]) ?: throw VmFault("bitmap frame ${args[1]} out of bounds for $table")
+            frame.height
+        }
+        "visible_bitmap_rect" -> {
+            val table = ResourceId(args[3])
+            val frames = host.framesOf(table)
+            val frame = frames.getOrNull(args[4]) ?: throw VmFault("bitmap frame ${args[4]} out of bounds for $table")
+            val rect = host.screen.visibleBitmapRect(args[0], args[1], args[2], frame)
+            if (rect == null) {
+                0
+            } else {
+                val dest = VmPointer(args[5])
+                for (i in 0 until 4) call.vm.memory.setU16(dest + i * 2, rect[i])
+                1
+            }
         }
         "draw_bitmap" -> {
             val table = ResourceId(args[1])
@@ -140,6 +214,12 @@ class HostNatives(private val host: Host) : Natives {
         }
         "get_text_x" -> host.text.textX(TextWindowId(args[0]))
         "get_text_y" -> host.text.textY(TextWindowId(args[0]))
+        "char_width" -> host.text.charWidth(TextWindowId(args[0]), args[1])
+        "font_height" -> host.text.fontHeight(TextWindowId(args[0]))
+        "crout" -> {
+            host.text.sprint(TextWindowId(args[0]), "\n", emptyList())
+            0
+        }
         "text_refresh_window" -> {
             host.text.refreshTarget(TextWindowId(args[0]), args[1].takeIf { it != -1 }?.let(::WindowId))
             0
@@ -214,6 +294,15 @@ class HostNatives(private val host: Host) : Natives {
         "mouse_in_window" -> if (host.input.mouseInWindow(WindowId(args[0]))) 1 else 0
         "mouse_XY" -> (host.input.y shl 16) or (host.input.x and 0xFFFF)
 
+        "step_X" -> stepX(args[0], args[1], args[2], args[3])
+        "step_Y" -> stepY(args[0], args[1], args[2], args[3])
+        "step_FDIR" -> stepFdir(args[0], args[1])
+        "step_square_X" -> stepSquareX(args[0], args[1], args[2])
+        "step_square_Y" -> stepSquareY(args[0], args[1], args[2])
+        "step_region" -> stepRegion(args[0], args[1])
+        "distance" -> distance(args[0], args[1], args[2], args[3])
+        "seek_direction" -> seekDirection(args[0], args[1], args[2], args[3])
+
         "absv" -> abs(args[0])
         "minv" -> minOf(args[0], args[1])
         "maxv" -> maxOf(args[0], args[1])
@@ -233,8 +322,138 @@ class HostNatives(private val host: Host) : Natives {
             host.saves.setTitle(SaveSlot(args[1]), title)
             0
         }
+        "restore_items" -> {
+            host.screen.releaseEntityWindows()
+            host.notifications.cancelEntityRequests()
+            restoreRange(call, host.saves, itemsBinName(args[0]), FIRST_ITEM, LAST_ITEM, restoring = true, host::objectDestroyed)
+            0
+        }
+        "restore_level_objects" -> {
+            val slot = args[0]
+            val curLvl = args[1]
+            restoreRange(call, host.saves, lvlBinName(curLvl, slot), FIRST_LVL_OBJ, LAST_LVL_OBJ, restoring = true, host::objectDestroyed)
+            for (lvl in 1..NUM_LEVELS) {
+                if (lvl == curLvl) continue
+                if (!host.saves.copy(lvlBinName(lvl, slot), lvlTmpName(lvl))) {
+                    throw VmFault("cannot copy ${lvlBinName(lvl, slot)} to ${lvlTmpName(lvl)}")
+                }
+            }
+            0
+        }
+        "resume_items" -> {
+            host.screen.releaseEntityWindows()
+            host.notifications.cancelEntityRequests()
+            restoreRange(call, host.saves, ITM_TMP_NAME, args[0], args[1], restoring = args[2] != 0, host::objectDestroyed)
+            0
+        }
+        "resume_level" -> {
+            restoreRange(call, host.saves, lvlTmpName(args[0]), FIRST_LVL_OBJ, LAST_LVL_OBJ, restoring = true, host::objectDestroyed)
+            0
+        }
+        "save_game" -> {
+            val slot = args[0]
+            val curLvl = args[1]
+            if (slot == 0) throw VmFault("illegal attempt to save slot 0")
+            saveRange(call.vm, host.saves, itemsBinName(slot), FIRST_ITEM, LAST_ITEM)
+            saveRange(call.vm, host.saves, lvlBinName(curLvl, slot), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+            for (lvl in 1..NUM_LEVELS) {
+                if (lvl == curLvl) continue
+                if (!host.saves.copy(lvlTmpName(lvl), lvlBinName(lvl, slot))) return 0
+            }
+            1
+        }
+        "suspend_game" -> {
+            saveRange(call.vm, host.saves, ITM_TMP_NAME, FIRST_ITEM, LAST_ITEM)
+            saveRange(call.vm, host.saves, lvlTmpName(args[0]), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+            0
+        }
+        "change_level" -> {
+            saveRange(call.vm, host.saves, lvlTmpName(args[0]), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+            restoreRange(call, host.saves, lvlTmpName(args[1]), FIRST_LVL_OBJ, LAST_LVL_OBJ, restoring = true, host::objectDestroyed)
+            0
+        }
+        "read_initial_items" -> {
+            restoreRange(call, host.saves, itemsBinName(0), FIRST_ITEM, LAST_ITEM, restoring = false, host::objectDestroyed)
+            0
+        }
+        "write_initial_tempfiles" -> {
+            saveRange(call.vm, host.saves, ITM_TMP_NAME, FIRST_ITEM, LAST_ITEM)
+            for (lvl in 1..NUM_LEVELS) {
+                if (!host.saves.copy(lvlBinName(lvl, 0), lvlTmpName(lvl))) {
+                    throw VmFault("cannot copy ${lvlBinName(lvl, 0)} to ${lvlTmpName(lvl)}")
+                }
+            }
+            0
+        }
 
-        "init_sound", "shutdown_sound", "sound_effect", "load_sound_block", "create_initial_binary_files" -> 0
+        "init_sound", "shutdown_sound", "sound_effect", "load_sound_block",
+        "play_sequence", "load_music", "unload_music", "set_sound_status",
+        "beep", "standby_cursor", "resume_cursor", "lock_mouse", "unlock_mouse",
+        "thrash_cache", "create_initial_binary_files" -> 0
+
+        "flush_cache" -> 1
+        "heapfree" -> 0x100000
+        "wait_vertical_retrace" -> {
+            host.clock.vblanks(1)
+            0
+        }
+        "envval" -> -1
+        "dice" -> {
+            val ndice = args[0]
+            val nsides = args[1]
+            var total = args[2]
+            if (nsides > 0) {
+                repeat(ndice) { total += host.random.nextInt(1, nsides + 1) }
+            }
+            total
+        }
+        "load_string" -> {
+            val dest = VmPointer(args[0])
+            val bytes = host.res.bytesOf(args[1])
+            if (bytes.size < 2 || bytes[0] != 'S'.code.toByte() || bytes[1] != ':'.code.toByte()) {
+                throw VmFault("load_string: res ${args[1]} is not a string resource")
+            }
+            for (i in 2 until bytes.size) {
+                call.vm.memory.setU8(dest + (i - 2), bytes[i].toInt() and 0xFF)
+            }
+            0
+        }
+        "load_resource" -> {
+            val dest = VmPointer(args[0])
+            val bytes = host.res.bytesOf(args[1])
+            for (i in bytes.indices) {
+                call.vm.memory.setU8(dest + i, bytes[i].toInt() and 0xFF)
+            }
+            0
+        }
+        "copy_string" -> {
+            val s = call.vm.memory.cString(VmPointer(args[0]))
+            val dest = VmPointer(args[1])
+            for (i in s.indices) call.vm.memory.setU8(dest + i, s[i].code and 0xFF)
+            call.vm.memory.setU8(dest + s.length, 0)
+            0
+        }
+        "string_force_lower" -> {
+            val dest = VmPointer(args[0])
+            val s = call.vm.memory.cString(dest).lowercase()
+            for (i in s.indices) call.vm.memory.setU8(dest + i, s[i].code and 0xFF)
+            0
+        }
+        "string_force_upper" -> {
+            val dest = VmPointer(args[0])
+            val s = call.vm.memory.cString(dest).uppercase()
+            for (i in s.indices) call.vm.memory.setU8(dest + i, s[i].code and 0xFF)
+            0
+        }
+        "string_len" -> call.vm.memory.cString(VmPointer(args[0])).length
+        "string_compare" -> {
+            val a = call.vm.memory.cString(VmPointer(args[0]))
+            val b = call.vm.memory.cString(VmPointer(args[1]))
+            a.compareTo(b, ignoreCase = true)
+        }
+        "strval" -> {
+            if (args[0] == 0) -1 else call.vm.memory.cString(VmPointer(args[0])).trim().toIntOrNull() ?: -1
+        }
 
         else -> throw UnimplementedNative(name)
     }

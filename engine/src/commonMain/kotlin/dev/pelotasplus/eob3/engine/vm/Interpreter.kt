@@ -104,15 +104,15 @@ internal class Execution(
                 Opcode.SSDA -> storeAt(DWORD) { static(fetchU16()) + (it and 0xFFFF) }
                 Opcode.LESA -> top = static(fetchU16()).raw
 
-                Opcode.LXB -> top = load(extern(fetchU16(), top), BYTE)
-                Opcode.LXW -> top = load(extern(fetchU16(), top), WORD)
-                Opcode.LXD -> top = load(extern(fetchU16(), top), DWORD)
+                Opcode.LXB -> top = loadExtern(fetchU16(), top, 0, BYTE)
+                Opcode.LXW -> top = loadExtern(fetchU16(), top, 0, WORD)
+                Opcode.LXD -> top = loadExtern(fetchU16(), top, 0, DWORD)
                 Opcode.SXB -> storeAt(BYTE) { extern(fetchU16(), it) }
                 Opcode.SXW -> storeAt(WORD) { extern(fetchU16(), it) }
                 Opcode.SXD -> storeAt(DWORD) { extern(fetchU16(), it) }
-                Opcode.LXBA -> top = load(extern(fetchU16(), top) + (top ushr 16), BYTE)
-                Opcode.LXWA -> top = load(extern(fetchU16(), top) + (top ushr 16), WORD)
-                Opcode.LXDA -> top = load(extern(fetchU16(), top) + (top ushr 16), DWORD)
+                Opcode.LXBA -> top = loadExtern(fetchU16(), top, top ushr 16, BYTE)
+                Opcode.LXWA -> top = loadExtern(fetchU16(), top, top ushr 16, WORD)
+                Opcode.LXDA -> top = loadExtern(fetchU16(), top, top ushr 16, DWORD)
                 Opcode.SXBA -> storeAt(BYTE) { extern(fetchU16(), it) + (it ushr 16) }
                 Opcode.SXWA -> storeAt(WORD) { extern(fetchU16(), it) + (it ushr 16) }
                 Opcode.SXDA -> storeAt(DWORD) { extern(fetchU16(), it) + (it ushr 16) }
@@ -219,6 +219,19 @@ internal class Execution(
         val target = slotValue and 0xFFFF
         val owner = vm.objects.getOrNull(target) ?: throw VmFault("extern $fixup reaches #$target, which is empty")
         return owner.memory + offset
+    }
+
+    /**
+     * Reads an extern variable on [slotValue]. Scripts that scan `0..999` (e.g. `dungeon`) read
+     * entity fields on non-entity globals whose instance is shorter; return 0 past the instance end.
+     */
+    private fun loadExtern(fixup: Int, slotValue: Int, extraOffset: Int, width: Int): Int {
+        val offset = slot.externFixups[fixup] ?: throw VmFault("${slot.code} imports nothing at extern $fixup")
+        val target = slotValue and 0xFFFF
+        val owner = vm.objects.getOrNull(target) ?: throw VmFault("extern $fixup reaches #$target, which is empty")
+        val total = offset + extraOffset
+        if (total + width > owner.cls.instanceSize) return 0
+        return load(owner.memory + total, width)
     }
 
     private fun load(p: VmPointer, width: Int): Int = when (width) {

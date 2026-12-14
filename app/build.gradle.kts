@@ -64,7 +64,7 @@ val stageGameData by tasks.registering(Copy::class) {
         .map { rootProject.file(it) }
         .orElse(rootProject.file("../EOB3"))
     from(sourceDir) {
-        include("EYE.RES", "SAVEGAME/SAVEGAME.DIR")
+        include("EYE.RES", "SAVEGAME/SAVEGAME.DIR", "SAVEGAME/ITEMS_00.BIN", "SAVEGAME/LVL*_00.BIN")
     }
     into(layout.projectDirectory.dir("src/commonMain/composeResources/files/eob3"))
 }
