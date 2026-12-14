@@ -39,6 +39,12 @@ data class AudioEvent(
     val sampleRate: Int? = null,
 )
 
+data class WalkResult(
+    val completed: Int,
+    val blocked: Boolean,
+    val state: DriverState,
+)
+
 data class DriverState(
     val status: String,
     val detail: String? = null,
@@ -402,6 +408,26 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
             else -> throw IllegalArgumentException("unknown direction: $direction")
         }
         return key(keyName)
+    }
+
+    fun walkPath(directions: List<String>): WalkResult {
+        var current = state()
+        var completed = 0
+        for (dir in directions) {
+            if (current.status != "running") return WalkResult(completed, blocked = true, state = current)
+            val prevParty = current.party
+            val next = step(dir)
+            val isTurn = dir.lowercase() in setOf("turn_left", "tl", "turn_right", "tr")
+            val moved = if (isTurn) {
+                prevParty == null || next.party?.facing != prevParty.facing
+            } else {
+                prevParty == null || next.party?.x != prevParty.x || next.party?.y != prevParty.y || next.party?.level != prevParty.level
+            }
+            current = next
+            if (!moved) return WalkResult(completed, blocked = true, state = current)
+            completed++
+        }
+        return WalkResult(completed, blocked = false, state = current)
     }
 
     private fun completeEnded(action: Action, h: Host, snap: DriverState) {

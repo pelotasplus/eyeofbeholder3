@@ -40,7 +40,7 @@ class McpServerTest {
             assertTrue(
                 setOf(
                     "start", "state", "screenshot", "move", "click", "key", "tick",
-                    "save_list", "party", "entities", "look", "step", "inventory", "ascii_map",
+                    "save_list", "party", "entities", "look", "step", "walk_path", "inventory", "ascii_map",
                     "audio_log", "load_save", "inspect_object",
                 ).all { it in names },
             )
@@ -148,6 +148,12 @@ class McpServerTest {
             assertEquals(firstPcIndex, inspected["index"]!!.jsonPrimitive.int)
             val fields = inspected["fields"]!!.jsonObject
             assertTrue("hpts" in fields && "hmax" in fields && "food" in fields)
+
+            // walk_path executes multiple steps and reports completed count
+            val walked = json.parseToJsonElement(
+                toolCall(server, 16, "walk_path", """{"steps":["forward","turn_right","turn_left"]}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(3, walked["completed"]!!.jsonPrimitive.int)
         }
     }
 }

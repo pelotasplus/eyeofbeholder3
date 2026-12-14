@@ -11,6 +11,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -127,6 +128,17 @@ class McpServer(private val driver: GameDriver) {
             "step" -> {
                 val dir = args["direction"]?.jsonPrimitive?.content ?: error("missing string direction")
                 textResult(formatState(driver.step(dir)))
+            }
+            "walk_path" -> {
+                val dirs = args["steps"]?.jsonArray?.map { it.jsonPrimitive.content }
+                    ?: error("missing string array steps")
+                val res = driver.walkPath(dirs)
+                val body = buildJsonObject {
+                    put("completed", res.completed)
+                    put("blocked", res.blocked)
+                    put("state", stateJson(res.state))
+                }
+                textResult(body.toString())
             }
             "inventory" -> {
                 val slot = args["slot"]?.jsonPrimitive?.intOrNull
@@ -368,6 +380,14 @@ class McpServer(private val driver: GameDriver) {
                     "Move or turn the party in the dungeon.",
                     required = listOf("direction"),
                     props = mapOf("direction" to ("string" to "forward, back, left, right, turn_left, or turn_right")),
+                ),
+            )
+            add(
+                tool(
+                    "walk_path",
+                    "Execute a sequence of dungeon movement/turn steps, stopping early if blocked.",
+                    required = listOf("steps"),
+                    props = mapOf("steps" to ("array" to "Array of direction strings: forward, back, left, right, turn_left, turn_right")),
                 ),
             )
             add(
