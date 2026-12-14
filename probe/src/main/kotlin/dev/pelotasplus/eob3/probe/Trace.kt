@@ -41,7 +41,6 @@ val RETURNS_A_VALUE = setOf(
     "peekmem",
     "create_program",
     "create_object",
-    "destroy_object",
     "assign_window",
     "assign_subwindow",
     "absv",
@@ -58,7 +57,7 @@ val RETURNS_A_VALUE = setOf(
     "peek_event",
 )
 
-val TAKES_STRINGS = setOf("launch")
+val TAKES_STRINGS = setOf("launch", "load_sound_block")
 
 fun List<TraceEntry>.filterNoOpDispatches(): List<TraceEntry> = filterIndexed { i, entry ->
     entry.name != "dispatch_event" || (i + 1 < size && this[i + 1].depth > entry.depth)
