@@ -37,7 +37,10 @@ class McpServerTest {
 
             val list = call(server, 3, "tools/list")["result"]!!.jsonObject["tools"]!!.jsonArray
             val names = list.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
-            assertTrue(setOf("start", "state", "screenshot", "move", "click", "key", "tick", "save_list").all { it in names })
+            assertTrue(
+                setOf("start", "state", "screenshot", "move", "click", "key", "tick", "save_list", "party", "entities", "look", "step")
+                    .all { it in names },
+            )
         }
     }
 
@@ -82,11 +85,28 @@ class McpServerTest {
 
             // Click forward arrow -> party coordinates change
             val stepped = json.parseToJsonElement(
-                toolCall(server, 6, "click", """{"x":146,"y":132}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                toolCall(server, 6, "step", """{"direction":"forward"}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject
             val partyAfter = stepped["party"]!!.jsonObject
             assertEquals(3, partyAfter["level"]!!.jsonPrimitive.int)
             assertNotEquals(xBefore to yBefore, partyAfter["x"]!!.jsonPrimitive.int to partyAfter["y"]!!.jsonPrimitive.int)
+
+            // Turn right -> facing changes
+            val facingBefore = partyAfter["facing"]!!.jsonPrimitive.content
+            val turned = json.parseToJsonElement(
+                toolCall(server, 7, "step", """{"direction":"turn_right"}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertNotEquals(facingBefore, turned["party"]!!.jsonObject["facing"]!!.jsonPrimitive.content)
+
+            // Look returns live party roster (4 Quick Start PCs with names and HP) and nearby entities
+            val looked = json.parseToJsonElement(
+                toolCall(server, 8, "look", """{"radius":6}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            val members = looked["members"]!!.jsonArray
+            assertEquals(4, members.size)
+            assertTrue(members.all { it.jsonObject["name"]!!.jsonPrimitive.content.isNotBlank() })
+            assertTrue(members.all { it.jsonObject["hp"]!!.jsonPrimitive.int > 0 })
+            assertTrue(looked["entities"]!!.jsonArray.isNotEmpty())
         }
     }
 }

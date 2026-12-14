@@ -106,13 +106,36 @@ class McpServer(private val driver: GameDriver) {
                 }
                 textResult(body.toString())
             }
+            "party" -> textResult(formatParty(driver.party()).toString())
+            "entities" -> {
+                val radius = args["radius"]?.jsonPrimitive?.intOrNull ?: 5
+                textResult(formatEntities(driver.entities(radius)).toString())
+            }
+            "look" -> {
+                val radius = args["radius"]?.jsonPrimitive?.intOrNull ?: 5
+                val st = driver.state()
+                val members = driver.party()
+                val nearby = driver.entities(radius)
+                val body = buildJsonObject {
+                    put("state", stateJson(st))
+                    put("members", formatParty(members))
+                    put("entities", formatEntities(nearby))
+                }
+                textResult(body.toString())
+            }
+            "step" -> {
+                val dir = args["direction"]?.jsonPrimitive?.content ?: error("missing string direction")
+                textResult(formatState(driver.step(dir)))
+            }
             else -> errorResult("unknown tool: $name")
         }
     } catch (t: Throwable) {
         errorResult(t.message ?: t::class.simpleName ?: "error")
     }
 
-    private fun formatState(s: DriverState): String = buildJsonObject {
+    private fun formatState(s: DriverState): String = stateJson(s).toString()
+
+    private fun stateJson(s: DriverState): JsonObject = buildJsonObject {
         put("status", s.status)
         if (s.detail != null) put("detail", s.detail)
         putJsonObject("pointer") {
@@ -129,7 +152,36 @@ class McpServer(private val driver: GameDriver) {
                 put("facing", FACING_NAMES.getOrElse(p.facing) { p.facing.toString() })
             }
         }
-    }.toString()
+    }
+
+    private fun formatParty(members: List<PcInfo>) = buildJsonArray {
+        for (m in members) {
+            addJsonObject {
+                put("index", m.index)
+                put("slot", m.slot)
+                put("name", m.name)
+                put("hp", m.hp)
+                put("maxHp", m.maxHp)
+                put("food", m.food)
+                put("status", m.status)
+                put("arrows", m.arrows)
+                put("inventoryCount", m.inventoryCount)
+            }
+        }
+    }
+
+    private fun formatEntities(entities: List<EntityInfo>) = buildJsonArray {
+        for (e in entities) {
+            addJsonObject {
+                put("index", e.index)
+                put("name", e.name)
+                put("x", e.x)
+                put("y", e.y)
+                put("region", e.region)
+                put("distance", e.distance)
+            }
+        }
+    }
 
     private fun textResult(text: String) = buildJsonObject {
         putJsonArray("content") {
@@ -237,6 +289,29 @@ class McpServer(private val driver: GameDriver) {
                 ),
             )
             add(tool("save_list", "List the 12 savegame slot titles from SAVEGAME.DIR."))
+            add(tool("party", "Inspect all live party members (name, HP/max HP, food, status, arrows, inventory count)."))
+            add(
+                tool(
+                    "entities",
+                    "List level entities (monsters, doors, switches, items) within radius squares of the party.",
+                    props = mapOf("radius" to ("integer" to "Chebyshev radius (default 5)")),
+                ),
+            )
+            add(
+                tool(
+                    "look",
+                    "Combined state, party roster, and nearby entities in one call.",
+                    props = mapOf("radius" to ("integer" to "Chebyshev radius (default 5)")),
+                ),
+            )
+            add(
+                tool(
+                    "step",
+                    "Move or turn the party in the dungeon.",
+                    required = listOf("direction"),
+                    props = mapOf("direction" to ("string" to "forward, back, left, right, turn_left, or turn_right")),
+                ),
+            )
         }
     }
 }

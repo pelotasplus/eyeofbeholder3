@@ -57,6 +57,8 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         class Key(val biosCode: Int, val reply: CompletableDeferred<DriverState>) : Action
         class Tick(val count: Int, val reply: CompletableDeferred<DriverState>) : Action
         class SaveTitles(val reply: CompletableDeferred<List<String>>) : Action
+        class Party(val reply: CompletableDeferred<List<PcInfo>>) : Action
+        class Entities(val radius: Int, val reply: CompletableDeferred<List<EntityInfo>>) : Action
     }
 
     private var job: Job? = null
@@ -64,7 +66,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
     private var host: Host? = null
     private var latestVm: Vm? = null
     private var end: SessionEnd? = null
-    private var kernelOffsets: Map<String, Int>? = null
+    private val inspector = WorldInspector()
 
     fun start(): DriverState = runBlocking {
         stopInternal()
@@ -82,7 +84,6 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         actions = Channel(Channel.UNLIMITED)
         end = null
         latestVm = null
-        kernelOffsets = null
 
         val ready = CompletableDeferred<DriverState>()
         var flushed = false
@@ -125,6 +126,20 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
                             val titles = (0 until SaveSlot.NUM_SAVEGAMES).map { currentHost.saves.title(SaveSlot(it)) }
                             action.reply.complete(titles)
                         }
+                        is Action.Party -> {
+                            val list = latestVm?.let { inspector.readPartyMembers(it) }.orEmpty()
+                            action.reply.complete(list)
+                        }
+                        is Action.Entities -> {
+                            val vm = latestVm
+                            val party = vm?.let { inspector.readPartyState(it) }
+                            val list = if (vm != null && party != null) {
+                                inspector.readNearbyEntities(vm, party, action.radius)
+                            } else {
+                                emptyList()
+                            }
+                            action.reply.complete(list)
+                        }
                         is Action.Move -> {
                             currentHost.input.move(action.x.coerceIn(0, 319), action.y.coerceIn(0, 199))
                             pendingReply = action.reply
@@ -147,7 +162,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
                         }
                         is Action.Key -> {
                             currentHost.input.key(action.biosCode)
-                            remainingTicks = 1
+                            remainingTicks = 4
                             pendingReply = action.reply
                             return@Host
                         }
@@ -261,6 +276,39 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         reply.await()
     }
 
+    fun party(): List<PcInfo> = runBlocking {
+        requireNotNull(host) { "game not started; call start first" }
+        if (end != null) return@runBlocking latestVm?.let { inspector.readPartyMembers(it) }.orEmpty()
+        val reply = CompletableDeferred<List<PcInfo>>()
+        actions.send(Action.Party(reply))
+        reply.await()
+    }
+
+    fun entities(radius: Int = 5): List<EntityInfo> = runBlocking {
+        requireNotNull(host) { "game not started; call start first" }
+        if (end != null) {
+            val vm = latestVm ?: return@runBlocking emptyList()
+            val p = inspector.readPartyState(vm) ?: return@runBlocking emptyList()
+            return@runBlocking inspector.readNearbyEntities(vm, p, radius)
+        }
+        val reply = CompletableDeferred<List<EntityInfo>>()
+        actions.send(Action.Entities(radius.coerceIn(0, 32), reply))
+        reply.await()
+    }
+
+    fun step(direction: String): DriverState {
+        val keyName = when (direction.lowercase()) {
+            "forward", "f", "up" -> "up"
+            "back", "backward", "b", "down" -> "down"
+            "left", "strafe_left", "l" -> "left"
+            "right", "strafe_right", "r" -> "right"
+            "turn_left", "tl" -> "home"
+            "turn_right", "tr" -> "pageup"
+            else -> throw IllegalArgumentException("unknown direction: $direction")
+        }
+        return key(keyName)
+    }
+
     private fun completeEnded(action: Action, h: Host, snap: DriverState) {
         when (action) {
             is Action.Inspect -> action.reply.complete(snap)
@@ -277,6 +325,8 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
                 val titles = (0 until SaveSlot.NUM_SAVEGAMES).map { h.saves.title(SaveSlot(it)) }
                 action.reply.complete(titles)
             }
+            is Action.Party -> action.reply.complete(latestVm?.let { inspector.readPartyMembers(it) }.orEmpty())
+            is Action.Entities -> action.reply.complete(emptyList())
         }
     }
 
@@ -294,33 +344,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
             pointerY = h.input.y,
             pointerVisible = h.pointer.visible,
             screenVersion = h.screen.version,
-            party = readPartyState(),
-        )
-    }
-
-    private fun readPartyState(): PartyState? {
-        val vm = latestVm ?: return null
-        val kernel = vm.objects[0] ?: return null
-        if (kernel.cls.name != "kernel") return null
-        val offsets = kernelOffsets ?: buildMap {
-            for (slot in kernel.cls.slots) {
-                for ((tag, value) in vm.res.table(slot.program.exports.value)) {
-                    if (tag in PARTY_TAGS) {
-                        val rel = value.substringBefore(',').toIntOrNull() ?: continue
-                        put(tag, slot.staticBase + rel)
-                    }
-                }
-            }
-        }.also { kernelOffsets = it }
-        val lvlOff = offsets["B:party_lvl"] ?: return null
-        val xOff = offsets["B:party_x"] ?: return null
-        val yOff = offsets["B:party_y"] ?: return null
-        val fdirOff = offsets["B:party_fdir"] ?: return null
-        return PartyState(
-            level = vm.memory.u8(kernel.memory + lvlOff),
-            x = vm.memory.u8(kernel.memory + xOff),
-            y = vm.memory.u8(kernel.memory + yOff),
-            facing = vm.memory.u8(kernel.memory + fdirOff),
+            party = latestVm?.let { inspector.readPartyState(it) },
         )
     }
 
@@ -337,8 +361,6 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
     }
 
     companion object {
-        private val PARTY_TAGS = setOf("B:party_lvl", "B:party_x", "B:party_y", "B:party_fdir")
-
         fun parseBiosKey(name: String): Int? = when (name.lowercase()) {
             "enter", "return" -> 0x1C0D
             "escape", "esc" -> 0x011B
