@@ -3,7 +3,6 @@ package dev.pelotasplus.eob3.probe
 import dev.pelotasplus.eob3.engine.host.Clock
 import dev.pelotasplus.eob3.engine.host.Host
 import dev.pelotasplus.eob3.engine.host.HostNatives
-import dev.pelotasplus.eob3.engine.host.UnimplementedNative
 import dev.pelotasplus.eob3.engine.vm.Natives
 import dev.pelotasplus.eob3.engine.vm.boot
 import kotlinx.coroutines.runBlocking
@@ -15,7 +14,7 @@ import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
+import kotlin.test.assertNotNull
 
 @Serializable
 private data class TitleInputTrace(
@@ -44,10 +43,14 @@ private data class RecordedFrame(
 class TitleInputTest {
     private val json = Json { ignoreUnknownKeys = true }
 
-    private fun comparable(name: String, arg: Long): Int =
-        if (name in TAKES_STRINGS) (arg and 0xFFFF).toInt() else arg.toInt()
+    private fun comparableArgs(name: String, args: List<Long>): List<Int> = when (name) {
+        in TAKES_STRINGS -> args.map { (it and 0xFFFF).toInt() }
+        // sprint's format/title arguments are host/code pointers; compare the text window id and verify output pixels.
+        "sprint" -> listOf(args[0].toInt())
+        else -> args.map { it.toInt() }
+    }
 
-    @Test fun `the title answers hover, keys and click like the recording up to the 1b frontier`() {
+    @Test fun `the title answers hover, keys and click through to the restore menu`() {
         val res = GameData.res
         assumeTrue(res != null, "game data not staged")
 
@@ -91,11 +94,11 @@ class TitleInputTest {
                     "click" -> {
                         host.input.button(left = true, right = false)
                         host.input.button(left = false, right = false)
-                        host.input.move(action.x!! + 1, action.y!!)
                     }
                     else -> error("unknown action ${action.kind}")
                 }
             },
+            saves = GameData.saveStore(),
         )
 
         val natives = HostNatives(host)
@@ -104,13 +107,18 @@ class TitleInputTest {
             natives.call(call, name, args)
         }
 
-        val frontier = runBlocking {
-            assertFailsWith<UnimplementedNative> {
+        runBlocking {
+            try {
                 boot(res, trackFlush, wrap = recorder::around, onDestroyed = host::objectDestroyed)
+                error("expected StopRun")
+            } catch (_: StopRun) {
+                // expected
+            } catch (t: Throwable) {
+                val tail = recorder.calls.takeLast(15).joinToString("\n") { "  ${it.name}${it.args} -> ${it.ret}" }
+                throw AssertionError("failed with ${t.message} after:\n$tail", t)
             }
         }
 
-        assertEquals(FRONTIER_NATIVE, frontier.name, "1b frontier native")
         assertEquals(oracle.actions.map { it.afterCall }, actualActionOffsets, "calls per action")
 
         for ((idx, frameHash, palHash) in frameChecks) {
@@ -120,11 +128,8 @@ class TitleInputTest {
         }
         assertEquals(oracle.frames.size, frameChecks.size, "all non-click frames checked")
 
-        // Compare every recorded call up to (and including) the frontier call
         val actual = recorder.calls.subList(recordingStart, recorder.calls.size).filterNoOpDispatches()
-        assertTrue(actual.isNotEmpty())
-        assertEquals(FRONTIER_NATIVE, actual.last().name)
-        assertTrue(actual.size <= oracle.calls.size)
+        assertEquals(oracle.calls.size, actual.size, "filtered call count")
 
         for (i in actual.indices) {
             val e = oracle.calls[i]
@@ -132,8 +137,8 @@ class TitleInputTest {
             assertEquals(e.name, a.name, "call $i name")
             assertEquals(e.depth, a.depth, "call $i (${e.name}) depth")
             assertEquals(
-                e.args.map { comparable(e.name, it) },
-                a.args.map { comparable(a.name, it) },
+                comparableArgs(e.name, e.args),
+                comparableArgs(a.name, a.args),
                 "call $i (${e.name}) args",
             )
             if (e.name in RETURNS_A_VALUE && a.ret != null) {
@@ -142,7 +147,44 @@ class TitleInputTest {
         }
     }
 
-    companion object {
-        const val FRONTIER_NATIVE = "load_sound_block"
+    @Test fun `clicking Continue the Quest at 159,121 draws the restore-menu fixture pixel-exact`() {
+        val res = GameData.res
+        assumeTrue(res != null, "game data not staged")
+
+        var flushed = false
+        var stage = 0
+        lateinit var host: Host
+        host = Host(
+            res = res!!,
+            clock = Clock {},
+            idle = {
+                if (!flushed) return@Host
+                when (stage++) {
+                    0 -> {
+                        host.input.move(159, 121)
+                        host.input.button(left = true, right = false)
+                        host.input.button(left = false, right = false)
+                    }
+                    else -> throw StopRun(0)
+                }
+            },
+            saves = GameData.saveStore(),
+        )
+        val natives = HostNatives(host)
+        val trackFlush = Natives { call, name, args ->
+            if (name == "flush_input_events") flushed = true
+            natives.call(call, name, args)
+        }
+        runBlocking {
+            assertFailsWith<StopRun> {
+                boot(res, trackFlush, onDestroyed = host::objectDestroyed)
+            }
+        }
+
+        val restoreMenu = readManifest().fixtures.find { it.name == "restore-menu" }
+        assertNotNull(restoreMenu, "restore-menu fixture missing from manifest")
+        val restoreImg = host.pointer.composite(host.screen.page1, 159, 121)
+        assertEquals(restoreMenu.frame.sha256, sha256(restoreImg.pixels), "restore-menu frame sha256")
+        assertEquals(restoreMenu.palette.sha256, sha256(host.dac.rgb), "restore-menu palette sha256")
     }
 }
