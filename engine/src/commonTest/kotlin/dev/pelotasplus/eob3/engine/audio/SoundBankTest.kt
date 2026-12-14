@@ -61,4 +61,33 @@ class SoundBankTest {
         bank.shutdown()
         assertEquals(1, stopped)
     }
+
+    @Test fun `overwriting a slot with -1 clears it and playMusic prefers ad over la over pc`() {
+        val xmiAd = "FORM\u0000\u0000\u0000\u0004AD01".encodeToByteArray()
+        val xmiLa = "FORM\u0000\u0000\u0000\u0004LA01".encodeToByteArray()
+        val xmiPc = "FORM\u0000\u0000\u0000\u0004PC01".encodeToByteArray()
+        val multiRes = ResFile(SyntheticRes.build(mapOf(10 to pcm, 20 to xmiLa, 21 to xmiAd, 22 to xmiPc)))
+        val playedSamples = mutableListOf<ByteArray>()
+        val playedSeqs = mutableListOf<ByteArray>()
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { playedSamples += pcmUnsigned8 }
+            override fun playSequence(xmi: ByteArray) { playedSeqs += xmi }
+        }
+        val bank = SoundBank(multiRes, sink)
+        bank.loadBlock(0, listOf(10))
+        bank.playEffect(0)
+        bank.loadBlock(0, listOf(-1))
+        bank.playEffect(0)
+        bank.playEffect(99)
+        assertEquals(1, playedSamples.size)
+
+        bank.playMusic(ResourceId(20), ResourceId(21), ResourceId(22))
+        bank.playMusic(ResourceId(20), ResourceId(-1), ResourceId(22))
+        bank.playMusic(ResourceId(-1), ResourceId(-1), ResourceId(22))
+        bank.playMusic(ResourceId(99), ResourceId(98), ResourceId(-1))
+        assertEquals(3, playedSeqs.size)
+        assertContentEquals(xmiAd, playedSeqs[0])
+        assertContentEquals(xmiLa, playedSeqs[1])
+        assertContentEquals(xmiPc, playedSeqs[2])
+    }
 }
