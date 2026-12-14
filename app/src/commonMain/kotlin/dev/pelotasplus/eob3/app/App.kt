@@ -64,6 +64,7 @@ fun App() {
             clock = Clock { n -> repeat(n) { withFrameNanos {} } },
             pause = { withFrameNanos {} },
             saves = SaveStore(saveFiles, onWrite = SavePersistence::persist),
+            soundSink = createSoundSink(),
         )
     }
 

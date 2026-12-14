@@ -536,8 +536,34 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
 
-        "init_sound", "shutdown_sound", "sound_effect", "load_sound_block",
-        "play_sequence", "load_music", "unload_music", "set_sound_status",
+        "load_sound_block" -> {
+            val first = args[0]
+            val last = args[1]
+            if (last >= first && args[2] != 0) {
+                val base = VmPointer(args[2])
+                val ids = List(last - first + 1) { i -> call.vm.memory.u32(base + i * 4) }
+                host.sound.loadBlock(first, ids)
+            }
+            0
+        }
+        "sound_effect" -> {
+            host.sound.playEffect(args[0])
+            0
+        }
+        "play_sequence" -> {
+            host.sound.playMusic(ResourceId(args[0]), ResourceId(args[1]), ResourceId(args[2]))
+            0
+        }
+        "set_sound_status" -> {
+            host.sound.enabled = args[0] != 0
+            0
+        }
+        "shutdown_sound", "unload_music" -> {
+            host.sound.shutdown()
+            0
+        }
+
+        "init_sound", "load_music",
         "beep", "standby_cursor", "resume_cursor", "lock_mouse", "unlock_mouse",
         "thrash_cache", "diagnose", "create_initial_binary_files" -> 0
 

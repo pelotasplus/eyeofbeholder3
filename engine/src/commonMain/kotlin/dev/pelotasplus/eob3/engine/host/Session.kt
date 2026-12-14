@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.engine.host
 
+import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.gfx.Bitmap8
 import dev.pelotasplus.eob3.engine.gfx.Dac
 import dev.pelotasplus.eob3.engine.res.ResFile
@@ -25,6 +26,7 @@ class Session(
     private val stepsPerSlice: Int = 20_000,
     seed: Long = 0,
     saves: SaveStore = SaveStore(),
+    soundSink: SoundSink = SoundSink.Silent,
 ) {
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private var pointerMoveVersion = 0L
@@ -43,6 +45,7 @@ class Session(
         },
         seed = seed,
         saves = saves,
+        soundSink = soundSink,
     )
 
     suspend fun run(): SessionEnd {

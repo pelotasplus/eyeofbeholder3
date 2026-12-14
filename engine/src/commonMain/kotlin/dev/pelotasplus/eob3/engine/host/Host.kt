@@ -1,5 +1,7 @@
 package dev.pelotasplus.eob3.engine.host
 
+import dev.pelotasplus.eob3.engine.audio.SoundBank
+import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.events.EventQueue
 import dev.pelotasplus.eob3.engine.events.Input
 import dev.pelotasplus.eob3.engine.events.Notifications
@@ -33,6 +35,7 @@ class Host(
     val idle: suspend () -> Unit,
     seed: Long = 0,
     val saves: SaveStore = SaveStore(),
+    soundSink: SoundSink = SoundSink.Silent,
 ) {
     val screen = Screen()
     val dac = Dac()
@@ -41,6 +44,7 @@ class Host(
     val notifications = Notifications()
     val input = Input(queue, notifications, screen)
     val pointer = Pointer(res)
+    val sound = SoundBank(res, soundSink)
     val random = Random(seed)
 
     internal var lastGfxPage: dev.pelotasplus.eob3.engine.gfx.WindowId = dev.pelotasplus.eob3.engine.gfx.WindowId.PAGE1
