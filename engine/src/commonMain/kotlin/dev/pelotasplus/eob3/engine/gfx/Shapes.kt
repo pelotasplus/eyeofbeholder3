@@ -247,3 +247,92 @@ suspend fun Screen.doDots(
         waitVblanks(2)
     }
 }
+
+suspend fun Screen.doIce(
+    view: WindowId,
+    scrn: WindowId,
+    dotCount: Int,
+    mag: Int,
+    grav: Int,
+    life: Int,
+    colorAt: (Int) -> Int,
+    rnd: (Int, Int) -> Int,
+    waitVblanks: suspend (Int) -> Unit,
+) {
+    val dots = dotCount.coerceIn(0, 150)
+    if (dots == 0 || life <= 0 || grav <= 0) return
+
+    val scaledMag = mag shl 6
+    val cx = 88
+    val cy = 48
+    val xpos = IntArray(dots)
+    val ypos = IntArray(dots)
+    val xvel = IntArray(dots)
+    val yvel = IntArray(dots)
+    val color = IntArray(dots)
+    val colcnt = IntArray(dots)
+    val colidx = IntArray(dots)
+    val delay = IntArray(dots)
+
+    for (i in 0 until dots) {
+        val m = rnd(scaledMag shr 2, scaledMag)
+        var v = 0
+        var t = 0
+        while (t < m) {
+            v += grav
+            t += v
+        }
+        when (rnd(0, 3)) {
+            0 -> { xpos[i] = 1 shl 5; ypos[i] = t; xvel[i] = v; yvel[i] = 0 }
+            1 -> { xpos[i] = t; ypos[i] = 1 shl 5; xvel[i] = 0; yvel[i] = v }
+            2 -> { xpos[i] = 1 shl 5; ypos[i] = -t; xvel[i] = v; yvel[i] = 0 }
+            else -> { xpos[i] = -t; ypos[i] = 1 shl 5; xvel[i] = 0; yvel[i] = v }
+        }
+        if (rnd(0, 1) != 0) {
+            xvel[i] = -xvel[i]
+            yvel[i] = -yvel[i]
+        }
+        colcnt[i] = rnd((4 shl 8) / life, (8 shl 8) / life)
+        delay[i] = rnd(0, life shr 2)
+    }
+
+    var active = 2
+    var count = 0
+    val grav78 = (grav shr 1) + (grav shr 2) + (grav shr 3)
+    while (active != 0 && count < 200) {
+        if (active != 2) {
+            for (i in dots - 1 downTo 0) {
+                val px = (xpos[i] shr 6) + cx
+                val py = (ypos[i] shr 6) + cy
+                drawDot(scrn, px, py, color[i])
+            }
+        }
+        active = 0
+        for (i in 0 until dots) {
+            if (delay[i] != 0) {
+                delay[i]--
+            } else {
+                if (xpos[i] > 0) xvel[i] -= if (xvel[i] > 0) grav else grav78
+                else xvel[i] += if (xvel[i] < 0) grav else grav78
+                if (ypos[i] > 0) yvel[i] -= if (yvel[i] > 0) grav else grav78
+                else yvel[i] += if (yvel[i] < 0) grav else grav78
+                xpos[i] += xvel[i]
+                ypos[i] += yvel[i]
+                colidx[i] += colcnt[i]
+            }
+            val px = (xpos[i] shr 6) + cx
+            val py = (ypos[i] shr 6) + cy
+            val mask = if (count < (life shr 2)) 0 else readDot(view, px, py)
+            color[i] = readDot(scrn, px, py)
+            val pixcol = colorAt(colidx[i] ushr 8)
+            if (pixcol != 0) {
+                active = 1
+                if (mask == 0 && delay[i] == 0) drawDot(scrn, px, py, pixcol)
+            } else {
+                colcnt[i] = 0
+            }
+        }
+        waitVblanks(1)
+        count++
+    }
+}

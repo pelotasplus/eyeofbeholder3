@@ -1,10 +1,12 @@
 package dev.pelotasplus.eob3.engine.gfx
 
 import dev.pelotasplus.eob3.engine.res.Frame
+import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class ShapesTest {
     @Test fun `drawDot, drawLine, drawRect and fillRect write into the pane`() {
@@ -48,5 +50,56 @@ class ShapesTest {
         assertContentEquals(intArrayOf(11, 20, 13, 22), screen.visibleBitmapRect(10, 20, NO_MIRROR, frame))
         assertContentEquals(intArrayOf(10, 20, 12, 22), screen.visibleBitmapRect(10, 20, X_MIRROR, frame))
         assertNull(screen.visibleBitmapRect(400, 400, NO_MIRROR, frame))
+    }
+
+    @Test fun `magicField draws red, yellow and combined borders on PAGE2`() {
+        val screen = Screen()
+        screen.magicField(p = 0, redfield = 1, yelfield = 0, sparkle = -1)
+        val p2 = screen.pane(WindowId.PAGE2).buffer
+        assertEquals(0x23, p2[184, 2])
+        assertEquals(0x23, p2[247, 51])
+
+        screen.magicField(p = 1, redfield = 0, yelfield = 1, sparkle = 2)
+        assertEquals(0x39, p2[256, 2])
+    }
+
+    @Test fun `doDots and doIce animate particles and restore background`() = runTest {
+        val screen = Screen()
+        screen.wipe(WindowId.PAGE1, 5)
+        screen.wipe(WindowId.PAGE2, 0)
+        val palette = intArrayOf(12, 13, 14, 0, 0, 0, 0, 0)
+        var vblanks = 0
+
+        screen.doDots(
+            view = WindowId.PAGE2,
+            scrn = WindowId.PAGE1,
+            expX = 80,
+            expY = 50,
+            initialScale = 0,
+            power = 40,
+            dotCount = 10,
+            life = 4,
+            upval = 4,
+            colorAt = { palette.getOrElse(it) { 0 } },
+            rnd = { lo, hi -> (lo + hi) / 2 },
+            waitVblanks = { vblanks += it },
+        )
+        assertTrue(vblanks > 0)
+        assertEquals(5, screen.page1[80, 50])
+
+        var iceVblanks = 0
+        screen.doIce(
+            view = WindowId.PAGE2,
+            scrn = WindowId.PAGE1,
+            dotCount = 8,
+            mag = 20,
+            grav = 4,
+            life = 4,
+            colorAt = { palette.getOrElse(it) { 0 } },
+            rnd = { lo, hi -> (lo + hi) / 2 },
+            waitVblanks = { iceVblanks += it },
+        )
+        assertTrue(iceVblanks > 0)
+        assertEquals(5, screen.page1[88, 48])
     }
 }

@@ -5,6 +5,7 @@ import dev.pelotasplus.eob3.engine.events.dispatch
 import dev.pelotasplus.eob3.engine.gfx.TextWindowId
 import dev.pelotasplus.eob3.engine.gfx.WindowId
 import dev.pelotasplus.eob3.engine.gfx.doDots
+import dev.pelotasplus.eob3.engine.gfx.doIce
 import dev.pelotasplus.eob3.engine.gfx.drawBitmap
 import dev.pelotasplus.eob3.engine.gfx.drawDot
 import dev.pelotasplus.eob3.engine.gfx.drawLine
@@ -226,8 +227,23 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "do_ice" -> {
-            host.screen.refresh(WindowId(args[0]), WindowId(args[1]))
-            host.clock.vblanks(1)
+            val colorsPtr = VmPointer(args[6])
+            host.pointer.hide()
+            try {
+                host.screen.doIce(
+                    view = WindowId(args[0]),
+                    scrn = WindowId(args[1]),
+                    dotCount = args[2],
+                    mag = args[3],
+                    grav = args[4],
+                    life = args[5],
+                    colorAt = { idx -> call.vm.memory.u8(colorsPtr + idx) },
+                    rnd = { lo, hi -> if (hi <= lo) lo else host.random.nextInt(lo, hi + 1) },
+                    waitVblanks = { n -> host.clock.vblanks(n) },
+                )
+            } finally {
+                host.pointer.show()
+            }
             0
         }
         "get_x1" -> host.screen.pane(WindowId(args[0])).x0

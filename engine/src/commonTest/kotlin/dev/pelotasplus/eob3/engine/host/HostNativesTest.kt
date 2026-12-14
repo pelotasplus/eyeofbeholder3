@@ -319,4 +319,28 @@ class HostNativesTest {
         val ptr = vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
         assertEquals("Quick Start Party", vm.memory.cString(dev.pelotasplus.eob3.engine.vm.VmPointer(ptr)))
     }
+
+    @Test fun `line_to continues from draw_dot on the same page`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).push().shtc(0).push().shtc(1).push().shtc(1).push().shtc(7).op(CALL).u8(4) // draw_dot(0, 1, 1, 7)
+            op(RCRS).u16(1).push().shtc(4).push().shtc(1).push().shtc(9).op(CALL).u8(3) // line_to(4, 1, 9)
+            end()
+            ObjectSpec(
+                10,
+                "lines",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf("C:draw_dot" to "0", "C:line_to" to "1"),
+                body = build(),
+            )
+        }
+        val res = gameWith(listOf(script), listOf("draw_dot", "line_to"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(9, host.screen.page1[2, 1])
+        assertEquals(9, host.screen.page1[4, 1])
+    }
 }
