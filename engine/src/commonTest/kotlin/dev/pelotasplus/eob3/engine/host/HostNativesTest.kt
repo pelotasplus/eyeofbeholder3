@@ -263,4 +263,60 @@ class HostNativesTest {
         assertFalse(host.screen.paneOrNull(WindowId(4)) != null)
         assertEquals(0, host.notifications.requests(EventType.KEYDOWN).size)
     }
+
+    @Test fun `set_x2 updates the window right edge and color_fade copies src to dst`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).push().shtc(1).push().shtc(0).push().shtc(10).push().shtc(20).push().shtc(30).push().shtc(40).op(CALL).u8(6) // assign_subwindow -> 4
+            op(RCRS).u16(1).push().shtc(4).push().shtc(55).op(CALL).u8(2) // set_x2(4, 55)
+            op(RCRS).u16(2).push().shtc(1).push().shtc(9).op(CALL).u8(2) // wipe_window(PAGE2, 9)
+            op(RCRS).u16(3).push().shtc(1).push().shtc(0).op(CALL).u8(2) // color_fade(PAGE2, PAGE1)
+            end()
+            ObjectSpec(
+                10,
+                "gfx",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf(
+                    "C:assign_subwindow" to "0",
+                    "C:set_x2" to "1",
+                    "C:wipe_window" to "2",
+                    "C:color_fade" to "3",
+                ),
+                body = build(),
+            )
+        }
+        val res = gameWith(listOf(script), listOf("assign_subwindow", "set_x2", "wipe_window", "color_fade"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(55, host.screen.pane(WindowId(4)).x1)
+        assertEquals(9, host.screen.page1[0, 0])
+    }
+
+    @Test fun `read_save_directory and savegame_title return a readable VM pointer`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0) // read_save_directory()
+            op(RCRS).u16(1).push().shtc(0).op(CALL).u8(1) // savegame_title(0)
+            end()
+            ObjectSpec(
+                10,
+                "saves",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf("C:read_save_directory" to "0", "C:savegame_title" to "1"),
+                body = build(),
+            )
+        }
+        val dir = ("Quick Start Party\r\n" + "Empty\r\n".repeat(11)).encodeToByteArray()
+        val saves = dev.pelotasplus.eob3.engine.save.SaveStore(mapOf("SAVEGAME.DIR" to dir))
+        val res = gameWith(listOf(script), listOf("read_save_directory", "savegame_title"))
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+
+        val ptr = vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+        assertEquals("Quick Start Party", vm.memory.cString(dev.pelotasplus.eob3.engine.vm.VmPointer(ptr)))
+    }
 }

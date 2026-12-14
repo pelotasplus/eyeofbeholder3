@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.host
 import dev.pelotasplus.eob3.engine.gfx.Bitmap8
 import dev.pelotasplus.eob3.engine.gfx.Dac
 import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.save.SaveStore
 import dev.pelotasplus.eob3.engine.vm.Natives
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.boot
@@ -23,6 +24,7 @@ class Session(
     private val pause: suspend () -> Unit = {},
     private val stepsPerSlice: Int = 20_000,
     seed: Long = 0,
+    saves: SaveStore = SaveStore(),
 ) {
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private var pointerMoveVersion = 0L
@@ -40,6 +42,7 @@ class Session(
             wake.receive()
         },
         seed = seed,
+        saves = saves,
     )
 
     suspend fun run(): SessionEnd {

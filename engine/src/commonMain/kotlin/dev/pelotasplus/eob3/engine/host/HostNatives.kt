@@ -8,6 +8,7 @@ import dev.pelotasplus.eob3.engine.gfx.drawBitmap
 import dev.pelotasplus.eob3.engine.gfx.lightFade
 import dev.pelotasplus.eob3.engine.gfx.setPalette
 import dev.pelotasplus.eob3.engine.res.decodePalette
+import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.vm.MessageNumber
 import dev.pelotasplus.eob3.engine.vm.NativeCall
 import dev.pelotasplus.eob3.engine.vm.Natives
@@ -79,10 +80,30 @@ class HostNatives(private val host: Host) : Natives {
             host.dac.lightFade(args[1])
             0
         }
+        "color_fade" -> {
+            host.screen.refresh(WindowId(args[0]), WindowId(args[1]))
+            0
+        }
         "get_x1" -> host.screen.pane(WindowId(args[0])).x0
         "get_x2" -> host.screen.pane(WindowId(args[0])).x1
         "get_y1" -> host.screen.pane(WindowId(args[0])).y0
         "get_y2" -> host.screen.pane(WindowId(args[0])).y1
+        "set_x1" -> {
+            host.screen.pane(WindowId(args[0])).x0 = args[1]
+            0
+        }
+        "set_x2" -> {
+            host.screen.pane(WindowId(args[0])).x1 = args[1]
+            0
+        }
+        "set_y1" -> {
+            host.screen.pane(WindowId(args[0])).y0 = args[1]
+            0
+        }
+        "set_y2" -> {
+            host.screen.pane(WindowId(args[0])).y1 = args[1]
+            0
+        }
 
         "text_window" -> {
             host.text.window(TextWindowId(args[0]), WindowId(args[1]))
@@ -198,7 +219,22 @@ class HostNatives(private val host: Host) : Natives {
         "maxv" -> maxOf(args[0], args[1])
         "rnd" -> if (args[1] <= args[0]) args[0] else host.random.nextInt(args[0], args[1] + 1)
 
-        "init_sound", "shutdown_sound", "sound_effect", "create_initial_binary_files" -> 0
+        "read_save_directory" -> {
+            host.saves.readDirectory()
+            0
+        }
+        "write_save_directory" -> {
+            host.saves.writeDirectory()
+            0
+        }
+        "savegame_title" -> host.saveTitlePointer(call.vm.memory, SaveSlot(args[0])).raw
+        "set_savegame_title" -> {
+            val title = call.vm.memory.cString(VmPointer(args[0]))
+            host.saves.setTitle(SaveSlot(args[1]), title)
+            0
+        }
+
+        "init_sound", "shutdown_sound", "sound_effect", "load_sound_block", "create_initial_binary_files" -> 0
 
         else -> throw UnimplementedNative(name)
     }

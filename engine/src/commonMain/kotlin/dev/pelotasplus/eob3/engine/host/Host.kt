@@ -11,8 +11,11 @@ import dev.pelotasplus.eob3.engine.gfx.TextWindows
 import dev.pelotasplus.eob3.engine.res.Frame
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.decodeFrames
+import dev.pelotasplus.eob3.engine.save.SaveSlot
+import dev.pelotasplus.eob3.engine.save.SaveStore
 import dev.pelotasplus.eob3.engine.vm.Memory
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
+import dev.pelotasplus.eob3.engine.vm.RegionKind
 import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.VmPointer
@@ -29,6 +32,7 @@ class Host(
     val clock: Clock,
     val idle: suspend () -> Unit,
     seed: Long = 0,
+    val saves: SaveStore = SaveStore(),
 ) {
     val screen = Screen()
     val dac = Dac()
@@ -40,6 +44,8 @@ class Host(
     val random = Random(seed)
 
     private var currentMemory: Memory? = null
+    private var titleRegionMemory: Memory? = null
+    private var titleRegionBase: VmPointer? = null
     private val bitmapCache = mutableMapOf<ResourceId, List<Frame>>()
 
     val text = TextWindows(screen, res) { ptr ->
@@ -60,8 +66,29 @@ class Host(
         }
     }
 
+    internal fun saveTitlePointer(memory: Memory, slot: SaveSlot): VmPointer {
+        val base = if (titleRegionMemory === memory && titleRegionBase != null) {
+            titleRegionBase!!
+        } else {
+            memory.allocate(RegionKind.BUFFER, SaveSlot.NUM_SAVEGAMES * TITLE_STRIDE).also {
+                titleRegionMemory = memory
+                titleRegionBase = it
+            }
+        }
+        val ptr = base + slot.value * TITLE_STRIDE
+        val bytes = saves.title(slot).encodeToByteArray()
+        val len = minOf(bytes.size, SaveSlot.MAX_TITLE_LEN)
+        for (i in 0 until len) memory.setU8(ptr + i, bytes[i].toInt() and 0xFF)
+        memory.setU8(ptr + len, 0)
+        return ptr
+    }
+
     fun objectDestroyed(index: ObjectIndex) {
         notifications.cancelAll(index)
         screen.releaseOwnedBy(index)
+    }
+
+    private companion object {
+        const val TITLE_STRIDE = SaveSlot.MAX_TITLE_LEN + 1
     }
 }

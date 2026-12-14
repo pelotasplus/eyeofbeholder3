@@ -22,6 +22,7 @@ import dev.pelotasplus.eob3.engine.host.Clock
 import dev.pelotasplus.eob3.engine.host.Session
 import dev.pelotasplus.eob3.engine.host.SessionEnd
 import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.save.SaveStore
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 @OptIn(ExperimentalResourceApi::class)
@@ -38,11 +39,18 @@ fun App() {
             loadError = "Game data is not staged.\nRun: ./gradlew :app:stageGameData\n(${t.message})"
             return@LaunchedEffect
         }
+        val saveFiles = mutableMapOf<String, ByteArray>()
+        try {
+            saveFiles[SaveStore.SAVEDIR_NAME] = Res.readBytes("files/eob3/SAVEGAME/SAVEGAME.DIR")
+        } catch (_: Throwable) {
+            // Optional until staged
+        }
         val res = ResFile(bytes)
         session = Session(
             res = res,
             clock = Clock { n -> repeat(n) { withFrameNanos {} } },
             pause = { withFrameNanos {} },
+            saves = SaveStore(saveFiles),
         )
     }
 

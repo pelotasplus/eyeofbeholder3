@@ -39,7 +39,7 @@ class Memory(lowMemory: ByteArray = ByteArray(REGION_LIMIT)) {
     private class Region(val kind: RegionKind, val bytes: ByteArray)
 
     private val regions = arrayOfNulls<Region>(LAST_REGION + 1)
-    private var lowestFree = 1
+    private var lowestFree = FIRST_REGION
 
     init {
         require(lowMemory.size == REGION_LIMIT) { "low memory is ${lowMemory.size} bytes, not $REGION_LIMIT" }
@@ -48,9 +48,11 @@ class Memory(lowMemory: ByteArray = ByteArray(REGION_LIMIT)) {
 
     fun allocate(kind: RegionKind, size: Int): VmPointer {
         if (size !in 0..REGION_LIMIT) throw VmFault("cannot allocate $size bytes in one region")
-        val id = (lowestFree..LAST_REGION).firstOrNull { regions[it] == null } ?: throw VmFault("out of regions")
+        val id = (lowestFree..LAST_REGION).firstOrNull { regions[it] == null }
+            ?: (1 until FIRST_REGION).firstOrNull { regions[it] == null }
+            ?: throw VmFault("out of regions")
         regions[id] = Region(kind, ByteArray(size))
-        lowestFree = id + 1
+        lowestFree = if (id >= FIRST_REGION) id + 1 else lowestFree
         return VmPointer.of(RegionId(id), 0)
     }
 
@@ -115,6 +117,9 @@ class Memory(lowMemory: ByteArray = ByteArray(REGION_LIMIT)) {
 
     companion object {
         const val REGION_LIMIT = 65536
+
+        /** Starts above 0x1000 so allocated pointers never collide with small integer thresholds. */
+        private const val FIRST_REGION = 0x1000
 
         /** 0xFFFF is left out, so the high half of a pointer is never all ones. */
         private const val LAST_REGION = 0xFFFE
