@@ -76,6 +76,36 @@ fun Screen.drawBitmap(
     drawBitmap(id, frame, x, y, if (fadeLevel > LAST_FADE && scale == 0) FULL_SCALE else scale, flip, lookaside)
 }
 
+/** Visible screen bounding box [x0, y0, x1, y1] of [frame] drawn at ([x], [y]) with [flip], clipped to page 1. */
+fun Screen.visibleBitmapRect(x: Int, y: Int, flip: Int, frame: Frame): IntArray? {
+    var minX = Int.MAX_VALUE
+    var minY = Int.MAX_VALUE
+    var maxX = Int.MIN_VALUE
+    var maxY = Int.MIN_VALUE
+    val flipX = (flip and X_MIRROR) != 0
+    val flipY = (flip and Y_MIRROR) != 0
+    for (sy in 0 until frame.height) {
+        val row = sy * frame.width
+        val dy = y + if (flipY) frame.height - 1 - sy else sy
+        for (sx in 0 until frame.width) {
+            if (!frame.present[row + sx]) continue
+            val dx = x + if (flipX) frame.width - 1 - sx else sx
+            if (dx < minX) minX = dx
+            if (dx > maxX) maxX = dx
+            if (dy < minY) minY = dy
+            if (dy > maxY) maxY = dy
+        }
+    }
+    if (minX > maxX || minY > maxY) return null
+    val page = pane(WindowId.PAGE1)
+    val x0 = maxOf(minX, page.x0)
+    val y0 = maxOf(minY, page.y0)
+    val x1 = minOf(maxX, page.x1)
+    val y1 = minOf(maxY, page.y1)
+    if (x0 > x1 || y0 > y1) return null
+    return intArrayOf(x0, y0, x1, y1)
+}
+
 /**
  * Nearest-neighbour: destination step d samples source (d · 1.0 / |scale|). A negative scale runs
  * leftwards (upwards) from the pixel before [xp] ([yp]).

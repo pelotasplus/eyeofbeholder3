@@ -67,6 +67,10 @@ class TextWindows(private val screen: Screen, private val res: ResFile, private 
 
     fun textY(tw: TextWindowId): Int = tws[tw.value].vtab
 
+    fun charWidth(tw: TextWindowId, ch: Int): Int = fontOf(tw).glyphs.getOrNull(ch and 0xFF)?.width ?: 0
+
+    fun fontHeight(tw: TextWindowId): Int = fontOf(tw).height
+
     fun color(tw: TextWindowId, current: Int, new: Int) {
         if (current !in 0..255) throw VmFault("$tw has no colour $current to remap")
         tws[tw.value].lookaside[current] = new and 0xFF
