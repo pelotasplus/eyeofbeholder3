@@ -19,6 +19,7 @@ private const val LAST_FADE = 10
  * clipped to the pane.
  */
 fun Screen.drawBitmap(id: WindowId, frame: Frame, x: Int, y: Int, scale: Int, flip: Int, lookaside: ByteArray?) {
+    if (lookaside != null) require(lookaside.size == Dac.COLOURS) { "lookaside is ${lookaside.size} bytes, not ${Dac.COLOURS}" }
     val pane = pane(id)
     var xp = x - pane.x0
     var yp = y - pane.y0
@@ -31,11 +32,11 @@ fun Screen.drawBitmap(id: WindowId, frame: Frame, x: Int, y: Int, scale: Int, fl
         }
         return
     }
-    var xScale = if (scale != 0) scale shl 8 else UNIT
-    var yScale = xScale
-    if (xScale != UNIT) {
-        var xs = frame.width * (UNIT - xScale.toLong())
-        var ys = frame.height * (UNIT - yScale.toLong())
+    var xScale: Long = if (scale != 0) scale.toLong() shl 8 else UNIT.toLong()
+    var yScale: Long = xScale
+    if (xScale != UNIT.toLong()) {
+        var xs = frame.width * (UNIT.toLong() - xScale)
+        var ys = frame.height * (UNIT.toLong() - yScale)
         if (flip and X_MIRROR != 0) xs = -xs
         if (flip and Y_MIRROR != 0) ys = -ys
         xp += (xs shr 17).toInt()
@@ -110,9 +111,9 @@ fun Screen.visibleBitmapRect(x: Int, y: Int, flip: Int, frame: Frame): IntArray?
  * Nearest-neighbour: destination step d samples source (d · 1.0 / |scale|). A negative scale runs
  * leftwards (upwards) from the pixel before [xp] ([yp]).
  */
-private fun transform(pane: Pane, frame: Frame, xp: Int, yp: Int, xScale: Int, yScale: Int, lookaside: ByteArray?) {
-    val ax = abs(xScale.toLong())
-    val ay = abs(yScale.toLong())
+private fun transform(pane: Pane, frame: Frame, xp: Int, yp: Int, xScale: Long, yScale: Long, lookaside: ByteArray?) {
+    val ax = abs(xScale)
+    val ay = abs(yScale)
     if (ax == 0L || ay == 0L) return
     val xs = steps(xp, frame.width, ax, xScale < 0, pane.width)
     val ys = steps(yp, frame.height, ay, yScale < 0, pane.height)

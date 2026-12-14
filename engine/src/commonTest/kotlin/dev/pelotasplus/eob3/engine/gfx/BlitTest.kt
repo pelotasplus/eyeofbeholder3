@@ -100,11 +100,19 @@ class BlitTest {
         assertFailsWith<VmFault> { screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 0, fadeLevel = 16) }
     }
 
-    @Test fun `a draw into page 1 moves the screen version`() {
+    @Test fun `a draw into page 1 moves the screen version on both unscaled and scaled paths`() {
         val v0 = screen.version
-        screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 3), 0, 0, 128, 0, null)
-        screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 3), 0, 0, 0, 0, null)
-        assertEquals(3, screen.page1[0, 0])
-        assertEquals(v0 + 1, screen.version)
+        screen.drawBitmap(WindowId.PAGE1, frame(2, 2, 3, 3, 3, 3), 0, 0, 256, 0, null)
+        val v1 = screen.version
+        assertEquals(v0 + 4, v1)
+        screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 5), 0, 0, 0, 0, null)
+        assertEquals(5, screen.page1[0, 0])
+        assertEquals(v1 + 1, screen.version)
+    }
+
+    @Test fun `a lookaside shorter than 256 bytes is rejected`() {
+        assertFailsWith<IllegalArgumentException> {
+            screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 1), 0, 0, 256, 0, ByteArray(16))
+        }
     }
 }
