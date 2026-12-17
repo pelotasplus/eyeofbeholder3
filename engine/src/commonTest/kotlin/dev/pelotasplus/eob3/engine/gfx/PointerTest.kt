@@ -74,6 +74,23 @@ class PointerTest {
         val pointer = Pointer(pointerRes())
         val err = assertFailsWith<VmFault> { pointer.set(ResourceId(99), 0, 0, 0) }
         assertEquals("res 99 does not exist", err.message)
+        val frameErr = assertFailsWith<VmFault> { pointer.set(ResourceId(10), 1, 0, 0) }
+        assertEquals("pointer frame 1 out of bounds for res 10", frameErr.message)
+    }
+
+    @Test fun `the pointer is clipped at the screen edges`() {
+        val page = Bitmap8(10, 10)
+        page.fill(1)
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, hotX = 1, hotY = 1)
+        pointer.show()
+
+        val topLeft = pointer.composite(page, 0, 0)
+        assertEquals(9, topLeft[0, 0])
+        assertEquals(1, topLeft[1, 1])
+        val bottomRight = pointer.composite(page, 9, 9)
+        assertEquals(7, bottomRight[8, 8])
+        assertEquals(9, bottomRight[9, 9])
     }
 
     @Test fun `reset hides it at -1`() {
