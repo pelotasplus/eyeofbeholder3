@@ -1,6 +1,8 @@
 """Offline tests for what capture.py writes into the repository."""
 
+import contextlib
 import hashlib
+import io
 import os
 import shutil
 import sys
@@ -166,6 +168,41 @@ class DegradedTest(unittest.TestCase):
                              capture.read_json(os.path.join(d, "fixture-manifest.json")))
             self.assertEqual({}, capture.read_json(os.path.join(d, "save-diff.json")))
             self.assertTrue(os.path.exists(os.path.join(d, "CHECKSUMS")))
+
+
+class WriteCompareTest(unittest.TestCase):
+    def test_write_round_trips_and_compare_reports_a_changed_manifest(self):
+        with tempfile.TemporaryDirectory() as d:
+            old = capture.FIXTURES
+            capture.FIXTURES = d
+            try:
+                manifest = {
+                    "source": "reference",
+                    "fixtures": [capture.fixture_entry("a", 1, "r", bytes(64000), bytes(768))],
+                }
+                saves = {"A.BIN": {"changed_bytes": 0}}
+                capture.write(manifest, saves)
+                self.assertEqual(manifest, capture.read_json(os.path.join(d, "fixture-manifest.json")))
+                self.assertEqual(saves, capture.read_json(os.path.join(d, "save-diff.json")))
+                self.assertEqual(2, len(capture.read_bytes(os.path.join(d, "CHECKSUMS")).splitlines()))
+
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    capture.compare(manifest, saves)
+                self.assertIn("VERDICT SAME", out.getvalue())
+
+                changed = {
+                    "source": "reference",
+                    "fixtures": [dict(manifest["fixtures"][0], cycle=999)],
+                }
+                out = io.StringIO()
+                with contextlib.redirect_stdout(out):
+                    with self.assertRaises(SystemExit) as raised:
+                        capture.compare(changed, saves)
+                self.assertEqual(1, raised.exception.code)
+                self.assertIn("VERDICT DIFFERENT", out.getvalue())
+            finally:
+                capture.FIXTURES = old
 
 
 class ReadHelpersTest(unittest.TestCase):
