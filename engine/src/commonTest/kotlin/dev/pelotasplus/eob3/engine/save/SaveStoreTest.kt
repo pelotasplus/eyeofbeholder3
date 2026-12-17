@@ -35,6 +35,12 @@ class SaveStoreTest {
         assertEquals("", store.title(SaveSlot(11)))
     }
 
+    @Test fun `an empty SAVEGAME DIR file leaves every title blank`() {
+        val store = SaveStore(mapOf("SAVEGAME.DIR" to ByteArray(0)))
+        store.readDirectory()
+        for (slot in 0 until SaveSlot.NUM_SAVEGAMES) assertEquals("", store.title(SaveSlot(slot)))
+    }
+
     @Test fun `readDirectory ignores lines beyond the twelve slots`() {
         val lines = (0 until 13).joinToString("\r\n") { "Slot$it" }
         val store = SaveStore(mapOf("SAVEGAME.DIR" to lines.encodeToByteArray()))
