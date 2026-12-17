@@ -48,6 +48,16 @@ class EventQueueTest {
         assertEquals(128, last)
     }
 
+    @Test fun `a queue that wraps keeps FIFO order across fetches and adds`() {
+        val queue = EventQueue()
+        repeat(100) { queue.add(EventType.FIRST_APP_EVENT, it, -1) }
+        for (i in 0 until 50) assertEquals(i, queue.fetch()?.parameter)
+        for (i in 0 until 60) queue.add(EventType.FIRST_APP_EVENT, 100 + i, -1)
+        for (i in 50 until 100) assertEquals(i, queue.fetch()?.parameter)
+        for (i in 100 until 160) assertEquals(i, queue.fetch()?.parameter)
+        assertNull(queue.fetch())
+    }
+
     @Test fun `scanRange returns the first matching event in queue order`() {
         val queue = EventQueue()
         queue.add(EventType(EventType.FIRST_APP_EVENT.value + 1), 6, -1)
