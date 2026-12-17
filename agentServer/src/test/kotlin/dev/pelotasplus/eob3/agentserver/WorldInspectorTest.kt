@@ -102,6 +102,18 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `renderAsciiMap uses facing glyphs and clamps radius`() {
+        val inspector = WorldInspector()
+        val glyphs = mapOf(0 to '^', 1 to '>', 2 to 'v', 3 to '<', 9 to '@')
+        for ((facing, glyph) in glyphs) {
+            val text = inspector.renderAsciiMap(PartyState(1, 5, 5, facing), emptyList(), 1)
+            assertEquals("Level 1 party=(5,5) facing=$glyph radius=1", text.lines()[0])
+            assertEquals(" 5 .${glyph}.", text.lines()[2])
+        }
+        assertEquals("radius=1", inspector.renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), -3).lines()[0].substringAfter("facing=^ "))
+        assertEquals("radius=16", inspector.renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), 99).lines()[0].substringAfter("facing=^ "))
+    }
+
     @Test fun `readNearbyEntities filters by distance and renderAsciiMap draws them`() = runTest {
         val res = ResFile(buildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
