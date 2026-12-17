@@ -107,7 +107,7 @@ class DifferencesTest(unittest.TestCase):
         self.assertNotEqual([], capture.differences(self.manifest(), self.manifest(), {}, {"A.BIN": {}}))
 
 
-class WithoutPathsTest(unittest.TestCase):
+class ReadHelpersTest(unittest.TestCase):
     def test_read_json_and_bytes_helpers(self):
         with tempfile.TemporaryDirectory() as d:
             j = os.path.join(d, "x.json")
@@ -119,6 +119,8 @@ class WithoutPathsTest(unittest.TestCase):
             self.assertEqual({"a": 1}, capture.read_json(j))
             self.assertEqual(b"\x00\x01", capture.read_bytes(b))
 
+
+class WithoutPathsTest(unittest.TestCase):
     def test_paths_are_stripped_without_mutating_the_entry(self):
         entry = {
             "name": "x", "cycle": 5,
@@ -127,9 +129,11 @@ class WithoutPathsTest(unittest.TestCase):
         }
         stripped = capture.without_paths(entry)
         self.assertNotIn("path", stripped["frame"])
+        self.assertNotIn("path", stripped["palette"])
         self.assertEqual("a", stripped["frame"]["sha256"])
         self.assertEqual("b", stripped["palette"]["sha256"])
         self.assertEqual("r/x.idx", entry["frame"]["path"])
+        self.assertEqual("r/x.rgb", entry["palette"]["path"])
 
 
 class ManifestTest(unittest.TestCase):

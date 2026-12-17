@@ -155,10 +155,10 @@ class HostNativesTest {
         host.text.style(TextWindowId(0), ResourceId(50), 0)
         host.text.xy(TextWindowId(0), 0, 0)
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        for ((i, c) in "A%dB%s".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        for ((i, c) in "A%cB%s".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
         vm.memory.setU8(VmPointer(0x106), 0)
-        vm.callNative("sprint", listOf(0, 0x100, 42, 51), Vm.STACK_SIZE)
-        assertEquals(6, host.text.textX(TextWindowId(0)))
+        vm.callNative("sprint", listOf(0, 0x100, 65, 51), Vm.STACK_SIZE)
+        assertEquals(9, host.text.textX(TextWindowId(0)))
         assertEquals(15, host.screen.page1[0, 0])
     }
 

@@ -92,11 +92,16 @@ class EventQueueTest {
         queue.currentEventType = EventType.KEYDOWN
         queue.flushInput()
         assertEquals(EventType.FREE, queue.currentEventType)
+        assertNull(queue.find(EventType.KEYDOWN, -1))
         assertTrue(queue.hasPending())
         queue.currentEventType = EventType.FIRST_APP_EVENT
         queue.flushInput()
         assertEquals(EventType.FIRST_APP_EVENT, queue.currentEventType)
         assertTrue(queue.hasPending())
+        assertEquals(EventType.FREE, queue.fetch()?.type)
+        val app = queue.fetch()
+        assertEquals(EventType.FIRST_APP_EVENT, app?.type)
+        assertEquals(1, app?.parameter)
     }
 
     @Test fun `reset clears queued events and the current event type`() {
