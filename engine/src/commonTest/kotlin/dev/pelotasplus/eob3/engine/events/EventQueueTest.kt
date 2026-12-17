@@ -176,6 +176,17 @@ class EventQueueTest {
         assertFalse(queue.hasPending())
     }
 
+    @Test fun `remove with null type and a specific parameter removes only matches`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, 1)
+        queue.add(EventType.CLICK, 65, 2)
+        queue.remove(null, 65, 1)
+        assertNull(queue.find(EventType.KEYDOWN, 65))
+        val kept = queue.find(EventType.CLICK, 65)
+        assertNotNull(kept)
+        assertEquals(2, kept.owner)
+    }
+
     @Test fun `remove with another type leaves events`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, 1)

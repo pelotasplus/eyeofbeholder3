@@ -52,8 +52,9 @@ class DacTest {
         val dac = Dac()
         dac.set(255, 10, 20, 30)
         dac.lightFade(255)
-        assertEquals(listOf<Byte>(10, 20, 30), dac.rgb.slice(0..2))
-        assertEquals(listOf<Byte>(10, 20, 30), dac.rgb.slice(765..767))
+        for (i in 0 until Dac.COLOURS) {
+            assertEquals(listOf<Byte>(10, 20, 30), dac.rgb.slice(i * 3..i * 3 + 2), "colour $i")
+        }
     }
 
     @Test fun `untouched DAC colours are opaque black`() {

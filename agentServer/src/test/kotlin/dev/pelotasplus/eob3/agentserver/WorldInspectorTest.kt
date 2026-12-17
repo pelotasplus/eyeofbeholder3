@@ -437,6 +437,10 @@ class WorldInspectorTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         assertEquals(emptyList<ObjectSummary>(), WorldInspector().listObjects(vm, 0, 63))
+        assertEquals(
+            emptyList<ObjectSummary>(),
+            WorldInspector().listObjects(vm, ObjectIndex.NUM_OBJECTS, ObjectIndex.NUM_OBJECTS + 5),
+        )
     }
 
     @Test fun `readObjectFields sign-extends word exports`() = runTest {
