@@ -62,6 +62,12 @@ class ResponseTest(unittest.TestCase):
             s.parse_response("step", raw)
 
 
+class PortTest(unittest.TestCase):
+    def test_free_port_returns_a_port_in_the_requested_range(self):
+        port = s.free_port(45000)
+        self.assertTrue(45000 <= port < 45100, port)
+
+
 class BuildChoiceTest(unittest.TestCase):
     """An old build ignores options it does not know, so the newest build must win."""
 
