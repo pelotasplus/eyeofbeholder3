@@ -190,6 +190,17 @@ class PointerTest {
         assertEquals(9, bottomRight[9, 9])
     }
 
+    @Test fun `a pointer fully outside the screen leaves the page unchanged`() {
+        val page = Bitmap8(10, 10)
+        page.fill(1)
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, hotX = 15, hotY = 15)
+        pointer.show()
+        for ((x, y) in listOf(0 to 0, 9 to 9, 1 to 9, 9 to 1)) {
+            assertContentEquals(page.pixels, pointer.composite(page, x, y).pixels)
+        }
+    }
+
     @Test fun `reset hides it at -1`() {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
