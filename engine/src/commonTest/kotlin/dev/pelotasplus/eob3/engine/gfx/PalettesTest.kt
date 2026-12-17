@@ -43,7 +43,6 @@ class PalettesTest {
         assertEquals(0xBF, lookaside[0xBF].toInt() and 0xFF)
         assertEquals(0xE0, lookaside[0xE0].toInt() and 0xFF)
         assertNull(fades.lookaside(3, 1))
-        assertNull(fades.lookaside(4, 0))
     }
 
     @Test fun `a lookaside table is cached until its fade is reloaded`() {
@@ -78,6 +77,7 @@ class PalettesTest {
         assertEquals(listOf(1, 2, 3), rgb(0xFF))
         assertEquals(listOf(0, 0, 0), rgb(0xAF))
         assertNull(fades[4][0])
+        assertNull(fades.lookaside(4, 0))
     }
 
     @Test fun `a palette bigger than its region or a region past 4 is a fault`() {
