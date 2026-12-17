@@ -229,13 +229,25 @@ class TitleTraceTest(unittest.TestCase):
 
     def test_an_abend_during_an_action_is_raised(self):
         load = 0x017E
-        wait_seg, wait_off = load + capture.WAIT_SITE[0], capture.WAIT_SITE[1]
         stops = [{"CS": load + 0x07FA, "IP": 0x02AB, "Cycles": 60_000_100,
                   "SS": 0x2000, "SP": 0x1000}]
         emu = FakeTraceEmulator(load, stops, {1: (0x4000, 0x10)})
         run = eob3.Run(emu, load=load)
-        with self.assertRaises(eob3.Abend):
+        with self.assertRaisesRegex(eob3.Abend, "abend at cycle 60000100"):
             title_trace.trace_actions(emu, run, {1: "dispatch_event"},
+                                      [{"do": "hover", "x": 1, "y": 2}], poll=0.0)
+
+    def test_an_abend_during_the_post_action_wait_is_raised(self):
+        load = 0x017E
+        code = load + native_trace.INTERPRETER
+        wait_seg, wait_off = load + capture.WAIT_SITE[0], capture.WAIT_SITE[1]
+        stops = self._make_stops_for_action(code, wait_seg, wait_off, 60_000_000, 1, 2)[:-1]
+        stops.append({"CS": load + 0x07FA, "IP": 0x02AB, "Cycles": 60_000_120,
+                      "SS": 0x2000, "SP": 0x1000})
+        emu = FakeTraceEmulator(load, stops, {1: (0x4000, 0x10), 2: (0x4000, 0x20)})
+        run = eob3.Run(emu, load=load)
+        with self.assertRaisesRegex(eob3.Abend, "abend at cycle 60000120"):
+            title_trace.trace_actions(emu, run, {1: "dispatch_event", 2: "refresh_window"},
                                       [{"do": "hover", "x": 1, "y": 2}], poll=0.0)
 
     def test_an_action_with_no_work_is_cut_off_at_the_cycle_limit(self):
@@ -256,6 +268,8 @@ class TitleTraceTest(unittest.TestCase):
         self.assertEqual([{"after_action": 0,
                            "frame_sha256": hashlib.sha256(bytes(320 * 200)).hexdigest(),
                            "palette_sha256": hashlib.sha256(bytes(768)).hexdigest()}], doc["frames"])
+        self.assertEqual([], emu.stops)
+        self.assertEqual(start + 160, emu.cpu()["Cycles"])
 
 
 if __name__ == "__main__":

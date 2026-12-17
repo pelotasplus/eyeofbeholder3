@@ -41,6 +41,8 @@ class ShapesTest {
 
     @Test fun `readDot outside the page bounds returns zero`() {
         val screen = Screen()
+        screen.wipe(WindowId.PAGE1, 9)
+        assertEquals(9, screen.readDot(WindowId.PAGE1, 0, 0))
         for ((x, y) in listOf(-1 to 0, 0 to -1, 320 to 0, 0 to 200)) {
             assertEquals(0, screen.readDot(WindowId.PAGE1, x, y), "$x,$y")
         }

@@ -846,7 +846,12 @@ class HostNativesTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        assertEquals(0, vm.callNative("spell_request", listOf(0, 0, 0, 0), Vm.STACK_SIZE))
+        val stat = 0x100
+        val cnt = 0x200
+        vm.memory.setU8(VmPointer(stat + 10), 1)
+        vm.memory.setU8(VmPointer(cnt + 10), 0)
+        assertEquals(1, vm.callNative("spell_request", listOf(stat, cnt, 0, 1), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("spell_request", listOf(stat, cnt, 0, 0), Vm.STACK_SIZE))
     }
 
     @Test fun `spell_request uses the second table for a nonzero type`() = runTest {

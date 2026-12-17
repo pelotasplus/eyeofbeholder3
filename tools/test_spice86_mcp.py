@@ -8,6 +8,7 @@ import subprocess
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -84,6 +85,9 @@ class BuildChoiceTest(unittest.TestCase):
     """An old build ignores options it does not know, so the newest build must win."""
 
     def setUp(self):
+        env = mock.patch.dict(os.environ, {"SPICE86_DLL": ""})
+        env.start()
+        self.addCleanup(env.stop)
         self.root = tempfile.mkdtemp()
         self.dlls = {}
         for flavour in ("Release", "Debug"):
@@ -105,21 +109,15 @@ class BuildChoiceTest(unittest.TestCase):
         self.assertEqual(os.path.realpath(self.dlls["Debug"]), s.spice86_dll(self.root))
 
     def test_the_environment_override_wins_over_builds(self):
-        old = os.environ.get("SPICE86_DLL")
-        os.environ["SPICE86_DLL"] = "/custom/Spice86.dll"
-        try:
+        with mock.patch.dict(os.environ, {"SPICE86_DLL": "/custom/Spice86.dll"}):
             self.assertEqual("/custom/Spice86.dll", s.spice86_dll(self.root))
-        finally:
-            if old is None:
-                del os.environ["SPICE86_DLL"]
-            else:
-                os.environ["SPICE86_DLL"] = old
 
     def test_a_missing_build_fails_loudly(self):
         empty = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, empty)
-        with self.assertRaisesRegex(RuntimeError, "not built"):
+        with self.assertRaisesRegex(RuntimeError, "not built") as raised:
             s.spice86_dll(empty)
+        self.assertIn(empty, str(raised.exception))
 
     def test_a_newer_release_build_beats_an_older_debug(self):
         self.age("Release", 0)

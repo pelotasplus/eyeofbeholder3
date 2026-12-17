@@ -240,7 +240,7 @@ def spice86_dll(root=SPICE86_DIR):
              if os.path.isfile(dll := os.path.join(root, "src", "Spice86", "bin", flavour, "net10.0", "Spice86.dll"))]
     if built:
         return os.path.realpath(max(built, key=os.path.getmtime))
-    raise RuntimeError(f"Spice86 is not built under {SPICE86_DIR} (dotnet build -c Release src/Spice86)")
+    raise RuntimeError(f"Spice86 is not built under {root} (dotnet build -c Release src/Spice86)")
 
 
 # The run's own copy is the only drive, program and dump folder the emulator may be given.
