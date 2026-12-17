@@ -37,6 +37,13 @@ class SaveDiffTest(unittest.TestCase):
         self.assertEqual(3, d["seed_size"])
         self.assertEqual(5, d["size"])
 
+    def test_a_file_that_starts_empty_changes_from_offset_zero(self):
+        d = capture.save_diff(b"", b"ab")
+        self.assertEqual([[0, 2]], d["ranges"])
+        self.assertEqual(0, d["seed_size"])
+        self.assertEqual(2, d["size"])
+        self.assertEqual(2, d["changed_bytes"])
+
     def test_the_diff_carries_hashes_and_no_bytes(self):
         d = capture.save_diff(b"secret-seed", b"secret-save")
         self.assertEqual(sha(b"secret-seed"), d["seed_sha256"])
