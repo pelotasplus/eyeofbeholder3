@@ -28,5 +28,6 @@ class DacTest {
         val dac = Dac()
         assertFailsWith<IllegalArgumentException> { dac.set(0, 64, 0, 0) }
         assertFailsWith<IllegalArgumentException> { dac.set(256, 0, 0, 0) }
+        assertFailsWith<IllegalArgumentException> { dac.set(-1, 0, 0, 0) }
     }
 }
