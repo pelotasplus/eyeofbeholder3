@@ -31,6 +31,10 @@ class MemoryTest {
         assertEquals(0x1234, Memory(low).u16(VmPointer(0x4F0)))
     }
 
+    @Test fun `an empty low memory reads as an empty string`() {
+        assertEquals("", Memory().cString(VmPointer(0)))
+    }
+
     @Test fun `two memories on one low-memory array share it`() {
         val low = ByteArray(65536)
         Memory(low).setU32(VmPointer(0x4F0), 0x7F)
