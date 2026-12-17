@@ -40,6 +40,29 @@ class ShapesTest {
         assertEquals(3, p2[28, 12])
     }
 
+    @Test fun `solidBarGraph picks red, yellow and green and clamps out-of-range values`() {
+        val screen = Screen()
+        val p2 = screen.pane(WindowId.PAGE2).buffer
+        fun draw(value: Int, min: Int, crit: Int, max: Int) = screen.solidBarGraph(
+            10, 10, 30, 14, 1, 2, 3, 4, 5, 6, value, min, crit, max,
+        )
+        draw(10, 0, 20, 200)
+        assertEquals(6, p2[11, 11])
+        draw(50, 0, 20, 200)
+        assertEquals(5, p2[11, 11])
+        assertEquals(3, p2[29, 11])
+        draw(150, 0, 20, 200)
+        assertEquals(4, p2[11, 11])
+
+        screen.wipe(WindowId.PAGE2, 0)
+        draw(-5, 0, 20, 200)
+        assertEquals(3, p2[11, 11])
+        screen.wipe(WindowId.PAGE2, 0)
+        draw(500, 0, 20, 200)
+        assertEquals(4, p2[11, 11])
+        assertEquals(4, p2[29, 13])
+    }
+
     @Test fun `visibleBitmapRect computes mirrored bounding box clipped to page 1`() {
         val screen = Screen()
         val present = BooleanArray(4 * 4)
