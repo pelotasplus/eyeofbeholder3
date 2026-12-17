@@ -65,6 +65,16 @@ class PointerTest {
         assertTrue(pointer.visible)
     }
 
+    @Test fun `setting the same pointer table again updates the hot spot`() {
+        val page = Bitmap8(10, 10)
+        page.fill(1)
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.set(ResourceId(10), 0, 1, 1)
+        pointer.show()
+        assertEquals(7, pointer.composite(page, 5, 5)[4, 4])
+    }
+
     @Test fun `show and hide bump the pointer version`() {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
