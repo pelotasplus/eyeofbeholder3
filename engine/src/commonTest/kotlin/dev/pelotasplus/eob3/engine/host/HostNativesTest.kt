@@ -842,6 +842,15 @@ class HostNativesTest {
         assertEquals(listOf(10, 10, 11), (0 until 3).map { vm.memory.u8(VmPointer(list + it)) })
     }
 
+    @Test fun `spell_request with a negative count returns zero`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100 + 10), 1)
+        vm.memory.setU8(VmPointer(0x200 + 10), 0)
+        assertEquals(0, vm.callNative("spell_request", listOf(0x100, 0x200, 0, -1), Vm.STACK_SIZE))
+    }
+
     @Test fun `spell_request with zero spells returns zero`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
@@ -919,6 +928,15 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         assertEquals(7, vm.callNative("dice", listOf(5, 0, 7), Vm.STACK_SIZE))
         assertEquals(8, vm.callNative("dice", listOf(5, -1, 8), Vm.STACK_SIZE))
+    }
+
+    @Test fun `load_string writes the terminator for an empty string resource`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("load_string"), extra = mapOf(58 to Le().latin1("S:").u8(0).toByteArray()))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0xAA)
+        assertEquals(0, vm.callNative("load_string", listOf(0x100, 58), Vm.STACK_SIZE))
+        assertEquals(0, vm.memory.u8(VmPointer(0x100)))
     }
 
     @Test fun `load_resource with an empty resource leaves memory unchanged`() = runTest {
