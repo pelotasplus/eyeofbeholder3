@@ -334,6 +334,15 @@ class TextTest {
         assertEquals(5, text.fontHeight(tw))
     }
 
+    @Test fun `text drawn to page 2 does not touch page 1`() {
+        text.window(tw, WindowId.PAGE2)
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.xy(tw, 0, 0)
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(0, page1[0, 0])
+        assertEquals(15, screen.pane(WindowId.PAGE2).buffer[0, 0])
+    }
+
     @Test fun `a refresh target that is not an assigned window is a fault`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, 0, 0)
