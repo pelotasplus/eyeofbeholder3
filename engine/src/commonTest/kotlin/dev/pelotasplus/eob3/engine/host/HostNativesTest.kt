@@ -223,6 +223,18 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `mouse natives report the pointer position and its window`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val win = vm.callNative("assign_subwindow", listOf(1, 0, 10, 20, 30, 40), Vm.STACK_SIZE)
+        host.input.enabled = true
+        host.input.move(15, 25)
+        assertEquals(1, vm.callNative("mouse_in_window", listOf(win), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("mouse_in_window", listOf(win + 1), Vm.STACK_SIZE))
+        assertEquals((25 shl 16) or 15, vm.callNative("mouse_XY", emptyList(), Vm.STACK_SIZE))
+    }
+
     @Test fun `text position, width and height natives read the text window state`() = runTest {
         val res = gameWith(emptyList(), listOf("text_window", "text_style", "text_xy", "get_text_x", "get_text_y", "char_width", "font_height"))
         val host = Host(res, Clock {}, {})
