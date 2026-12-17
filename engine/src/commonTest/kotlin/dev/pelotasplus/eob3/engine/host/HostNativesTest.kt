@@ -113,6 +113,38 @@ class HostNativesTest {
         assertEquals(40, pane.y1)
     }
 
+    @Test fun `crout moves to the next line without drawing`() = runTest {
+        val res = gameWith(emptyList(), listOf("crout"))
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 5, 6)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+
+        assertEquals(0, vm.callNative("crout", listOf(0), Vm.STACK_SIZE))
+        assertEquals(0, host.text.textX(TextWindowId(0)))
+        assertEquals(11, host.text.textY(TextWindowId(0)))
+        assertEquals(0, host.screen.page1.pixels.count { it != 0.toByte() })
+    }
+
+    @Test fun `text_refresh_window sets and clears the refresh target`() = runTest {
+        val res = gameWith(emptyList(), listOf("text_refresh_window", "print"))
+        val host = Host(res, Clock {}, {})
+        val window = host.screen.assignWindow(ObjectIndex(1), 0, 0, 19, 9)
+        host.text.window(TextWindowId(0), window)
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 0, 0)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+
+        vm.callNative("text_refresh_window", listOf(0, 0), Vm.STACK_SIZE)
+        vm.callNative("print", listOf(0, 51), Vm.STACK_SIZE)
+        assertEquals(15, host.screen.page1[0, 0])
+
+        vm.callNative("text_refresh_window", listOf(0, -1), Vm.STACK_SIZE)
+        vm.callNative("print", listOf(0, 51), Vm.STACK_SIZE)
+        assertEquals(15, host.screen.pane(window).buffer[3, 0])
+        assertEquals(0, host.screen.page1[3, 0])
+    }
+
     @Test fun `print in a text window draws into its pane`() = runTest {
         val script = Asm().run {
             val create = handler(2)
