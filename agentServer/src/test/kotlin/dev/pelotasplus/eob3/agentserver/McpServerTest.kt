@@ -76,6 +76,16 @@ class McpServerTest {
         }
     }
 
+    @Test fun `initialize returns instructions that mention start`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val instructions = call(server, 1, "initialize")["result"]!!.jsonObject["instructions"]!!
+                .jsonPrimitive.content
+            assertTrue(instructions.isNotBlank())
+            assertTrue(instructions.contains("`start`"), instructions)
+        }
+    }
+
     @Test fun `initialize negotiates a supported protocol and rejects malformed params safely`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
