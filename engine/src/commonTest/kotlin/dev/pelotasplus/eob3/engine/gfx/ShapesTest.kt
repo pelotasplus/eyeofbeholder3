@@ -360,6 +360,22 @@ class ShapesTest {
         assertEquals(0, screen.readDot(WindowId.PAGE1, 184, 2))
     }
 
+    @Test fun `doDots stops when the palette yields no colour`() = runTest {
+        val screen = Screen()
+        screen.wipe(WindowId.PAGE1, 5)
+        screen.wipe(WindowId.PAGE2, 0)
+        val waits = mutableListOf<Int>()
+        screen.doDots(
+            view = WindowId.PAGE2, scrn = WindowId.PAGE1,
+            expX = 80, expY = 50, initialScale = 0, power = 40,
+            dotCount = 3, life = 4, upval = 4,
+            colorAt = { 0 }, rnd = { lo, hi -> (lo + hi) / 2 },
+            waitVblanks = { waits += it },
+        )
+        assertEquals(listOf(2), waits)
+        assertTrue(screen.page1.pixels.all { it == 5.toByte() })
+    }
+
     @Test fun `doDots and doIce animate particles and restore background`() = runTest {
         val screen = Screen()
         screen.wipe(WindowId.PAGE1, 5)
