@@ -94,6 +94,24 @@ class InputTest {
         )
     }
 
+    @Test fun `a right press and release post click and right-click in order`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(10, 10)
+        drain(queue)
+
+        input.button(left = false, right = true)
+        assertEquals(
+            listOf(EventType.CLICK to 0, EventType.RIGHT_CLICK to 0),
+            drain(queue),
+        )
+        input.button(left = false, right = false)
+        assertEquals(
+            listOf(EventType.RELEASE to 0, EventType.RIGHT_RELEASE to 0),
+            drain(queue),
+        )
+    }
+
     @Test fun `an ASCII key posts its low byte and an arrow posts the whole code`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
