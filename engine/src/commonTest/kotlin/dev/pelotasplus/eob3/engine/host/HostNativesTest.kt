@@ -7,10 +7,15 @@ import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.SyntheticRes
 import dev.pelotasplus.eob3.engine.save.FIRST_ITEM
+import dev.pelotasplus.eob3.engine.save.FIRST_LVL_OBJ
 import dev.pelotasplus.eob3.engine.save.ITM_TMP_NAME
 import dev.pelotasplus.eob3.engine.save.LAST_ITEM
+import dev.pelotasplus.eob3.engine.save.LAST_LVL_OBJ
+import dev.pelotasplus.eob3.engine.save.NUM_LEVELS
 import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.save.SaveStore
+import dev.pelotasplus.eob3.engine.save.lvlBinName
+import dev.pelotasplus.eob3.engine.save.lvlTmpName
 import dev.pelotasplus.eob3.engine.save.saveRange
 import dev.pelotasplus.eob3.engine.vm.Asm
 import dev.pelotasplus.eob3.engine.vm.MessageNumber
@@ -24,6 +29,7 @@ import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.syntheticGame
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -474,6 +480,33 @@ class HostNativesTest {
         val vm2 = Vm(res, RuntimeNatives(HostNatives(host2)), onDestroyed = host2::objectDestroyed)
         vm2.callNative("resume_items", listOf(FIRST_ITEM, LAST_ITEM, 0), Vm.STACK_SIZE)
         assertEquals(0x1234, vm2.memory.u16(vm2.objects[5]!!.memory + 4))
+    }
+
+    @Test fun `restore_level_objects loads the current level and copies the others to temp files`() = runTest {
+        val levelObj = ObjectSpec(10, "levelObj", staticSize = 4)
+        val res = syntheticGame(listOf(levelObj))
+        val empty = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        val store = SaveStore()
+        for (lvl in 1..NUM_LEVELS) saveRange(empty, store, lvlBinName(lvl, 0), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+        val setup = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        val saved = setup.createInstance(ObjectIndex(1005), ResourceId(10))
+        setup.memory.setU16(saved.memory + 4, 0x2222)
+        saveRange(setup, store, lvlBinName(3, 0), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+
+        val host = Host(res, Clock {}, {}, saves = store)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("restore_level_objects", listOf(0, 3), Vm.STACK_SIZE)
+
+        assertEquals(0x2222, vm.memory.u16(vm.objects[1005]!!.memory + 4))
+        for (lvl in 1..NUM_LEVELS) {
+            if (lvl == 3) continue
+            assertContentEquals(
+                host.saves.read(lvlBinName(lvl, 0)),
+                host.saves.read(lvlTmpName(lvl)),
+                "level $lvl temp copy",
+            )
+        }
+        assertEquals(null, host.saves.read(lvlTmpName(3)))
     }
 
     @Test fun `set_savegame_title and write_save_directory persist a title`() = runTest {
