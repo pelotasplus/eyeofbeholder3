@@ -102,6 +102,13 @@ class DungeonMathTest {
         assertEquals(1, stepRegion(0, dir = 3))
     }
 
+    @Test fun `stepSquareX wraps across the low and high edges`() {
+        assertEquals(31, stepSquareX(0, r = 0, dir = 3))
+        assertEquals(31, stepSquareX(0, r = 2, dir = 3))
+        assertEquals(0, stepSquareX(31, r = 1, dir = 1))
+        assertEquals(0, stepSquareX(31, r = 3, dir = 1))
+    }
+
     @Test fun `stepSquareY switches quadrants at row two`() {
         assertEquals(9, stepSquareY(10, r = 1, dir = 0))
         assertEquals(10, stepSquareY(10, r = 3, dir = 0))
