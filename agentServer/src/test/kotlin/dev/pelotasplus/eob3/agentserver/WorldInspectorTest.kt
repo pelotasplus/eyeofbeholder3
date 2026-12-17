@@ -120,6 +120,15 @@ class WorldInspectorTest {
         assertEquals(36, large.single { it.startsWith(" 5 ") }.length)
     }
 
+    @Test fun `renderAsciiMap falls back to E for an entity with a blank name`() {
+        val map = WorldInspector().renderAsciiMap(
+            PartyState(1, 5, 5, 0),
+            listOf(EntityInfo(1001, "", 6, 5, 0, 1)),
+            1,
+        )
+        assertEquals(" 5 .^E", map.lines()[2])
+    }
+
     @Test fun `readNearbyEntities radius zero includes only entities on the party square`() = runTest {
         val res = ResFile(buildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
