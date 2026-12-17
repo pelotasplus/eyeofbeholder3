@@ -291,6 +291,18 @@ class TextTest {
         assertEquals(glyphA, rows(27, 0, 29, 4))
     }
 
+    @Test fun `fill justify does not spread a line ended by a newline`() {
+        val w = subwindow(10, 0, 29, 19)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_FILL)
+        text.xy(tw, 10, 0)
+        text.sprint(tw, "A A A\nA", emptyList())
+        assertEquals(glyphA, rows(10, 0, 12, 4))
+        assertEquals(glyphA, rows(15, 0, 17, 4))
+        assertEquals(glyphA, rows(20, 0, 22, 4))
+        assertEquals(glyphA, rows(10, 5, 12, 9))
+    }
+
     @Test fun `a new line past the bottom scrolls the pane up by one line`() {
         val w = subwindow(0, 0, 19, 14)
         screen.wipe(WindowId.PAGE1, 9)
