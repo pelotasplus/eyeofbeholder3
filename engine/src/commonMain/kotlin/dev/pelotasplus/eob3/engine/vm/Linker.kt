@@ -53,6 +53,9 @@ fun link(res: ResFile, code: ResourceId): ObjectClass {
         for ((tag, def) in res.table(p.imports.value)) {
             when (tag.firstOrNull()) {
                 'C' -> {
+                    if (!tag.startsWith("C:") || tag.length < 3) {
+                        throw LinkException("${p.code}: import $tag is not C:name")
+                    }
                     val name = tag.substring(2)
                     if (name !in natives) throw LinkException("${p.code}: no native named \"$name\"")
                     nativeFixups[number(def, p, tag)] = name
@@ -89,7 +92,11 @@ private fun externOffset(res: ResFile, source: ResourceId, tag: String): Int {
     var offset = INSTANCE_HEADER_SIZE
     var found = false
     var at: ResourceId? = source
+    var depth = 0
     while (at != null) {
+        if (++depth > MAX_DEPTH) {
+            throw LinkException("class ${source.value} has more than $MAX_DEPTH classes in its chain")
+        }
         val p = program(res, at)
         if (found) {
             offset += p.staticSize
