@@ -65,6 +65,22 @@ class McpServerTest {
         }
     }
 
+    @Test fun `initialize echoes the client protocol and falls back to the default`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val echoed = call(server, 1, "initialize", """{"protocolVersion":"2099-01-01"}""")
+            assertEquals(
+                "2099-01-01",
+                echoed["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content,
+            )
+            val fallback = call(server, 2, "initialize")
+            assertEquals(
+                "2024-11-05",
+                fallback["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content,
+            )
+        }
+    }
+
     @Test fun `driver state before start is idle and closing twice is safe`() {
         val driver = GameDriver(gameDir)
         val before = driver.state()
