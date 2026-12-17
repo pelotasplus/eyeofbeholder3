@@ -178,6 +178,7 @@ class SaveCodecTest {
 
         expect("context file SNAP.BIN is missing", null)
         expect("context file SNAP.BIN is not binary (magic 0)", byteArrayOf(0))
+        expect("context file SNAP.BIN is not binary (magic null)", byteArrayOf())
         expect("context file SNAP.BIN truncated at entry 0", magicAt())
         expect("context file SNAP.BIN corrupt at entry 0 (got slot 5)", magicAt(entry(5, -1, 0)))
         expect("context file SNAP.BIN truncated payload at entry 0", magicAt(entry(0, 10, 4, byteArrayOf(1, 2))))
