@@ -109,6 +109,9 @@ class SaveStoreTest {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "123456789012345678901234567890")
         assertEquals("12345678901234567890123456", store.title(SaveSlot(0)))
+        val exact = "X".repeat(SaveSlot.MAX_TITLE_LEN)
+        store.setTitle(SaveSlot(1), exact)
+        assertEquals(exact, store.title(SaveSlot(1)))
     }
 
     @Test fun `constructor copies initial data`() {
