@@ -27,6 +27,7 @@ class BytesTest {
         b.need(0, 0)
         b.need(2, 0)
         assertFailsWith<ResFormatException> { b.need(0, -1) }
+        assertFailsWith<ResFormatException> { b.u8(2) }
     }
 
     @Test fun `slice returns a copy of the requested bytes`() {
