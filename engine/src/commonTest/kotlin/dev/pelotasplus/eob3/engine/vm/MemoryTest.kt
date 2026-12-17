@@ -76,6 +76,10 @@ class MemoryTest {
         assertEquals(0, Memory().u32(VmPointer(0x100)))
     }
 
+    @Test fun `empty low memory cString is empty`() {
+        assertEquals("", Memory().cString(VmPointer(0)))
+    }
+
     @Test fun `the last low memory byte is readable`() {
         val low = ByteArray(65536)
         low[65535] = 0xA5.toByte()
