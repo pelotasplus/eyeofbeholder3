@@ -231,6 +231,13 @@ class TextTest {
         assertEquals(glyphB, rows(13, 5, 15, 9))
     }
 
+    @Test fun `fill justify faults when one space cannot absorb the padding`() {
+        text.style(tw, ResourceId(FONT), J_FILL)
+        text.xy(tw, 0, 0)
+        val err = assertFailsWith<VmFault> { text.sprint(tw, "A A " + "B".repeat(200), emptyList()) }
+        assertEquals("fill justify overflows: 312 pixels over 1 spaces", err.message)
+    }
+
     @Test fun `a new line past the bottom scrolls the pane up by one line`() {
         val w = subwindow(0, 0, 19, 14)
         screen.wipe(WindowId.PAGE1, 9)
