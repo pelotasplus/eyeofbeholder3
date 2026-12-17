@@ -8,6 +8,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class PalettesTest {
     private val dac = Dac()
@@ -114,6 +115,13 @@ class PalettesTest {
     @Test fun `a palette bigger than its region or a region past 4 is a fault`() {
         assertFailsWith<VmFault> { dac.setPalette(1, palette(17), fades) }
         assertFailsWith<VmFault> { dac.setPalette(5, palette(1), fades) }
+    }
+
+    @Test fun `light_fade to black on an empty DAC leaves the version unchanged`() {
+        val dac = Dac()
+        dac.lightFade(0)
+        assertEquals(0L, dac.version)
+        assertTrue(dac.rgb.all { it == 0.toByte() })
     }
 
     @Test fun `light_fade sets all 256 colours to one colour`() {
