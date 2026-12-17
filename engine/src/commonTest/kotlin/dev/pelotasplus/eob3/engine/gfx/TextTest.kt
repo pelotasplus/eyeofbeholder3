@@ -252,6 +252,13 @@ class TextTest {
         assertFailsWith<VmFault> { text.format(tw, "%d %d", listOf(1)) }
     }
 
+    @Test fun `a justify value outside 0 to 3 is a fault`() {
+        text.style(tw, ResourceId(FONT), 5)
+        text.xy(tw, 0, 0)
+        val err = assertFailsWith<VmFault> { text.print(tw, ResourceId(12), emptyList()) }
+        assertEquals("justify 5 is not 0..3", err.message)
+    }
+
     @Test fun `printing before a font is set is a fault`() {
         assertFailsWith<VmFault> { text.print(tw, ResourceId(10), emptyList()) }
     }
