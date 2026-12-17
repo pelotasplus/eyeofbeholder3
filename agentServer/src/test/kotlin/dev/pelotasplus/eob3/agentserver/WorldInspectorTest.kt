@@ -132,6 +132,12 @@ class WorldInspectorTest {
         assertEquals(" 5 .^E", map.lines()[2])
     }
 
+    @Test fun `readNearbyEntities with no live objects returns empty`() = runTest {
+        val res = ResFile(buildRes(entityResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        assertEquals(emptyList(), WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), 3))
+    }
+
     @Test fun `readNearbyEntities skips an entity without coordinate exports`() = runTest {
         val exports = listOf("N:OBJECT" to "grave", "B:x" to "0", "B:y" to "1", "B:region" to "2")
         for (missing in listOf("B:x", "B:y", "B:region")) {
