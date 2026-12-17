@@ -300,6 +300,13 @@ class McpServerTest {
         assertNull(GameDriver.parseBiosKey("f12"))
     }
 
+    @Test fun `parseBiosKey accepts printable ASCII and rejects control or non-ASCII chars`() {
+        assertEquals(' '.code, GameDriver.parseBiosKey(" "))
+        assertEquals('~'.code, GameDriver.parseBiosKey("~"))
+        assertNull(GameDriver.parseBiosKey("\n"))
+        assertNull(GameDriver.parseBiosKey("é"))
+    }
+
     @Test fun `agent can boot, take a PNG screenshot, load Quick Start Party, read party state and walk forward`() {
         assumeTrue(File(gameDir, "EYE.RES").isFile, "game data not staged")
 
