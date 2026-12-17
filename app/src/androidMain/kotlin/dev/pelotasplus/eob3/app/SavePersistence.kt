@@ -22,6 +22,12 @@ actual object SavePersistence {
         if (name.endsWith(".TMP", ignoreCase = true)) return
         val root = rootDir ?: return
         root.mkdirs()
-        File(root, name).writeBytes(data)
+        val target = File(root, name)
+        val temp = File(root, "$name.tmp")
+        temp.writeBytes(data)
+        if (!temp.renameTo(target)) {
+            target.writeBytes(data)
+            temp.delete()
+        }
     }
 }

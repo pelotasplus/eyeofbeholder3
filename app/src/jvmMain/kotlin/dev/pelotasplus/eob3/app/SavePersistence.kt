@@ -16,9 +16,18 @@ actual object SavePersistence {
     }
 
     actual fun persist(name: String, data: ByteArray) {
-        if (name.endsWith(".TMP", ignoreCase = true)) return
-        val root = dir
-        root.mkdirs()
-        File(root, name).writeBytes(data)
+        writeSaveFile(dir, name, data)
+    }
+}
+
+internal fun writeSaveFile(root: File, name: String, data: ByteArray) {
+    if (name.endsWith(".TMP", ignoreCase = true)) return
+    root.mkdirs()
+    val target = File(root, name)
+    val temp = File(root, "$name.tmp")
+    temp.writeBytes(data)
+    if (!temp.renameTo(target)) {
+        target.writeBytes(data)
+        temp.delete()
     }
 }
