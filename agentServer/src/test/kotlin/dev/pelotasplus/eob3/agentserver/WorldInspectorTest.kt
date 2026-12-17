@@ -443,6 +443,15 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `readObjectFields reads a negative dword export`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        vm.memory.setU32(pc.memory + 4 + 78, -1)
+        assertEquals(-1, WorldInspector().readObjectFields(vm, 32)!!.fields["gold"])
+    }
+
     @Test fun `readObjectFields sign-extends word exports`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val exports = res.table(12)
