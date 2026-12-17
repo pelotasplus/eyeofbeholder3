@@ -59,11 +59,11 @@ class ViewportTest {
         assertEquals(130, medium.rect.left.roundToInt())
         assertEquals(110, medium.rect.top.roundToInt())
 
-        val exact = Viewport(320f, 240f, integerScale = true)
+        val exact = Viewport(330f, 250f, integerScale = true)
         assertEquals(320, exact.rect.width.roundToInt())
         assertEquals(240, exact.rect.height.roundToInt())
-        assertEquals(0, exact.rect.left.roundToInt())
-        assertEquals(0, exact.rect.top.roundToInt())
+        assertEquals(5, exact.rect.left.roundToInt())
+        assertEquals(5, exact.rect.top.roundToInt())
 
         val tiny = Viewport(200f, 200f, integerScale = true)
         assertEquals(200, tiny.rect.width.roundToInt())

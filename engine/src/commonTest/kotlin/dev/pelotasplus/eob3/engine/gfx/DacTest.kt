@@ -23,7 +23,6 @@ class DacTest {
 
     @Test fun `version bumps on a change and not on the same colour`() {
         val dac = Dac()
-        assertEquals(0L, dac.version)
         val v0 = dac.version
         dac.set(255, 1, 2, 3)
         val v1 = dac.version

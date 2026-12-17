@@ -13,12 +13,12 @@ class PaletteTest {
         assertEquals(0x04, expandVga6Bit(1))
     }
 
-    /** Two colours, (1,2,3) and (63,0,32); fade f maps colour 0 to f and colour 1 to 0. */
+    /** Two colours, (1,2,3) and (63,0,32); fade f maps colour 0 to f + 1 and colour 1 to 0. */
     private fun twoColours(count: Int = 2, coloursAt: Int = 26, red: Int = 1, firstFadeAt: Int = 32): ByteArray {
         val le = Le().u16(count).u16(coloursAt)
         repeat(11) { f -> le.u16(if (f == 0) firstFadeAt else 32 + f * 2) }
         le.bytes(red, 2, 3, 63, 0, 32)
-        repeat(11) { f -> le.bytes(f, 0) }
+        repeat(11) { f -> le.bytes(f + 1, 0) }
         return le.toByteArray()
     }
 
@@ -26,9 +26,9 @@ class PaletteTest {
         val p = decodePalette(twoColours())
         assertEquals(listOf(0x010203, 0x3F0020), p.colours)
         assertEquals(11, p.fades.size)
-        assertEquals(listOf<Byte>(3, 0), p.fades[3].toList())
-        assertEquals(listOf<Byte>(0, 0), p.fades[0].toList())
-        assertEquals(listOf<Byte>(10, 0), p.fades[10].toList())
+        assertEquals(listOf<Byte>(4, 0), p.fades[3].toList())
+        assertEquals(listOf<Byte>(1, 0), p.fades[0].toList())
+        assertEquals(listOf<Byte>(11, 0), p.fades[10].toList())
     }
 
     @Test fun `a channel over 63 fails loudly`() {
