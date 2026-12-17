@@ -325,6 +325,25 @@ class WorldInspectorTest {
         assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
     }
 
+    @Test fun `readInventory sorts PCs by slot`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        vm.createProgram(ObjectIndex(33), ResourceId(10))
+        val second = vm.objects[32]!!
+        for ((i, c) in "Second".withIndex()) vm.memory.setU8(second.memory + 4 + i, c.code)
+        vm.memory.setU8(second.memory + 4 + 16, 1)
+        for (s in 0 until 26) vm.memory.setU16(second.memory + 4 + 17 + s * 2, 0)
+        val first = vm.objects[33]!!
+        for ((i, c) in "First".withIndex()) vm.memory.setU8(first.memory + 4 + i, c.code)
+        vm.memory.setU8(first.memory + 4 + 16, 0)
+        for (s in 0 until 26) vm.memory.setU16(first.memory + 4 + 17 + s * 2, 0)
+        assertEquals(
+            listOf(PcInventory(0, "First", emptyList()), PcInventory(1, "Second", emptyList())),
+            WorldInspector().readInventory(vm, null),
+        )
+    }
+
     @Test fun `readInventory skips zero and negative item slots`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
