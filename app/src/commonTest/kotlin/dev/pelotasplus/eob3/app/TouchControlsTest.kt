@@ -23,6 +23,10 @@ class TouchControlsTest {
         assertEquals(labels.size, labels.toSet().size)
     }
 
+    @Test fun `movement rows each contain three buttons`() {
+        assertEquals(listOf(3, 3), TouchKeyLayout.movementRows.map { it.size })
+    }
+
     @Test fun `touch utility buttons are ordered Camp then Escape`() {
         assertEquals(listOf("Camp", "Esc"), TouchKeyLayout.utilityRow.map { it.label })
     }
