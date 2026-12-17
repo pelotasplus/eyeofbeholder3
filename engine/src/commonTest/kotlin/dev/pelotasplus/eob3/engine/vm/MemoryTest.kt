@@ -62,6 +62,10 @@ class MemoryTest {
         assertFailsWith<VmFault> { Memory().kindOf(VmPointer.of(RegionId(7), 0)) }
     }
 
+    @Test fun `the last low memory byte is readable`() {
+        assertEquals(0, Memory().u8(VmPointer(65535)))
+    }
+
     @Test fun `a literal 0x4F0 reads the low-memory word written there`() {
         val low = ByteArray(65536)
         low[0x4F0] = 0x34
