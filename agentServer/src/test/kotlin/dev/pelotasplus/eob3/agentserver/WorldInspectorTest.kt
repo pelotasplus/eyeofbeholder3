@@ -287,6 +287,7 @@ class WorldInspectorTest {
         val listed = inspector.listObjects(vm, -5, 99999)
         assertEquals(listOf(0, 32, 2047), listed.map { it.index })
         assertEquals(ObjectSummary(32, "pc", "Hero"), listed.single { it.index == 32 })
+        assertEquals(listOf(ObjectSummary(32, "pc", "Hero")), inspector.listObjects(vm, 32, 32))
         assertEquals(emptyList(), inspector.listObjects(vm, 5000, 6000))
         assertEquals(emptyList(), inspector.listObjects(vm, -10, -5))
         assertEquals(emptyList(), inspector.listObjects(vm, 50, 10))
