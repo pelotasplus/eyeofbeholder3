@@ -100,9 +100,9 @@ class XmiTest {
         assertEquals(0x01, metaSeq[0].events[0].metaType)
         assertEquals(listOf<Byte>(1, 2), metaSeq[0].events[0].data!!.toList())
 
-        val note = byteArrayOf(0x90.toByte(), 60, 100) + vlq + byteArrayOf(0xFF.toByte(), 0x2F, 0)
+        val note = byteArrayOf(0x0A, 0x90.toByte(), 60, 100) + vlq + byteArrayOf(0xFF.toByte(), 0x2F, 0)
         val noteSeq = parseXmi(form("XMID", chunk("EVNT", note)))
-        assertEquals(listOf(0, Int.MAX_VALUE), noteSeq[0].events.map { it.tick })
+        assertEquals(listOf(10, Int.MAX_VALUE), noteSeq[0].events.map { it.tick })
     }
 
     @Test fun `parses control change, pitch bend, channel pressure, sysex and multiple sequences`() {
