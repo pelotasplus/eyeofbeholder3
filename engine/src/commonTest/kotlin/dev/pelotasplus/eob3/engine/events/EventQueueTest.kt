@@ -85,6 +85,16 @@ class EventQueueTest {
         assertNull(queue.fetch())
     }
 
+    @Test fun `reset clears queued events and the current event type`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, -1)
+        queue.currentEventType = EventType.KEYDOWN
+        queue.reset()
+        assertFalse(queue.hasPending())
+        assertEquals(EventType.FREE, queue.currentEventType)
+        assertNull(queue.fetch())
+    }
+
     @Test fun `hasPending ignores free slots left by remove`() {
         val queue = EventQueue()
         assertFalse(queue.hasPending())
