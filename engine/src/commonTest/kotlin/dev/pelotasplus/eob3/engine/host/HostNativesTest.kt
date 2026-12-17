@@ -321,6 +321,29 @@ class HostNativesTest {
         assertEquals("Quick Start Party", vm.memory.cString(dev.pelotasplus.eob3.engine.vm.VmPointer(ptr)))
     }
 
+    @Test fun `missing resources are VM faults, not illegal arguments`() = runTest {
+        val paletteRes = gameWith(listOf(callScript(10, "set_palette", listOf(0, 99))), listOf("set_palette"))
+        val host = Host(paletteRes, Clock {}, {})
+        val vm = Vm(paletteRes, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
+        assertEquals("res 99 does not exist", err.message)
+
+        val bitmapRes = gameWith(listOf(callScript(10, "draw_bitmap", listOf(0, 99, 0, 0, 0, 0, 0, 0, 0))), listOf("draw_bitmap"))
+        val host2 = Host(bitmapRes, Clock {}, {})
+        val vm2 = Vm(bitmapRes, RuntimeNatives(HostNatives(host2)), onDestroyed = host2::objectDestroyed)
+        vm2.createInstance(ObjectIndex(1), ResourceId(10))
+        val err2 = assertFailsWith<VmFault> { vm2.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
+        assertEquals("res 99 does not exist", err2.message)
+
+        val loadRes = gameWith(listOf(callScript(10, "load_resource", listOf(0x100, 99))), listOf("load_resource"))
+        val host3 = Host(loadRes, Clock {}, {})
+        val vm3 = Vm(loadRes, RuntimeNatives(HostNatives(host3)), onDestroyed = host3::objectDestroyed)
+        vm3.createInstance(ObjectIndex(1), ResourceId(10))
+        val err3 = assertFailsWith<VmFault> { vm3.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
+        assertEquals("res 99 does not exist", err3.message)
+    }
+
     @Test fun `save_game refuses slot 0`() = runTest {
         val res = gameWith(listOf(callScript(10, "save_game", listOf(0, 1))), listOf("save_game"))
         val host = Host(res, Clock {}, {})

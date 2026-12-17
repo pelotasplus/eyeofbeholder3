@@ -61,8 +61,11 @@ class Host(
         mem.cString(VmPointer(ptr))
     }
 
+    internal fun resource(id: ResourceId): ByteArray =
+        if (id.value in res) res.bytesOf(id.value) else throw VmFault("$id does not exist")
+
     internal fun framesOf(table: ResourceId): List<Frame> =
-        bitmapCache.getOrPut(table) { decodeFrames(res.bytesOf(table.value)) }
+        bitmapCache.getOrPut(table) { decodeFrames(resource(table)) }
 
     internal inline fun <T> withMemory(memory: Memory, block: () -> T): T {
         val prev = currentMemory

@@ -169,7 +169,7 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "set_palette" -> {
-            val palette = decodePalette(host.res.bytesOf(args[1]))
+            val palette = decodePalette(host.resource(ResourceId(args[1])))
             host.dac.setPalette(args[0], palette, host.fades)
             host.clock.vblanks((palette.colours.size + 15) / 16)
             0
@@ -585,7 +585,7 @@ class HostNatives(private val host: Host) : Natives {
         }
         "load_string" -> {
             val dest = VmPointer(args[0])
-            val bytes = host.res.bytesOf(args[1])
+            val bytes = host.resource(ResourceId(args[1]))
             if (bytes.size < 2 || bytes[0] != 'S'.code.toByte() || bytes[1] != ':'.code.toByte()) {
                 throw VmFault("load_string: res ${args[1]} is not a string resource")
             }
@@ -596,7 +596,7 @@ class HostNatives(private val host: Host) : Natives {
         }
         "load_resource" -> {
             val dest = VmPointer(args[0])
-            val bytes = host.res.bytesOf(args[1])
+            val bytes = host.resource(ResourceId(args[1]))
             for (i in bytes.indices) {
                 call.vm.memory.setU8(dest + i, bytes[i].toInt() and 0xFF)
             }
