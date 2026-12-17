@@ -61,6 +61,12 @@ class LinkerTest {
         assertEquals(mapOf(0 to "beep", 8 to "rnd"), cls.slots.last().nativeFixups)
     }
 
+    @Test fun `a missing parent program fails loudly`() {
+        val orphan = ObjectSpec(code = 12, name = "orphan", parent = 99)
+        val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(orphan)), ResourceId(12)) }
+        assertEquals("no program res 99", err.message)
+    }
+
     @Test fun `linking a missing program id fails loudly`() {
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root)), ResourceId(99)) }
         assertEquals("no program res 99", err.message)
