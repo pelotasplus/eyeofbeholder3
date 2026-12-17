@@ -37,6 +37,13 @@ class ShapesTest {
         assertEquals(8, screen.page1[12, 23])
     }
 
+    @Test fun `drawDot on page 2 leaves page 1 version unchanged`() {
+        val screen = Screen()
+        val before = screen.version
+        screen.drawDot(WindowId.PAGE2, 0, 0, 7)
+        assertEquals(before, screen.version)
+    }
+
     @Test fun `drawDot on page 1 bumps the screen version`() {
         val screen = Screen()
         val before = screen.version
