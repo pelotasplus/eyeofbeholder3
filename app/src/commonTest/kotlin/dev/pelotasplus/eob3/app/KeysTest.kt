@@ -18,6 +18,10 @@ class KeysTest {
         assertEquals(0x1C0D, biosKey(Key.NumPadEnter, '\n'))
     }
 
+    @Test fun `space maps to its BIOS code when no character arrives`() {
+        assertEquals(0x3920, biosKey(Key.Spacebar, null))
+    }
+
     @Test fun `punctuation, space and editing keys map to BIOS scan codes`() {
         assertEquals(0x0C2D, biosKey(Key.Minus, '-'))
         assertEquals(0x0C5F, biosKey(Key.Minus, '_'))
