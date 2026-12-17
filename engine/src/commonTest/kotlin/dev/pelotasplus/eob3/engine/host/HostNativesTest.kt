@@ -94,6 +94,7 @@ class HostNativesTest {
         53 to palette(32, 11),
         54 to pointerShape(),
         55 to twoFrameBitmap(),
+        56 to Le().latin1("S:%c").u8(0).toByteArray(),
     )
 
     private fun callScript(specId: Int, nativeName: String, args: List<Int>): ObjectSpec = Asm().run {
@@ -127,6 +128,19 @@ class HostNativesTest {
         val pane = host.screen.pane(WindowId(4))
         assertEquals(10, pane.x0)
         assertEquals(40, pane.y1)
+    }
+
+    @Test fun `print passes its format arguments from the script`() = runTest {
+        val res = gameWith(emptyList(), listOf("print"))
+        val host = Host(res, Clock {}, {})
+        host.text.window(TextWindowId(0), WindowId.PAGE1)
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 0, 0)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+
+        assertEquals(0, vm.callNative("print", listOf(0, 56, 'A'.code), Vm.STACK_SIZE))
+        assertEquals(15, host.screen.page1[0, 0])
+        assertEquals(3, host.text.textX(TextWindowId(0)))
     }
 
     @Test fun `crout moves to the next line without drawing`() = runTest {
