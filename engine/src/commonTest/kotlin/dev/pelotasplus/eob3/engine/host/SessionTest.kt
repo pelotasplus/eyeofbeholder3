@@ -82,6 +82,19 @@ class SessionTest {
         assertEquals(SessionEnd.Quit, session.run())
     }
 
+    @Test fun `a VM fault in a script ends the session as Faulted`() = runTest {
+        val broken = Asm().run {
+            val create = handler(2)
+            // set_palette(0, 99) with a missing resource
+            op(RCRS).u16(0).push().shtc(0).push().shtc(99).op(CALL).u8(2)
+            end()
+            ObjectSpec(10, "start", exports = listOf("M:0" to "$create"), imports = listOf("C:set_palette" to "0"), body = build())
+        }
+        val session = Session(syntheticGame(listOf(broken), listOf("set_palette")), Clock {}, pause = { yield() })
+        val ended = assertIs<SessionEnd.Faulted>(session.run())
+        assertEquals("res 99 does not exist", ended.fault.message)
+    }
+
     @Test fun `input wakes the parked session and a menu handler reaching an unknown native ends Stopped with its name`() = runTest {
         val session = Session(waitAndCallUnknownGame(), Clock {}, pause = { yield() })
         val result = async { session.run() }
