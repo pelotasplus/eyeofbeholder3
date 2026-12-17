@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.host
 
 import dev.pelotasplus.eob3.engine.events.EventType
+import dev.pelotasplus.eob3.engine.gfx.TextWindowId
 import dev.pelotasplus.eob3.engine.gfx.WindowId
 import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
@@ -235,6 +236,77 @@ class HostNativesTest {
             vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
         }
         assertEquals("load_level", ex.name)
+    }
+
+    @Test fun `init_graphics clears windows, pages and text state`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).push().shtc(1).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(10).push().shtc(10).op(CALL).u8(6) // assign_subwindow(1, 0, 0, 0, 10, 10)
+            op(RCRS).u16(1).push().shtc(0).push().shtc(7).op(CALL).u8(2) // wipe_window(0, 7)
+            op(RCRS).u16(2).push().shtc(0).push().shtc(0).op(CALL).u8(2) // text_window(0, 0)
+            op(RCRS).u16(3).push().shtc(0).push().shtc(50).push().shtc(0).op(CALL).u8(3) // text_style(0, 50, 0)
+            op(RCRS).u16(4).push().shtc(0).push().shtc(5).push().shtc(6).op(CALL).u8(3) // text_xy(0, 5, 6)
+            op(RCRS).u16(5).op(CALL).u8(0) // init_graphics()
+            end()
+            ObjectSpec(
+                10,
+                "reset",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf(
+                    "C:assign_subwindow" to "0",
+                    "C:wipe_window" to "1",
+                    "C:text_window" to "2",
+                    "C:text_style" to "3",
+                    "C:text_xy" to "4",
+                    "C:init_graphics" to "5",
+                ),
+                body = build(),
+            )
+        }
+        val res = gameWith(
+            listOf(script),
+            listOf("assign_subwindow", "wipe_window", "text_window", "text_style", "text_xy", "init_graphics"),
+        )
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(null, host.screen.paneOrNull(WindowId(4)))
+        assertEquals(0, host.screen.page1[0, 0])
+        assertEquals(0, host.text.textX(TextWindowId(0)))
+        assertEquals(0, host.text.textY(TextWindowId(0)))
+    }
+
+    @Test fun `shutdown_interface disables input and hides the pointer`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0) // init_interface()
+            op(RCRS).u16(1).push().shtc(54).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).op(CALL).u8(7) // set_mouse_pointer(54,0,0,0,0,0,0)
+            op(RCRS).u16(2).op(CALL).u8(0) // show_mouse()
+            op(RCRS).u16(3).op(CALL).u8(0) // shutdown_interface()
+            end()
+            ObjectSpec(
+                10,
+                "iface",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf(
+                    "C:init_interface" to "0",
+                    "C:set_mouse_pointer" to "1",
+                    "C:show_mouse" to "2",
+                    "C:shutdown_interface" to "3",
+                ),
+                body = build(),
+            )
+        }
+        val res = gameWith(listOf(script), listOf("init_interface", "set_mouse_pointer", "show_mouse", "shutdown_interface"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertFalse(host.input.enabled)
+        assertFalse(host.pointer.visible)
     }
 
     @Test fun `destroy_object cancels the object's requests and releases its windows`() = runTest {
