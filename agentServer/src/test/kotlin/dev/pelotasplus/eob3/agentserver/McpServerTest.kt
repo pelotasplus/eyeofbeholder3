@@ -172,6 +172,22 @@ class McpServerTest {
         driver.close()
     }
 
+    @Test fun `start tool reports a missing EYE RES as an error`() {
+        val empty = java.nio.file.Files.createTempDirectory("eob3-no-game").toFile()
+        try {
+            GameDriver(empty).use { driver ->
+                val server = McpServer(driver)
+                val result = toolCall(server, 1, "start")
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean())
+                val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                assertTrue(text.contains("EYE.RES not found at"), text)
+                assertEquals("idle", driver.state().status)
+            }
+        } finally {
+            empty.deleteRecursively()
+        }
+    }
+
     @Test fun `state tool reports the idle pointer and screen version before start`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
