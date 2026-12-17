@@ -43,10 +43,13 @@ class PointerTest {
         assertEquals(1, page[5, 5])
     }
 
-    @Test fun `a pointer with no frame composites an independent copy of the page`() {
+    @Test fun `a shown pointer with no frame composites an independent copy of the page`() {
         val page = Bitmap8(2, 2)
         page.fill(4)
-        val out = Pointer(pointerRes()).composite(page, 1, 1)
+        val pointer = Pointer(pointerRes())
+        pointer.show()
+        assertFalse(pointer.visible)
+        val out = pointer.composite(page, 1, 1)
         assertContentEquals(page.pixels, out.pixels)
         out[0, 0] = 9
         assertEquals(4, page[0, 0])

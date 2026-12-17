@@ -344,11 +344,13 @@ class TextTest {
     }
 
     @Test fun `home on the default window moves to the page origin`() {
+        screen.wipe(WindowId.PAGE1, 9)
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, 30, 40)
         text.home(tw)
         assertEquals(0, text.textX(tw))
         assertEquals(0, text.textY(tw))
+        assertTrue(page1.pixels.all { it == 0.toByte() })
     }
 
     @Test fun `a refresh target that is not an assigned window is a fault`() {

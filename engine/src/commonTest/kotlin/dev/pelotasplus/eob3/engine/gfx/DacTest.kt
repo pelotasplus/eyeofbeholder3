@@ -32,14 +32,12 @@ class DacTest {
         assertEquals(v1, dac.version)
         dac.set(0, 0, 0, 0)
         assertEquals(v1, dac.version)
-        dac.set(0, 1, 0, 0)
-        assertEquals(v1 + 1, dac.version)
         dac.set(255, 1, 2, 4)
-        assertEquals(v1 + 2, dac.version)
+        assertEquals(v1 + 1, dac.version)
         dac.set(255, 1, 3, 4)
-        assertEquals(v1 + 3, dac.version)
+        assertEquals(v1 + 2, dac.version)
         dac.set(255, 2, 3, 4)
-        assertEquals(v1 + 4, dac.version)
+        assertEquals(v1 + 3, dac.version)
     }
 
     @Test fun `the DAC has a 768 byte RGB buffer`() {

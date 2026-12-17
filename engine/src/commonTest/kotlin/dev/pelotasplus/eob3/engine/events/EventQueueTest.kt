@@ -227,7 +227,9 @@ class EventQueueTest {
         queue.add(EventType.CLICK, 0, 2)
         val ev = queue.fetch()
         assertEquals(EventType.CLICK, ev?.type)
+        assertEquals(0, ev?.parameter)
         assertEquals(2, ev?.owner)
+        assertNull(queue.fetch())
     }
 
     @Test fun `reset clears queued events and the current event type`() {

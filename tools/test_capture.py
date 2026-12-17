@@ -147,7 +147,6 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual("run-058/fixtures/title.rgb", e["palette"]["path"])
         self.assertEqual(sha(frame), e["frame"]["sha256"])
         self.assertEqual((320, 200, 1), (e["frame"]["width"], e["frame"]["height"], e["frame"]["frames"]))
-        self.assertEqual("run-058/fixtures/title.rgb", e["palette"]["path"])
         self.assertEqual(256, e["palette"]["colours"])
 
     def test_a_screen_of_the_wrong_size_is_refused(self):
