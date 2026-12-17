@@ -69,6 +69,15 @@ class ViewportTest {
         assertEquals(IntOffset(319, 199), vp.toGame(800f, 650f))
     }
 
+    @Test fun `negative canvas dimensions return Zero`() {
+        val negativeWidth = Viewport(-1f, 480f)
+        assertEquals(Rect.Zero, negativeWidth.rect)
+        assertEquals(IntOffset.Zero, negativeWidth.toGame(10f, 10f))
+        val negativeHeight = Viewport(640f, -1f)
+        assertEquals(Rect.Zero, negativeHeight.rect)
+        assertEquals(IntOffset.Zero, Viewport(-1f, -1f).toGame(-10f, -10f))
+    }
+
     @Test fun `integerScale picks largest integer multiple of 320x240 and zero canvas returns Zero`() {
         val vp = Viewport(1000f, 800f, integerScale = true)
         assertEquals(960, vp.rect.width.roundToInt())
