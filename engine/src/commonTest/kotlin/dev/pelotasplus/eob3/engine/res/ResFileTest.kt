@@ -56,4 +56,9 @@ class ResFileTest {
     @Test fun `a truncated dictionary fails loudly`() {
         assertFailsWith<ResFormatException> { ResFile.parseDictionary(byteArrayOf(0, 1), "test") }
     }
+
+    @Test fun `a dictionary with two hash chains reads its entries`() {
+        val pairs = listOf("alpha" to "1", "beta" to "2")
+        assertEquals(pairs, ResFile.parseDictionary(dictionary(pairs, modulus = 2), "test"))
+    }
 }
