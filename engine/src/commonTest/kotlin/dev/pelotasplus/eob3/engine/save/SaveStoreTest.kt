@@ -116,6 +116,15 @@ class SaveStoreTest {
         assertFalse(store.exists("ITEMS_01.BIN"))
     }
 
+    @Test fun `writeDirectory writes twelve CRLF terminated lines`() {
+        val store = SaveStore()
+        store.setTitle(SaveSlot(0), "One")
+        store.setTitle(SaveSlot(11), "Last")
+        store.writeDirectory()
+        val expected = "One" + "\r\n" + "\r\n".repeat(10) + "Last\r\n"
+        assertContentEquals(expected.encodeToByteArray(), store.read(SaveStore.SAVEDIR_NAME))
+    }
+
     @Test fun `writeDirectory invokes onWrite for SAVEGAME DIR`() {
         val written = mutableListOf<String>()
         val store = SaveStore(onWrite = { name, _ -> written += name })
