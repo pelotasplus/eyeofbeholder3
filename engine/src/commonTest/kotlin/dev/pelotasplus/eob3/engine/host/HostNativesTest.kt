@@ -762,6 +762,36 @@ class HostNativesTest {
         assertEquals(0x2222, vm2.memory.u16(vm2.objects[1005]!!.memory + 4))
     }
 
+    @Test fun `save_game writes items and the current level and copies other temp levels to the slot`() = runTest {
+        val obj = ObjectSpec(10, "obj", staticSize = 4)
+        val res = syntheticGame(listOf(obj))
+        val store = SaveStore()
+        val empty = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        for (lvl in 1..NUM_LEVELS) saveRange(empty, store, lvlTmpName(lvl), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+
+        val host = Host(res, Clock {}, {}, saves = store)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val item = vm.createInstance(ObjectIndex(5), ResourceId(10))
+        vm.memory.setU16(item.memory + 4, 0x1111)
+        val level = vm.createInstance(ObjectIndex(1005), ResourceId(10))
+        vm.memory.setU16(level.memory + 4, 0x2222)
+        assertEquals(1, vm.callNative("save_game", listOf(1, 3), Vm.STACK_SIZE))
+
+        assertTrue(host.saves.exists("ITEMS_01.BIN"))
+        assertTrue(host.saves.exists("LVL03_01.BIN"))
+        for (lvl in 1..NUM_LEVELS) {
+            if (lvl == 3) continue
+            assertContentEquals(host.saves.read(lvlTmpName(lvl)), host.saves.read(lvlBinName(lvl, 1)))
+        }
+
+        val host2 = Host(res, Clock {}, {}, saves = store)
+        val vm2 = Vm(res, RuntimeNatives(HostNatives(host2)), onDestroyed = host2::objectDestroyed)
+        vm2.callNative("restore_items", listOf(1), Vm.STACK_SIZE)
+        vm2.callNative("restore_level_objects", listOf(1, 3), Vm.STACK_SIZE)
+        assertEquals(0x1111, vm2.memory.u16(vm2.objects[5]!!.memory + 4))
+        assertEquals(0x2222, vm2.memory.u16(vm2.objects[1005]!!.memory + 4))
+    }
+
     @Test fun `write_initial_tempfiles copies slot 0 levels and read_initial_items loads slot 0 items`() = runTest {
         val obj = ObjectSpec(10, "obj", staticSize = 4)
         val res = syntheticGame(listOf(obj))
