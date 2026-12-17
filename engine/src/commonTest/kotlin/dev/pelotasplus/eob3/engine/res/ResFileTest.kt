@@ -99,6 +99,15 @@ class ResFileTest {
         assertEquals(listOf("Other" to "6", "Thing" to "5"), r.table(ResFile.ROED).sortedBy { it.first })
     }
 
+    @Test fun `a name table value that is not a number fails loudly`() {
+        val r = ResFile(SyntheticRes.build(mapOf(
+            ResFile.ROED to dictionary(listOf("Thing" to "abc")),
+            5 to byteArrayOf(1),
+        )))
+        val err = assertFailsWith<ResFormatException> { r.nameToId() }
+        assertTrue(err.message!!.contains("maps to \"abc\", not a number"), err.message)
+    }
+
     @Test fun `an entry inside the header fails loudly`() {
         val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         bytes.putU32(SyntheticRes.slotOffsetAt(5), 24)
