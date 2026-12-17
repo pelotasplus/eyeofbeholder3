@@ -327,6 +327,21 @@ class TextTest {
         assertEquals(9, page1[9, 20])
     }
 
+    @Test fun `reset returns text windows to their defaults`() {
+        text.style(tw, ResourceId(FONT), J_CENTER)
+        text.xy(tw, 7, 8)
+        text.color(tw, 15, 3)
+        text.refreshTarget(tw, WindowId.PAGE2)
+        text.reset()
+
+        assertEquals(0, text.textX(tw))
+        assertEquals(0, text.textY(tw))
+        assertFailsWith<VmFault> { text.print(tw, ResourceId(12), emptyList()) }
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(glyphA, rows(0, 0, 2, 4))
+    }
+
     @Test fun `a fresh text window is at 0,0 on page 1`() {
         assertEquals(0, text.textX(tw))
         assertEquals(0, text.textY(tw))
