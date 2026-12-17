@@ -296,6 +296,16 @@ class InputTest {
         assertFalse(input.mouseInWindow(wnd))
     }
 
+    @Test fun `pressing the same button state twice posts only once`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.button(left = true, right = true)
+        drain(queue)
+
+        input.button(left = true, right = true)
+        assertNull(queue.peek())
+    }
+
     @Test fun `a move that clamps to the current point adds nothing`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
