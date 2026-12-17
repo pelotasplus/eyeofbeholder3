@@ -146,7 +146,7 @@ class HostNativesTest {
         assertEquals(40, pane.y1)
     }
 
-    @Test fun `release_window frees an assigned window`() = runTest {
+    @Test fun `release_window frees an assigned window and is idempotent`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
@@ -705,7 +705,7 @@ class HostNativesTest {
         vm.memory.setU8(VmPointer(cnt + 20), 9)
         vm.memory.setU8(VmPointer(cnt + 120), 2)
         vm.memory.setU8(VmPointer(cnt + 121), 1)
-        for (i in 122..129) vm.memory.setU8(VmPointer(cnt + i), 0)
+        for (i in 122..129) vm.memory.setU8(VmPointer(cnt + i), 0xFF)
         assertEquals(3, vm.callNative("spell_list", listOf(cnt, 1, 2, list, 10), Vm.STACK_SIZE))
         assertEquals(listOf(10, 10, 11), (0 until 3).map { vm.memory.u8(VmPointer(list + it)) })
     }
@@ -891,7 +891,7 @@ class HostNativesTest {
         assertEquals("bitmap frame 2 out of bounds for res 55", err.message)
     }
 
-    @Test fun `pane edge setters and getters agree, and a free window is a fault`() = runTest {
+    @Test fun `pane edge setters and getters agree`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
@@ -903,7 +903,6 @@ class HostNativesTest {
         assertEquals(22, vm.callNative("get_x2", listOf(0), Vm.STACK_SIZE))
         assertEquals(33, vm.callNative("get_y1", listOf(0), Vm.STACK_SIZE))
         assertEquals(44, vm.callNative("get_y2", listOf(0), Vm.STACK_SIZE))
-        assertFailsWith<VmFault> { vm.callNative("get_x1", listOf(9), Vm.STACK_SIZE) }
     }
 
     @Test fun `every pane edge getter and setter faults on a free window`() = runTest {

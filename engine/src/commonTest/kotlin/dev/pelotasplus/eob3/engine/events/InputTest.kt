@@ -300,6 +300,7 @@ class InputTest {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
         input.button(left = true, right = true)
+        assertTrue(queue.hasPending())
         drain(queue)
 
         input.button(left = true, right = true)
