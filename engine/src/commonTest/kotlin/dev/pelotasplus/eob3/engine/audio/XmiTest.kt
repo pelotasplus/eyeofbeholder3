@@ -88,6 +88,13 @@ class XmiTest {
         assertEquals(0, seqs[0].durationTicks)
     }
 
+    @Test fun `an EVNT without end of track keeps the last event tick`() {
+        val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x01, 0x01, 0x7F)
+        val seq = parseXmi(form("XMID", chunk("EVNT", evnt))).single()
+        assertEquals(10, seq.durationTicks)
+        assertEquals(listOf<Byte>(0x7F), seq.events.single().data!!.toList())
+    }
+
     @Test fun `a LIST of another subtype is ignored`() {
         val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
         val list = chunk("LIST", "INFO".encodeToByteArray() + chunk("EVNT", evnt))
