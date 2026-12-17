@@ -318,14 +318,16 @@ class InputTest {
         assertNull(queue.peek())
     }
 
-    @Test fun `reset keeps the cursor position`() {
+    @Test fun `reset keeps the cursor position and clears held buttons`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
         input.move(10, 20)
+        input.button(left = true, right = false)
         drain(queue)
         input.reset()
         assertEquals(10, input.x)
         assertEquals(20, input.y)
+        input.button(left = false, right = false)
         input.move(10, 20)
         assertNull(queue.peek())
     }

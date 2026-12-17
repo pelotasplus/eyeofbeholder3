@@ -307,6 +307,9 @@ class WorldInspectorTest {
         vm.memory.setU8(pc.memory + 4 + 16, 1)
         vm.memory.setU16(pc.memory + 4 + 17, 0x1234)
         vm.memory.setU32(pc.memory + 4 + 78, 0x12345678)
+        val unnamed = vm.objects[0]!!
+        vm.memory.setU8(unnamed.memory + 4, ' '.code)
+        vm.memory.setU8(unnamed.memory + 5, ' '.code)
 
         val inspector = WorldInspector()
         val fields = inspector.readObjectFields(vm, 32)!!

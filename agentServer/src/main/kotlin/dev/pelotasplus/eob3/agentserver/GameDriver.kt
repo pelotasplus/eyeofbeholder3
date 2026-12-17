@@ -425,18 +425,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         reply.await()
     }
 
-    fun step(direction: String): DriverState {
-        val keyName = when (direction.lowercase()) {
-            "forward", "f", "up" -> "up"
-            "back", "backward", "b", "down" -> "down"
-            "left", "strafe_left", "l" -> "left"
-            "right", "strafe_right", "r" -> "right"
-            "turn_left", "tl" -> "home"
-            "turn_right", "tr" -> "pageup"
-            else -> throw IllegalArgumentException("unknown direction: $direction")
-        }
-        return key(keyName)
-    }
+    fun step(direction: String): DriverState = key(directionKey(direction))
 
     fun walkPath(directions: List<String>): WalkResult {
         var current = state()
@@ -514,6 +503,16 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
     }
 
     companion object {
+        internal fun directionKey(direction: String): String = when (direction.lowercase()) {
+            "forward", "f", "up" -> "up"
+            "back", "backward", "b", "down" -> "down"
+            "left", "strafe_left", "l" -> "left"
+            "right", "strafe_right", "r" -> "right"
+            "turn_left", "tl" -> "home"
+            "turn_right", "tr" -> "pageup"
+            else -> throw IllegalArgumentException("unknown direction: $direction")
+        }
+
         fun parseBiosKey(name: String): Int? = when (name.lowercase()) {
             "enter", "return" -> 0x1C0D
             "escape", "esc" -> 0x011B

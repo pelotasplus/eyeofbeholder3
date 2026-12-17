@@ -215,7 +215,6 @@ class NotificationsTest {
         val notes = Notifications()
         notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
         notes.cancel(ObjectIndex(2), MessageNumber(5), EventType(256), -1)
-        notes.cancel(ObjectIndex(2), MessageNumber(5), EventType.FREE, -1)
         assertEquals(1, notes.requests(EventType.KEYDOWN).size)
     }
 

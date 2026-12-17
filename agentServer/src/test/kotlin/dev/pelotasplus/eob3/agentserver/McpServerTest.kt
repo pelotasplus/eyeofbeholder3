@@ -175,6 +175,20 @@ class McpServerTest {
             assertEquals(0, body["completed"]!!.jsonPrimitive.int)
             assertTrue(body["blocked"]!!.jsonPrimitive.boolean)
             assertEquals("idle", body["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
+
+            val keys = toolCall(server, 21, "keys", """{"keys":["c"]}""")
+            assertNull(keys["isError"])
+            val keysBody = json.parseToJsonElement(
+                keys["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals("idle", keysBody["status"]!!.jsonPrimitive.content)
+            val audio = toolCall(server, 22, "audio_log")
+            assertNull(audio["isError"])
+            assertTrue(
+                json.parseToJsonElement(
+                    audio["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                ).jsonArray.isEmpty(),
+            )
         }
     }
 
@@ -186,7 +200,16 @@ class McpServerTest {
                 "left", "strafe_left", "l", "right", "strafe_right", "r",
                 "turn_left", "tl", "turn_right", "tr",
             )
+            val keys = mapOf(
+                "forward" to "up", "f" to "up", "up" to "up",
+                "back" to "down", "backward" to "down", "b" to "down", "down" to "down",
+                "left" to "left", "strafe_left" to "left", "l" to "left",
+                "right" to "right", "strafe_right" to "right", "r" to "right",
+                "turn_left" to "home", "tl" to "home",
+                "turn_right" to "pageup", "tr" to "pageup",
+            )
             for ((i, direction) in aliases.withIndex()) {
+                assertEquals(keys[direction], GameDriver.directionKey(direction), direction)
                 val result = toolCall(server, i + 1, "step", """{"direction":"$direction"}""")
                 assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean(), direction)
                 val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
