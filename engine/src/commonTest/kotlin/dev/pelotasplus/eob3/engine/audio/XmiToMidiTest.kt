@@ -152,6 +152,21 @@ class XmiToMidiTest {
         )
     }
 
+    @Test fun `toSmf clamps out-of-order ticks and duration shorter than the last event`() {
+        val seq = XmiSequence(
+            events = listOf(
+                MidiEvent(tick = 10, status = 0xC0, data1 = 5),
+                MidiEvent(tick = 5, status = 0xC0, data1 = 6),
+            ),
+            durationTicks = 5,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(0x0A, 0xC0.toByte(), 5, 0x00, 0xC0.toByte(), 6, 0x00, 0xFF.toByte(), 0x2F, 0x00),
+            smf.copyOfRange(29, smf.size),
+        )
+    }
+
     @Test fun `toSmf strips embedded XMI tempo meta events and preserves channel and sysex events`() {
         val seq = XmiSequence(
             events = listOf(
