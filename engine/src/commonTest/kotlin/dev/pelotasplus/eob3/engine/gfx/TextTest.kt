@@ -108,6 +108,14 @@ class TextTest {
         }
     }
 
+    @Test fun `the last colour specifier remaps the whole text`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.sprint(tw, "A%0A%3A", emptyList())
+        assertEquals(4, page1[0, 0])
+        assertEquals(4, page1[3, 0])
+        assertEquals(4, page1[6, 0])
+    }
+
     @Test fun `remapping colour 15 to itself keeps the glyph colour`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.color(tw, 15, 3)
