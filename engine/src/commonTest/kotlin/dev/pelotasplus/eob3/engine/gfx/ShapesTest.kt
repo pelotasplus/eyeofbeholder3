@@ -186,9 +186,9 @@ class ShapesTest {
 
     @Test fun `solidBarGraph at minimum draws only background inside`() {
         val screen = Screen()
-        screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 0, 0, 10, 100)
+        screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 10, 10, 20, 100)
         val p2 = screen.pane(WindowId.PAGE2).buffer
-        assertEquals(3, p2[11, 11])
+        for (y in 11..13) for (x in 11..29) assertEquals(3, p2[x, y], "$x,$y")
         assertEquals(1, p2[10, 14])
     }
 

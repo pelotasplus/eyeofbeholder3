@@ -48,11 +48,11 @@ class EventQueueTest {
         assertEquals(128, last)
     }
 
-    @Test fun `scanRange returns the first matching event`() {
+    @Test fun `scanRange returns the first matching event in queue order`() {
         val queue = EventQueue()
-        queue.add(EventType.FIRST_APP_EVENT, 5, -1)
         queue.add(EventType(EventType.FIRST_APP_EVENT.value + 1), 6, -1)
-        assertEquals(5, queue.scanRange(EventType.FIRST_APP_EVENT, EventType.LAST_APP_EVENT)?.parameter)
+        queue.add(EventType.FIRST_APP_EVENT, 5, -1)
+        assertEquals(6, queue.scanRange(EventType.FIRST_APP_EVENT, EventType.LAST_APP_EVENT)?.parameter)
     }
 
     @Test fun `scanRange includes its endpoints and excludes neighbours`() {

@@ -81,8 +81,11 @@ class XmiTest {
         assertEquals(listOf(10, 20), parseXmi(xmi).map { it.durationTicks })
     }
 
-    @Test fun `a FORM shorter than a subtype has no sequences`() {
-        assertTrue(parseXmi(chunk("FORM", ByteArray(0))).isEmpty())
+    @Test fun `a FORM shorter than a subtype is skipped and parsing continues`() {
+        val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
+        val xmi = chunk("FORM", ByteArray(0)) + chunk("FORM", "XMI".encodeToByteArray()) +
+            form("XMID", chunk("EVNT", evnt))
+        assertEquals(listOf(10), parseXmi(xmi).map { it.durationTicks })
     }
 
     @Test fun `an empty XDIR form has no sequences`() {
