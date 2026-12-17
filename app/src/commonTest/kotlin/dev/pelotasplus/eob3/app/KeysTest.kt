@@ -38,6 +38,7 @@ class KeysTest {
 
     @Test fun `Tab maps to its BIOS code without a character`() {
         assertEquals(0x0F09, biosKey(Key.Tab, null))
+        assertEquals(0x0F09, biosKey(Key.Tab, 'x'))
     }
 
     @Test fun `punctuation, space and editing keys map to BIOS scan codes`() {
