@@ -51,6 +51,22 @@ class SoundBankTest {
         assertEquals(1, sequences)
     }
 
+    @Test fun `empty PCM and sequence resources are not dispatched`() {
+        var samples = 0
+        var sequences = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { samples++ }
+            override fun playSequence(xmi: ByteArray) { sequences++ }
+        }
+        val emptyRes = ResFile(SyntheticRes.build(mapOf(10 to ByteArray(0), 20 to ByteArray(0))))
+        val bank = SoundBank(emptyRes, sink)
+        bank.loadBlock(0, listOf(10))
+        bank.playEffect(0)
+        bank.playMusic(ResourceId(-1), ResourceId(-1), ResourceId(20))
+        assertEquals(0, samples)
+        assertEquals(0, sequences)
+    }
+
     @Test fun `shutdown stops playback on SoundSink`() {
         var stopped = 0
         val sink = object : SoundSink {
