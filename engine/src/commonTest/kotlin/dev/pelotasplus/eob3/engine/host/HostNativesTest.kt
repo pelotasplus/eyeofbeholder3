@@ -963,6 +963,14 @@ class HostNativesTest {
         assertEquals("bitmap frame 2 out of bounds for res 55", err.message)
     }
 
+    @Test fun `get_bitmap_height with a missing resource faults`() = runTest {
+        val res = gameWith(emptyList(), listOf("get_bitmap_height"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("get_bitmap_height", listOf(99, 0), Vm.STACK_SIZE) }
+        assertEquals("res 99 does not exist", err.message)
+    }
+
     @Test fun `pane edge setters and getters agree`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
