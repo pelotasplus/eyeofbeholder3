@@ -151,6 +151,16 @@ class SaveStoreTest {
         assertContentEquals(expected.encodeToByteArray(), store.read(SaveStore.SAVEDIR_NAME))
     }
 
+    @Test fun `copy overwrites an existing destination`() {
+        val store = SaveStore(mapOf(
+            "SRC.BIN" to byteArrayOf(1, 2),
+            "DST.BIN" to byteArrayOf(9, 9, 9),
+        ))
+        assertTrue(store.copy("src.bin", "dst.bin"))
+        assertContentEquals(byteArrayOf(1, 2), store.read("DST.BIN"))
+        assertContentEquals(byteArrayOf(1, 2), store.read("SRC.BIN"))
+    }
+
     @Test fun `writeDirectory invokes onWrite for SAVEGAME DIR`() {
         val written = mutableListOf<String>()
         val store = SaveStore(onWrite = { name, _ -> written += name })
