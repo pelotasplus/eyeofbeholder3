@@ -88,6 +88,8 @@ class ViewportTest {
         assertEquals(Rect.Zero, negativeHeight.rect)
         assertEquals(IntOffset.Zero, negativeHeight.toGame(10f, 10f))
         assertEquals(IntOffset.Zero, Viewport(-1f, -1f).toGame(10f, 10f))
+        assertEquals(Rect.Zero, Viewport(-1f, 480f, integerScale = true).rect)
+        assertEquals(Rect.Zero, Viewport(640f, -1f, integerScale = true).rect)
     }
 
     @Test fun `integerScale picks largest integer multiple of 320x240 and zero canvas returns Zero`() {
