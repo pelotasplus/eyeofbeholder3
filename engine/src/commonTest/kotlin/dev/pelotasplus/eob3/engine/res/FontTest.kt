@@ -48,6 +48,11 @@ class FontTest {
         assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }
     }
 
+    @Test fun `a font with no glyphs fails loudly`() {
+        val le = Le().u16(0).u16(2).u32(0)
+        assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }
+    }
+
     @Test fun `a zeroed font fails loudly`() {
         assertFailsWith<ResFormatException> { decodeFont(ByteArray(300)) }
     }
