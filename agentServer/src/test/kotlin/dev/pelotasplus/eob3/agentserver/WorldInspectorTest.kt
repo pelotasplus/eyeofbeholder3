@@ -194,6 +194,12 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `readPartyMembers returns empty without live PC objects`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        assertEquals(emptyList(), WorldInspector().readPartyMembers(vm))
+    }
+
     @Test fun `readPartyState reads the kernel party fields and rejects another object`() = runTest {
         val res = ResFile(buildRes(kernelResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
