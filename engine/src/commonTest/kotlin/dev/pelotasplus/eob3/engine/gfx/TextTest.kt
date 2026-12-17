@@ -290,6 +290,14 @@ class TextTest {
         assertEquals(5, text.fontHeight(tw))
     }
 
+    @Test fun `a refresh target that is not an assigned window is a fault`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.xy(tw, 0, 0)
+        text.refreshTarget(tw, WindowId(99))
+        val err = assertFailsWith<VmFault> { text.print(tw, ResourceId(12), emptyList()) }
+        assertEquals("window 99 is not assigned", err.message)
+    }
+
     @Test fun `a refresh target gets the window copied after printing`() {
         val w = screen.assignWindow(ObjectIndex(0), 0, 0, 19, 9)
         text.window(tw, w)
