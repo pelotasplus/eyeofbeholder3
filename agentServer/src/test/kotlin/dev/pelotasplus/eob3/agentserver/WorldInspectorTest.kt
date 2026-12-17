@@ -226,6 +226,23 @@ class WorldInspectorTest {
         assertEquals(null, WorldInspector().readPartyState(other))
     }
 
+    @Test fun `readInventory skips zero and negative item slots`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(15), ResourceId(10))
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        vm.memory.setU8(pc.memory + 4 + 16, 0)
+        vm.memory.setU16(pc.memory + 4 + 17, 0xFFFF)
+        vm.memory.setU16(pc.memory + 4 + 17 + 2, 0)
+        vm.memory.setU16(pc.memory + 4 + 17 + 4, 15)
+
+        assertEquals(
+            listOf(PcInventory(0, "", listOf(InventoryItem(2, 15, "pc")))),
+            WorldInspector().readInventory(vm, 0),
+        )
+    }
+
     @Test fun `readInventory names a missing item index instead of crashing`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
