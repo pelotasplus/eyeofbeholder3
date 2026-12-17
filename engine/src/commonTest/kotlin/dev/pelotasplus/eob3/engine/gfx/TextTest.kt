@@ -338,6 +338,11 @@ class TextTest {
         assertEquals(13, text.textX(tw))
     }
 
+    @Test fun `format without a percent returns the literal string`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("hello", text.format(tw, "hello", emptyList()))
+    }
+
     @Test fun `format of an empty string is empty`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("", text.format(tw, "", emptyList()))
