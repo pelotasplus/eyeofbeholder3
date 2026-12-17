@@ -13,6 +13,7 @@ class MemoryTest {
         val p = memory.allocate(RegionKind.BUFFER, 1)
         memory.setU8(p, 0x77)
         assertEquals(0x77, memory.u8(p))
+        assertFailsWith<VmFault> { memory.setU8(p + 1, 0) }
     }
 
     @Test fun `a full 64K allocation can write its last byte`() {

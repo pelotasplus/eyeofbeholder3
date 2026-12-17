@@ -33,7 +33,10 @@ class ViewportTest {
         val vp = Viewport(1000f, 500f)
         assertEquals(0, vp.rect.top.roundToInt())
         assertEquals(167, vp.rect.left.roundToInt())
+        assertEquals(667, vp.rect.width.roundToInt())
+        assertEquals(500, vp.rect.height.roundToInt())
         assertEquals(IntOffset(0, 0), vp.toGame(vp.rect.left, 0f))
+        assertEquals(IntOffset(319, 199), vp.toGame(vp.rect.right - 1f, 499f))
     }
 
     @Test fun `a portrait canvas letterboxes vertically and keeps the centre mapping`() {

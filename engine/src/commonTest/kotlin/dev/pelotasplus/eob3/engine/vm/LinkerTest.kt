@@ -27,7 +27,10 @@ class LinkerTest {
 
     @Test fun `the root class keeps its exported message handler`() {
         val cls = link(game(), ResourceId(10))
-        assertTrue(MessageNumber.CREATE in cls.handlers)
+        assertEquals(
+            listOf(ResourceId(10) to 14),
+            cls.handlers.getValue(MessageNumber.CREATE).map { it.slot.code to it.offset },
+        )
     }
 
     @Test fun `a class with no message exports has no handlers`() {
