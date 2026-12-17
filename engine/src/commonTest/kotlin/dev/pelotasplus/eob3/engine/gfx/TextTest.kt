@@ -189,6 +189,17 @@ class TextTest {
         assertEquals(glyphB, rows(137, 50, 139, 54))
     }
 
+    @Test fun `right justify starts a word wider than the pane at the pane left`() {
+        val w = subwindow(10, 0, 15, 19)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_RIGHT)
+        text.xy(tw, 10, 0)
+        text.sprint(tw, "AAAA", emptyList())
+        assertEquals(glyphA.map { it + it }, rows(10, 0, 15, 4))
+        assertEquals(0, page1[16, 0])
+        assertEquals(22, text.textX(tw))
+    }
+
     @Test fun `a word that does not fit wraps to the next line`() {
         // The second "A" would fit at 18..20; its word does not.
         val w = subwindow(10, 0, 21, 19)
