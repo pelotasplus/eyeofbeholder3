@@ -46,10 +46,22 @@ class McpServerTest {
                     "audio_log", "load_save", "inspect_object", "list_objects",
                 ).all { it in names },
             )
-            val keysSchema = list.single { it.jsonObject["name"]!!.jsonPrimitive.content == "keys" }
-                .jsonObject["inputSchema"]!!.jsonObject["properties"]!!.jsonObject["keys"]!!.jsonObject
-            assertEquals("array", keysSchema["type"]!!.jsonPrimitive.content)
-            assertEquals("string", keysSchema["items"]!!.jsonObject["type"]!!.jsonPrimitive.content)
+            var arrayProps = 0
+            for (entry in list) {
+                val props = entry.jsonObject["inputSchema"]!!.jsonObject["properties"]!!.jsonObject
+                for ((propName, prop) in props) {
+                    val schema = prop.jsonObject
+                    if (schema["type"]!!.jsonPrimitive.content == "array") {
+                        arrayProps++
+                        assertEquals(
+                            "string",
+                            schema["items"]!!.jsonObject["type"]!!.jsonPrimitive.content,
+                            "${entry.jsonObject["name"]!!.jsonPrimitive.content}.$propName",
+                        )
+                    }
+                }
+            }
+            assertEquals(2, arrayProps)
         }
     }
 
@@ -64,9 +76,12 @@ class McpServerTest {
 
     @Test fun `driver rejects invalid save slots and step directions`() {
         GameDriver(gameDir).use { driver ->
-            assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
-            assertFailsWith<IllegalArgumentException> { driver.loadSave(13) }
-            assertFailsWith<IllegalArgumentException> { driver.step("diagonal") }
+            val low = assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
+            assertEquals("slot must be in 1..12", low.message)
+            val high = assertFailsWith<IllegalArgumentException> { driver.loadSave(13) }
+            assertEquals("slot must be in 1..12", high.message)
+            val badDir = assertFailsWith<IllegalArgumentException> { driver.step("diagonal") }
+            assertEquals("unknown direction: diagonal", badDir.message)
         }
     }
 

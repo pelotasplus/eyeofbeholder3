@@ -316,11 +316,13 @@ class McpServer(private val driver: GameDriver) {
                 "`screenshot` to inspect the 320x200 VGA screen, `state` to read live party coordinates/level/facing, " +
                 "and `click`, `move`, `key`, `tick` to play."
 
+        private data class Prop(val type: String, val description: String, val itemType: String? = null)
+
         private fun tool(
             name: String,
             description: String,
             required: List<String> = emptyList(),
-            props: Map<String, Pair<String, String>> = emptyMap(),
+            props: Map<String, Prop> = emptyMap(),
         ) = buildJsonObject {
             put("name", name)
             put("description", description)
@@ -329,11 +331,9 @@ class McpServer(private val driver: GameDriver) {
                 putJsonObject("properties") {
                     for ((k, v) in props) {
                         putJsonObject(k) {
-                            put("type", v.first)
-                            put("description", v.second)
-                            if (v.first == "array") {
-                                putJsonObject("items") { put("type", "string") }
-                            }
+                            put("type", v.type)
+                            put("description", v.description)
+                            v.itemType?.let { putJsonObject("items") { put("type", it) } }
                         }
                     }
                 }
@@ -353,7 +353,7 @@ class McpServer(private val driver: GameDriver) {
                     "move",
                     "Move the mouse pointer to game coordinates (0..319, 0..199).",
                     required = listOf("x", "y"),
-                    props = mapOf("x" to ("integer" to "X (0..319)"), "y" to ("integer" to "Y (0..199)")),
+                    props = mapOf("x" to Prop("integer", "X (0..319)"), "y" to Prop("integer", "Y (0..199)")),
                 ),
             )
             add(
@@ -362,9 +362,9 @@ class McpServer(private val driver: GameDriver) {
                     "Click at game coordinates (0..319, 0..199).",
                     required = listOf("x", "y"),
                     props = mapOf(
-                        "x" to ("integer" to "X (0..319)"),
-                        "y" to ("integer" to "Y (0..199)"),
-                        "button" to ("string" to "left (default) or right"),
+                        "x" to Prop("integer", "X (0..319)"),
+                        "y" to Prop("integer", "Y (0..199)"),
+                        "button" to Prop("string", "left (default) or right"),
                     ),
                 ),
             )
@@ -373,7 +373,7 @@ class McpServer(private val driver: GameDriver) {
                     "key",
                     "Press a key (Up, Down, Left, Right, Enter, Escape, Space, Tab, Backspace, F1-F10, or ASCII char).",
                     required = listOf("key"),
-                    props = mapOf("key" to ("string" to "Key name or character")),
+                    props = mapOf("key" to Prop("string", "Key name or character")),
                 ),
             )
             add(
@@ -381,14 +381,14 @@ class McpServer(private val driver: GameDriver) {
                     "keys",
                     "Press a sequence of keys in order (returns the final state).",
                     required = listOf("keys"),
-                    props = mapOf("keys" to ("array" to "Array of key names or single ASCII characters")),
+                    props = mapOf("keys" to Prop("array", "Array of key names or single ASCII characters", itemType = "string")),
                 ),
             )
             add(
                 tool(
                     "tick",
                     "Advance timer ticks (each count = 1/30 s game tick).",
-                    props = mapOf("count" to ("integer" to "Number of ticks (1..120, default 2)")),
+                    props = mapOf("count" to Prop("integer", "Number of ticks (1..120, default 2)")),
                 ),
             )
             add(tool("save_list", "List the 12 savegame slot titles from SAVEGAME.DIR."))
@@ -397,14 +397,14 @@ class McpServer(private val driver: GameDriver) {
                 tool(
                     "entities",
                     "List level entities (monsters, doors, switches, items) within radius squares of the party.",
-                    props = mapOf("radius" to ("integer" to "Chebyshev radius (default 5)")),
+                    props = mapOf("radius" to Prop("integer", "Chebyshev radius (default 5)")),
                 ),
             )
             add(
                 tool(
                     "look",
                     "Combined state, party roster, and nearby entities in one call.",
-                    props = mapOf("radius" to ("integer" to "Chebyshev radius (default 5)")),
+                    props = mapOf("radius" to Prop("integer", "Chebyshev radius (default 5)")),
                 ),
             )
             add(
@@ -412,7 +412,7 @@ class McpServer(private val driver: GameDriver) {
                     "step",
                     "Move or turn the party in the dungeon.",
                     required = listOf("direction"),
-                    props = mapOf("direction" to ("string" to "forward, back, left, right, turn_left, or turn_right")),
+                    props = mapOf("direction" to Prop("string", "forward, back, left, right, turn_left, or turn_right")),
                 ),
             )
             add(
@@ -420,35 +420,35 @@ class McpServer(private val driver: GameDriver) {
                     "walk_path",
                     "Execute a sequence of dungeon movement/turn steps, stopping early if blocked.",
                     required = listOf("steps"),
-                    props = mapOf("steps" to ("array" to "Array of direction strings: forward, back, left, right, turn_left, turn_right")),
+                    props = mapOf("steps" to Prop("array", "Array of direction strings: forward, back, left, right, turn_left, turn_right", itemType = "string")),
                 ),
             )
             add(
                 tool(
                     "inventory",
                     "Inspect equipped and backpack items for a party member (or all active PCs).",
-                    props = mapOf("slot" to ("integer" to "Optional PC slot 0..5")),
+                    props = mapOf("slot" to Prop("integer", "Optional PC slot 0..5")),
                 ),
             )
             add(
                 tool(
                     "ascii_map",
                     "Render an ASCII top-down map around the party showing facing and nearby entities.",
-                    props = mapOf("radius" to ("integer" to "Chebyshev radius 1..16 (default 6)")),
+                    props = mapOf("radius" to Prop("integer", "Chebyshev radius 1..16 (default 6)")),
                 ),
             )
             add(
                 tool(
                     "audio_log",
                     "Return recent sound effect and music events triggered by the game.",
-                    props = mapOf("clear" to ("boolean" to "Clear the log after reading (default false)")),
+                    props = mapOf("clear" to Prop("boolean", "Clear the log after reading (default false)")),
                 ),
             )
             add(
                 tool(
                     "load_save",
                     "From the title screen, open Continue the Quest and load save slot 1..12 (default 1 = Quick Start Party).",
-                    props = mapOf("slot" to ("integer" to "Save slot 1..12 (default 1)")),
+                    props = mapOf("slot" to Prop("integer", "Save slot 1..12 (default 1)")),
                 ),
             )
             add(
@@ -456,7 +456,7 @@ class McpServer(private val driver: GameDriver) {
                     "inspect_object",
                     "Inspect all exported fields of any live VM object by index (PC, monster, item, door, kernel).",
                     required = listOf("index"),
-                    props = mapOf("index" to ("integer" to "VM object index (0..2047)")),
+                    props = mapOf("index" to Prop("integer", "VM object index (0..2047)")),
                 ),
             )
             add(
@@ -464,8 +464,8 @@ class McpServer(private val driver: GameDriver) {
                     "list_objects",
                     "List live VM objects in an index range (default 0..63; level entities are 1000..1999, programs 2000..2047).",
                     props = mapOf(
-                        "from" to ("integer" to "Start object index (default 0)"),
-                        "to" to ("integer" to "End object index inclusive (default 63)"),
+                        "from" to Prop("integer", "Start object index (default 0)"),
+                        "to" to Prop("integer", "End object index inclusive (default 63)"),
                     ),
                 ),
             )
