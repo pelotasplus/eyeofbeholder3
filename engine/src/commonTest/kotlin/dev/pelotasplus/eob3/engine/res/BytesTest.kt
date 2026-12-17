@@ -81,6 +81,7 @@ class BytesTest {
         assertEquals("", b.cString(1, 2))
         assertFailsWith<ResFormatException> { b.cString(2, 2) }
         assertEquals("h", b.cString(0, 1))
+        assertEquals("", b.cString(3, 0))
         assertEquals("xy", Bytes(byteArrayOf('x'.code.toByte(), 'y'.code.toByte()), "test").cString(0, 2))
     }
 }
