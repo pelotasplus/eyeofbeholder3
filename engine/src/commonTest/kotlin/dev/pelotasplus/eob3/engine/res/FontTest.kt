@@ -32,6 +32,13 @@ class FontTest {
         assertFailsWith<ResFormatException> { decodeFont(twoGlyphs(height = 0)) }
     }
 
+    @Test fun `a glyph whose pixels run past the file fails loudly`() {
+        val le = Le().u16(1).u16(2).u32(0)
+        repeat(256) { le.u8(it) }
+        le.u16(266).u16(10).bytes(1, 2)
+        assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }
+    }
+
     @Test fun `a zeroed font fails loudly`() {
         assertFailsWith<ResFormatException> { decodeFont(ByteArray(300)) }
     }
