@@ -47,6 +47,7 @@ class McpServerTest {
             val list = call(server, 3, "tools/list")["result"]!!.jsonObject["tools"]!!.jsonArray
             val names = list.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
             assertEquals(list.size, names.size)
+            assertTrue(names.size >= 21)
             assertTrue(
                 setOf(
                     "start", "state", "screenshot", "frame_hash", "move", "click", "key", "keys", "tick",
