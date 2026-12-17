@@ -156,6 +156,24 @@ class SessionTest {
         assertTrue(job.isCancelled)
     }
 
+    @Test fun `cancelling the job while a script spins ends without a fault`() = runTest {
+        val spin = Asm().run {
+            val create = handler(2)
+            val loop = here
+            op(BRA).u16(loop)
+            end()
+            ObjectSpec(10, "start", exports = listOf("M:0" to "$create"), body = build())
+        }
+        var pauses = 0
+        val session = Session(syntheticGame(listOf(spin)), Clock {}, pause = { pauses++; yield() })
+        val job = async { session.run() }
+        repeat(5) { yield() }
+        assertTrue(pauses > 0)
+        job.cancel()
+        job.join()
+        assertTrue(job.isCancelled)
+    }
+
     @Test fun `frameVersion moves when page 1 is refreshed, the DAC changes, or the visible pointer moves`() = runTest {
         val start = Asm().run {
             val create = handler(2)
