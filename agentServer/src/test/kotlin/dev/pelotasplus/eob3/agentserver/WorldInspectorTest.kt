@@ -132,6 +132,15 @@ class WorldInspectorTest {
         assertEquals(" 5 .^E", map.lines()[2])
     }
 
+    @Test fun `readNearbyEntities skips an entity without coordinate exports`() = runTest {
+        val resources = entityResources().toMutableMap()
+        resources[12] = dictionary(listOf("N:OBJECT" to "grave", "B:y" to "1", "B:region" to "2"))
+        val res = ResFile(buildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(1001), ResourceId(20))
+        assertEquals(emptyList(), WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), 10))
+    }
+
     @Test fun `readNearbyEntities radius zero includes only entities on the party square`() = runTest {
         val res = ResFile(buildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
