@@ -55,6 +55,7 @@ class TextTest {
                 12 to string("A"),
                 13 to Le().latin1("X:AB").u8(0).toByteArray(),
                 14 to Le().latin1("S:A").u8(0).latin1("B").u8(0).toByteArray(),
+                15 to Le().latin1("S:AB").toByteArray(),
             ),
         ),
     )
@@ -345,6 +346,11 @@ class TextTest {
         assertEquals(glyph(glyphB, 9), rows(20, 0, 22, 4))
         assertEquals(glyph(glyphA, 9), rows(10, 0, 12, 4))
         assertEquals(13, text.textX(tw))
+    }
+
+    @Test fun `a string resource without a NUL reads to its end`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("AB", text.format(tw, "%s", listOf(15)))
     }
 
     @Test fun `format without a percent returns the literal string`() {
