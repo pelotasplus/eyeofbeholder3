@@ -56,6 +56,10 @@ class EventQueueTest {
         queue.add(EventType.FIRST_APP_EVENT, 1, -1)
         queue.add(EventType.LAST_APP_EVENT, 2, -1)
         assertEquals(1, queue.scanRange(EventType.FIRST_APP_EVENT, EventType.LAST_APP_EVENT)?.parameter)
+        assertEquals(
+            2,
+            queue.scanRange(EventType(EventType.FIRST_APP_EVENT.value + 1), EventType.LAST_APP_EVENT)?.parameter,
+        )
         assertEquals(7, queue.scanRange(EventType.TIMER, EventType.TIMER)?.parameter)
         assertNull(queue.scanRange(EventType.KEYDOWN, EventType.KEYDOWN))
     }
