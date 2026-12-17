@@ -214,6 +214,8 @@ class ShapesTest {
         )
         draw(10, 0, 20, 200)
         assertEquals(6, p2[11, 11])
+        assertEquals(6, p2[12, 11])
+        assertEquals(3, p2[13, 11])
         draw(50, 0, 20, 200)
         assertEquals(5, p2[11, 11])
         assertEquals(3, p2[29, 11])
