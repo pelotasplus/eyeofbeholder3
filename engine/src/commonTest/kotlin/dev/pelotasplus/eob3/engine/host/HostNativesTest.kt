@@ -587,6 +587,17 @@ class HostNativesTest {
         assertFailsWith<VmFault> { vm.callNative("get_x1", listOf(9), Vm.STACK_SIZE) }
     }
 
+    @Test fun `light_fade fills every DAC entry with the chosen colour`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        host.dac.set(7, 10, 20, 30)
+        vm.callNative("light_fade", listOf(0, 7), Vm.STACK_SIZE)
+        assertEquals(listOf<Byte>(10, 20, 30), host.dac.rgb.slice(0..2))
+        assertEquals(listOf<Byte>(10, 20, 30), host.dac.rgb.slice(255 * 3..255 * 3 + 2))
+        assertFailsWith<VmFault> { vm.callNative("light_fade", listOf(0, 256), Vm.STACK_SIZE) }
+    }
+
     @Test fun `write_palette and read_palette round-trip six-bit channels`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
