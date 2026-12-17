@@ -89,6 +89,12 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(9, 9, 9), store.read("LVL01.TMP"))
     }
 
+    @Test fun `setTitle truncates to 26 chars`() {
+        val store = SaveStore()
+        store.setTitle(SaveSlot(0), "123456789012345678901234567890")
+        assertEquals("12345678901234567890123456", store.title(SaveSlot(0)))
+    }
+
     @Test fun `constructor copies initial data`() {
         val source = byteArrayOf(1, 2, 3)
         val store = SaveStore(mapOf("A.BIN" to source))
