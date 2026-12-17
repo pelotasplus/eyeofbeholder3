@@ -1382,6 +1382,17 @@ class HostNativesTest {
         assertEquals(0, vm.memory.u8(VmPointer(ptr + 26)))
     }
 
+    @Test fun `set_savegame_title truncates a long title`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        repeat(40) { vm.memory.setU8(VmPointer(0x100 + it), 'X'.code) }
+        vm.memory.setU8(VmPointer(0x128), 0)
+        vm.callNative("set_savegame_title", listOf(0x100, 0), Vm.STACK_SIZE)
+        val ptr = vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
+        assertEquals("X".repeat(26), vm.memory.cString(VmPointer(ptr)))
+    }
+
     @Test fun `set_savegame_title rejects an out-of-range slot`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
