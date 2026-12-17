@@ -112,6 +112,15 @@ class EventQueueTest {
         assertEquals(1, app?.parameter)
     }
 
+    @Test fun `hasPending becomes false after the last event is fetched`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, -1)
+        assertTrue(queue.hasPending())
+        queue.fetch()
+        assertFalse(queue.hasPending())
+        assertNull(queue.peek())
+    }
+
     @Test fun `reset clears queued events and the current event type`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
