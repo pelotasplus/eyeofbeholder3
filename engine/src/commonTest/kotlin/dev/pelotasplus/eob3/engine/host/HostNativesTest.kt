@@ -223,6 +223,19 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `text position, width and height natives read the text window state`() = runTest {
+        val res = gameWith(emptyList(), listOf("text_window", "text_style", "text_xy", "get_text_x", "get_text_y", "char_width", "font_height"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("text_window", listOf(0, 0), Vm.STACK_SIZE)
+        vm.callNative("text_style", listOf(0, 50, 0), Vm.STACK_SIZE)
+        vm.callNative("text_xy", listOf(0, 7, 8), Vm.STACK_SIZE)
+        assertEquals(7, vm.callNative("get_text_x", listOf(0), Vm.STACK_SIZE))
+        assertEquals(8, vm.callNative("get_text_y", listOf(0), Vm.STACK_SIZE))
+        assertEquals(3, vm.callNative("char_width", listOf(0, 'A'.code), Vm.STACK_SIZE))
+        assertEquals(5, vm.callNative("font_height", listOf(0), Vm.STACK_SIZE))
+    }
+
     @Test fun `getkey waits on idle until a keydown arrives and consumes it`() = runTest {
         val res = syntheticGame(emptyList())
         lateinit var host: Host
