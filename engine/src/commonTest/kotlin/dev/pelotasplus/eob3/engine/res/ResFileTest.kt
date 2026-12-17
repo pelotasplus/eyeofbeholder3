@@ -38,4 +38,22 @@ class ResFileTest {
         val r = ResFile(SyntheticRes.build(mapOf(5 to byteArrayOf(1))))
         assertFailsWith<ResFormatException> { r.bytesOf("Thing") }
     }
+
+    @Test fun `a looping directory chain fails loudly`() {
+        val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
+        bytes.putU32(SyntheticRes.BLOCK_AT, SyntheticRes.BLOCK_AT.toLong())
+        val err = assertFailsWith<ResFormatException> { ResFile(bytes) }
+        assertEquals("EYE.RES: directory chain loops at ${SyntheticRes.BLOCK_AT}", err.message)
+    }
+
+    @Test fun `a resource running past the end fails loudly`() {
+        val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
+        val entryAt = SyntheticRes.BLOCK_AT + ResFile.BLOCK_SIZE
+        bytes.putU32(entryAt + 8, 999_999L)
+        assertFailsWith<ResFormatException> { ResFile(bytes) }
+    }
+
+    @Test fun `a truncated dictionary fails loudly`() {
+        assertFailsWith<ResFormatException> { ResFile.parseDictionary(byteArrayOf(0, 1), "test") }
+    }
 }
