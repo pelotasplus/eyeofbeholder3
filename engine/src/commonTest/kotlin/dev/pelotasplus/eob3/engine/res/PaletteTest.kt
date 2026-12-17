@@ -67,6 +67,10 @@ class PaletteTest {
         assertEquals("palette: has 257 colours", err.message)
     }
 
+    @Test fun `a colours offset inside the header fails loudly`() {
+        assertFailsWith<ResFormatException> { decodePalette(twoColours(coloursAt = 25)) }
+    }
+
     @Test fun `a fade offset past the end fails loudly`() {
         val bytes = twoColours()
         bytes.putU16(4, 100)
