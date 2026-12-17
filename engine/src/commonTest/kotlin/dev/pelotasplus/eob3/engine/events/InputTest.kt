@@ -218,6 +218,29 @@ class InputTest {
         assertNull(queue.peek())
     }
 
+    @Test fun `a right press inside a window posts right click and region clicks`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.RIGHT_CLICK_REGION, wnd.value)
+        notes.add(ObjectIndex(1), MessageNumber(6), EventType.CLICK_REGION, wnd.value)
+        val input = Input(queue, notes, screen).apply { enabled = true }
+        input.move(15, 15)
+        drain(queue)
+
+        input.button(left = false, right = true)
+        assertEquals(
+            listOf(
+                EventType.CLICK to 0,
+                EventType.RIGHT_CLICK to 0,
+                EventType.RIGHT_CLICK_REGION to wnd.value,
+                EventType.CLICK_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+    }
+
     @Test fun `a left release inside a window posts release, left release and region releases`() {
         val queue = EventQueue()
         val notes = Notifications()
