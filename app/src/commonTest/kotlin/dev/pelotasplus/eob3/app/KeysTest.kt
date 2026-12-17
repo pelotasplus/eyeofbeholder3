@@ -78,6 +78,7 @@ class KeysTest {
 
     @Test fun `dungeon movement and function keys map to BIOS scan codes`() {
         assertEquals(0x4800, biosKey(Key.DirectionUp, null))
+        assertEquals(0x4800, biosKey(Key.DirectionUp, 'x'))
         assertEquals(0x4B00, biosKey(Key.DirectionLeft, null))
         assertEquals(0x4D00, biosKey(Key.DirectionRight, null))
         assertEquals(0x4700, biosKey(Key.MoveHome, null))
