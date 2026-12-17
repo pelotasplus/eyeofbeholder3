@@ -51,6 +51,13 @@ class ShapesTest {
         assertEquals(0, screen.page1[1, 2])
     }
 
+    @Test fun `drawRect on one point draws that pixel`() {
+        val screen = Screen()
+        screen.drawRect(WindowId.PAGE1, 3, 4, 3, 4, 9)
+        assertEquals(9, screen.page1[3, 4])
+        assertEquals(1, screen.page1.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `drawRect accepts reversed coordinates`() {
         val screen = Screen()
         screen.drawRect(WindowId.PAGE1, 5, 4, 2, 1, 9)
