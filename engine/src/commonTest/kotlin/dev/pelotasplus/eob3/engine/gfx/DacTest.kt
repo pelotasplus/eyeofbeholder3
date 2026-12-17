@@ -17,6 +17,8 @@ class DacTest {
         assertEquals(0xFF000000.toInt(), dac.argb(4))
         dac.set(5, 63, 63, 63)
         assertEquals(0xFFFFFFFF.toInt(), dac.argb(5))
+        dac.set(6, 63, 0, 32)
+        assertEquals(0xFFFF0082.toInt(), dac.argb(6))
     }
 
     @Test fun `version bumps on a change and not on the same colour`() {
