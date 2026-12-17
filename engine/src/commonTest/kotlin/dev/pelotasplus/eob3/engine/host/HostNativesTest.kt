@@ -13,6 +13,7 @@ import dev.pelotasplus.eob3.engine.vm.Opcode.*
 import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.RuntimeNatives
 import dev.pelotasplus.eob3.engine.vm.Vm
+import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.syntheticGame
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -318,6 +319,37 @@ class HostNativesTest {
 
         val ptr = vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
         assertEquals("Quick Start Party", vm.memory.cString(dev.pelotasplus.eob3.engine.vm.VmPointer(ptr)))
+    }
+
+    @Test fun `save_game refuses slot 0`() = runTest {
+        val res = gameWith(listOf(callScript(10, "save_game", listOf(0, 1))), listOf("save_game"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+
+        val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
+        assertEquals("illegal attempt to save slot 0", err.message)
+    }
+
+    @Test fun `save_game returns 0 when another level's temp file is missing`() = runTest {
+        val res = gameWith(listOf(callScript(10, "save_game", listOf(1, 1))), listOf("save_game"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+
+        assertEquals(0, vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()))
+        assertTrue(host.saves.exists("ITEMS_01.BIN"))
+        assertTrue(host.saves.exists("LVL01_01.BIN"))
+    }
+
+    @Test fun `write_initial_tempfiles faults when a slot-0 level file is missing`() = runTest {
+        val res = gameWith(listOf(callScript(10, "write_initial_tempfiles", emptyList())), listOf("write_initial_tempfiles"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+
+        val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
+        assertEquals("cannot copy LVL01_00.BIN to LVL01.TMP", err.message)
     }
 
     @Test fun `line_to continues from draw_dot on the same page`() = runTest {
