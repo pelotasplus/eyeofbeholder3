@@ -46,6 +46,11 @@ class ResponseTest(unittest.TestCase):
         raw = b'{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"Id":"7"}}}'
         self.assertEqual(s.parse_response("add_breakpoint", raw)["Id"], "7")
 
+    def test_result_without_structured_content_returns_its_content_list(self):
+        raw = b'{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"ok"}]}}'
+        out = s.parse_response("state", raw)
+        self.assertEqual({"_content": [{"type": "text", "text": "ok"}]}, out)
+
     def test_rpc_error_raises(self):
         raw = b'{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"bad args"}}'
         with self.assertRaisesRegex(s.McpError, "bad args"):
