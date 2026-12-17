@@ -29,6 +29,7 @@ class PaletteTest {
         assertEquals(11, p.fades.size)
         assertEquals(listOf<Byte>(4, 0), p.fades[3].toList())
         assertEquals(listOf<Byte>(1, 0), p.fades[0].toList())
+        assertEquals(listOf<Byte>(6, 0), p.fades[5].toList())
         assertEquals(listOf<Byte>(11, 0), p.fades[10].toList())
     }
 
