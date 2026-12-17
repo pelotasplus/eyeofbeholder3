@@ -165,7 +165,7 @@ class WorldInspector {
             for (s in 0 until 26) {
                 val itemIdx = vm.memory.u16(inst.memory + invOff + s * 2).toShort().toInt()
                 if (itemIdx <= 0) continue
-                val clsName = vm.objects[itemIdx]?.cls?.name ?: "obj#$itemIdx"
+                val clsName = vm.objects.getOrNull(itemIdx)?.cls?.name ?: "obj#$itemIdx"
                 items += InventoryItem(invSlot = s, itemIndex = itemIdx, className = clsName)
             }
             out += PcInventory(

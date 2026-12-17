@@ -1,0 +1,89 @@
+package dev.pelotasplus.eob3.agentserver
+
+import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
+import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.vm.Natives
+import dev.pelotasplus.eob3.engine.vm.ObjectIndex
+import dev.pelotasplus.eob3.engine.vm.ResourceId
+import dev.pelotasplus.eob3.engine.vm.Vm
+import kotlinx.coroutines.test.runTest
+import java.io.ByteArrayOutputStream
+import kotlin.test.Test
+import kotlin.test.assertEquals
+
+class WorldInspectorTest {
+    private class Le {
+        private val out = ByteArrayOutputStream()
+        fun u8(v: Int) = apply { out.write(v and 0xFF) }
+        fun u16(v: Int) = apply { u8(v); u8(v ushr 8) }
+        fun u32(v: Long) = apply { u16((v and 0xFFFF).toInt()); u16((v ushr 16 and 0xFFFF).toInt()) }
+        fun bytes(vararg b: Int) = apply { b.forEach { u8(it) } }
+        fun bytes(b: ByteArray) = apply { out.write(b) }
+        fun latin1(s: String) = apply { s.forEach { u8(it.code) } }
+        fun toByteArray(): ByteArray = out.toByteArray()
+    }
+
+    private fun dictionary(pairs: List<Pair<String, String>>): ByteArray {
+        val le = Le().u16(1).u32((2 + 4).toLong())
+        for ((k, v) in pairs) {
+            le.u16(k.length + 1).latin1(k).u8(0)
+            le.u16(v.length + 1).latin1(v).u8(0)
+        }
+        return le.u16(0).u16(0).toByteArray()
+    }
+
+    private fun buildRes(resources: Map<Int, ByteArray>): ByteArray {
+        val blockAt = 36
+        val blockSize = 4 + 128 + 128 * 4
+        val entriesAt = blockAt + blockSize
+        val offsets = mutableMapOf<Int, Int>()
+        val body = Le()
+        for ((id, payload) in resources.entries.sortedBy { it.key }) {
+            offsets[id] = entriesAt + body.toByteArray().size
+            body.u32(0).u32(0).u32(payload.size.toLong()).bytes(payload)
+        }
+        val file = Le().latin1("AESOP/16 V1.00").bytes(0, 0)
+            .u32((entriesAt + body.toByteArray().size).toLong()).u32(0).u32(blockAt.toLong()).u32(0).u32(0)
+            .u32(0)
+        repeat(128) { slot -> file.u8(if (slot in offsets) 0 else 1) }
+        repeat(128) { slot -> file.u32((offsets[slot] ?: 0).toLong()) }
+        return file.bytes(body.toByteArray()).toByteArray()
+    }
+
+    private fun pcResources(): Map<Int, ByteArray> {
+        val staticSize = 69
+        val exports = dictionary(
+            listOf("N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17"),
+        )
+        val program = Le().u16(staticSize).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        return mapOf(
+            ResFile.ROED to dictionary(listOf("pc" to "10")),
+            NATIVE_NAMES_ID to dictionary(emptyList()),
+            10 to program,
+            11 to dictionary(emptyList()),
+            12 to exports,
+        )
+    }
+
+    @Test fun `readInventory names a missing item index instead of crashing`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(15), ResourceId(10))
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        for ((i, c) in "Hero".withIndex()) vm.memory.setU8(pc.memory + 4 + i, c.code)
+        vm.memory.setU8(pc.memory + 4 + 4, 0)
+        vm.memory.setU8(pc.memory + 4 + 16, 0)
+        for (s in 0 until 26) vm.memory.setU16(pc.memory + 4 + 17 + s * 2, 0)
+        vm.memory.setU16(pc.memory + 4 + 17, 5000)
+        vm.memory.setU16(pc.memory + 4 + 17 + 2, 15)
+
+        val inventory = WorldInspector().readInventory(vm, null)
+        assertEquals(1, inventory.size)
+        assertEquals("Hero", inventory[0].name)
+        assertEquals(
+            listOf(InventoryItem(0, 5000, "obj#5000"), InventoryItem(1, 15, "pc")),
+            inventory[0].items,
+        )
+    }
+}
