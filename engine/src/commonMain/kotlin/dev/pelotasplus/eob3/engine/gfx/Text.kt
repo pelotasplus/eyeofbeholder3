@@ -52,8 +52,8 @@ class TextWindows(private val screen: Screen, private val res: ResFile, private 
 
     fun style(tw: TextWindowId, font: ResourceId, justify: Int) {
         val t = tws[tw.value]
-        t.justify = justify
         val f = decodeFont(resource(font))
+        t.justify = justify
         t.font = f
         t.lookaside[f.background] = TRANSPARENT
     }

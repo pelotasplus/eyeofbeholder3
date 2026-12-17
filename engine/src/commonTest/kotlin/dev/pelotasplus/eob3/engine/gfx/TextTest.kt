@@ -272,6 +272,17 @@ class TextTest {
         assertEquals("res 99 does not exist", err.message)
     }
 
+    @Test fun `a failed style leaves the previous font and justify intact`() {
+        val w = subwindow(100, 50, 139, 69)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_CENTER)
+        text.xy(tw, 100, 50)
+        assertFailsWith<VmFault> { text.style(tw, ResourceId(99), J_FILL) }
+        text.print(tw, ResourceId(10), emptyList())
+        assertEquals(glyphA, rows(117, 50, 119, 54))
+        assertEquals(glyphB, rows(120, 50, 122, 54))
+    }
+
     @Test fun `charWidth and fontHeight measure the styled font`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals(3, text.charWidth(tw, 'A'.code))
