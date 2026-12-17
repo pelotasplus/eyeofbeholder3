@@ -62,6 +62,14 @@ class PalettesTest {
         assertContentEquals(ByteArray(32) { j -> (0xE0 + (j + 2) % 32).toByte() }, fades[3][2])
     }
 
+    @Test fun `lookaside rejects regions past four and levels past 15`() {
+        assertFailsWith<VmFault> { fades.lookaside(5, 0) }
+        assertFailsWith<VmFault> { fades.lookaside(-1, 0) }
+        assertFailsWith<VmFault> { fades.lookaside(0, -1) }
+        val err = assertFailsWith<VmFault> { fades.lookaside(0, 16) }
+        assertEquals("fade level 16 is past 15", err.message)
+    }
+
     @Test fun `region 4 writes 80 colours from 0xB0 and keeps no fade tables`() {
         dac.setPalette(4, palette(80, { 0x010203 }), fades)
         assertEquals(listOf(1, 2, 3), rgb(0xB0))
