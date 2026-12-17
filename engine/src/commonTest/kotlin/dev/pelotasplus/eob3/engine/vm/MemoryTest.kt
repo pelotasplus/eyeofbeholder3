@@ -34,11 +34,14 @@ class MemoryTest {
         assertFailsWith<VmFault> { memory.setU8(p + 1, 0) }
     }
 
-    @Test fun `a freed full region can be allocated again`() {
+    @Test fun `a freed full region is allocated again zeroed`() {
         val memory = Memory()
         val p = memory.allocate(RegionKind.INSTANCE, 65536)
+        memory.setU8(p + 65535, 0x5A)
         memory.free(p.region)
-        assertEquals(p.region, memory.allocate(RegionKind.INSTANCE, 65536).region)
+        val again = memory.allocate(RegionKind.INSTANCE, 65536)
+        assertEquals(p.region, again.region)
+        assertEquals(0, memory.u8(again + 65535))
     }
 
     @Test fun `a full 64K allocation can write its last byte`() {

@@ -339,7 +339,7 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, 0, 0)
         text.print(tw, ResourceId(12), emptyList())
-        assertEquals(0, page1[0, 0])
+        assertTrue(page1.pixels.all { it == 0.toByte() })
         assertEquals(15, screen.pane(WindowId.PAGE2).buffer[0, 0])
     }
 

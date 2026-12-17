@@ -35,6 +35,7 @@ class ShapesTest {
         screen.drawDot(sub, 12, 23, 8)
         assertEquals(8, screen.readDot(sub, 12, 23))
         assertEquals(8, screen.page1[12, 23])
+        screen.drawDot(WindowId.PAGE1, 20, 23, 9)
         assertEquals(0, screen.readDot(sub, 20, 23))
     }
 

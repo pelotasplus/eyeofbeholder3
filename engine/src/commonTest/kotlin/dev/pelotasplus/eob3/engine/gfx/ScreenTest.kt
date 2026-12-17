@@ -104,9 +104,11 @@ class ScreenTest {
     }
 
     @Test fun `refresh from page 1 to page 2 does not bump the page 1 version`() {
+        screen.pane(WindowId.PAGE1).put(1, 1, 7)
         val before = screen.version
         screen.refresh(WindowId.PAGE1, WindowId.PAGE2)
         assertEquals(before, screen.version)
+        assertEquals(7, screen.pane(WindowId.PAGE2).buffer[1, 1])
     }
 
     @Test fun `refresh of page 1 onto itself preserves pixels`() {
