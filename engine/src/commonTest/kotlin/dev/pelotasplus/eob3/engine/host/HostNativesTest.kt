@@ -909,6 +909,18 @@ class HostNativesTest {
         assertEquals("load_string: res 52 is not a string resource", err.message)
     }
 
+    @Test fun `string_compare orders a prefix before a longer string`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "ab".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x102), 0)
+        for ((i, c) in "abc".withIndex()) vm.memory.setU8(VmPointer(0x110 + i), c.code)
+        vm.memory.setU8(VmPointer(0x113), 0)
+        assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
+        assertTrue(vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE) > 0)
+    }
+
     @Test fun `string_force_lower leaves bytes after the terminator untouched`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
