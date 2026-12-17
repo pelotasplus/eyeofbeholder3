@@ -29,6 +29,11 @@ class BytesTest {
         assertFailsWith<ResFormatException> { b.need(0, -1) }
     }
 
+    @Test fun `slice returns a copy of the requested bytes`() {
+        val b = Bytes(byteArrayOf(1, 2, 3), "test")
+        assertEquals(listOf<Byte>(2, 3), b.slice(1, 2).toList())
+    }
+
     @Test fun `cString stops at the first NUL inside its declared length`() {
         val b = Bytes(byteArrayOf('h'.code.toByte(), 0, 'x'.code.toByte()), "test")
         assertEquals("h", b.cString(0, 3))
