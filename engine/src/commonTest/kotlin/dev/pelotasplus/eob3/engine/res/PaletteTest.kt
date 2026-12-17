@@ -24,6 +24,7 @@ class PaletteTest {
     @Test fun `colours and fades decode to what the bytes say`() {
         val p = decodePalette(twoColours())
         assertEquals(listOf(0x010203, 0x3F0020), p.colours)
+        assertEquals(11, p.fades.size)
         assertEquals(listOf<Byte>(3, 0), p.fades[3].toList())
     }
 
