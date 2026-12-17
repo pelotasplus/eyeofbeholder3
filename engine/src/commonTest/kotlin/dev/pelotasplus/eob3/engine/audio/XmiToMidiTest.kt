@@ -158,6 +158,18 @@ class XmiToMidiTest {
         assertEquals(5, smf[track + 10].toInt() and 0xFF)
     }
 
+    @Test fun `toSmf encodes a five-byte tick delta`() {
+        val seq = XmiSequence(
+            events = listOf(MidiEvent(tick = 0x10000000, status = 0xC0, data1 = 5)),
+            durationTicks = 0x10000000,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(0x81.toByte(), 0x80.toByte(), 0x80.toByte(), 0x80.toByte(), 0x00, 0xC0.toByte(), 5),
+            smf.copyOfRange(TRACK_START, TRACK_START + 7),
+        )
+    }
+
     @Test fun `toSmf writes a meta payload larger than the initial buffer`() {
         val payload = ByteArray(300) { (it and 0x7F).toByte() }
         val seq = XmiSequence(
