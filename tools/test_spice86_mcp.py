@@ -99,6 +99,12 @@ class BuildChoiceTest(unittest.TestCase):
         self.age("Debug", 0)
         self.assertEqual(os.path.realpath(self.dlls["Debug"]), s.spice86_dll(self.root))
 
+    def test_a_missing_build_fails_loudly(self):
+        empty = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, empty)
+        with self.assertRaisesRegex(RuntimeError, "not built"):
+            s.spice86_dll(empty)
+
     def test_a_newer_release_build_beats_an_older_debug(self):
         self.age("Release", 0)
         self.age("Debug", 1000)
