@@ -4,6 +4,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DungeonMathTest {
+    @Test fun `square steps and region steps ignore unrelated directions`() {
+        assertEquals(10, stepSquareX(10, r = 1, dir = 0))
+        assertEquals(10, stepSquareX(10, r = 1, dir = 2))
+        assertEquals(10, stepSquareY(10, r = 2, dir = 1))
+        assertEquals(10, stepSquareY(10, r = 2, dir = 3))
+        assertEquals(2, stepRegion(2, dir = 4))
+    }
+
     @Test fun `stepX and stepY wrap across the low edge`() {
         assertEquals(31, stepX(0, fdir = 3, mtype = 2, distance = 1))
         assertEquals(0, stepY(31, fdir = 2, mtype = 2, distance = 1))
