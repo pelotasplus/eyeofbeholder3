@@ -28,6 +28,11 @@ class BlitTest {
         assertEquals(listOf(listOf(9, 9, 9, 9), listOf(9, 1, 9, 9), listOf(9, 4, 5, 9), listOf(9, 9, 9, 9)), rect(17, 27, 20, 30))
     }
 
+    @Test fun `an unscaled draw at the origin writes the frame pixels`() {
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 2, 1, 2, 3, 4), 0, 0, 0, 0, null)
+        assertEquals(listOf(listOf(1, 2), listOf(3, 4)), rect(0, 0, 1, 1))
+    }
+
     @Test fun `a scale below one output pixel draws nothing`() {
         screen.drawBitmap(WindowId.PAGE2, frame(2, 1, 1, 2), 10, 10, 1, 0, null)
         assertTrue(page2.pixels.all { it == 0.toByte() })
