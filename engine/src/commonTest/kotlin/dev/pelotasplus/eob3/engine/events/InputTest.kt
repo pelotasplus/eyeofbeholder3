@@ -94,6 +94,23 @@ class InputTest {
         )
     }
 
+    @Test fun `reset clears held buttons and the timer heartbeat`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(10, 10)
+        input.button(left = true, right = false)
+        input.tick()
+        input.tick()
+        drain(queue)
+
+        input.reset()
+        input.button(left = false, right = false)
+        assertNull(queue.peek())
+        input.tick()
+        input.tick()
+        assertEquals(listOf(EventType.TIMER to 1), drain(queue))
+    }
+
     @Test fun `a right press and release post click and right-click in order`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
