@@ -75,6 +75,12 @@ class ViewportTest {
         assertEquals(130, medium.rect.left.roundToInt())
         assertEquals(110, medium.rect.top.roundToInt())
 
+        val double = Viewport(640f, 480f, integerScale = true)
+        assertEquals(640, double.rect.width.roundToInt())
+        assertEquals(480, double.rect.height.roundToInt())
+        assertEquals(0, double.rect.left.roundToInt())
+        assertEquals(0, double.rect.top.roundToInt())
+
         val exact = Viewport(330f, 250f, integerScale = true)
         assertEquals(320, exact.rect.width.roundToInt())
         assertEquals(240, exact.rect.height.roundToInt())
