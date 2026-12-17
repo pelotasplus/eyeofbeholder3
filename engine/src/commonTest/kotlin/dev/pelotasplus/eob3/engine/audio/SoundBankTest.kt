@@ -67,6 +67,22 @@ class SoundBankTest {
         assertEquals(0, sequences)
     }
 
+    @Test fun `loadBlock fills consecutive slots from a list`() {
+        val other = byteArrayOf(1, 2)
+        val res = ResFile(SyntheticRes.build(mapOf(10 to pcm, 11 to other)))
+        val played = mutableListOf<ByteArray>()
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played += pcmUnsigned8 }
+        }
+        val bank = SoundBank(res, sink)
+        bank.loadBlock(2, listOf(10, 11))
+        bank.playEffect(2)
+        bank.playEffect(3)
+        assertEquals(2, played.size)
+        assertContentEquals(pcm, played[0])
+        assertContentEquals(other, played[1])
+    }
+
     @Test fun `playEffect caches resource bytes after the first play`() {
         val bytes = SyntheticRes.build(mapOf(10 to pcm))
         val bankRes = ResFile(bytes)
