@@ -86,6 +86,10 @@ class PointerTest {
         assertTrue(pointer.version > shown)
     }
 
+    @Test fun `a new pointer is not visible`() {
+        assertFalse(Pointer(pointerRes()).visible)
+    }
+
     @Test fun `hidden twice needs two shows`() {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
