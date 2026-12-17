@@ -38,7 +38,7 @@ class SavePersistenceTest {
         }
     }
 
-    @Test fun `loadSaveOverlay normalizes names and ignores temp files`() {
+    @Test fun `loadSaveOverlay normalizes names and ignores temp files and subdirectories`() {
         val dir = Files.createTempDirectory("eob3-saves").toFile()
         try {
             File(dir, "lvl02_01.bin").writeBytes(byteArrayOf(7, 8))

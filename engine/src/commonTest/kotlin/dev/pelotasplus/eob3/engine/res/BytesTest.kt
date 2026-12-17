@@ -30,8 +30,12 @@ class BytesTest {
     }
 
     @Test fun `slice returns a copy of the requested bytes`() {
-        val b = Bytes(byteArrayOf(1, 2, 3), "test")
-        assertEquals(listOf<Byte>(2, 3), b.slice(1, 2).toList())
+        val source = byteArrayOf(1, 2, 3)
+        val b = Bytes(source, "test")
+        val sliced = b.slice(1, 2)
+        assertEquals(listOf<Byte>(2, 3), sliced.toList())
+        source[1] = 9
+        assertEquals(listOf<Byte>(2, 3), sliced.toList())
     }
 
     @Test fun `cString stops at the first NUL inside its declared length`() {

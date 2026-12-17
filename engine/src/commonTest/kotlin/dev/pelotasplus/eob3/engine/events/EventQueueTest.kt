@@ -77,10 +77,14 @@ class EventQueueTest {
         assertTrue(matchParameter(EventType.TIMER, 5, 5))
         assertFalse(matchParameter(EventType.TIMER, 4, 5))
         assertTrue(matchParameter(EventType.TIMER, 1, -1))
+        assertFalse(matchParameter(EventType.FREE, 5, -1))
+    }
+
+    @Test fun `keydown parameters match exactly or by wildcard`() {
         assertTrue(matchParameter(EventType.KEYDOWN, 65, -1))
         assertTrue(matchParameter(EventType.KEYDOWN, 65, 65))
         assertFalse(matchParameter(EventType.KEYDOWN, 65, 66))
-        assertFalse(matchParameter(EventType.FREE, 5, -1))
+        assertFalse(matchParameter(EventType.KEYDOWN, 66, 65))
     }
 
     @Test fun `a mouse move replaces the queued one's parameter`() {
