@@ -132,6 +132,30 @@ class ResFileTest {
         assertEquals("EYE.RES: directory chain loops at ${SyntheticRes.BLOCK_AT}", err.message)
     }
 
+    @Test fun `a second directory block numbers its resources from 128`() {
+        val blockSize = ResFile.BLOCK_SIZE
+        val firstBlock = 36
+        val secondBlock = firstBlock + blockSize
+        val entriesAt = firstBlock + 2 * blockSize
+        val secondEntry = entriesAt + 13
+        val data = Le().latin1("AESOP/16 V1.00").bytes(0, 0)
+            .u32((secondEntry + 13).toLong()).u32(0).u32(firstBlock.toLong()).u32(0).u32(0)
+            .u32(secondBlock.toLong())
+            .apply { repeat(128) { u8(if (it == 0) 0 else 1) } }
+            .apply { repeat(128) { u32(if (it == 0) entriesAt.toLong() else 0L) } }
+            .u32(0)
+            .apply { repeat(128) { u8(if (it == 0) 0 else 1) } }
+            .apply { repeat(128) { u32(if (it == 0) secondEntry.toLong() else 0L) } }
+            .u32(1).u32(0).u32(1).bytes(0xAA)
+            .u32(2).u32(0).u32(1).bytes(0xBB)
+            .toByteArray()
+        val r = ResFile(data)
+        assertEquals(2, r.directoryBlockCount)
+        assertEquals(listOf(0, 128), r.entries().map { it.id })
+        assertEquals(listOf<Byte>(0xAA.toByte()), r.bytesOf(0).toList())
+        assertEquals(listOf<Byte>(0xBB.toByte()), r.bytesOf(128).toList())
+    }
+
     @Test fun `a resource running past the end fails loudly`() {
         val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         val entryAt = SyntheticRes.BLOCK_AT + ResFile.BLOCK_SIZE
