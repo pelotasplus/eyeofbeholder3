@@ -71,25 +71,37 @@ class ExternOpcodesTest {
     @Test fun `word array extern store and load use the packed byte offset`() = runTest {
         val (vm, result) = play {
             shtc(3).push().shtc(2).op(SXAS)
-            push().intc(0x1234).at(SXWA, 6)
+            push().intc(0xFFFF).at(SXWA, 6)
             shtc(3).push().shtc(2).op(SXAS).at(LXWA, 6)
         }
-        assertEquals(0x1234, result)
-        assertEquals(0x1234, vm.memory.u16(vm.ownerAt(12 + 2)))
+        assertEquals(-1, result)
+        assertEquals(0xFFFF, vm.memory.u16(vm.ownerAt(12 + 2)))
     }
 
     @Test fun `dword array extern store and load use the packed byte offset`() = runTest {
         val (vm, result) = play {
-            shtc(3).push().shtc(0).op(SXAS)
+            shtc(3).push().shtc(4).op(SXAS)
             push().lngc(0x12345678).at(SXDA, 6)
-            shtc(3).push().shtc(0).op(SXAS).at(LXDA, 6)
+            shtc(3).push().shtc(4).op(SXAS).at(LXDA, 6)
         }
         assertEquals(0x12345678, result)
-        assertEquals(0x12345678, vm.memory.u32(vm.ownerAt(12)))
+        assertEquals(0x12345678, vm.memory.u32(vm.ownerAt(12 + 4)))
     }
 
-    @Test fun `an extern load past the exporting instance returns zero`() = runTest {
-        assertEquals(0, value { shtc(3).push().shtc(10).op(SXAS).at(LXBA, 6) })
+    @Test fun `an extern load clamps at the exporting instance's last byte`() = runTest {
+        val (vm, result) = play {
+            shtc(3).push().shtc(7).op(SXAS)
+            push().shtc(0x5A).at(SXBA, 6)
+            shtc(3).push().shtc(7).op(SXAS).at(LXBA, 6)
+        }
+        assertEquals(0x5A, result)
+        assertEquals(0x5A, vm.memory.u8(vm.ownerAt(12 + 7)))
+        val (_, word) = play {
+            shtc(3).push().shtc(7).op(SXAS)
+            push().shtc(0x5A).at(SXBA, 6)
+            shtc(3).push().shtc(7).op(SXAS).at(LXWA, 6)
+        }
+        assertEquals(0, word)
     }
 
     @Test fun `LEXA points at the variable inside the exporting instance`() = runTest {

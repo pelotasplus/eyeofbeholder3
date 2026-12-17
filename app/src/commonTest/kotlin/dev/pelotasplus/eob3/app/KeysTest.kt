@@ -28,6 +28,7 @@ class KeysTest {
             Key.U to 0x1675, Key.V to 0x2F76, Key.W to 0x1177, Key.X to 0x2D78, Key.Y to 0x1579,
             Key.Z to 0x2C7A,
         )
+        assertEquals(26, expected.size)
         for ((key, code) in expected) assertEquals(code, biosKey(key, null), key.toString())
     }
 
@@ -37,6 +38,7 @@ class KeysTest {
             Key.Four to 0x0534, Key.Five to 0x0635, Key.Six to 0x0736, Key.Seven to 0x0837,
             Key.Eight to 0x0938, Key.Nine to 0x0A39,
         )
+        assertEquals(10, expected.size)
         for ((key, code) in expected) assertEquals(code, biosKey(key, null), key.toString())
     }
 
