@@ -224,6 +224,22 @@ class HostNativesTest {
         assertEquals(15, host.screen.page1[0, 0])
     }
 
+    @Test fun `dprint substitutes its format arguments and maps yellow`() = runTest {
+        val res = gameWith(emptyList(), listOf("dprint"))
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 0, 0)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), '%'.code)
+        vm.memory.setU8(VmPointer(0x101), 'c'.code)
+        vm.memory.setU8(VmPointer(0x102), 0)
+
+        vm.callNative("dprint", listOf(0x100, 'A'.code), Vm.STACK_SIZE)
+        assertEquals(3, host.text.textX(TextWindowId(0)))
+        assertEquals(4, host.screen.page1[0, 0])
+        assertEquals(0, host.screen.page1[1, 1])
+    }
+
     @Test fun `sprint percent a reads a cString from VM memory`() = runTest {
         val res = gameWith(emptyList(), listOf("sprint"))
         val host = Host(res, Clock {}, {})
