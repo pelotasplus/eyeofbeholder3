@@ -30,6 +30,16 @@ class ViewportTest {
         assertEquals(0f, vp.rect.top)
     }
 
+    @Test fun `an exactly 4 by 3 canvas fills the viewport`() {
+        val vp = Viewport(640f, 480f)
+        assertEquals(640f, vp.rect.width)
+        assertEquals(480f, vp.rect.height)
+        assertEquals(0f, vp.rect.left)
+        assertEquals(0f, vp.rect.top)
+        assertEquals(IntOffset(0, 0), vp.toGame(0f, 0f))
+        assertEquals(IntOffset(319, 199), vp.toGame(640f, 480f))
+    }
+
     @Test fun `a wide canvas letterboxes horizontally`() {
         val vp = Viewport(1000f, 500f)
         assertEquals(0, vp.rect.top.roundToInt())
