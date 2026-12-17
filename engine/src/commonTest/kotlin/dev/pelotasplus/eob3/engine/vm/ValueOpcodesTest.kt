@@ -6,7 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
-/** Each expected value is what the opcode's x86 instruction gives for the same 32-bit operands. */
+/** Expected values follow 32-bit two's complement arithmetic. */
 class ValueOpcodesTest {
     private suspend fun eval(body: Asm.() -> Unit): Int =
         Vm(oneHandler { handler(2); body(); end() }, RecordingNatives()).runCreate()
@@ -36,7 +36,7 @@ class ValueOpcodesTest {
         assertEquals(1, binary(-3, EQ, -3))
     }
 
-    @Test fun `SHR of a negative value shifts in zeros, as shr does`() = runTest {
+    @Test fun `SHR of a negative value shifts in zeros`() = runTest {
         assertEquals(0x7FFFFFFF, binary(-1, SHR, 1))
         assertEquals(-2, binary(-1, SHL, 1))
     }
