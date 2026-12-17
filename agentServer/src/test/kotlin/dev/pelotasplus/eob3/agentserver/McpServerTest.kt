@@ -124,6 +124,14 @@ class McpServerTest {
         }
     }
 
+    @Test fun `requests without an id get no response`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            assertEquals(null, server.handle("""{"jsonrpc":"2.0","method":"initialize","params":{}}"""))
+            assertEquals(null, server.handle("""{"jsonrpc":"2.0","method":"no/such"}"""))
+        }
+    }
+
     @Test fun `driver state before start is idle and closing twice is safe`() {
         val driver = GameDriver(gameDir)
         val before = driver.state()
