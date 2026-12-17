@@ -98,6 +98,31 @@ class FixturesTest {
         assertFailsWith<ResFormatException> { loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work) }
     }
 
+    @Test fun `a palette channel past six bits fails loudly`() {
+        val work = work()
+        val pixels = ByteArray(64000)
+        val rgb = ByteArray(768).also { it[1] = 64 }
+        File(work, "r").mkdirs()
+        File(work, "r/x.idx").writeBytes(pixels)
+        File(work, "r/x.rgb").writeBytes(rgb)
+        val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", sha256(pixels)), FileEntry("r/x.rgb", sha256(rgb)))
+        assertFailsWith<ResFormatException> {
+            loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+        }
+    }
+
+    @Test fun `a raw palette that does not match its checksum fails loudly`() {
+        val work = work()
+        val pixels = ByteArray(64000)
+        File(work, "r").mkdirs()
+        File(work, "r/x.idx").writeBytes(pixels)
+        File(work, "r/x.rgb").writeBytes(ByteArray(768))
+        val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", sha256(pixels)), FileEntry("r/x.rgb", sha256(ByteArray(768) { 1 })))
+        assertFailsWith<ResFormatException> {
+            loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+        }
+    }
+
     @Test fun `a captured screen decodes index by index and colour by colour`() {
         val work = work()
         val pixels = ByteArray(64000) { (it % 7).toByte() }
