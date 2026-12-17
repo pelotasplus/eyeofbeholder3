@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.res
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class ResFileTest {
     @Test fun `truncated input fails loudly`() {
@@ -21,11 +22,13 @@ class ResFileTest {
     @Test fun `a bad signature or declared file size fails loudly`() {
         val badSignature = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         badSignature[0] = 'X'.code.toByte()
-        assertFailsWith<ResFormatException> { ResFile(badSignature) }
+        val sigErr = assertFailsWith<ResFormatException> { ResFile(badSignature) }
+        assertTrue(sigErr.message!!.contains("not AESOP"), sigErr.message)
 
         val badSize = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         badSize.putU32(16, 999L)
-        assertFailsWith<ResFormatException> { ResFile(badSize) }
+        val sizeErr = assertFailsWith<ResFormatException> { ResFile(badSize) }
+        assertTrue(sizeErr.message!!.contains("header says 999"), sizeErr.message)
     }
 
     @Test fun `a first directory block inside the header fails loudly`() {
