@@ -86,4 +86,25 @@ class WorldInspectorTest {
             inventory[0].items,
         )
     }
+
+    @Test fun `readObjectFields and listObjects expose exported values and names`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        for ((i, c) in "Hero".withIndex()) vm.memory.setU8(pc.memory + 4 + i, c.code)
+        vm.memory.setU8(pc.memory + 4 + 4, 0)
+        vm.memory.setU8(pc.memory + 4 + 16, 1)
+        vm.memory.setU16(pc.memory + 4 + 17, 0x1234)
+
+        val inspector = WorldInspector()
+        val fields = inspector.readObjectFields(vm, 32)!!
+        assertEquals("pc", fields.className)
+        assertEquals("Hero", fields.name)
+        assertEquals(mapOf("name" to 'H'.code, "PC_num" to 1, "inventory" to 0x1234), fields.fields)
+
+        val listed = inspector.listObjects(vm, -5, 99999)
+        assertEquals(listOf(ObjectSummary(32, "pc", "Hero")), listed)
+        assertEquals(emptyList(), inspector.listObjects(vm, 5000, 6000))
+    }
 }
