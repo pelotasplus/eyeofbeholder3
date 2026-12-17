@@ -122,6 +122,14 @@ class TextTest {
         assertEquals(44, page1[0, 0])
     }
 
+    @Test fun `remapping colour 0 makes glyph holes ink`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.color(tw, 0, 5)
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(5, page1[1, 1])
+        assertEquals(15, page1[0, 0])
+    }
+
     @Test fun `a lookaside entry of 255 is not drawn`() {
         screen.wipe(WindowId.PAGE1, 9)
         text.style(tw, ResourceId(FONT), J_LEFT)
