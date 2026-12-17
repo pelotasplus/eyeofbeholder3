@@ -171,6 +171,17 @@ class McpServerTest {
         assertEquals(null, GameDriver.parseBiosKey("ab"))
     }
 
+    @Test fun `parseBiosKey accepts aliases, function keys and uppercase letters`() {
+        assertEquals(0x1C0D, GameDriver.parseBiosKey("Return"))
+        assertEquals(0x1C0D, GameDriver.parseBiosKey("ENTER"))
+        assertEquals(0x011B, GameDriver.parseBiosKey("Esc"))
+        assertEquals(0x4900, GameDriver.parseBiosKey("pgup"))
+        assertEquals(0x5100, GameDriver.parseBiosKey("PgDn"))
+        assertEquals(0x4400, GameDriver.parseBiosKey("f10"))
+        assertEquals('A'.code, GameDriver.parseBiosKey("A"))
+        assertEquals(null, GameDriver.parseBiosKey(""))
+    }
+
     @Test fun `agent can boot, take a PNG screenshot, load Quick Start Party, read party state and walk forward`() {
         assumeTrue(File(gameDir, "EYE.RES").isFile, "game data not staged")
 
