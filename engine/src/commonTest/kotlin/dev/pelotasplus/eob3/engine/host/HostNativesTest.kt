@@ -241,11 +241,14 @@ class HostNativesTest {
         val res = gameWith(emptyList(), listOf("set_mouse_pointer", "show_mouse", "hide_mouse"))
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        vm.callNative("set_mouse_pointer", listOf(54, 0, 0, 0), Vm.STACK_SIZE)
+        assertEquals(0, vm.callNative("set_mouse_pointer", listOf(54, 0, 1, 2), Vm.STACK_SIZE))
         assertFalse(host.pointer.visible)
-        vm.callNative("show_mouse", emptyList(), Vm.STACK_SIZE)
+        assertEquals(0, vm.callNative("show_mouse", emptyList(), Vm.STACK_SIZE))
         assertTrue(host.pointer.visible)
-        vm.callNative("hide_mouse", emptyList(), Vm.STACK_SIZE)
+        val img = host.pointer.composite(host.screen.page1, 10, 10)
+        assertEquals(7, img[9, 8])
+        assertEquals(0, img[10, 9])
+        assertEquals(0, vm.callNative("hide_mouse", emptyList(), Vm.STACK_SIZE))
         assertFalse(host.pointer.visible)
     }
 

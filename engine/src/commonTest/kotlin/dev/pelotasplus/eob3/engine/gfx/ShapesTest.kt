@@ -25,11 +25,14 @@ class ShapesTest {
         assertEquals(9, screen.page1[11, 11])
     }
 
-    @Test fun `drawLine draws a diagonal backwards to its start`() {
+    @Test fun `drawLine draws a diagonal in either direction without overshooting`() {
         val screen = Screen()
         screen.drawLine(WindowId.PAGE1, 3, 3, 1, 1, 4)
         for (i in 1..3) assertEquals(4, screen.page1[i, i])
+        assertEquals(0, screen.page1[0, 0])
         assertEquals(0, screen.page1[4, 4])
+        assertEquals(0, screen.page1[2, 1])
+        assertEquals(0, screen.page1[1, 2])
     }
 
     @Test fun `solidBarGraph draws border, fill and background on PAGE2`() {

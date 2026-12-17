@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.res
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class FontTest {
     /** Two glyphs of height 2: one column of 1 over 2, then two columns 0 3 / 4 0. */
@@ -50,7 +51,9 @@ class FontTest {
 
     @Test fun `a font with no glyphs fails loudly`() {
         val le = Le().u16(0).u16(2).u32(0)
-        assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }
+        repeat(256) { le.u8(it) }
+        val err = assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }
+        assertTrue(err.message!!.contains("0 glyphs"), err.message)
     }
 
     @Test fun `a zeroed font fails loudly`() {
