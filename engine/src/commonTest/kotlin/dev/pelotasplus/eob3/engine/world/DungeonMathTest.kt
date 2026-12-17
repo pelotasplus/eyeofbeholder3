@@ -33,6 +33,8 @@ class DungeonMathTest {
     @Test fun `distance and seekDirection match Euclidean ceiling and octal bearing`() {
         assertEquals(0, distance(5, 5, 5, 5))
         assertEquals(5, distance(0, 0, 3, 4))
+        assertEquals(5, distance(10, 10, 7, 6))
+        assertEquals(8, distance(-5, -5, 0, 0))
         assertEquals(2, distance(0, 0, 1, 1))
         assertEquals(29, distance(0, 0, 20, 20))
         assertEquals(30, distance(0, 0, 18, 24))
