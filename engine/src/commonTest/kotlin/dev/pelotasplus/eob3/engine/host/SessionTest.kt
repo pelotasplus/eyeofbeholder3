@@ -252,6 +252,41 @@ class SessionTest {
         assertEquals(2, stops)
     }
 
+    @Test fun `moving a hidden pointer does not bump frameVersion`() = runTest {
+        val start = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0) // init_interface
+            op(RCRS).u16(1).push().shtc(54).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).op(CALL).u8(7)
+            val loop = here
+            op(RCRS).u16(2).op(CALL).u8(0)
+            op(BRA).u16(loop)
+            end()
+            ObjectSpec(
+                10,
+                "start",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf("C:init_interface" to "0", "C:set_mouse_pointer" to "1", "C:dispatch_event" to "2"),
+                body = build(),
+            )
+        }
+        val res = syntheticGame(
+            listOf(start),
+            listOf("init_interface", "set_mouse_pointer", "dispatch_event"),
+            extra = mapOf(54 to pointerShape()),
+        )
+        val session = Session(res, Clock {}, pause = { yield() })
+        val v0 = session.frameVersion.value
+        val job = async { session.run() }
+        repeat(5) { yield() }
+        val v1 = session.frameVersion.value
+        assertTrue(v1 > v0)
+        session.move(10, 10)
+        assertEquals(v1, session.frameVersion.value)
+        assertEquals(0, session.frame()[10, 10])
+        job.cancel()
+        job.join()
+    }
+
     @Test fun `session stops audio on exit, cancellation, and mute`() = runTest {
         var stops = 0
         val sink = object : SoundSink {
