@@ -9,6 +9,7 @@ import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class TextTest {
     private val screen = Screen()
@@ -328,6 +329,8 @@ class TextTest {
     }
 
     @Test fun `reset returns text windows to their defaults`() {
+        val w = subwindow(10, 20, 19, 29)
+        text.window(tw, w)
         text.style(tw, ResourceId(FONT), J_CENTER)
         text.xy(tw, 7, 8)
         text.color(tw, 15, 3)
@@ -340,6 +343,7 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.print(tw, ResourceId(12), emptyList())
         assertEquals(glyphA, rows(0, 0, 2, 4))
+        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
     }
 
     @Test fun `a fresh text window is at 0,0 on page 1`() {

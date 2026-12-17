@@ -16,6 +16,10 @@ class BytesTest {
         val huge = Bytes(byteArrayOf(0, 0, 0, 0x80.toByte()), "test")
         assertFailsWith<ResFormatException> { huge.id(0) }
         assertFailsWith<ResFormatException> { huge.offset(0) }
+
+        val edge = Bytes(byteArrayOf(8, 0, 0, 0, 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0x7F), "test")
+        assertEquals(8, edge.offset(0))
+        assertEquals(Int.MAX_VALUE, edge.id(4))
     }
 
     @Test fun `cString stops at the first NUL inside its declared length`() {
@@ -23,5 +27,7 @@ class BytesTest {
         assertEquals("h", b.cString(0, 3))
         assertEquals("", b.cString(1, 2))
         assertFailsWith<ResFormatException> { b.cString(2, 2) }
+        assertEquals("h", b.cString(0, 1))
+        assertEquals("xy", Bytes(byteArrayOf('x'.code.toByte(), 'y'.code.toByte()), "test").cString(0, 2))
     }
 }

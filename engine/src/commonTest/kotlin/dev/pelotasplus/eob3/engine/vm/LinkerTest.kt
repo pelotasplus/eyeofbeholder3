@@ -74,7 +74,7 @@ class LinkerTest {
         val a = ObjectSpec(code = 10, name = "a", parent = 11)
         val b = ObjectSpec(code = 11, name = "b", parent = 10)
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(a, b)), ResourceId(10)) }
-        assertTrue(err.message!!.contains("more than 16 classes"), err.message)
+        assertEquals("res 10 has more than 16 classes in its chain", err.message)
     }
 
     @Test fun `an extern search past the class depth limit fails loudly`() {
