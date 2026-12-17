@@ -52,6 +52,13 @@ class RuntimeNativesTest {
         assertNotNull(vm.objects[2001])
     }
 
+    @Test fun `create_program into an occupied slot faults`() = runTest {
+        val (vm, _) = vm()
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        val err = assertFailsWith<VmFault> { vm.native("create_program", 1, 10) }
+        assertEquals("#1 is already taken", err.message)
+    }
+
     @Test fun `its CREATE handler runs inside the call and its natives nest`() = runTest {
         val (vm, recording) = vm()
         assertEquals(2005, vm.native("create_program", 2005, 10))
