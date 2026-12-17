@@ -51,9 +51,19 @@ class WorldInspectorTest {
     }
 
     private fun pcResources(): Map<Int, ByteArray> {
-        val staticSize = 69
+        val staticSize = 78
         val exports = dictionary(
-            listOf("N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17"),
+            listOf(
+                "N:OBJECT" to "pc",
+                "B:name" to "0",
+                "B:PC_num" to "16",
+                "W:inventory" to "17",
+                "B:PCstat" to "69",
+                "W:arrows" to "70",
+                "W:hpts" to "72",
+                "W:hmax" to "74",
+                "W:food" to "76",
+            ),
         )
         val program = Le().u16(staticSize).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
         return mapOf(
@@ -77,6 +87,37 @@ class WorldInspectorTest {
             11 to dictionary(emptyList()),
             12 to exports,
         )
+    }
+
+    @Test fun `readPartyMembers reads PC fields, filters slots and sorts by slot`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        suspend fun setup(index: Int, slot: Int, name: String, hp: Int, max: Int, food: Int, status: Int, arrows: Int, inv: List<Int>) {
+            vm.objects[index]?.let { return }
+            vm.createProgram(ObjectIndex(index), ResourceId(10))
+            val pc = vm.objects[index]!!
+            for ((i, c) in name.withIndex()) vm.memory.setU8(pc.memory + 4 + i, c.code)
+            vm.memory.setU8(pc.memory + 4 + 16, slot)
+            vm.memory.setU8(pc.memory + 4 + 69, status)
+            vm.memory.setU16(pc.memory + 4 + 70, arrows)
+            vm.memory.setU16(pc.memory + 4 + 72, hp)
+            vm.memory.setU16(pc.memory + 4 + 74, max)
+            vm.memory.setU16(pc.memory + 4 + 76, food)
+            for (s in 0 until 26) vm.memory.setU16(pc.memory + 4 + 17 + s * 2, 0)
+            for ((s, item) in inv.withIndex()) vm.memory.setU16(pc.memory + 4 + 17 + s * 2, item)
+        }
+        setup(32, 1, "Second", 90, 95, 88, 3, 12, listOf(15, 5000))
+        setup(33, 0, "First", 97, 97, 100, 0, 4, emptyList())
+        setup(34, 6, "OutOfRange", 1, 1, 1, 0, 0, emptyList())
+
+        val members = WorldInspector().readPartyMembers(vm)
+        assertEquals(listOf("First", "Second"), members.map { it.name })
+        assertEquals(listOf(0, 1), members.map { it.slot })
+        assertEquals(97, members[0].hp)
+        assertEquals(100, members[0].food)
+        assertEquals(3, members[1].status)
+        assertEquals(12, members[1].arrows)
+        assertEquals(2, members[1].inventoryCount)
     }
 
     @Test fun `readPartyState reads the kernel party fields and rejects another object`() = runTest {
@@ -133,7 +174,19 @@ class WorldInspectorTest {
         val fields = inspector.readObjectFields(vm, 32)!!
         assertEquals("pc", fields.className)
         assertEquals("Hero", fields.name)
-        assertEquals(mapOf("name" to 'H'.code, "PC_num" to 1, "inventory" to 0x1234), fields.fields)
+        assertEquals(
+            mapOf(
+                "name" to 'H'.code,
+                "PC_num" to 1,
+                "inventory" to 0x1234,
+                "PCstat" to 0,
+                "arrows" to 0,
+                "hpts" to 0,
+                "hmax" to 0,
+                "food" to 0,
+            ),
+            fields.fields,
+        )
 
         val listed = inspector.listObjects(vm, -5, 99999)
         assertEquals(listOf(0, 32, 2047), listed.map { it.index })
