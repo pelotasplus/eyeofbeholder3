@@ -76,8 +76,10 @@ class SoundBankTest {
         }
         val bank = SoundBank(res, sink)
         bank.loadBlock(2, listOf(10, 11))
+        bank.playEffect(1)
         bank.playEffect(2)
         bank.playEffect(3)
+        bank.playEffect(4)
         assertEquals(2, played.size)
         assertContentEquals(pcm, played[0])
         assertContentEquals(other, played[1])

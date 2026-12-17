@@ -85,7 +85,7 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.print(tw, ResourceId(14), emptyList())
         assertEquals(glyphA, rows(0, 0, 2, 4))
-        assertEquals(0, page1[3, 0])
+        assertTrue(rows(3, 0, 5, 4).all { row -> row.all { it == 0 } })
         assertEquals(3, text.textX(tw))
     }
 

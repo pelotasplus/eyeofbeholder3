@@ -53,6 +53,9 @@ class BitmapTest {
         val bytes = Le().u32(0).u16(1).u32(10).bytes(frame).toByteArray()
         bytes.putU32(0, bytes.size.toLong())
         val f = decodeFrames(bytes).single()
+        assertEquals(2, f.width)
+        assertEquals(2, f.height)
+        assertEquals(4, f.pixels.size)
         assertTrue(f.pixels.all { it == 0.toByte() })
         assertTrue(f.present.none { it })
     }
