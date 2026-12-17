@@ -20,6 +20,7 @@ class KeysTest {
 
     @Test fun `space maps to its BIOS code when no character arrives`() {
         assertEquals(0x3920, biosKey(Key.Spacebar, null))
+        assertEquals(0x3920, biosKey(Key.Spacebar, 'x'))
     }
 
     @Test fun `punctuation, space and editing keys map to BIOS scan codes`() {
