@@ -93,6 +93,14 @@ class BlitTest {
         assertEquals(listOf(listOf(0, 3, 1, 0)), rect(10, 10, 13, 10))
     }
 
+    @Test fun `a scaled Y mirror flips rows`() {
+        val f = frame(4, 2, 1, 2, 3, 4, 5, 6, 7, 8)
+        screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 256, Y_MIRROR, null)
+        assertEquals(listOf(listOf(5, 6, 7, 8), listOf(1, 2, 3, 4)), rect(10, 10, 13, 11))
+        assertEquals(listOf(listOf(0, 0, 0, 0)), rect(10, 9, 13, 9))
+        assertEquals(listOf(listOf(0, 0, 0, 0)), rect(10, 12, 13, 12))
+    }
+
     @Test fun `a scaled draw goes through the lookaside`() {
         val lookaside = ByteArray(256) { it.toByte() }.also { it[0x10] = 0x20 }
         screen.drawBitmap(WindowId.PAGE2, frame(2, 1, 0x10, 0x11), 10, 10, 256, 0, lookaside)
