@@ -263,6 +263,12 @@ class ScreenTest {
         assertFailsWith<VmFault> { screen.release(WindowId.PAGE2) }
     }
 
+    @Test fun `a one-pixel window has a one-pixel buffer`() {
+        val w = screen.assignWindow(owner, 5, 5, 5, 5)
+        assertEquals(1, screen.pane(w).width)
+        assertEquals(1, screen.pane(w).height)
+    }
+
     @Test fun `a window with no pixels is a fault`() {
         assertFailsWith<VmFault> { screen.assignWindow(owner, 10, 0, 9, 9) }
     }
