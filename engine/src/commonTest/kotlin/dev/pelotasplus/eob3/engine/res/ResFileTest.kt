@@ -109,6 +109,11 @@ class ResFileTest {
         assertEquals(listOf("Other" to "6", "Thing" to "5"), r.table(ResFile.ROED).sortedBy { it.first })
     }
 
+    @Test fun `an empty name table maps no names`() {
+        val r = ResFile(SyntheticRes.build(mapOf(ResFile.ROED to dictionary(emptyList()))))
+        assertEquals(emptyMap(), r.nameToId())
+    }
+
     @Test fun `a name table value that is not a number fails loudly`() {
         val r = ResFile(SyntheticRes.build(mapOf(
             ResFile.ROED to dictionary(listOf("Thing" to "abc")),
