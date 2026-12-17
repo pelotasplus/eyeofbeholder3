@@ -107,6 +107,20 @@ class DifferencesTest(unittest.TestCase):
         self.assertNotEqual([], capture.differences(self.manifest(), self.manifest(), {}, {"A.BIN": {}}))
 
 
+class WithoutPathsTest(unittest.TestCase):
+    def test_paths_are_stripped_without_mutating_the_entry(self):
+        entry = {
+            "name": "x", "cycle": 5,
+            "frame": {"path": "r/x.idx", "sha256": "a"},
+            "palette": {"path": "r/x.rgb", "sha256": "b"},
+        }
+        stripped = capture.without_paths(entry)
+        self.assertNotIn("path", stripped["frame"])
+        self.assertEqual("a", stripped["frame"]["sha256"])
+        self.assertEqual("b", stripped["palette"]["sha256"])
+        self.assertEqual("r/x.idx", entry["frame"]["path"])
+
+
 class ManifestTest(unittest.TestCase):
     def test_an_entry_names_the_work_area_files_with_their_hashes_and_sizes(self):
         frame, palette = bytes(64000), bytes(range(64)) * 12
