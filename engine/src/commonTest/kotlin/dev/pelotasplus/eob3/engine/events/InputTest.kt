@@ -296,6 +296,17 @@ class InputTest {
         assertFalse(input.mouseInWindow(wnd))
     }
 
+    @Test fun `a move that clamps to the current point adds nothing`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(-5, 10)
+        drain(queue)
+
+        input.move(-20, 10)
+        assertEquals(0, input.x)
+        assertNull(queue.peek())
+    }
+
     @Test fun `a free window never holds the pointer`() {
         val screen = Screen()
         val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
