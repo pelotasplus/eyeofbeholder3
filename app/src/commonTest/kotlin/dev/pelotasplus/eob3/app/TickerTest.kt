@@ -14,6 +14,21 @@ class TickerTest {
         assertEquals(60, total)
     }
 
+    @Test fun `fractional frame intervals accumulate and reset clears the remainder`() {
+        val ticker = Ticker()
+        val ms = 1_000_000L
+        assertEquals(0, ticker.advance(0L))
+        assertEquals(0, ticker.advance(10 * ms))
+        assertEquals(1, ticker.advance(20 * ms))
+        assertEquals(0, ticker.advance(25 * ms))
+        assertEquals(1, ticker.advance(40 * ms))
+
+        ticker.reset()
+        assertEquals(0, ticker.advance(100 * ms))
+        assertEquals(1, ticker.advance(120 * ms))
+        assertEquals(0, ticker.advance(131 * ms))
+    }
+
     @Test fun `large frame gaps clamp to MAX_TICKS_PER_FRAME and backwards timestamps yield zero`() {
         val ticker = Ticker()
         assertEquals(0, ticker.advance(1_000_000_000L))
