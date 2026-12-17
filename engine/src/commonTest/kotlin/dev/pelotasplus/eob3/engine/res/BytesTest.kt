@@ -62,6 +62,10 @@ class BytesTest {
         assertEquals(0x0302, Bytes(byteArrayOf(1, 2, 3), "test").u16(1))
     }
 
+    @Test fun `u32 reads at offset zero`() {
+        assertEquals(0x04030201L, Bytes(byteArrayOf(1, 2, 3, 4), "test").u32(0))
+    }
+
     @Test fun `u32 reads little-endian across an offset`() {
         assertEquals(0x05040302L, Bytes(byteArrayOf(1, 2, 3, 4, 5), "test").u32(1))
         assertEquals(
