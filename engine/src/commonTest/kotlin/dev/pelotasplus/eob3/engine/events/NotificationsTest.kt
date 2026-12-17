@@ -246,6 +246,14 @@ class NotificationsTest {
         assertEquals(1, notes.requests(EventType.KEYDOWN).size)
     }
 
+    @Test fun `cancelEntityRequests frees clients below two thousand only`() {
+        val notes = Notifications()
+        notes.add(ObjectIndex(1999), MessageNumber(5), EventType.KEYDOWN, -1)
+        notes.add(ObjectIndex(2000), MessageNumber(5), EventType.KEYDOWN, -1)
+        notes.cancelEntityRequests()
+        assertEquals(listOf(ObjectIndex(2000)), notes.requests(EventType.KEYDOWN).map { it.client })
+    }
+
     @Test fun `cancelAll removes every request of that client and no other`() {
         val notes = Notifications()
         notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
