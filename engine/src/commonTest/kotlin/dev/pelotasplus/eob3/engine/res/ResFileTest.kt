@@ -19,6 +19,12 @@ class ResFileTest {
         assertEquals(listOf(0, 5), r.entries().map { it.id })
     }
 
+    @Test fun `bytesOf rejects an unknown name or id`() {
+        val r = ResFile(SyntheticRes.build(mapOf(ResFile.ROED to dictionary(emptyList()), 5 to byteArrayOf(1))))
+        assertFailsWith<IllegalArgumentException> { r.bytesOf("missing") }
+        assertFailsWith<IllegalArgumentException> { r.bytesOf(99) }
+    }
+
     @Test fun `a bad signature or declared file size fails loudly`() {
         val badSignature = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         badSignature[0] = 'X'.code.toByte()
