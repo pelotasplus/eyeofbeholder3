@@ -128,6 +128,16 @@ class PointerTest {
         assertEquals("pointer frame -1 out of bounds for res 10", negativeErr.message)
     }
 
+    @Test fun `a failed pointer frame keeps the previous frame`() {
+        val page = Bitmap8(2, 2)
+        page.fill(1)
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        assertFailsWith<VmFault> { pointer.set(ResourceId(10), 5, 0, 0) }
+        pointer.show()
+        assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
+    }
+
     @Test fun `the pointer is clipped at the screen edges`() {
         val page = Bitmap8(10, 10)
         page.fill(1)
