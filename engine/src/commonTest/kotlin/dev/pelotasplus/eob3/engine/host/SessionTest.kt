@@ -218,6 +218,19 @@ class SessionTest {
         job.join()
     }
 
+    @Test fun `stopAudio asks the sound sink to stop every time`() {
+        var stops = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) = Unit
+            override fun stopAll() { stops++ }
+        }
+        val session = Session(simpleQuitGame(), Clock {}, pause = { yield() }, soundSink = sink)
+        session.stopAudio()
+        assertEquals(1, stops)
+        session.stopAudio()
+        assertEquals(2, stops)
+    }
+
     @Test fun `session stops audio on exit, cancellation, and mute`() = runTest {
         var stops = 0
         val sink = object : SoundSink {
