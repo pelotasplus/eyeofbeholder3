@@ -65,19 +65,31 @@ class McpServerTest {
         }
     }
 
-    @Test fun `initialize echoes the client protocol and falls back to the default`() {
+    @Test fun `initialize negotiates a supported protocol and rejects malformed params safely`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
-            val echoed = call(server, 1, "initialize", """{"protocolVersion":"2099-01-01"}""")
+            val unsupported = call(server, 1, "initialize", """{"protocolVersion":"2099-01-01"}""")
             assertEquals(
-                "2099-01-01",
-                echoed["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content,
+                "2024-11-05",
+                unsupported["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content,
             )
-            val fallback = call(server, 2, "initialize")
+            val supported = call(server, 2, "initialize", """{"protocolVersion":"2024-11-05"}""")
+            assertEquals(
+                "2024-11-05",
+                supported["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content,
+            )
+            val fallback = call(server, 3, "initialize")
             assertEquals(
                 "2024-11-05",
                 fallback["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content,
             )
+            val nullParams = call(server, 4, "initialize", "null")
+            assertEquals(
+                "2024-11-05",
+                nullParams["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content,
+            )
+            val badCall = call(server, 5, "tools/call", "null")
+            assertEquals(-32602, badCall["error"]!!.jsonObject["code"]!!.jsonPrimitive.int)
         }
     }
 

@@ -28,30 +28,34 @@ class McpServer(private val driver: GameDriver) {
             ?: return response(JsonNull, error = rpcError(PARSE_ERROR, "not JSON"))
 
         val id = message["id"] ?: return null
-        return when (message["method"]?.jsonPrimitive?.content) {
-            "initialize" -> response(
-                id,
-                result = buildJsonObject {
-                    put(
-                        "protocolVersion",
-                        message["params"]?.jsonObject?.get("protocolVersion") ?: JsonPrimitive(PROTOCOL),
-                    )
-                    putJsonObject("capabilities") {
-                        putJsonObject("tools") { put("listChanged", false) }
-                    }
-                    putJsonObject("serverInfo") {
-                        put("name", "eob3-agent")
-                        put("version", "0.1")
-                    }
-                    put("instructions", INSTRUCTIONS)
-                },
-            )
+        val method = (message["method"] as? JsonPrimitive)?.takeIf { it.isString }?.content
+        return when (method) {
+            "initialize" -> {
+                val params = message["params"] as? JsonObject
+                val requested = (params?.get("protocolVersion") as? JsonPrimitive)
+                    ?.takeIf { it.isString }?.content
+                response(
+                    id,
+                    result = buildJsonObject {
+                        put("protocolVersion", if (requested in SUPPORTED_PROTOCOLS) requested else PROTOCOL)
+                        putJsonObject("capabilities") {
+                            putJsonObject("tools") { put("listChanged", false) }
+                        }
+                        putJsonObject("serverInfo") {
+                            put("name", "eob3-agent")
+                            put("version", "0.1")
+                        }
+                        put("instructions", INSTRUCTIONS)
+                    },
+                )
+            }
             "ping" -> response(id, result = JsonObject(emptyMap()))
             "tools/list" -> response(id, result = buildJsonObject { put("tools", TOOLS) })
             "tools/call" -> {
-                val params = message["params"]?.jsonObject
-                val name = params?.get("name")?.jsonPrimitive?.content.orEmpty()
-                val args = params?.get("arguments") as? JsonObject ?: JsonObject(emptyMap())
+                val params = message["params"] as? JsonObject
+                    ?: return response(id, error = rpcError(INVALID_PARAMS, "params must be an object"))
+                val name = (params["name"] as? JsonPrimitive)?.content.orEmpty()
+                val args = params["arguments"] as? JsonObject ?: JsonObject(emptyMap())
                 response(id, result = callTool(name, args))
             }
             else -> response(id, error = rpcError(METHOD_NOT_FOUND, "no such method"))
@@ -307,7 +311,9 @@ class McpServer(private val driver: GameDriver) {
 
     companion object {
         private const val PROTOCOL = "2024-11-05"
+        private val SUPPORTED_PROTOCOLS = setOf(PROTOCOL)
         private const val PARSE_ERROR = -32700
+        private const val INVALID_PARAMS = -32602
         private const val METHOD_NOT_FOUND = -32601
         private val FACING_NAMES = listOf("N", "E", "S", "W")
 
