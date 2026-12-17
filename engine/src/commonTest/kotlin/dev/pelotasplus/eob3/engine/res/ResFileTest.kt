@@ -69,6 +69,7 @@ class ResFileTest {
             6 to byteArrayOf(2),
         )))
         assertEquals(mapOf("Thing" to 5, "Other" to 6), r.nameToId())
+        assertEquals(listOf("Other" to "6", "Thing" to "5"), r.table(ResFile.ROED).sortedBy { it.first })
     }
 
     @Test fun `an entry inside the header fails loudly`() {
