@@ -8,6 +8,13 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class MemoryTest {
+    @Test fun `a byte at the end of a region is addressable`() {
+        val memory = Memory()
+        val p = memory.allocate(RegionKind.BUFFER, 1)
+        memory.setU8(p, 0x77)
+        assertEquals(0x77, memory.u8(p))
+    }
+
     @Test fun `a full 64K allocation can write its last byte`() {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 65536)
