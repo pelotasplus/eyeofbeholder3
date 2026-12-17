@@ -286,6 +286,16 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
     }
 
+    @Test fun `do_dots and do_ice forward particles and wait for zero dots`() = runTest {
+        val res = syntheticGame(emptyList())
+        val waits = mutableListOf<Int>()
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("do_dots", listOf(0, 1, 0, 0, 0, 10, 0, 4, 4, 0x100), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("do_ice", listOf(0, 1, 0, 10, 1, 4, 0x100), Vm.STACK_SIZE))
+        assertEquals(emptyList(), waits)
+    }
+
     @Test fun `dungeon math natives dispatch to their helpers`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
