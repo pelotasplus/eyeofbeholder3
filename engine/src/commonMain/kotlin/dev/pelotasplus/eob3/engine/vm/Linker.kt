@@ -53,18 +53,17 @@ fun link(res: ResFile, code: ResourceId): ObjectClass {
         for ((tag, def) in res.table(p.imports.value)) {
             when (tag.firstOrNull()) {
                 'C' -> {
-                    if (!tag.startsWith("C:") || tag.length < 3) {
-                        throw LinkException("${p.code}: import $tag is not C:name")
-                    }
-                    val name = tag.substring(2)
+                    val name = importName(p, tag, 'C')
                     if (name !in natives) throw LinkException("${p.code}: no native named \"$name\"")
                     nativeFixups[number(def, p, tag)] = name
                 }
                 'B', 'W', 'L' -> {
+                    importName(p, tag, tag[0])
                     val parts = def.split(',')
                     if (parts.size != 2) throw LinkException("${p.code}: extern $tag has \"$def\", not offset,source")
                     externFixups[number(parts[0], p, tag)] = externOffset(res, ResourceId(number(parts[1], p, tag)), tag)
                 }
+                else -> throw LinkException("${p.code}: import $tag has an unknown type")
             }
         }
         slots += ClassSlot(p.code, p, base, nativeFixups, externFixups)
@@ -120,3 +119,8 @@ private fun program(res: ResFile, code: ResourceId): Program {
 
 private fun number(text: String, p: Program, tag: String): Int =
     text.toIntOrNull() ?: throw LinkException("${p.code}: $tag has \"$text\", not a number")
+
+private fun importName(p: Program, tag: String, kind: Char): String {
+    if (!tag.startsWith("$kind:") || tag.length < 3) throw LinkException("${p.code}: import $tag is not $kind:name")
+    return tag.substring(2)
+}
