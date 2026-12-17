@@ -14,6 +14,11 @@ class TickerTest {
         assertEquals(60, total)
     }
 
+    @Test fun `ticker constants match the game clock`() {
+        assertEquals(60L, Ticker.TICKS_PER_SECOND)
+        assertEquals(4, Ticker.MAX_TICKS_PER_FRAME)
+    }
+
     @Test fun `a repeated timestamp keeps the accumulated remainder`() {
         val ticker = Ticker()
         val ms = 1_000_000L
