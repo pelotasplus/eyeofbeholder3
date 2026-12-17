@@ -26,6 +26,13 @@ class ShapesTest {
         assertEquals(9, screen.page1[11, 11])
     }
 
+    @Test fun `readDot reads back a drawn dot`() {
+        val screen = Screen()
+        screen.drawDot(WindowId.PAGE1, 4, 5, 6)
+        assertEquals(6, screen.readDot(WindowId.PAGE1, 4, 5))
+        assertEquals(0, screen.readDot(WindowId.PAGE1, 5, 5))
+    }
+
     @Test fun `drawDot on page 1 bumps the screen version`() {
         val screen = Screen()
         val before = screen.version
