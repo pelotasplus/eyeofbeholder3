@@ -290,7 +290,8 @@ class TextTest {
 
     @Test fun `a missing argument is a fault`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
-        assertFailsWith<VmFault> { text.format(tw, "%d %d", listOf(1)) }
+        val err = assertFailsWith<VmFault> { text.format(tw, "%d %d", listOf(1)) }
+        assertTrue(err.message!!.contains("has no argument"), err.message)
     }
 
     @Test fun `a justify value outside 0 to 3 is a fault`() {
