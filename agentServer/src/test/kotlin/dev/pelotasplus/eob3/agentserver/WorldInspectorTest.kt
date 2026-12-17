@@ -133,12 +133,19 @@ class WorldInspectorTest {
     }
 
     @Test fun `readNearbyEntities skips an entity without coordinate exports`() = runTest {
-        val resources = entityResources().toMutableMap()
-        resources[12] = dictionary(listOf("N:OBJECT" to "grave", "B:y" to "1", "B:region" to "2"))
-        val res = ResFile(buildRes(resources))
-        val vm = Vm(res, Natives { _, _, _ -> 0 })
-        vm.createProgram(ObjectIndex(1001), ResourceId(20))
-        assertEquals(emptyList(), WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), 10))
+        val exports = listOf("N:OBJECT" to "grave", "B:x" to "0", "B:y" to "1", "B:region" to "2")
+        for (missing in listOf("B:x", "B:y", "B:region")) {
+            val resources = entityResources().toMutableMap()
+            resources[12] = dictionary(exports.filter { it.first != missing })
+            val res = ResFile(buildRes(resources))
+            val vm = Vm(res, Natives { _, _, _ -> 0 })
+            vm.createProgram(ObjectIndex(1001), ResourceId(20))
+            assertEquals(
+                emptyList(),
+                WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), 10),
+                missing,
+            )
+        }
     }
 
     @Test fun `readNearbyEntities radius zero includes only entities on the party square`() = runTest {
@@ -216,15 +223,18 @@ class WorldInspectorTest {
     }
 
     @Test fun `readPartyMembers skips a PC missing a required export`() = runTest {
-        val resources = pcResources().toMutableMap()
-        resources[12] = dictionary(listOf(
+        val exports = listOf(
             "N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17",
-            "B:PCstat" to "69", "W:arrows" to "70", "W:hmax" to "74", "W:food" to "76",
-        ))
-        val res = ResFile(buildRes(resources))
-        val vm = Vm(res, Natives { _, _, _ -> 0 })
-        vm.createProgram(ObjectIndex(32), ResourceId(10))
-        assertEquals(emptyList(), WorldInspector().readPartyMembers(vm))
+            "B:PCstat" to "69", "W:arrows" to "70", "W:hpts" to "72", "W:hmax" to "74", "W:food" to "76",
+        )
+        for (missing in listOf("B:name", "B:PC_num", "B:PCstat", "W:hpts", "W:hmax", "W:food")) {
+            val resources = pcResources().toMutableMap()
+            resources[12] = dictionary(exports.filter { it.first != missing })
+            val res = ResFile(buildRes(resources))
+            val vm = Vm(res, Natives { _, _, _ -> 0 })
+            vm.createProgram(ObjectIndex(32), ResourceId(10))
+            assertEquals(emptyList(), WorldInspector().readPartyMembers(vm), missing)
+        }
     }
 
     @Test fun `readPartyMembers and readInventory return empty without live PC objects`() = runTest {

@@ -328,6 +328,8 @@ class McpServerTest {
             val cases = listOf(
                 Triple("move", """{"y":2}""", "missing integer x"),
                 Triple("move", """{"x":1}""", "missing integer y"),
+                Triple("click", """{"y":2}""", "missing integer x"),
+                Triple("click", """{"x":1}""", "missing integer y"),
                 Triple("key", "{}", "missing string key"),
                 Triple("keys", "{}", "missing string array keys"),
                 Triple("step", "{}", "missing string direction"),

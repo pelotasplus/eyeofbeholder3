@@ -308,13 +308,18 @@ class ShapesTest {
         assertEquals(0x23, p2[256, 106])
     }
 
-    @Test fun `visibleBitmapRect clips a mirrored frame to page 1`() {
+    @Test fun `visibleBitmapRect mirrors and clips a frame to page 1`() {
         val screen = Screen()
         val present = BooleanArray(4 * 4)
         present[0] = true
         val frame = Frame(4, 4, ByteArray(16) { 1 }, present)
         assertContentEquals(intArrayOf(1, 1, 1, 1), screen.visibleBitmapRect(-2, -2, XY_MIRROR, frame))
         assertNull(screen.visibleBitmapRect(-2, -2, X_MIRROR, frame))
+        val partial = BooleanArray(4 * 4)
+        partial[0] = true
+        partial[15] = true
+        val partialFrame = Frame(4, 4, ByteArray(16) { 1 }, partial)
+        assertContentEquals(intArrayOf(0, 0, 1, 3), screen.visibleBitmapRect(-2, 0, XY_MIRROR, partialFrame))
     }
 
     @Test fun `doDots and doIce return early without waiting for zero dots, life or gravity`() = runTest {

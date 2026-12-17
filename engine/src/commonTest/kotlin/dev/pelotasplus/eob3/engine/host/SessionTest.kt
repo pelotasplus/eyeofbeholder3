@@ -281,6 +281,7 @@ class SessionTest {
         val v1 = session.frameVersion.value
         assertTrue(v1 > v0)
         session.move(10, 10)
+        repeat(5) { yield() }
         assertEquals(v1, session.frameVersion.value)
         assertEquals(0, session.frame()[10, 10])
         job.cancel()
