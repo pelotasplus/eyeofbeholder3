@@ -145,6 +145,39 @@ class McpServerTest {
         }
     }
 
+    @Test fun `gameplay tools report not started before start and walk path blocks`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val cases = listOf(
+                "move" to """{"x":1,"y":2}""",
+                "click" to """{"x":1,"y":2}""",
+                "key" to """{"key":"Down"}""",
+                "tick" to """{"count":1}""",
+                "save_list" to "{}",
+                "screenshot" to "{}",
+                "frame_hash" to "{}",
+                "inspect_object" to """{"index":0}""",
+                "list_objects" to "{}",
+                "load_save" to """{"slot":1}""",
+                "step" to """{"direction":"forward"}""",
+            )
+            for ((i, case) in cases.withIndex()) {
+                val (name, args) = case
+                val result = toolCall(server, i + 1, name, args)
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean(), name)
+                val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                assertEquals("game not started; call start first", text, name)
+            }
+            val walk = toolCall(server, 20, "walk_path", """{"steps":["forward"]}""")
+            val body = json.parseToJsonElement(
+                walk["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(0, body["completed"]!!.jsonPrimitive.int)
+            assertTrue(body["blocked"]!!.jsonPrimitive.boolean)
+            assertEquals("idle", body["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
+        }
+    }
+
     @Test fun `driver rejects invalid save slots and step directions`() {
         GameDriver(gameDir).use { driver ->
             val low = assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
