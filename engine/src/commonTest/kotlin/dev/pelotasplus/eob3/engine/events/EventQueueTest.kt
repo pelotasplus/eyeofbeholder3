@@ -48,6 +48,18 @@ class EventQueueTest {
         assertEquals(128, last)
     }
 
+    @Test fun `find uses timer thresholds and scanRange finds only events inside the range`() {
+        val queue = EventQueue()
+        queue.add(EventType.TIMER, 7, -1)
+        assertNotNull(queue.find(EventType.TIMER, 5))
+        assertNull(queue.find(EventType.TIMER, 8))
+        queue.add(EventType.FIRST_APP_EVENT, 1, -1)
+        queue.add(EventType.LAST_APP_EVENT, 2, -1)
+        assertEquals(1, queue.scanRange(EventType.FIRST_APP_EVENT, EventType.LAST_APP_EVENT)?.parameter)
+        assertEquals(7, queue.scanRange(EventType.TIMER, EventType.TIMER)?.parameter)
+        assertNull(queue.scanRange(EventType.KEYDOWN, EventType.KEYDOWN))
+    }
+
     @Test fun `a timer request for 5 matches heartbeat 7`() {
         assertTrue(matchParameter(EventType.TIMER, 7, 5))
         assertTrue(matchParameter(EventType.TIMER, 5, 5))
