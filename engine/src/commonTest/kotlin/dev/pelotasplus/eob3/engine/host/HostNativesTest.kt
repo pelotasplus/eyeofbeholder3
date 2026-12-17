@@ -223,6 +223,30 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `spell_request checks unmet spells and spell_list expands counts up to the limit`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val stat = 0x100
+        val cnt = 0x200
+        val list = 0x300
+        vm.memory.setU8(VmPointer(stat + 10), 3)
+        vm.memory.setU8(VmPointer(cnt + 10), 2)
+        vm.memory.setU8(VmPointer(stat + 11), 5)
+        vm.memory.setU8(VmPointer(cnt + 11), 5)
+        vm.memory.setU8(VmPointer(stat + 12), 0xFF)
+        assertEquals(1, vm.callNative("spell_request", listOf(stat, cnt, 0, 3), Vm.STACK_SIZE))
+        vm.memory.setU8(VmPointer(cnt + 10), 3)
+        assertEquals(0, vm.callNative("spell_request", listOf(stat, cnt, 0, 3), Vm.STACK_SIZE))
+
+        vm.memory.setU8(VmPointer(cnt + 10), 2)
+        vm.memory.setU8(VmPointer(cnt + 11), 1)
+        for (i in 12..19) vm.memory.setU8(VmPointer(cnt + i), 0)
+        assertEquals(3, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 10), Vm.STACK_SIZE))
+        assertEquals(listOf(0, 0, 1), (0 until 3).map { vm.memory.u8(VmPointer(list + it)) })
+        assertEquals(2, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 2), Vm.STACK_SIZE))
+    }
+
     @Test fun `dice and rnd are seeded and stay in range, and arithmetic natives answer`() = runTest {
         val res = syntheticGame(emptyList())
         suspend fun roll(seed: Long): Int {
