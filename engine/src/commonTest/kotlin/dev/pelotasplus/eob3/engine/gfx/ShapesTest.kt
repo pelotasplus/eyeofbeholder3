@@ -184,6 +184,14 @@ class ShapesTest {
         assertEquals(2, p2[30, 10])
     }
 
+    @Test fun `solidBarGraph at minimum draws only background inside`() {
+        val screen = Screen()
+        screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 0, 0, 10, 100)
+        val p2 = screen.pane(WindowId.PAGE2).buffer
+        assertEquals(3, p2[11, 11])
+        assertEquals(1, p2[10, 14])
+    }
+
     @Test fun `visibleBitmapRect computes mirrored bounding box clipped to page 1`() {
         val screen = Screen()
         val present = BooleanArray(4 * 4)
