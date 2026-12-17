@@ -51,6 +51,15 @@ class ShapesTest {
         assertEquals(0, screen.page1[1, 2])
     }
 
+    @Test fun `drawRect accepts reversed coordinates`() {
+        val screen = Screen()
+        screen.drawRect(WindowId.PAGE1, 4, 4, 2, 2, 9)
+        assertEquals(9, screen.page1[2, 2])
+        assertEquals(9, screen.page1[4, 4])
+        assertEquals(9, screen.page1[3, 2])
+        assertEquals(0, screen.page1[3, 3])
+    }
+
     @Test fun `fillRect accepts reversed coordinates`() {
         val screen = Screen()
         screen.fillRect(WindowId.PAGE1, 5, 2, 2, 3, 8)
