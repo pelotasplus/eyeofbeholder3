@@ -253,6 +253,19 @@ class EventQueueTest {
         assertEquals(1, app?.parameter)
     }
 
+    @Test fun `flushInput removes input events but keeps timers and their current type`() {
+        val queue = EventQueue()
+        queue.add(EventType.TIMER, 1, -1)
+        queue.add(EventType.KEYDOWN, 65, -1)
+        queue.currentEventType = EventType.TIMER
+        queue.flushInput()
+        assertNull(queue.find(EventType.KEYDOWN, -1))
+        assertEquals(EventType.TIMER, queue.currentEventType)
+        val first = queue.fetch()
+        assertEquals(EventType.TIMER, first?.type)
+        assertFalse(queue.hasPending())
+    }
+
     @Test fun `hasPending becomes false after the last event is fetched`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
