@@ -450,8 +450,10 @@ class HostNativesTest {
         for (i in 12..19) vm.memory.setU8(VmPointer(cnt + i), 0)
         assertEquals(2, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 10), Vm.STACK_SIZE))
         assertEquals(listOf(1, 1), (0 until 2).map { vm.memory.u8(VmPointer(list + it)) })
+        vm.memory.setU8(VmPointer(list), 0xAA)
+        vm.memory.setU8(VmPointer(list + 1), 0xAA)
         assertEquals(1, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 1), Vm.STACK_SIZE))
-        assertEquals(1, vm.memory.u8(VmPointer(list)))
+        assertEquals(listOf(1, 0xAA), (0 until 2).map { vm.memory.u8(VmPointer(list + it)) })
     }
 
     @Test fun `spell_request checks unmet spells and spell_list expands counts up to the limit`() = runTest {
