@@ -50,6 +50,15 @@ class ResFileTest {
         assertFailsWith<ResFormatException> { ResFile(bytes) }
     }
 
+    @Test fun `nameToId maps every name in the resource table`() {
+        val r = ResFile(SyntheticRes.build(mapOf(
+            ResFile.ROED to dictionary(listOf("Thing" to "5", "Other" to "6")),
+            5 to byteArrayOf(1),
+            6 to byteArrayOf(2),
+        )))
+        assertEquals(mapOf("Thing" to 5, "Other" to 6), r.nameToId())
+    }
+
     @Test fun `an entry inside the header fails loudly`() {
         val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         bytes.putU32(SyntheticRes.slotOffsetAt(5), 24)
