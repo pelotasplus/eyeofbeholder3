@@ -130,6 +130,16 @@ class ScreenTest {
         assertEquals(9, screen.page1.pixels.count { it == 9.toByte() })
     }
 
+    @Test fun `wipe of a subwindow outside its parent buffer fills only the clipped part`() {
+        val w = screen.assignWindow(owner, 100, 50, 109, 59)
+        val sub = screen.assignSubwindow(owner, w, 105, 55, 120, 70)
+        screen.wipe(sub, 7)
+        val buffer = screen.pane(w).buffer
+        assertEquals(7, buffer[5, 5])
+        assertEquals(25, buffer.pixels.count { it == 7.toByte() })
+        assertTrue(screen.page1.pixels.all { it == 0.toByte() })
+    }
+
     @Test fun `a released or never assigned window is a fault`() {
         assertFailsWith<VmFault> { screen.pane(WindowId(4)) }
         assertFailsWith<VmFault> { screen.pane(WindowId(2)) }
