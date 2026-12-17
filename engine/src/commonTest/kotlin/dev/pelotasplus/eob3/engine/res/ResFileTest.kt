@@ -49,6 +49,7 @@ class ResFileTest {
         bytes[SyntheticRes.BLOCK_AT + 4 + 5] = 2
         val r = ResFile(bytes)
         assertTrue(r.entries().none { it.id == 5 })
+        assertTrue(5 !in r)
     }
 
     @Test fun `a bad signature or declared file size fails loudly`() {
