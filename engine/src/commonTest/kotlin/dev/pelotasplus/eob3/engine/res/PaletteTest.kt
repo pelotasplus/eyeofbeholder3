@@ -67,6 +67,7 @@ class PaletteTest {
         repeat(11) { f -> le.bytes(f) }
         val p = decodePalette(le.toByteArray())
         assertEquals(listOf(0x010203), p.colours)
+        assertEquals(listOf<Byte>(0), p.fades[0].toList())
         assertEquals(listOf<Byte>(3), p.fades[3].toList())
 
         val err = assertFailsWith<ResFormatException> { decodePalette(twoColours(count = 257)) }
