@@ -18,7 +18,9 @@ class SavePersistenceTest {
             assertContentEquals(byteArrayOf(4, 5), File(dir, "ITEMS_01.BIN").readBytes())
 
             writeSaveFile(dir, "LVL01.TMP", byteArrayOf(9))
+            writeSaveFile(dir, "lvl02.tmp", byteArrayOf(9))
             assertFalse(File(dir, "LVL01.TMP").exists())
+            assertFalse(File(dir, "lvl02.tmp").exists())
             assertEquals(listOf("ITEMS_01.BIN"), dir.list()!!.sorted())
         } finally {
             dir.deleteRecursively()
