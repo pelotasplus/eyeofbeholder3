@@ -244,6 +244,12 @@ class WorldInspectorTest {
         assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
     }
 
+    @Test fun `readPartyState returns null without a kernel object`() = runTest {
+        val res = ResFile(buildRes(kernelResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        assertNull(WorldInspector().readPartyState(vm))
+    }
+
     @Test fun `readPartyState reads the kernel party fields and rejects another object`() = runTest {
         val res = ResFile(buildRes(kernelResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
