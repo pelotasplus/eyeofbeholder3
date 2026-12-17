@@ -51,6 +51,7 @@ class EventQueueTest {
     @Test fun `find returns null for a missing type or parameter`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
+        assertNotNull(queue.find(EventType.KEYDOWN, -1))
         assertNotNull(queue.find(EventType.KEYDOWN, 65))
         assertNull(queue.find(EventType.KEYDOWN, 66))
         assertNull(queue.find(EventType.CLICK, -1))
