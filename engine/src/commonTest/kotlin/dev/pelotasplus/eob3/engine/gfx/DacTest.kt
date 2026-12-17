@@ -12,6 +12,7 @@ class DacTest {
         assertEquals(listOf<Byte>(63, 16, 1), dac.rgb.slice(9..11))
         assertEquals(0xFFFF4104.toInt(), dac.argb(3))
         assertEquals(0xFF000000.toInt(), dac.argb(0))
+        assertEquals(0xFF000000.toInt(), dac.argb(255))
         dac.set(4, 1, 2, 3)
         dac.set(4, 0, 0, 0)
         assertEquals(0xFF000000.toInt(), dac.argb(4))
