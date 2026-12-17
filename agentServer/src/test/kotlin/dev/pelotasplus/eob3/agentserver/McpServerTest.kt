@@ -232,6 +232,13 @@ class McpServerTest {
                     audio["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
                 ).jsonArray.isEmpty(),
             )
+            val clear = toolCall(server, 23, "audio_log", """{"clear":true}""")
+            assertNull(clear["isError"])
+            assertTrue(
+                json.parseToJsonElement(
+                    clear["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                ).jsonArray.isEmpty(),
+            )
         }
     }
 
