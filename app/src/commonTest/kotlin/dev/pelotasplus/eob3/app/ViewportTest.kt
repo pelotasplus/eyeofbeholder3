@@ -33,6 +33,13 @@ class ViewportTest {
         assertEquals(IntOffset(160, 100), vp.toGame(200f, 320f))
     }
 
+    @Test fun `integer scale maps the centre and edges through its rect`() {
+        val vp = Viewport(900f, 700f, integerScale = true)
+        assertEquals(IntOffset(160, 100), vp.toGame(450f, 350f))
+        assertEquals(IntOffset(0, 0), vp.toGame(100f, 100f))
+        assertEquals(IntOffset(319, 199), vp.toGame(800f, 650f))
+    }
+
     @Test fun `integerScale picks largest integer multiple of 320x240 and zero canvas returns Zero`() {
         val vp = Viewport(1000f, 800f, integerScale = true)
         assertEquals(960, vp.rect.width.roundToInt())
