@@ -1040,6 +1040,16 @@ class HostNativesTest {
         assertEquals(listOf<Byte>(16, 32, 5), host.dac.rgb.slice(15..17))
     }
 
+    @Test fun `write_palette ignores bits above the six-bit channels`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val packed = (16 shl 12) or (32 shl 6) or 5
+        vm.callNative("write_palette", listOf(5, packed or (0x3F shl 18)), Vm.STACK_SIZE)
+        assertEquals(packed, vm.callNative("read_palette", listOf(5), Vm.STACK_SIZE))
+        assertEquals(listOf<Byte>(16, 32, 5), host.dac.rgb.slice(15..17))
+    }
+
     @Test fun `write_palette and read_palette mask the colour index to eight bits`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
