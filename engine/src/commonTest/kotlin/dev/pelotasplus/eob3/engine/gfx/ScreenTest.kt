@@ -14,6 +14,10 @@ class ScreenTest {
     private val owner = ObjectIndex(5)
     private val screen = Screen()
 
+    @Test fun `page1 is the buffer of page 1's pane`() {
+        assertSame(screen.pane(WindowId.PAGE1).buffer, screen.page1)
+    }
+
     @Test fun `both pages start black`() {
         assertTrue(screen.page1.pixels.all { it == 0.toByte() })
         assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
