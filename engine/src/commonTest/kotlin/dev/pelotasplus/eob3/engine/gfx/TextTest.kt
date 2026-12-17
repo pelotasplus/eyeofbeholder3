@@ -261,6 +261,15 @@ class TextTest {
 
     @Test fun `printing before a font is set is a fault`() {
         assertFailsWith<VmFault> { text.print(tw, ResourceId(10), emptyList()) }
+        assertFailsWith<VmFault> { text.charWidth(tw, 'A'.code) }
+        assertFailsWith<VmFault> { text.fontHeight(tw) }
+    }
+
+    @Test fun `charWidth and fontHeight measure the styled font`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals(3, text.charWidth(tw, 'A'.code))
+        assertEquals(0, text.charWidth(tw, 999))
+        assertEquals(5, text.fontHeight(tw))
     }
 
     @Test fun `a refresh target gets the window copied after printing`() {
