@@ -26,6 +26,7 @@ class FontTest {
         assertEquals(256, f.table.size)
         assertEquals(0, f.table[0].toInt())
         assertEquals(255, f.table[255].toInt() and 0xFF)
+        assertEquals(128, f.table[128].toInt() and 0xFF)
     }
 
     @Test fun `a glyph inside the header fails loudly`() {
