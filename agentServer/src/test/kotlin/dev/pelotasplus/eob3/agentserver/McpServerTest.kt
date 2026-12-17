@@ -131,6 +131,18 @@ class McpServerTest {
         }
     }
 
+    @Test fun `world tools report not started before start`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            for ((i, name) in listOf("look", "inventory", "party", "entities", "ascii_map").withIndex()) {
+                val result = toolCall(server, i + 1, name)
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean(), name)
+                val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                assertEquals("game not started; call start first", text, name)
+            }
+        }
+    }
+
     @Test fun `driver rejects invalid save slots and step directions`() {
         GameDriver(gameDir).use { driver ->
             val low = assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
