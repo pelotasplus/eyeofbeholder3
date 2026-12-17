@@ -20,7 +20,6 @@ class KeysTest {
 
     @Test fun `space maps to its BIOS code when no character arrives`() {
         assertEquals(0x3920, biosKey(Key.Spacebar, null))
-        assertEquals(0x3920, biosKey(Key.Unknown, ' '))
     }
 
     @Test fun `Spacebar ignores whatever character comes with it`() {
@@ -48,7 +47,7 @@ class KeysTest {
         val expected = mapOf(
             'q' to 0x10, 'z' to 0x2C, 'A' to 0x1E, '1' to 0x02, '#' to 0x04, '0' to 0x0B,
             '[' to 0x1A, ']' to 0x1B, ';' to 0x27, '\'' to 0x28,
-            '`' to 0x29, '~' to 0x29, '\\' to 0x2B, ',' to 0x33, '/' to 0x35,
+            ' ' to 0x39, '`' to 0x29, '~' to 0x29, '\\' to 0x2B, ',' to 0x33, '/' to 0x35,
         )
         for ((c, scan) in expected) {
             assertEquals((scan shl 8) or c.code, biosKey(Key.Unknown, c), c.toString())

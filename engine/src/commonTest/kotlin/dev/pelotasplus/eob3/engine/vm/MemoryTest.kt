@@ -13,6 +13,7 @@ class MemoryTest {
         val p = memory.allocate(RegionKind.BUFFER, 65536)
         memory.setU8(p + 65535, 0x5A)
         assertEquals(0x5A, memory.u8(p + 65535))
+        assertFailsWith<VmFault> { memory.setU16(p + 65535, 0) }
     }
 
     @Test fun `two zero-length allocations get different regions`() {

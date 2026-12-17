@@ -80,8 +80,8 @@ class XmiToMidiTest {
         )
         val smf = seq.toSmf()
         assertContentEquals(
-            byteArrayOf(0, 0xD0.toByte(), 0x40),
-            smf.copyOfRange(29, 32),
+            byteArrayOf(0, 0xD0.toByte(), 0x40, 1, 0xFF.toByte(), 0x2F, 0),
+            smf.copyOfRange(29, smf.size),
         )
     }
 

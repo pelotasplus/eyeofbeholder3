@@ -47,13 +47,13 @@ class McpServerTest {
             val list = call(server, 3, "tools/list")["result"]!!.jsonObject["tools"]!!.jsonArray
             val names = list.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
             assertEquals(list.size, names.size)
-            assertTrue(names.size >= 21)
-            assertTrue(
+            assertEquals(
                 setOf(
                     "start", "state", "screenshot", "frame_hash", "move", "click", "key", "keys", "tick",
                     "save_list", "party", "entities", "look", "step", "walk_path", "inventory", "ascii_map",
                     "audio_log", "load_save", "inspect_object", "list_objects",
-                ).all { it in names },
+                ),
+                names,
             )
             var arrayProps = 0
             for (entry in list) {

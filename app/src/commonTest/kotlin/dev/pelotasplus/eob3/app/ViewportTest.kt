@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.app
 
+import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import kotlin.test.Test
@@ -72,7 +73,9 @@ class ViewportTest {
         assertEquals(25, tiny.rect.top.roundToInt())
 
         val zeroHeight = Viewport(640f, 0f)
-        assertEquals(0f, zeroHeight.rect.width)
+        assertEquals(Rect.Zero, zeroHeight.rect)
+        val zeroWidth = Viewport(0f, 480f)
+        assertEquals(Rect.Zero, zeroWidth.rect)
         val zero = Viewport(0f, 0f)
         assertEquals(IntOffset.Zero, zero.toGame(50f, 50f))
         assertEquals(0f, zero.rect.width)
