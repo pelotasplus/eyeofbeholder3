@@ -10,6 +10,7 @@ import java.io.File
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
@@ -55,6 +56,14 @@ class McpServerTest {
         assertEquals("call start first", before.detail)
         driver.close()
         driver.close()
+    }
+
+    @Test fun `driver rejects invalid save slots and step directions`() {
+        GameDriver(gameDir).use { driver ->
+            assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
+            assertFailsWith<IllegalArgumentException> { driver.loadSave(13) }
+            assertFailsWith<IllegalArgumentException> { driver.step("diagonal") }
+        }
     }
 
     @Test fun `driver walkPath and keys accept empty sequences`() {
