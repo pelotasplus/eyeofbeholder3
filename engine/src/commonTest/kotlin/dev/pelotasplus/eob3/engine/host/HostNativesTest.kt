@@ -557,8 +557,10 @@ class HostNativesTest {
         write(0x100, "abc")
         write(0x110, "ABD")
         write(0x120, "xyz")
-        assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x100), Vm.STACK_SIZE))
+        write(0x130, "ABC")
+        assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x130), Vm.STACK_SIZE))
         assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
+        assertTrue(vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE) > 0)
         assertEquals(-1, vm.callNative("strval", listOf(0x120), Vm.STACK_SIZE))
     }
 
