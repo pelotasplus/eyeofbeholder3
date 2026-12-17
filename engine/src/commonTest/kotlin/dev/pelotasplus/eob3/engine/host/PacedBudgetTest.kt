@@ -22,6 +22,13 @@ class PacedBudgetTest {
         assertEquals(1, pauses)
     }
 
+    @Test fun `a slice of one step pauses on every step`() = runTest {
+        var pauses = 0
+        val budget = PacedBudget(stepsPerSlice = 1) { pauses++ }
+        repeat(4) { budget.step() }
+        assertEquals(4, pauses)
+    }
+
     @Test fun `a non-positive slice size is refused`() {
         assertFailsWith<IllegalArgumentException> { PacedBudget(stepsPerSlice = 0) {} }
         assertFailsWith<IllegalArgumentException> { PacedBudget(stepsPerSlice = -4) {} }
