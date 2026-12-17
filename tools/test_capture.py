@@ -153,6 +153,21 @@ class ScheduleTest(unittest.TestCase):
         self.assertEqual(18, sum(1 for call in client.calls if call[0] == "button"))
 
 
+class DegradedTest(unittest.TestCase):
+    def test_degraded_writes_an_empty_manifest_and_save_diff(self):
+        with tempfile.TemporaryDirectory() as d:
+            old = capture.FIXTURES
+            capture.FIXTURES = d
+            try:
+                capture.degraded()
+            finally:
+                capture.FIXTURES = old
+            self.assertEqual({"source": "degraded", "fixtures": []},
+                             capture.read_json(os.path.join(d, "fixture-manifest.json")))
+            self.assertEqual({}, capture.read_json(os.path.join(d, "save-diff.json")))
+            self.assertTrue(os.path.exists(os.path.join(d, "CHECKSUMS")))
+
+
 class ReadHelpersTest(unittest.TestCase):
     def test_read_json_and_bytes_helpers(self):
         with tempfile.TemporaryDirectory() as d:
