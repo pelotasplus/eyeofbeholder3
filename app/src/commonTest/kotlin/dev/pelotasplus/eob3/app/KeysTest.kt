@@ -74,6 +74,7 @@ class KeysTest {
 
     @Test fun `Escape maps to its BIOS code`() {
         assertEquals(0x011B, biosKey(Key.Escape, null))
+        assertEquals(0x011B, biosKey(Key.Escape, 'x'))
     }
 
     @Test fun `a key with no BIOS code is null`() {
