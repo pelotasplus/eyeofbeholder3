@@ -9,10 +9,13 @@ import dev.pelotasplus.eob3.engine.vm.ObjectSpec
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
 import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.Vm
+import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.syntheticGame
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 
 class NotificationsTest {
     private val driver = Asm().run {
@@ -172,6 +175,20 @@ class NotificationsTest {
         vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
 
         assertEquals(1, idled)
+    }
+
+    @Test fun `reset deactivates requests, frees capacity, and bad event types fault`() {
+        val notes = Notifications()
+        val req = notes.requests(EventType.KEYDOWN).firstOrNull()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
+        val added = notes.requests(EventType.KEYDOWN).single()
+        assertFalse(added === req)
+        notes.reset()
+        assertFalse(added.active)
+        assertEquals(0, notes.requests(EventType.KEYDOWN).size)
+        assertEquals(emptyList(), notes.requests(EventType(256)))
+        assertFailsWith<VmFault> { notes.add(ObjectIndex(1), MessageNumber(5), EventType.FREE, -1) }
+        assertFailsWith<VmFault> { notes.add(ObjectIndex(1), MessageNumber(5), EventType(256), -1) }
     }
 
     @Test fun `cancelAll removes every request of that client and no other`() {
