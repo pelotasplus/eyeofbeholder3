@@ -45,6 +45,13 @@ class BlitTest {
         assertTrue(page2.pixels.all { it == 0.toByte() })
     }
 
+    @Test fun `a scaled draw clips at the right and bottom edges`() {
+        val f = frame(1, 1, 7)
+        screen.drawBitmap(WindowId.PAGE2, f, 320, 200, 512, 0, null)
+        assertEquals(7, page2[319, 199])
+        assertEquals(1, page2.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `a draw off the top-left and bottom-right edges clips to the pane`() {
         val f = frame(3, 3, 1, 2, 3, 4, 5, 6, 7, 8, 9)
         screen.drawBitmap(WindowId.PAGE2, f, -1, -1, 0, 0, null)
