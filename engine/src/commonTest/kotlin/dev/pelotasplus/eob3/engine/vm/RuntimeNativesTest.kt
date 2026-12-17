@@ -80,6 +80,13 @@ class RuntimeNativesTest {
         assertEquals(0x78, low[0x4F0].toInt())
     }
 
+    @Test fun `launch reads a NULL argument as an empty string`() = runTest {
+        val low = ByteArray(Memory.REGION_LIMIT).also { for (i in 0 until 8) it[i] = 'X'.code.toByte() }
+        val vm = Vm(syntheticGame(listOf(prog)), RuntimeNatives(RecordingNatives()), lowMemory = low)
+        val exit = assertFailsWith<ProcessExit> { vm.native("launch", 0) }
+        assertEquals(listOf(""), exit.command)
+    }
+
     @Test fun `launch runs the bootstrap's DESTROY, then exits with 127 out of every nesting level`() = runTest {
         val (vm, recording) = vm()
         val exit = assertFailsWith<ProcessExit> { vm.createProgram(ObjectIndex.BOOTSTRAP, ResourceId(11)) }

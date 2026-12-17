@@ -16,7 +16,7 @@ class RuntimeNatives(private val next: Natives) : Natives {
         "peekmem" -> call.vm.memory.u32(VmPointer(args[0]))
         "pokemem" -> 0.also { call.vm.memory.setU32(VmPointer(args[0]), args[1]) }
         "launch" -> {
-            val command = args.map { call.vm.memory.cString(VmPointer(it)) }
+            val command = args.map { if (it == 0) "" else call.vm.memory.cString(VmPointer(it)) }
             call.send(ObjectIndex.BOOTSTRAP, MessageNumber.DESTROY, emptyList())
             throw ProcessExit(LAUNCHED, command)
         }
