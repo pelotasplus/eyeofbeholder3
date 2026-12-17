@@ -96,6 +96,11 @@ class MessagesTest {
         assertEquals(listOf("beep" to listOf(1, 2)), natives.calls)
     }
 
+    @Test fun `RCRS with a fixup the program does not import faults`() = runTest {
+        val err = assertFailsWith<VmFault> { value { op(RCRS).u16(99) } }
+        assertTrue(err.message!!.contains("imports no native at 99"), err.message)
+    }
+
     @Test fun `JSR and RTS return to the caller with the result on top`() = runTest {
         assertEquals(5 + 60, value {
             val sub = label(); val done = label()
