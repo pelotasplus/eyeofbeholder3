@@ -89,6 +89,13 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(9, 9, 9), store.read("LVL01.TMP"))
     }
 
+    @Test fun `exists is case-insensitive and strips path prefixes`() {
+        val store = SaveStore(mapOf("SAVEGAME/items_00.bin" to byteArrayOf(1)))
+        assertTrue(store.exists("ITEMS_00.BIN"))
+        assertTrue(store.exists("savegame\\items_00.bin"))
+        assertFalse(store.exists("ITEMS_01.BIN"))
+    }
+
     @Test fun `writeDirectory invokes onWrite for SAVEGAME DIR`() {
         val written = mutableListOf<String>()
         val store = SaveStore(onWrite = { name, _ -> written += name })
