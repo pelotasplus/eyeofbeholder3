@@ -10,6 +10,7 @@ import dev.pelotasplus.eob3.engine.vm.VmFault
  */
 class FadeTables {
     private val tables = Array(REGIONS) { arrayOfNulls<ByteArray>(LEVELS) }
+    private val lookasides = Array(REGIONS) { arrayOfNulls<ByteArray>(LEVELS) }
 
     operator fun get(region: Int): List<ByteArray?> = tables[checkRegion(region)].asList()
 
@@ -17,13 +18,16 @@ class FadeTables {
     fun lookaside(region: Int, level: Int): ByteArray? {
         checkRegion(region)
         if (level !in 0 until LEVELS) throw VmFault("fade level $level is past ${LEVELS - 1}")
+        lookasides[region][level]?.let { return it }
         val table = tables[region][level] ?: return null
         val first = FIRST_COLOUR[region]
         return ByteArray(Dac.COLOURS) { c -> if (c - first in table.indices) table[c - first] else c.toByte() }
+            .also { lookasides[region][level] = it }
     }
 
     internal fun load(region: Int, level: Int, table: ByteArray) {
         tables[region][level] = table
+        lookasides[region][level] = null
     }
 
     companion object {

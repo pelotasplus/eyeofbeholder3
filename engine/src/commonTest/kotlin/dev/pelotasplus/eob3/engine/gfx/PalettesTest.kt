@@ -7,6 +7,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
+import kotlin.test.assertSame
 
 class PalettesTest {
     private val dac = Dac()
@@ -42,6 +43,15 @@ class PalettesTest {
         assertEquals(0xBF, lookaside[0xBF].toInt() and 0xFF)
         assertEquals(0xE0, lookaside[0xE0].toInt() and 0xFF)
         assertNull(fades.lookaside(3, 1))
+    }
+
+    @Test fun `a lookaside table is cached until its fade is reloaded`() {
+        dac.setPalette(2, palette(32, fade = { l, j -> (j + l) % 32 }), fades)
+        val first = fades.lookaside(2, 1)!!
+        assertSame(first, fades.lookaside(2, 1))
+        dac.setPalette(2, palette(32, fade = { l, j -> (j + l + 1) % 32 }), fades)
+        val reloaded = fades.lookaside(2, 1)!!
+        assertEquals(0xC2, reloaded[0xC0].toInt() and 0xFF)
     }
 
     @Test fun `region 4 writes 80 colours from 0xB0 and keeps no fade tables`() {
