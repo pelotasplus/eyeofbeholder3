@@ -4,6 +4,7 @@ import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.events.Notifications
 import dev.pelotasplus.eob3.engine.gfx.Screen
 import dev.pelotasplus.eob3.engine.gfx.WindowId
+import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.vm.Asm
 import dev.pelotasplus.eob3.engine.vm.MessageNumber
 import dev.pelotasplus.eob3.engine.vm.Natives
@@ -12,10 +13,12 @@ import dev.pelotasplus.eob3.engine.vm.ObjectSpec
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
 import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.Vm
+import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.syntheticGame
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -86,6 +89,44 @@ class SaveCodecTest {
         assertEquals(0x1234, vm.memory.u16(restored.memory + 4))
         assertNull(vm.objects[2])
         assertEquals(listOf(0x1234), restoredValues)
+    }
+
+    @Test fun `restoreRange faults on missing, non-binary, corrupt, truncated and wrong-size files`() = runTest {
+        val store = SaveStore()
+        val res = syntheticGame(listOf(itemSpec, driverSpec), listOf("restored", "go"))
+        var fault: VmFault? = null
+
+        lateinit var vm: Vm
+        vm = Vm(
+            res,
+            Natives { call, name, _ ->
+                when (name) {
+                    "go" -> {
+                        fault = assertFailsWith<VmFault> {
+                            restoreRange(call, store, "SNAP.BIN", 0, 3, restoring = true) {}
+                        }
+                        0
+                    }
+                    else -> error(name)
+                }
+            },
+        )
+        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        suspend fun expect(message: String, payload: ByteArray?) {
+            if (payload != null) store.write("SNAP.BIN", payload)
+            vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList())
+            assertEquals(message, fault?.message)
+        }
+        fun entry(slot: Int, codeId: Int, size: Int, payload: ByteArray = ByteArray(0)) =
+            Le().u16(slot).u32(codeId.toLong() and 0xFFFFFFFFL).u16(size).bytes(payload).toByteArray()
+        fun magicAt(payload: ByteArray = ByteArray(0)) = byteArrayOf(26) + payload
+
+        expect("context file SNAP.BIN is missing", null)
+        expect("context file SNAP.BIN is not binary (magic 0)", byteArrayOf(0))
+        expect("context file SNAP.BIN truncated at entry 0", magicAt())
+        expect("context file SNAP.BIN corrupt at entry 0 (got slot 5)", magicAt(entry(5, -1, 0)))
+        expect("context file SNAP.BIN truncated payload at entry 0", magicAt(entry(0, 10, 4, byteArrayOf(1, 2))))
+        expect("context file SNAP.BIN entry 0 (item): file size 0 != expected 4", magicAt(entry(0, 10, 0)))
     }
 
     @Test fun `releaseEntityWindows and cancelEntityRequests spare programs at 2000+`() {
