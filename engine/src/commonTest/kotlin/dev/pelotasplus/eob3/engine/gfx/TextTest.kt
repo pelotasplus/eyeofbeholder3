@@ -225,6 +225,14 @@ class TextTest {
         assertEquals(13, text.textX(tw))
     }
 
+    @Test fun `sprint with an empty format leaves the cursor unchanged`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.xy(tw, 5, 6)
+        text.sprint(tw, "", emptyList())
+        assertEquals(5, text.textX(tw))
+        assertEquals(6, text.textY(tw))
+    }
+
     @Test fun `%d and %s format`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("A-42BAB", text.format(tw, res.string(11), listOf(-42, 10)))
