@@ -56,6 +56,13 @@ class ResponseTest(unittest.TestCase):
         raw = b'{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"Id":"7"}}}'
         self.assertEqual(s.parse_response("add_breakpoint", raw)["Id"], "7")
 
+    def test_structured_content_keeps_the_content_list_beside_it(self):
+        raw = (b'{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"CS":4096},'
+               b'"content":[{"type":"text","text":"ok"}]}}')
+        out = s.parse_response("read_cpu_state", raw)
+        self.assertEqual(4096, out["CS"])
+        self.assertEqual([{"type": "text", "text": "ok"}], out["_content"])
+
     def test_result_without_structured_content_returns_its_content_list(self):
         raw = b'{"jsonrpc":"2.0","id":1,"result":{"content":[{"type":"text","text":"ok"}]}}'
         out = s.parse_response("state", raw)
