@@ -267,6 +267,15 @@ class WorldInspectorTest {
         assertNull(WorldInspector().readPartyState(vm))
     }
 
+    @Test fun `readInventory skips a PC without an inventory export`() = runTest {
+        val resources = pcResources().toMutableMap()
+        resources[12] = dictionary(listOf("N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16"))
+        val res = ResFile(buildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
+    }
+
     @Test fun `readInventory skips zero and negative item slots`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
