@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 /** Expected values follow 32-bit two's complement arithmetic. */
 class ValueOpcodesTest {
@@ -103,5 +104,10 @@ class ValueOpcodesTest {
 
     @Test fun `an opcode past the table raises VmFault`() = runTest {
         assertFailsWith<VmFault> { eval { u8(88) } }
+    }
+
+    @Test fun `CALL through a value that names no native raises VmFault`() = runTest {
+        val err = assertFailsWith<VmFault> { eval { shtc(0).op(CALL).u8(0) } }
+        assertTrue(err.message!!.contains("which is no native"), err.message)
     }
 }
