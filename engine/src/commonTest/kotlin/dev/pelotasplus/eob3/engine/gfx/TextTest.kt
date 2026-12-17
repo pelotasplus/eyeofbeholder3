@@ -262,6 +262,11 @@ class TextTest {
         assertEquals("", text.format(tw, "", emptyList()))
     }
 
+    @Test fun `a trailing percent is dropped`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("AB", text.format(tw, "AB%", emptyList()))
+    }
+
     @Test fun `left-justified sprint with an empty format leaves the cursor unchanged`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, 5, 6)
