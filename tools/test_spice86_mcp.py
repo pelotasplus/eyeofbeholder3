@@ -172,6 +172,13 @@ class ScratchTest(unittest.TestCase):
         with self.assertRaises(s.NotScratch):
             s.assert_scratch(inside, work=self.work, game=self.game)
 
+    def test_a_symlink_inside_the_work_area_resolves_to_its_target(self):
+        target = os.path.join(self.work, "target")
+        os.makedirs(target)
+        link = os.path.join(self.work, "link")
+        os.symlink(target, link)
+        self.assertEqual(os.path.realpath(target), s.assert_scratch(link, work=self.work, game=self.game))
+
     def test_a_run_folder_is_accepted(self):
         run = os.path.join(self.work, "run-001", "cdrive")
         os.makedirs(run)
