@@ -88,6 +88,12 @@ class BootTest {
         assertEquals("the game has no program named start", err.message)
     }
 
+    @Test fun `boot reports the destroyed bootstrap`() = runTest {
+        val destroyed = mutableListOf<ObjectIndex>()
+        boot(res, RecordingNatives(), onDestroyed = { destroyed += it })
+        assertEquals(listOf(ObjectIndex.BOOTSTRAP), destroyed)
+    }
+
     @Test fun `the bootstrap is gone when the last pass ends`() = runTest {
         var last: Vm? = null
         boot(res, RecordingNatives(), wrap = { inner -> Natives { call, name, args -> last = call.vm; inner.call(call, name, args) } })
