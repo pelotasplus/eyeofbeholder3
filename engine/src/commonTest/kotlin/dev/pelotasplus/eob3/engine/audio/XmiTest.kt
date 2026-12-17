@@ -74,6 +74,11 @@ class XmiTest {
         assertEquals(10, seqs[0].durationTicks)
     }
 
+    @Test fun `a top-level EVNT chunk is parsed`() {
+        val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
+        assertEquals(listOf(10), parseXmi(chunk("EVNT", evnt)).map { it.durationTicks })
+    }
+
     @Test fun `unknown chunks are skipped and parsing continues`() {
         val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
         val xmi = form("XMID", chunk("INFO", byteArrayOf(1, 2, 3)), chunk("EVNT", evnt))
