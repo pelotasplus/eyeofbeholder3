@@ -8,6 +8,12 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class MemoryTest {
+    @Test fun `u16 on a one-byte region faults`() {
+        val memory = Memory()
+        val p = memory.allocate(RegionKind.BUFFER, 1)
+        assertFailsWith<VmFault> { memory.u16(p) }
+    }
+
     @Test fun `a byte at the end of a region is addressable`() {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 1)
