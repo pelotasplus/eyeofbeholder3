@@ -11,6 +11,7 @@ class PaletteTest {
         assertEquals(0x41, expandVga6Bit(16))
         assertEquals(0x82, expandVga6Bit(32))
         assertEquals(0x04, expandVga6Bit(1))
+        assertEquals(0x7D, expandVga6Bit(31))
     }
 
     /** Two colours, (1,2,3) and (63,0,32); fade f maps colour 0 to f + 1 and colour 1 to 0. */
