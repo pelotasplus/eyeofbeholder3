@@ -34,10 +34,6 @@ class TouchControlsTest {
         assertEquals(listOf("<", "v", ">"), TouchKeyLayout.movementRows[1].map { it.label })
     }
 
-    @Test fun `touch layout has two movement rows`() {
-        assertEquals(2, TouchKeyLayout.movementRows.size)
-    }
-
     @Test fun `movement rows each contain three buttons`() {
         assertEquals(listOf(3, 3), TouchKeyLayout.movementRows.map { it.size })
     }

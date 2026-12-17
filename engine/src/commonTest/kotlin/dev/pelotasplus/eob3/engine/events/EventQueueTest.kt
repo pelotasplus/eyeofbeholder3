@@ -87,10 +87,14 @@ class EventQueueTest {
     @Test fun `remove with null type matches every type of that owner`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, 1)
-        queue.add(EventType.CLICK, 0, 2)
+        queue.add(EventType.CLICK, 0, 1)
+        queue.add(EventType.CLICK, 1, 2)
         queue.remove(null, -1, 1)
         assertEquals(EventType.FREE, queue.fetch()?.type)
-        assertEquals(EventType.CLICK, queue.fetch()?.type)
+        assertEquals(EventType.FREE, queue.fetch()?.type)
+        val kept = queue.fetch()
+        assertEquals(EventType.CLICK, kept?.type)
+        assertEquals(2, kept?.owner)
     }
 
     @Test fun `remove on an empty queue is a no-op`() {
