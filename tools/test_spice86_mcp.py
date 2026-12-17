@@ -229,6 +229,16 @@ class ScratchTest(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(first, "cdrive", "EYE.RES")))
         self.assertTrue(os.path.isdir(os.path.join(first, "dumps")))
 
+    def test_command_defaults_can_be_overridden_by_extra_arguments(self):
+        command = s.spice86_command(self.work, 8370, ["--Debug", "--ExeArgs", "foo"])
+        self.assertEqual(1, command.count("--Debug"))
+        self.assertEqual(1, command.count("--ExeArgs"))
+        self.assertIn("foo", command)
+        self.assertNotIn("eye start", command)
+        self.assertIn("--ReproducibleRun", command)
+        self.assertEqual("--CDrive", command[command.index("--CDrive")])
+        self.assertIn(os.path.join(self.work, "cdrive"), command)
+
     def test_staging_copies_the_seed_saves(self):
         run = s.stage_run(work=self.work, game=self.game)
         with open(os.path.join(run, "cdrive", "SAVEGAME", "ITEMS.TMP"), "rb") as f:
