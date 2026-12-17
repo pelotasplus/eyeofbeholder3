@@ -355,14 +355,37 @@ class HostNativesTest {
         assertFalse(host.queue.hasPending())
     }
 
-    @Test fun `do_dots and do_ice forward particles and wait for zero dots`() = runTest {
-        val res = syntheticGame(emptyList())
+    @Test fun `do_dots and do_ice read colors and hide the pointer while waiting`() = runTest {
+        val res = gameWith(emptyList(), listOf("do_dots", "do_ice"))
         val waits = mutableListOf<Int>()
-        val host = Host(res, Clock { waits.add(it) }, {})
+        var hiddenDuringWaits = true
+        lateinit var host: Host
+        host = Host(
+            res,
+            Clock { n ->
+                waits.add(n)
+                if (host.pointer.visible) hiddenDuringWaits = false
+            },
+            {},
+        )
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        assertEquals(0, vm.callNative("do_dots", listOf(0, 1, 0, 0, 0, 10, 0, 4, 4, 0x100), Vm.STACK_SIZE))
-        assertEquals(0, vm.callNative("do_ice", listOf(0, 1, 0, 10, 1, 4, 0x100), Vm.STACK_SIZE))
-        assertEquals(emptyList(), waits)
+        for (i in 0 until 32) vm.memory.setU8(VmPointer(0x100 + i), 1)
+        host.pointer.set(ResourceId(54), 0, 0, 0)
+        host.pointer.show()
+
+        assertEquals(0, vm.callNative("do_dots", listOf(0, 1, 80, 60, 0, 40, 1, 1, 4, 0x100), Vm.STACK_SIZE))
+        assertTrue(waits.isNotEmpty())
+        assertTrue(waits.all { it == 2 })
+        assertTrue(hiddenDuringWaits)
+        assertTrue(host.pointer.visible)
+
+        waits.clear()
+        hiddenDuringWaits = true
+        assertEquals(0, vm.callNative("do_ice", listOf(0, 1, 1, 20, 4, 1, 0x100), Vm.STACK_SIZE))
+        assertTrue(waits.isNotEmpty())
+        assertTrue(waits.all { it == 1 })
+        assertTrue(hiddenDuringWaits)
+        assertTrue(host.pointer.visible)
     }
 
     @Test fun `dungeon math natives dispatch to their helpers`() = runTest {
