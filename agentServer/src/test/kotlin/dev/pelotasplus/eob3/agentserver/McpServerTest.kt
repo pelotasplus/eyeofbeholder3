@@ -36,6 +36,7 @@ class McpServerTest {
 
             val ping = call(server, 2, "ping")
             assertNotNull(ping["result"])
+            assertEquals(0, ping["result"]!!.jsonObject.size)
 
             val list = call(server, 3, "tools/list")["result"]!!.jsonObject["tools"]!!.jsonArray
             val names = list.map { it.jsonObject["name"]!!.jsonPrimitive.content }.toSet()
