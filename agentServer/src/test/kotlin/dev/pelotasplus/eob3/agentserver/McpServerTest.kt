@@ -311,6 +311,15 @@ class McpServerTest {
         }
     }
 
+    @Test fun `tools call without an arguments object defaults to empty`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val result = call(server, 1, "tools/call", """{"name":"state"}""")["result"]!!.jsonObject
+            val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertEquals("idle", json.parseToJsonElement(text).jsonObject["status"]!!.jsonPrimitive.content)
+        }
+    }
+
     @Test fun `protocol errors, notifications and unknown tools are handled`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
