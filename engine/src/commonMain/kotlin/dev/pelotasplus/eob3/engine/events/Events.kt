@@ -99,6 +99,16 @@ class EventQueue {
 
     fun peek(): Event? = if (tail == head) null else slots[tail]
 
+    fun hasPending(): Boolean {
+        var t = tail
+        while (t != head) {
+            val ev = slots[t]
+            t = (t + 1) % CAPACITY
+            if (ev.type != EventType.FREE) return true
+        }
+        return false
+    }
+
     fun scanRange(first: EventType, last: EventType): Event? {
         var t = tail
         while (t != head) {

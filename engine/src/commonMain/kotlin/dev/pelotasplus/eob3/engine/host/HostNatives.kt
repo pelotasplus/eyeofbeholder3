@@ -362,7 +362,7 @@ class HostNatives(private val host: Host) : Natives {
             host.queue.remove(args[1].takeIf { it != -1 }?.let(::EventType), args[2], args[0])
             0
         }
-        "peek_event" -> if (host.queue.peek() != null) 1 else 0
+        "peek_event" -> if (host.queue.hasPending()) 1 else 0
         "dispatch_event" -> {
             dispatch(call, host.queue, host.notifications, host.idle)
             0

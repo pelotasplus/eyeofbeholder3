@@ -223,6 +223,28 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `event queue natives post, peek, flush, send and drain`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
+        vm.callNative("post_event", listOf(9, 32, 99), Vm.STACK_SIZE)
+        assertEquals(1, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
+        assertEquals(32, host.queue.peek()!!.type.value)
+        assertEquals(99, host.queue.peek()!!.parameter)
+        assertEquals(9, host.queue.peek()!!.owner)
+        vm.callNative("flush_event_queue", listOf(9, 32, 99), Vm.STACK_SIZE)
+        assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
+
+        vm.callNative("post_event", listOf(1, 33, 5), Vm.STACK_SIZE)
+        vm.callNative("post_event", listOf(2, 34, 6), Vm.STACK_SIZE)
+        vm.callNative("drain_event_queue", emptyList(), Vm.STACK_SIZE)
+        assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
+
+        vm.callNative("send_event", listOf(3, 35, 7), Vm.STACK_SIZE)
+        assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
+    }
+
     @Test fun `dungeon math natives dispatch to their helpers`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})

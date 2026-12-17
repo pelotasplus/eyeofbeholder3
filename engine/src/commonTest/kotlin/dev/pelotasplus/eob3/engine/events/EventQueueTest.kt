@@ -69,6 +69,17 @@ class EventQueueTest {
         assertNull(queue.fetch())
     }
 
+    @Test fun `hasPending ignores free slots left by remove`() {
+        val queue = EventQueue()
+        assertFalse(queue.hasPending())
+        queue.add(EventType.KEYDOWN, 65, -1)
+        assertTrue(queue.hasPending())
+        queue.remove(EventType.KEYDOWN, 65, -1)
+        assertFalse(queue.hasPending())
+        queue.add(EventType.KEYDOWN, 66, -1)
+        assertTrue(queue.hasPending())
+    }
+
     @Test fun `remove can match by owner and with type or parameter wildcards`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, 1)
