@@ -105,6 +105,23 @@ class MemoryTest {
         assertEquals(0x3344, memory.u16(p))
     }
 
+    @Test fun `cString stops at a NUL or the region end and reads empty at a leading NUL`() {
+        val memory = Memory()
+        val p = memory.allocate(RegionKind.BUFFER, 4)
+        memory.setU8(p, 'a'.code)
+        memory.setU8(p + 1, 'b'.code)
+        memory.setU8(p + 2, 0)
+        memory.setU8(p + 3, 'c'.code)
+        assertEquals("ab", memory.cString(p))
+        assertEquals("", memory.cString(p + 2))
+        assertEquals("c", memory.cString(p + 3))
+
+        val q = memory.allocate(RegionKind.BUFFER, 2)
+        memory.setU8(q, 'x'.code)
+        memory.setU8(q + 1, 'y'.code)
+        assertEquals("xy", memory.cString(q))
+    }
+
     @Test fun `a loaded region holds a copy of the bytes`() {
         val memory = Memory()
         val source = byteArrayOf(9, 8, 7)
