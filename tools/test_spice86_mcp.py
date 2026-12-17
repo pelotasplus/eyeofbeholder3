@@ -43,6 +43,11 @@ class ResponseTest(unittest.TestCase):
         raw = b'event: message\ndata: {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"CS":4096}}}\n\n'
         self.assertEqual(s.parse_response("read_cpu_state", raw)["CS"], 4096)
 
+    def test_the_last_event_stream_data_line_wins(self):
+        raw = (b'event: message\ndata: {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"CS":1}}}\n'
+               b'data: {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"CS":4096}}}\n\n')
+        self.assertEqual(4096, s.parse_response("read_cpu_state", raw)["CS"])
+
     def test_plain_json_answer(self):
         raw = b'{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"Id":"7"}}}'
         self.assertEqual(s.parse_response("add_breakpoint", raw)["Id"], "7")
