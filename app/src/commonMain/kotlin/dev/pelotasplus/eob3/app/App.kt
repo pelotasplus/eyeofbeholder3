@@ -23,6 +23,7 @@ import dev.pelotasplus.eob3.engine.host.Clock
 import dev.pelotasplus.eob3.engine.host.Session
 import dev.pelotasplus.eob3.engine.host.SessionEnd
 import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.save.SaveStore
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 
@@ -44,7 +45,7 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
         val saveFiles = mutableMapOf<String, ByteArray>()
         val initialSaves = buildList {
             add(SaveStore.SAVEDIR_NAME)
-            for (slot in 0..1) {
+            for (slot in 0 until SaveSlot.NUM_SAVEGAMES) {
                 val s = slot.toString().padStart(2, '0')
                 add("ITEMS_$s.BIN")
                 for (lvl in 1..14) {
