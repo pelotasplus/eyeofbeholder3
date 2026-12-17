@@ -130,6 +130,14 @@ class TextTest {
         assertEquals(44, page1[0, 0])
     }
 
+    @Test fun `color with a negative replacement makes ink transparent`() {
+        screen.wipe(WindowId.PAGE1, 9)
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.color(tw, 15, -1)
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(List(5) { List(3) { 9 } }, rows(0, 0, 2, 4))
+    }
+
     @Test fun `remapping colour 0 makes glyph holes ink`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.color(tw, 0, 5)
