@@ -20,6 +20,10 @@ class MemoryTest {
         assertEquals(RegionKind.LOW_MEMORY, Memory().kindOf(VmPointer(0)))
     }
 
+    @Test fun `u8 faults on an unallocated region`() {
+        assertFailsWith<VmFault> { Memory().u8(VmPointer.of(RegionId(7), 0)) }
+    }
+
     @Test fun `kindOf faults on an unallocated region`() {
         assertFailsWith<VmFault> { Memory().kindOf(VmPointer.of(RegionId(7), 0)) }
     }
