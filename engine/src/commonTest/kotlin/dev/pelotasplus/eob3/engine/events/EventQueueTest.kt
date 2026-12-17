@@ -143,6 +143,13 @@ class EventQueueTest {
         assertEquals(2, kept?.owner)
     }
 
+    @Test fun `remove with another type leaves events`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, 1)
+        queue.remove(EventType.CLICK, 65, 1)
+        assertTrue(queue.hasPending())
+    }
+
     @Test fun `remove with another parameter leaves events`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, 1)
