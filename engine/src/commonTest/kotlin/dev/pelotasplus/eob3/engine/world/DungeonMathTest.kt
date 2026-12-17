@@ -4,6 +4,11 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DungeonMathTest {
+    @Test fun `stepX and stepY wrap across the low edge`() {
+        assertEquals(31, stepX(0, fdir = 3, mtype = 2, distance = 1))
+        assertEquals(0, stepY(31, fdir = 2, mtype = 2, distance = 1))
+    }
+
     @Test fun `zero distance and non-turning step keep inputs`() {
         assertEquals(7, stepX(7, fdir = 1, mtype = 8, distance = 0))
         assertEquals(7, stepY(7, fdir = 0, mtype = 8, distance = 0))
