@@ -1,8 +1,10 @@
 package dev.pelotasplus.eob3.engine.vm
 
 import dev.pelotasplus.eob3.engine.res.Le
+import dev.pelotasplus.eob3.engine.res.ResFormatException
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class ProgramTest {
@@ -14,5 +16,11 @@ class ProgramTest {
         assertEquals(ResourceId(12), program.exports)
         assertEquals(ResourceId(13), program.parent)
         assertNull(Program(ResourceId(10), Le().u16(0).u32(0).u32(0).u32(0xFFFFFFFFL).toByteArray()).parent)
+    }
+
+    @Test fun `rejects a truncated header and resource ids past an int`() {
+        assertFailsWith<ResFormatException> { Program(ResourceId(10), ByteArray(13)) }
+        val huge = Le().u16(0).u32(0x80000000L).u32(0).u32(0xFFFFFFFFL).toByteArray()
+        assertFailsWith<ResFormatException> { Program(ResourceId(10), huge) }
     }
 }
