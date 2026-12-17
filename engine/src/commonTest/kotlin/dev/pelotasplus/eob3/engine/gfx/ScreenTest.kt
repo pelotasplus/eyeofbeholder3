@@ -58,6 +58,17 @@ class ScreenTest {
         assertEquals(1L, bmp.version)
     }
 
+    @Test fun `release ignores a free number and faults on ids past the pool`() {
+        screen.release(WindowId(4))
+        val w = screen.assignWindow(owner, 0, 0, 3, 3)
+        assertEquals(WindowId(4), w)
+        screen.release(w)
+        screen.release(w)
+        assertFailsWith<VmFault> { screen.release(WindowId(-1)) }
+        assertFailsWith<VmFault> { screen.release(WindowId(WindowId.LIMIT)) }
+        assertEquals(WindowId(4), screen.assignWindow(owner, 0, 0, 3, 3))
+    }
+
     @Test fun `releaseOwnedBy skips free slots and reserved windows cannot be released`() {
         val w = screen.assignWindow(owner, 0, 0, 3, 3)
         screen.releaseOwnedBy(ObjectIndex(-1))
