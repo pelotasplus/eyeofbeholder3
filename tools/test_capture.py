@@ -289,6 +289,9 @@ class ManifestTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture.fixture_entry("title", 0, "r", bytes(64000), bytes(767))
 
+    def test_checksums_of_no_entries_is_one_blank_line(self):
+        self.assertEqual("\n", capture.checksums([]))
+
     def test_a_palette_past_six_bits_is_refused(self):
         with self.assertRaises(ValueError):
             capture.fixture_entry("title", 0, "r", bytes(64000), bytes([64]) * 768)
