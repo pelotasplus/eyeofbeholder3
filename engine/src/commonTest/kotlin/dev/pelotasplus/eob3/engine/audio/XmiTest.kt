@@ -84,7 +84,7 @@ class XmiTest {
         )
         for (evnt in cases) {
             val seq = parseXmi(form("XMID", chunk("EVNT", evnt)))
-            assertTrue(seq[0].events.isEmpty(), evnt.joinToString { "%02X".format(it) })
+            assertTrue(seq[0].events.isEmpty(), evnt.joinToString(",") { (it.toInt() and 0xFF).toString(16) })
         }
     }
 
