@@ -74,6 +74,7 @@ class SavePersistenceTest {
         try {
             // Tests in this JVM run one at a time; user.home is restored in finally.
             System.setProperty("user.home", home.absolutePath)
+            assertEquals(emptyMap(), SavePersistence.loadOverlay())
             SavePersistence.persist("items_01.bin", byteArrayOf(4, 5))
             assertContentEquals(byteArrayOf(4, 5), File(home, ".eob3/saves/items_01.bin").readBytes())
             assertEquals(setOf("ITEMS_01.BIN"), SavePersistence.loadOverlay().keys)
