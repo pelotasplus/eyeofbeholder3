@@ -155,6 +155,19 @@ class ShapesTest {
         }
     }
 
+    @Test fun `hashRect accepts reversed coordinates`() {
+        val screen = Screen()
+        val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 1, 2, 6, 7)
+        screen.hashRect(sub, 5, 6, 2, 3, 5)
+        for (py in 1..4) {
+            for (px in 1..4) {
+                val expected = if (((px + py) and 1) == 0) 5 else 0
+                assertEquals(expected, screen.page1[1 + px, 2 + py], "$px,$py")
+            }
+        }
+        assertEquals(8, screen.page1.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `solidBarGraph draws border, fill and background on PAGE2`() {
         val screen = Screen()
         screen.solidBarGraph(
