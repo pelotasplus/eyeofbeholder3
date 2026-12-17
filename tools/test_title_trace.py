@@ -227,6 +227,19 @@ class TitleTraceTest(unittest.TestCase):
         )
         self.assertEqual([], emu.breakpoints)
 
+    def test_an_abend_during_an_action_is_raised(self):
+        load = 0x017E
+        wait_seg, wait_off = load + capture.WAIT_SITE[0], capture.WAIT_SITE[1]
+        stops = [{"CS": load + 0x07FA, "IP": 0x02AB, "Cycles": 60_000_100,
+                  "SS": 0x2000, "SP": 0x1000}]
+        emu = FakeTraceEmulator(load, stops, {1: (0x4000, 0x10)})
+        run = eob3.Run(emu, load=load)
+        with self.assertRaises(eob3.Abend):
+            title_trace.trace_actions(emu, run, {1: "dispatch_event"},
+                                      [{"do": "hover", "x": 1, "y": 2}], poll=0.0)
+
+
+
 
 if __name__ == "__main__":
     unittest.main()
