@@ -74,6 +74,11 @@ class XmiTest {
         assertEquals(10, seqs[0].durationTicks)
     }
 
+    @Test fun `unknown chunks are ignored`() {
+        val xmi = form("XDIR", chunk("INFO", byteArrayOf(1, 2, 3)))
+        assertTrue(parseXmi(xmi).isEmpty())
+    }
+
     @Test fun `returns empty list for non-XMI bytes`() {
         assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
     }
