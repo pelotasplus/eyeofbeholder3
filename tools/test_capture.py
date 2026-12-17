@@ -203,7 +203,7 @@ class DegradedTest(unittest.TestCase):
             self.assertEqual({"source": "degraded", "fixtures": []},
                              capture.read_json(os.path.join(d, "fixture-manifest.json")))
             self.assertEqual({}, capture.read_json(os.path.join(d, "save-diff.json")))
-            self.assertEqual(b"\n", capture.read_bytes(os.path.join(d, "CHECKSUMS")))
+            self.assertEqual(b"", capture.read_bytes(os.path.join(d, "CHECKSUMS")))
 
 
 class WriteCompareTest(unittest.TestCase):
@@ -289,8 +289,8 @@ class ManifestTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture.fixture_entry("title", 0, "r", bytes(64000), bytes(767))
 
-    def test_checksums_of_no_entries_is_one_blank_line(self):
-        self.assertEqual("\n", capture.checksums([]))
+    def test_checksums_of_no_entries_is_empty(self):
+        self.assertEqual("", capture.checksums([]))
 
     def test_a_palette_past_six_bits_is_refused(self):
         with self.assertRaises(ValueError):

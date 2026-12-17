@@ -102,6 +102,8 @@ def fixture_entry(name, cycle, folder, frame, palette):
 
 def checksums(entries):
     lines = [f"{e[k]['sha256']}  {e[k]['path']}" for e in entries for k in ("frame", "palette")]
+    if not lines:
+        return ""
     return "\n".join(sorted(lines, key=lambda l: l.split("  ")[1])) + "\n"
 
 

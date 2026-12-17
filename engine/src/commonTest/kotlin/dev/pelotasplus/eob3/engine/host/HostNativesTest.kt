@@ -917,7 +917,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {}, seed = 7)
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         assertEquals(5, vm.callNative("rnd", listOf(5, 5), Vm.STACK_SIZE))
-        assertEquals(7, vm.callNative("rnd", listOf(7, 3), Vm.STACK_SIZE))
+        assertEquals(9, vm.callNative("rnd", listOf(9, -2), Vm.STACK_SIZE))
         assertEquals(7, vm.callNative("rnd", listOf(7, 3), Vm.STACK_SIZE))
         assertEquals(3, vm.callNative("absv", listOf(-3), Vm.STACK_SIZE))
         assertEquals(2, vm.callNative("minv", listOf(2, 9), Vm.STACK_SIZE))
@@ -1001,6 +1001,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         vm.memory.setU8(VmPointer(0x100), 0)
+        vm.memory.setU8(VmPointer(0x101), 'X'.code)
         assertEquals(0, vm.callNative("string_len", listOf(0x100), Vm.STACK_SIZE))
     }
 

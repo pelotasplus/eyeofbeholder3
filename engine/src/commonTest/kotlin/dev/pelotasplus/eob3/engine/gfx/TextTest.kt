@@ -591,6 +591,8 @@ class TextTest {
         text.xy(TextWindowId(31), 3, 4)
         text.reset()
         assertEquals(0, text.textX(TextWindowId(0)))
+        assertEquals(0, text.textY(TextWindowId(0)))
+        assertEquals(0, text.textX(TextWindowId(31)))
         assertEquals(0, text.textY(TextWindowId(31)))
     }
 
