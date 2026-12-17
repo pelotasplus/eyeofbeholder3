@@ -215,6 +215,15 @@ class XmiTest {
         assertEquals(listOf(10, Int.MAX_VALUE), noteSeq[0].events.map { it.tick })
     }
 
+    @Test fun `note on masks its note and velocity to seven bits`() {
+        val evnt = byteArrayOf(0x90.toByte(), 0xE0.toByte(), 0xFF.toByte(), 0x00, 0xFF.toByte(), 0x2F, 0)
+        val events = parseXmi(form("XMID", chunk("EVNT", evnt))).single().events
+        assertEquals(listOf(0x90, 0x80), events.map { it.status })
+        assertEquals(0x60, events[0].data1)
+        assertEquals(0x7F, events[0].data2)
+        assertEquals(0x60, events[1].data1)
+    }
+
     @Test fun `parses control change, pitch bend, channel pressure, sysex and multiple sequences`() {
         val evnt1 = byteArrayOf(
             0xB1.toByte(), 0x07, 0x64, // CC7 vol=100 ch1
