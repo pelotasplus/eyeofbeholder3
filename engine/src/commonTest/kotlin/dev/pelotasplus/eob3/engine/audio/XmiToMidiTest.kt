@@ -6,6 +6,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
+private const val TRACK_START = 29
+
 class XmiToMidiTest {
     @Test fun `converts XmiSequence to valid SMF Type 0 header and track`() {
         val seq = XmiSequence(
@@ -49,10 +51,7 @@ class XmiToMidiTest {
     }
 
     @Test fun `xmiToSmf returns null for a sequence index past the first`() {
-        fun be32(v: Int) = byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte())
-        val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
-        val body = "XMID".encodeToByteArray() + "EVNT".encodeToByteArray() + be32(evnt.size) + evnt
-        val xmi = "FORM".encodeToByteArray() + be32(body.size) + body
+        val xmi = form("XMID", chunk("EVNT", byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)))
         assertNull(xmiToSmf(xmi, 1))
         assertNull(xmiToSmf(xmi, -1))
         assertEquals(1, parseXmi(xmi).size)
@@ -62,14 +61,9 @@ class XmiToMidiTest {
     }
 
     @Test fun `xmiToSmf converts the selected sequence among several`() {
-        fun be32(v: Int) = byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte())
-        fun chunk(tag: String, payload: ByteArray): ByteArray {
-            val pad = if (payload.size % 2 == 1) byteArrayOf(0) else byteArrayOf()
-            return tag.encodeToByteArray() + be32(payload.size) + payload + pad
-        }
         val first = chunk("EVNT", byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0))
         val second = chunk("EVNT", byteArrayOf(0x14, 0xFF.toByte(), 0x2F, 0))
-        val xmi = chunk("FORM", "XMID".encodeToByteArray() + first + second)
+        val xmi = form("XMID", first, second)
         val smf0 = xmiToSmf(xmi, 0)!!
         val smf1 = xmiToSmf(xmi, 1)!!
         assertContentEquals(byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0x00), smf0.copyOfRange(smf0.size - 4, smf0.size))
@@ -93,7 +87,7 @@ class XmiToMidiTest {
         val smf = seq.toSmf()
         assertContentEquals(
             byteArrayOf(0, 0xF7.toByte(), 0x01, 0x01, 0x01, 0xFF.toByte(), 0x2F, 0),
-            smf.copyOfRange(29, smf.size),
+            smf.copyOfRange(TRACK_START, smf.size),
         )
     }
 
@@ -102,7 +96,7 @@ class XmiToMidiTest {
         val smf = seq.toSmf()
         assertContentEquals(
             byteArrayOf(0, 0xC0.toByte(), 5, 1, 0xFF.toByte(), 0x2F, 0),
-            smf.copyOfRange(29, smf.size),
+            smf.copyOfRange(TRACK_START, smf.size),
         )
     }
 
@@ -114,7 +108,7 @@ class XmiToMidiTest {
         val smf = seq.toSmf()
         assertContentEquals(
             byteArrayOf(0, 0xD0.toByte(), 0x40, 1, 0xFF.toByte(), 0x2F, 0),
-            smf.copyOfRange(29, smf.size),
+            smf.copyOfRange(TRACK_START, smf.size),
         )
     }
 
@@ -126,7 +120,7 @@ class XmiToMidiTest {
         val smf = seq.toSmf()
         assertContentEquals(
             byteArrayOf(0, 0x90.toByte(), 60, 100),
-            smf.copyOfRange(29, 33),
+            smf.copyOfRange(TRACK_START, 33),
         )
     }
 
@@ -163,7 +157,7 @@ class XmiToMidiTest {
         val smf = seq.toSmf()
         assertContentEquals(
             byteArrayOf(0, 0xFF.toByte(), 0x01, 0x02, 'h'.code.toByte(), 'i'.code.toByte()),
-            smf.copyOfRange(29, 35),
+            smf.copyOfRange(TRACK_START, 35),
         )
     }
 
@@ -182,7 +176,7 @@ class XmiToMidiTest {
                 0, 0xC0.toByte(), 0x45,
                 0, 0xFF.toByte(), 0x2F, 0,
             ),
-            smf.copyOfRange(29, smf.size),
+            smf.copyOfRange(TRACK_START, smf.size),
         )
     }
 
@@ -201,7 +195,7 @@ class XmiToMidiTest {
                 0, 0xF0.toByte(), 0,
                 0, 0xFF.toByte(), 0x2F, 0,
             ),
-            smf.copyOfRange(29, smf.size),
+            smf.copyOfRange(TRACK_START, smf.size),
         )
     }
 
@@ -216,7 +210,7 @@ class XmiToMidiTest {
         val smf = seq.toSmf()
         assertContentEquals(
             byteArrayOf(0x0A, 0xC0.toByte(), 5, 0x00, 0xC0.toByte(), 6, 0x00, 0xFF.toByte(), 0x2F, 0x00),
-            smf.copyOfRange(29, smf.size),
+            smf.copyOfRange(TRACK_START, smf.size),
         )
     }
 
@@ -241,7 +235,7 @@ class XmiToMidiTest {
                 0, 0xB0.toByte(), 0x07, 0x64,
                 0x0A, 0xF0.toByte(), 0x02, 0x7E, 0xF7.toByte(),
             ),
-            smf.copyOfRange(29, 38),
+            smf.copyOfRange(TRACK_START, 38),
         )
     }
 }

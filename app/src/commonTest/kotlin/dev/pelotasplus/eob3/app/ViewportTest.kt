@@ -37,6 +37,7 @@ class ViewportTest {
         assertEquals(0f, vp.rect.left)
         assertEquals(0f, vp.rect.top)
         assertEquals(IntOffset(0, 0), vp.toGame(0f, 0f))
+        assertEquals(IntOffset(160, 100), vp.toGame(320f, 240f))
         assertEquals(IntOffset(319, 199), vp.toGame(640f, 480f))
     }
 
