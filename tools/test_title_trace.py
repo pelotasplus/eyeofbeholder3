@@ -100,6 +100,31 @@ class FakeTraceEmulator:
             self._dac_pos = value * 3
 
 
+class SendActionTest(unittest.TestCase):
+    def test_each_bios_key_is_sent_by_name_and_unknown_actions_raise(self):
+        class Client:
+            def __init__(self):
+                self.keys = []
+
+            def key(self, name):
+                self.keys.append(name)
+
+        self.assertEqual(
+            {0x5000: "Down", 0x4800: "Up", 0x4B00: "Left", 0x4D00: "Right",
+             0x1C0D: "Return", 0x011B: "Escape"},
+            title_trace.BIOS_KEY_NAMES,
+        )
+        client = Client()
+        for code in title_trace.BIOS_KEY_NAMES:
+            title_trace._send_action(client, {"do": "key", "key": code})
+        self.assertEqual(
+            ["Down", "Up", "Left", "Right", "Return", "Escape"],
+            client.keys,
+        )
+        with self.assertRaises(ValueError):
+            title_trace._send_action(client, {"do": "jump"})
+
+
 class TitleTraceTest(unittest.TestCase):
     def _make_stops_for_action(self, code, wait_seg, wait_off, start_cycle, slot_disp, slot_work):
         """Return from the open idle dispatch_event at WAIT_SITE, one idle dispatch_event (dropped),
