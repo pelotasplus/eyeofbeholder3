@@ -40,7 +40,9 @@ class BytesTest {
     }
 
     @Test fun `empty data has an empty cString`() {
-        assertEquals("", Bytes(ByteArray(0), "test").cString(0, 0))
+        val b = Bytes(ByteArray(0), "test")
+        assertEquals("", b.cString(0, 0))
+        assertFailsWith<ResFormatException> { b.cString(0, 1) }
     }
 
     @Test fun `slice outside the data fails`() {

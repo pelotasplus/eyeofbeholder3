@@ -101,7 +101,7 @@ class XmiTest {
         assertEquals(listOf(10), parseXmi(xmi).map { it.durationTicks })
     }
 
-    @Test fun `an empty XDIR form has no sequences`() {
+    @Test fun `empty XDIR and XMID forms have no sequences`() {
         assertTrue(parseXmi(form("XDIR")).isEmpty())
         assertTrue(parseXmi(form("XMID")).isEmpty())
     }

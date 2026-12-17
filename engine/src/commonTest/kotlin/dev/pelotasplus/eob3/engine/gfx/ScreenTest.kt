@@ -265,8 +265,11 @@ class ScreenTest {
 
     @Test fun `a one-pixel window has a one-pixel buffer`() {
         val w = screen.assignWindow(owner, 5, 5, 5, 5)
-        assertEquals(1, screen.pane(w).width)
-        assertEquals(1, screen.pane(w).height)
+        val pane = screen.pane(w)
+        assertEquals(1, pane.width)
+        assertEquals(1, pane.height)
+        assertEquals(1, pane.buffer.width)
+        assertEquals(1, pane.buffer.height)
     }
 
     @Test fun `a window with no pixels is a fault`() {
