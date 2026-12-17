@@ -80,7 +80,7 @@ class EventQueueTest {
         assertFalse(matchParameter(EventType.FREE, 5, -1))
     }
 
-    @Test fun `fetch on an empty queue returns null`() {
+    @Test fun `fetch and peek on an empty queue return null`() {
         assertNull(EventQueue().fetch())
         assertNull(EventQueue().peek())
     }

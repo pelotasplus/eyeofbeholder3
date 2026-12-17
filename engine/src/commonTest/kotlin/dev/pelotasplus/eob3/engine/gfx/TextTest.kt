@@ -370,10 +370,20 @@ class TextTest {
         assertEquals(15, page1[0, 0])
     }
 
-    @Test fun `text_xy accepts negative coordinates`() {
+    @Test fun `text_xy accepts negative coordinates and clips drawing there`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, -1, -2)
         assertEquals(-1, text.textX(tw))
         assertEquals(-2, text.textY(tw))
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(glyphA[2][1], page1[0, 0])
+        assertEquals(glyphA[2][2], page1[1, 0])
+        assertEquals(glyphA[3][1], page1[0, 1])
+        assertEquals(glyphA[3][2], page1[1, 1])
+        assertEquals(glyphA[4][1], page1[0, 2])
+        assertEquals(glyphA[4][2], page1[1, 2])
+        assertEquals(0, page1[0, 3])
+        assertEquals(0, page1[2, 0])
     }
 
     @Test fun `text window numbers run 0 until 32`() {

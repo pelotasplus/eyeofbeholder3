@@ -53,11 +53,11 @@ class ShapesTest {
 
     @Test fun `drawRect accepts reversed coordinates`() {
         val screen = Screen()
-        screen.drawRect(WindowId.PAGE1, 4, 4, 2, 2, 9)
-        assertEquals(9, screen.page1[2, 2])
-        assertEquals(9, screen.page1[4, 4])
-        assertEquals(9, screen.page1[3, 2])
-        assertEquals(0, screen.page1[3, 3])
+        screen.drawRect(WindowId.PAGE1, 5, 4, 2, 1, 9)
+        for (y in 0..5) for (x in 1..6) {
+            val edge = x in 2..5 && y in 1..4 && (x == 2 || x == 5 || y == 1 || y == 4)
+            assertEquals(if (edge) 9 else 0, screen.page1[x, y], "$x,$y")
+        }
     }
 
     @Test fun `fillRect accepts reversed coordinates`() {
