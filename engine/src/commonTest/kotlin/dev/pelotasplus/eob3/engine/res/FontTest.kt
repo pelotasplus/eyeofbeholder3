@@ -73,6 +73,13 @@ class FontTest {
         assertTrue(err.message!!.contains("0 glyphs"), err.message)
     }
 
+    @Test fun `the font table is a copy of the source bytes`() {
+        val bytes = twoGlyphs()
+        val font = decodeFont(bytes)
+        bytes[8] = 99
+        assertEquals(0, font.table[0].toInt())
+    }
+
     @Test fun `a zeroed font fails loudly`() {
         assertFailsWith<ResFormatException> { decodeFont(ByteArray(300)) }
     }
