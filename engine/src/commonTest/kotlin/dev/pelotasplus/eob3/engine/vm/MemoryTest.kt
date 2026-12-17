@@ -128,6 +128,7 @@ class MemoryTest {
         val memory = Memory()
         assertFailsWith<VmFault> { memory.free(RegionId(7)) }
         assertFailsWith<VmFault> { memory.free(RegionId(65535)) }
+        assertFailsWith<VmFault> { memory.free(RegionId(-1)) }
         val p = memory.allocate(RegionKind.BUFFER, 0)
         assertFailsWith<VmFault> { memory.u8(p) }
         memory.free(p.region)
