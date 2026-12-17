@@ -71,6 +71,13 @@ class PalettesTest {
         assertEquals("fade level 16 is past 15", err.message)
     }
 
+    @Test fun `lookaside accepts level 15 and maps it once loaded`() {
+        assertNull(fades.lookaside(0, 15))
+        fades.load(0, 15, ByteArray(256) { it.toByte() })
+        val lookaside = fades.lookaside(0, 15)!!
+        assertEquals(0xAB, lookaside[0xAB].toInt() and 0xFF)
+    }
+
     @Test fun `region 0 lookaside maps all 256 colours through its fade`() {
         dac.setPalette(0, palette(256, fade = { l, j -> (j + l) and 0xFF }), fades)
         val lookaside = fades.lookaside(0, 1)!!
