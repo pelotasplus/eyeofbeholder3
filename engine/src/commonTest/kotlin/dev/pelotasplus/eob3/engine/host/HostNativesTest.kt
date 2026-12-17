@@ -165,6 +165,16 @@ class HostNativesTest {
         assertEquals(11, host.screen.page1[4, 5])
     }
 
+    @Test fun `assign_window with reversed bounds faults`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("assign_window", listOf(5, 10, 0, 9, 9), Vm.STACK_SIZE)
+        }
+        assertEquals("window (10,0)-(9,9) has no pixels", err.message)
+    }
+
     @Test fun `print with a missing resource faults`() = runTest {
         val res = gameWith(emptyList(), listOf("print"))
         val host = Host(res, Clock {}, {})
