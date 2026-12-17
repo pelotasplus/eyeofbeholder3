@@ -145,6 +145,13 @@ class SaveStoreTest {
         assertEquals(listOf("A.BIN"), written)
     }
 
+    @Test fun `exists becomes true after writing a file`() {
+        val store = SaveStore()
+        assertFalse(store.exists("A.BIN"))
+        store.write("a.bin", byteArrayOf(1))
+        assertTrue(store.exists("A.BIN"))
+    }
+
     @Test fun `exists is case-insensitive and strips path prefixes`() {
         val store = SaveStore(mapOf("SAVEGAME/items_00.bin" to byteArrayOf(1)))
         assertTrue(store.exists("ITEMS_00.BIN"))
