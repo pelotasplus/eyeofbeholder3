@@ -1,6 +1,7 @@
 """Offline tests for how native_trace.py pairs native calls with their returns."""
 
 import os
+import struct
 import sys
 import unittest
 
@@ -52,6 +53,25 @@ class CallsTest(unittest.TestCase):
     def test_a_slot_the_table_does_not_name_fails(self):
         with self.assertRaises(RuntimeError):
             trace.Calls({0: "a"}).call(3, [], 0, stack=0)
+
+
+class FilterTest(unittest.TestCase):
+    def test_noop_dispatches_are_dropped_and_dispatching_ones_kept(self):
+        entries = [
+            {"name": "dispatch_event", "depth": 0},
+            {"name": "beep", "depth": 1},
+            {"name": "dispatch_event", "depth": 0},
+            {"name": "dispatch_event", "depth": 0},
+            {"name": "dispatch_event", "depth": 2},
+            {"name": "draw_bitmap", "depth": 1},
+            {"name": "peekmem", "depth": 0},
+        ]
+        kept = trace.filter_noop_dispatches(entries)
+        self.assertEqual([e["name"] for e in kept], [
+            "dispatch_event", "beep", "dispatch_event", "draw_bitmap", "peekmem",
+        ])
+        self.assertIs(entries[0], kept[0])
+        self.assertIs(entries[3], kept[2])
 
 
 def far(segment, offset):
