@@ -320,6 +320,21 @@ class InputTest {
         assertNull(queue.peek())
     }
 
+    @Test fun `pressing both buttons posts both click channels`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.button(left = true, right = true)
+        assertEquals(
+            listOf(EventType.CLICK, EventType.LEFT_CLICK, EventType.CLICK, EventType.RIGHT_CLICK),
+            drain(queue).map { it.first },
+        )
+        input.button(left = false, right = false)
+        assertEquals(
+            listOf(EventType.RELEASE, EventType.LEFT_RELEASE, EventType.RELEASE, EventType.RIGHT_RELEASE),
+            drain(queue).map { it.first },
+        )
+    }
+
     @Test fun `reset keeps the cursor position and clears held buttons`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
