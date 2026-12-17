@@ -74,6 +74,14 @@ class FilterTest(unittest.TestCase):
         self.assertIs(entries[3], kept[2])
 
 
+class RegistersTest(unittest.TestCase):
+    def test_sp_and_reg16_prefer_the_16_bit_register_and_mask_the_32_bit_one(self):
+        self.assertEqual(0x1234, trace.sp({"SP": 0x1234, "ESP": 0xABCDEFFF}))
+        self.assertEqual(0x5678, trace.sp({"ESP": 0x12345678}))
+        self.assertEqual(0x7FFF, trace.reg16({"AX": 0x7FFF, "EAX": 0x12345678}, "AX"))
+        self.assertEqual(0x5678, trace.reg16({"EAX": 0x12345678}, "AX"))
+
+
 def far(segment, offset):
     return offset.to_bytes(2, "little") + segment.to_bytes(2, "little")
 
