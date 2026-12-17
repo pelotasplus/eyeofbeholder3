@@ -16,6 +16,7 @@ class KeysTest {
         assertEquals(0x1C0D, biosKey(Key.Enter, '\r'))
         assertEquals(0x1C0D, biosKey(Key.Enter, null))
         assertEquals(0x1C0D, biosKey(Key.NumPadEnter, '\n'))
+        assertEquals(0x1C0D, biosKey(Key.Enter, 'x'))
     }
 
     @Test fun `space maps to its BIOS code when no character arrives`() {
