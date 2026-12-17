@@ -111,9 +111,10 @@ class TextTest {
     @Test fun `the last colour specifier remaps the whole text`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.sprint(tw, "A%0A%3A", emptyList())
-        assertEquals(4, page1[0, 0])
-        assertEquals(4, page1[3, 0])
-        assertEquals(4, page1[6, 0])
+        val expected = glyphA.map { row -> row.map { if (it == 15) 4 else it } }
+        assertEquals(expected, rows(0, 0, 2, 4))
+        assertEquals(expected, rows(3, 0, 5, 4))
+        assertEquals(expected, rows(6, 0, 8, 4))
     }
 
     @Test fun `remapping colour 15 to itself keeps the glyph colour`() {

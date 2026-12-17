@@ -167,7 +167,13 @@ class WorldInspectorTest {
         val res = ResFile(buildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(1001), ResourceId(20))
-        assertEquals(emptyList(), WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), -1))
+        val inst = vm.objects[1001]!!
+        vm.memory.setU8(inst.memory + 4, 5)
+        vm.memory.setU8(inst.memory + 4 + 1, 5)
+        vm.memory.setU8(inst.memory + 4 + 2, 0)
+        val party = PartyState(1, 5, 5, 0)
+        assertEquals(emptyList(), WorldInspector().readNearbyEntities(vm, party, -1))
+        assertEquals(listOf(1001), WorldInspector().readNearbyEntities(vm, party, 0).map { it.index })
     }
 
     @Test fun `readNearbyEntities radius zero includes only entities on the party square`() = runTest {

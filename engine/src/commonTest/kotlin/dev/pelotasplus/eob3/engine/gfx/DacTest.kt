@@ -67,6 +67,7 @@ class DacTest {
         dac.set(0, 1, 2, 3)
         val before = dac.version
         dac.lightFade(0)
+        // Entry 0 already holds (1,2,3), so set skips it and only the other 255 bump the version.
         assertEquals(before + Dac.COLOURS - 1, dac.version)
     }
 
