@@ -120,6 +120,24 @@ class WorldInspectorTest {
         assertEquals(36, large.single { it.startsWith(" 5 ") }.length)
     }
 
+    @Test fun `readNearbyEntities radius zero includes only entities on the party square`() = runTest {
+        val res = ResFile(buildRes(entityResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        suspend fun entity(index: Int, x: Int, y: Int) {
+            vm.createProgram(ObjectIndex(index), ResourceId(20))
+            val inst = vm.objects[index]!!
+            vm.memory.setU8(inst.memory + 4, x)
+            vm.memory.setU8(inst.memory + 4 + 1, y)
+            vm.memory.setU8(inst.memory + 4 + 2, 15)
+        }
+        entity(1002, 6, 5)
+        entity(1001, 5, 5)
+        val party = PartyState(3, 5, 5, 1)
+        val inspector = WorldInspector()
+        assertEquals(listOf(1001), inspector.readNearbyEntities(vm, party, 0).map { it.index })
+        assertEquals(listOf(1001, 1002), inspector.readNearbyEntities(vm, party, 1).map { it.index })
+    }
+
     @Test fun `readNearbyEntities filters by distance and renderAsciiMap draws them`() = runTest {
         val res = ResFile(buildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
