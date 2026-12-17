@@ -8,6 +8,7 @@ import kotlin.test.assertNull
 class KeysTest {
     @Test fun `Down is 0x5000 and lower-case a is 0x1E61`() {
         assertEquals(0x5000, biosKey(Key.DirectionDown, null))
+        assertEquals(0x5000, biosKey(Key.DirectionDown, 'x'))
         assertEquals(0x1E61, biosKey(Key.A, 'a'))
     }
 
