@@ -286,6 +286,21 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
     }
 
+    @Test fun `cancel native removes only matching notification requests`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("notify", listOf(2, 5, 17, -1), Vm.STACK_SIZE)
+        vm.callNative("notify", listOf(2, 6, 17, 65), Vm.STACK_SIZE)
+        vm.callNative("notify", listOf(3, 5, 17, -1), Vm.STACK_SIZE)
+        assertEquals(3, host.notifications.requests(EventType.KEYDOWN).size)
+
+        vm.callNative("cancel", listOf(2, 5, 17, -1), Vm.STACK_SIZE)
+        assertEquals(2, host.notifications.requests(EventType.KEYDOWN).size)
+        vm.callNative("cancel", listOf(2, -1, -1, 65), Vm.STACK_SIZE)
+        assertEquals(listOf(ObjectIndex(3)), host.notifications.requests(EventType.KEYDOWN).map { it.client })
+    }
+
     @Test fun `send_event dispatches a queued event to a notified object`() = runTest {
         val target = Asm().run {
             val onKey = handler(2)
