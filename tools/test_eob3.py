@@ -286,6 +286,23 @@ class CaptureTest(unittest.TestCase):
         self.assertEqual(list(range(0, 64000, 4096)), [a["offset"] for a in calls])
 
 
+class WaitPausedTest(unittest.TestCase):
+    def test_waits_until_the_cycle_count_stops_changing(self):
+        class Client:
+            def __init__(self):
+                self.states = [{"Cycles": 1}, {"Cycles": 2}, {"Cycles": 2}]
+                self.calls = 0
+
+            def cpu(self):
+                st = self.states[self.calls]
+                self.calls += 1
+                return st
+
+        client = Client()
+        self.assertEqual({"Cycles": 2}, eob3.wait_paused(client, poll=0))
+        self.assertEqual(3, client.calls)
+
+
 class AddressesTest(unittest.TestCase):
     def test_addresses_follow_the_load_segment(self):
         a = eob3.Addresses(load=0x017D)
