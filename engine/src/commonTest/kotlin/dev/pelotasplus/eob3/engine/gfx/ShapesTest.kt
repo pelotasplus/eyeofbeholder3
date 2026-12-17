@@ -26,6 +26,13 @@ class ShapesTest {
         assertEquals(9, screen.page1[11, 11])
     }
 
+    @Test fun `drawDot outside the pane leaves the page untouched`() {
+        val screen = Screen()
+        screen.drawDot(WindowId.PAGE1, -1, 0, 7)
+        screen.drawDot(WindowId.PAGE1, 0, 200, 7)
+        assertTrue(screen.page1.pixels.all { it == 0.toByte() })
+    }
+
     @Test fun `drawLine draws a diagonal in either direction without overshooting`() {
         val screen = Screen()
         screen.drawLine(WindowId.PAGE1, 3, 3, 1, 1, 4)
