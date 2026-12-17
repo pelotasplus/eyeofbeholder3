@@ -22,6 +22,13 @@ class BytesTest {
         assertEquals(Int.MAX_VALUE, edge.id(4))
     }
 
+    @Test fun `need accepts zero length and rejects negative length`() {
+        val b = Bytes(byteArrayOf(1, 2), "test")
+        b.need(0, 0)
+        b.need(2, 0)
+        assertFailsWith<ResFormatException> { b.need(0, -1) }
+    }
+
     @Test fun `cString stops at the first NUL inside its declared length`() {
         val b = Bytes(byteArrayOf('h'.code.toByte(), 0, 'x'.code.toByte()), "test")
         assertEquals("h", b.cString(0, 3))
