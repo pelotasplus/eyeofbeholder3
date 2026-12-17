@@ -304,7 +304,10 @@ class McpServerTest {
         assertEquals(' '.code, GameDriver.parseBiosKey(" "))
         assertEquals('~'.code, GameDriver.parseBiosKey("~"))
         assertNull(GameDriver.parseBiosKey("\n"))
+        assertNull(GameDriver.parseBiosKey("\u001F"))
+        assertNull(GameDriver.parseBiosKey("\u007F"))
         assertNull(GameDriver.parseBiosKey("é"))
+        assertNull(GameDriver.parseBiosKey("ab"))
     }
 
     @Test fun `agent can boot, take a PNG screenshot, load Quick Start Party, read party state and walk forward`() {

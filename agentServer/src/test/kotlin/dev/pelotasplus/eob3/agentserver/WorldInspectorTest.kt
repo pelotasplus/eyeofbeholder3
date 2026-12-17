@@ -297,14 +297,19 @@ class WorldInspectorTest {
 
     @Test fun `readObjectFields sign-extends word exports`() = runTest {
         val res = ResFile(buildRes(pcResources()))
+        val exports = res.table(12)
+            .filter { it.first.isNotEmpty() && it.first[0] in "BWL" }
+            .associate { (tag, value) -> tag to value.substringBefore(',').toInt() }
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         val pc = vm.objects[32]!!
-        vm.memory.setU16(pc.memory + 4 + 72, 0xFFFF)
-        vm.memory.setU16(pc.memory + 4 + 70, 0x8000)
+        vm.memory.setU16(pc.memory + 4 + exports.getValue("W:hpts"), 0xFFFF)
+        vm.memory.setU16(pc.memory + 4 + exports.getValue("W:arrows"), 0x8000)
+        vm.memory.setU16(pc.memory + 4 + exports.getValue("W:food"), 0x7FFF)
         val fields = WorldInspector().readObjectFields(vm, 32)!!.fields
         assertEquals(-1, fields["hpts"])
         assertEquals(-32768, fields["arrows"])
+        assertEquals(32767, fields["food"])
     }
 
     @Test fun `readObjectFields and listObjects expose exported values and names`() = runTest {

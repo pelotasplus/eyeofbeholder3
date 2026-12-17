@@ -73,9 +73,10 @@ class PalettesTest {
 
     @Test fun `lookaside accepts level 15 and maps it once loaded`() {
         assertNull(fades.lookaside(0, 15))
-        fades.load(0, 15, ByteArray(256) { it.toByte() })
+        fades.load(0, 15, ByteArray(256) { (it xor 0xFF).toByte() })
         val lookaside = fades.lookaside(0, 15)!!
-        assertEquals(0xAB, lookaside[0xAB].toInt() and 0xFF)
+        assertEquals(0x54, lookaside[0xAB].toInt() and 0xFF)
+        assertNull(fades.lookaside(0, 14))
     }
 
     @Test fun `region 0 lookaside maps all 256 colours through its fade`() {

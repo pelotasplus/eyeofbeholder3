@@ -242,6 +242,7 @@ class SaveCodecTest {
     @Test fun `restoreRange releasing an object in place still sends RESTORE`() = runTest {
         val restoredValues = mutableListOf<Int>()
         val released = mutableListOf<ObjectIndex>()
+        val events = mutableListOf<String>()
         val store = SaveStore()
         val res = syntheticGame(listOf(itemSpec, driverSpec), listOf("restored", "go"))
 
@@ -252,10 +253,14 @@ class SaveCodecTest {
                 when (name) {
                     "restored" -> {
                         restoredValues += args[0]
+                        events += "restore"
                         0
                     }
                     "go" -> {
-                        restoreRange(call, store, "SNAP.BIN", 0, 1, restoring = true) { released += it }
+                        restoreRange(call, store, "SNAP.BIN", 0, 1, restoring = true) {
+                            released += it
+                            events += "release"
+                        }
                         0
                     }
                     else -> error(name)
@@ -272,6 +277,7 @@ class SaveCodecTest {
 
         assertEquals(listOf(0x1234), restoredValues)
         assertEquals(listOf(ObjectIndex(1)), released)
+        assertEquals(listOf("release", "restore"), events)
         assertEquals(0x1234, vm.memory.u16(vm.objects[1]!!.memory + 4))
     }
 
