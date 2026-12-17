@@ -111,6 +111,27 @@ class StopTest(unittest.TestCase):
         ))
         self.assertEqual(0x12345678, calls.entries[0]["ret"])
 
+    def test_a_call_stop_rejects_too_many_arguments_and_an_unknown_target(self):
+        class Reader:
+            def __init__(self, argc, far_bytes):
+                self.argc = argc
+                self.far_bytes = far_bytes
+
+            def read(self, segment, offset, length):
+                if offset == 0x0FF0:
+                    return struct.pack("<H", self.argc) + b"\0" * (length - 2)
+                return self.far_bytes
+
+        st = {"CS": 0x100, "IP": 0x0E43, "Cycles": 7, "SS": 0x2000, "SP": 0x0FF0, "ES": 0x3000, "DI": 0x0100}
+        with self.assertRaises(RuntimeError):
+            trace.record_call_stop(
+                Reader(17, struct.pack("<HH", 0, 0)), st, 0x100, 0x1E43, 0x1E46, {}, trace.Calls({}),
+            )
+        with self.assertRaises(RuntimeError):
+            trace.record_call_stop(
+                Reader(0, struct.pack("<HH", 0x0008, 0x0CBA)), st, 0x100, 0x1E43, 0x1E46, {}, trace.Calls({}),
+            )
+
 
 class RegistersTest(unittest.TestCase):
     def test_sp_and_reg16_prefer_the_16_bit_register_and_mask_the_32_bit_one(self):
