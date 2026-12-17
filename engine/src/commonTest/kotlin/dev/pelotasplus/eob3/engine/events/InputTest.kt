@@ -146,6 +146,22 @@ class InputTest {
         )
     }
 
+    @Test fun `a key with a zero or E0 low byte posts the whole BIOS code`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.key(0x1E00)
+        input.key(0x1EE0)
+        input.key(0x1E41)
+        assertEquals(
+            listOf(
+                EventType.KEYDOWN to 0x1E00,
+                EventType.KEYDOWN to 0x1EE0,
+                EventType.KEYDOWN to 0x41,
+            ),
+            drain(queue),
+        )
+    }
+
     @Test fun `the timer posts every second tick and updates a queued one`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
