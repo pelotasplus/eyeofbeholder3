@@ -241,6 +241,13 @@ class MemoryTest {
         assertEquals(listOf(0, 0x44, 0x33, 0x22, 0x11), (0 until 5).map { memory.u8(p + it) })
     }
 
+    @Test fun `VmPointer of masks the offset to sixteen bits`() {
+        val p = VmPointer.of(RegionId(3), 0x10005)
+        assertEquals(RegionId(3), p.region)
+        assertEquals(5, p.offset)
+        assertEquals(0xFFFF, VmPointer.of(RegionId(3), -1).offset)
+    }
+
     @Test fun `values are little-endian`() {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 4)
