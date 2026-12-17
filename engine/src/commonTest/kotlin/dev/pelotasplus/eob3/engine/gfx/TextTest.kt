@@ -586,6 +586,14 @@ class TextTest {
         assertEquals(4, text.textY(other))
     }
 
+    @Test fun `reset clears the cursor of every text window`() {
+        text.xy(TextWindowId(0), 1, 2)
+        text.xy(TextWindowId(31), 3, 4)
+        text.reset()
+        assertEquals(0, text.textX(TextWindowId(0)))
+        assertEquals(0, text.textY(TextWindowId(31)))
+    }
+
     @Test fun `text window numbers run 0 until 32`() {
         TextWindowId(0)
         TextWindowId(31)
