@@ -212,6 +212,15 @@ class TextTest {
         assertEquals(25, text.textX(tw))
     }
 
+    @Test fun `right justify starts the line after a leading newline at the right edge`() {
+        val w = subwindow(10, 0, 29, 19)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_RIGHT)
+        text.xy(tw, 10, 0)
+        text.sprint(tw, "\nA", emptyList())
+        assertEquals(glyphA, rows(27, 5, 29, 9))
+    }
+
     @Test fun `a word that does not fit wraps to the next line`() {
         // The second "A" would fit at 18..20; its word does not.
         val w = subwindow(10, 0, 21, 19)
