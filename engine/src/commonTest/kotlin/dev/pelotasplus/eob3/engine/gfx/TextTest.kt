@@ -442,6 +442,18 @@ class TextTest {
         assertEquals(glyphB, rows(120, 50, 122, 54))
     }
 
+    @Test fun `restyling a window replaces its font and justification`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals(0, text.charWidth(tw, '\n'.code))
+        text.style(tw, ResourceId(WIDE_NEWLINE_FONT), J_RIGHT)
+        assertEquals(2, text.charWidth(tw, '\n'.code))
+        val w = subwindow(100, 50, 139, 69)
+        text.window(tw, w)
+        text.xy(tw, 100, 50)
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(glyphA, rows(137, 50, 139, 54))
+    }
+
     @Test fun `charWidth and fontHeight measure the styled font`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals(3, text.charWidth(tw, 'A'.code))
