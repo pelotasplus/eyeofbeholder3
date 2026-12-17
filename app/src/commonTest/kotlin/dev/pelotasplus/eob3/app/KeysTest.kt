@@ -127,6 +127,13 @@ class KeysTest {
         }
     }
 
+    @Test fun `home, end and page keys ignore a character argument`() {
+        assertEquals(0x4700, biosKey(Key.MoveHome, 'x'))
+        assertEquals(0x4F00, biosKey(Key.MoveEnd, 'x'))
+        assertEquals(0x4900, biosKey(Key.PageUp, 'x'))
+        assertEquals(0x5100, biosKey(Key.PageDown, 'x'))
+    }
+
     @Test fun `Escape maps to its BIOS code`() {
         assertEquals(0x011B, biosKey(Key.Escape, null))
         assertEquals(0x011B, biosKey(Key.Escape, 'x'))
