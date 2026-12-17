@@ -996,6 +996,14 @@ class HostNativesTest {
         assertEquals("res 99 does not exist", err.message)
     }
 
+    @Test fun `string_len of an empty string is zero`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0)
+        assertEquals(0, vm.callNative("string_len", listOf(0x100), Vm.STACK_SIZE))
+    }
+
     @Test fun `strval of an empty string is minus one`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
