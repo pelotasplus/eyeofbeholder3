@@ -293,6 +293,11 @@ class TextTest {
         assertEquals("4294967295 ff ffffffff A BA .", text.format(tw, "%u %x %X %c %a %%.", listOf(-1, 255, -1, 0x141, 0x1234)))
     }
 
+    @Test fun `format percent c with a negative argument uses its low byte`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("\u00ff", text.format(tw, "%c", listOf(-1)))
+    }
+
     @Test fun `a format that is not a string resource is a fault`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertFailsWith<VmFault> { text.print(tw, ResourceId(13), emptyList()) }
