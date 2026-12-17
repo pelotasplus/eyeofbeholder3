@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.vm
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class LinkerTest {
     private val root = ObjectSpec(
@@ -67,6 +68,13 @@ class LinkerTest {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("X:thing" to "0,10"))
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
         assertEquals("res 12: import X:thing has an unknown type", err.message)
+    }
+
+    @Test fun `a parent chain that loops fails loudly`() {
+        val a = ObjectSpec(code = 10, name = "a", parent = 11)
+        val b = ObjectSpec(code = 11, name = "b", parent = 10)
+        val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(a, b)), ResourceId(10)) }
+        assertTrue(err.message!!.contains("more than 16 classes"), err.message)
     }
 
     @Test fun `an extern search past the class depth limit fails loudly`() {
