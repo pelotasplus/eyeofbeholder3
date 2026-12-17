@@ -28,6 +28,15 @@ class FontTest {
         assertFailsWith<ResFormatException> { decodeFont(twoGlyphs(firstGlyphAt = 4)) }
     }
 
+    @Test fun `a zero-width glyph decodes with no pixels`() {
+        val le = Le().u16(1).u16(2).u32(0)
+        repeat(256) { le.u8(it) }
+        le.u16(266).u16(0)
+        val f = decodeFont(le.toByteArray())
+        assertEquals(0, f.glyphs[0].width)
+        assertEquals(0, f.glyphs[0].pixels.size)
+    }
+
     @Test fun `a font of zero height fails loudly`() {
         assertFailsWith<ResFormatException> { decodeFont(twoGlyphs(height = 0)) }
     }
