@@ -98,7 +98,7 @@ class MessagesTest {
 
     @Test fun `RCRS with a fixup the program does not import faults`() = runTest {
         val err = assertFailsWith<VmFault> { value { op(RCRS).u16(99) } }
-        assertTrue(err.message!!.contains("imports no native at 99"), err.message)
+        assertEquals("res 12 imports no native at 99 at res 12 offset 16 in caller", err.message)
     }
 
     @Test fun `JSR and RTS return to the caller with the result on top`() = runTest {

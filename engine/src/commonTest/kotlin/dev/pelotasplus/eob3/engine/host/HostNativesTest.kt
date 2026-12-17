@@ -1390,7 +1390,8 @@ class HostNativesTest {
         vm.memory.setU8(VmPointer(0x128), 0)
         vm.callNative("set_savegame_title", listOf(0x100, 0), Vm.STACK_SIZE)
         val ptr = vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
-        assertEquals("X".repeat(26), vm.memory.cString(VmPointer(ptr)))
+        assertEquals("X".repeat(SaveSlot.MAX_TITLE_LEN), vm.memory.cString(VmPointer(ptr)))
+        assertEquals(0, vm.memory.u8(VmPointer(ptr + SaveSlot.MAX_TITLE_LEN)))
     }
 
     @Test fun `set_savegame_title rejects an out-of-range slot`() = runTest {

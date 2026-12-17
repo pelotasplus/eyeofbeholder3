@@ -19,7 +19,7 @@ class Program(val code: ResourceId, val bytes: ByteArray) {
     val staticSize: Int = header.u16(0)
     val imports: ResourceId = ResourceId(header.id(2))
     val exports: ResourceId = ResourceId(header.id(6))
-    val parent: ResourceId? = header.u32(10).let { if (it == NO_PARENT) null else ResourceId(it.toInt()) }
+    val parent: ResourceId? = header.u32(10).let { if (it == NO_PARENT) null else ResourceId(header.id(10)) }
 
     companion object {
         const val HEADER_SIZE = 14

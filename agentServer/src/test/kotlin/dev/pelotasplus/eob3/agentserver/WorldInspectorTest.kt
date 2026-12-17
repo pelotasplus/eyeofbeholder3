@@ -10,7 +10,9 @@ import kotlinx.coroutines.test.runTest
 import java.io.ByteArrayOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class WorldInspectorTest {
     private class Le {
@@ -320,10 +322,14 @@ class WorldInspectorTest {
         val res = ResFile(buildRes(resources))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        assertTrue(200 > pc.cls.instanceSize)
+        vm.memory.setU16(pc.memory + 4 + 72, 0x1234)
         val fields = WorldInspector().readObjectFields(vm, 32)!!.fields
-        assertEquals(false, "past" in fields)
-        assertEquals(false, "bad" in fields)
-        assertEquals(0, fields["hpts"])
+        assertFalse("past" in fields)
+        assertFalse("bad" in fields)
+        assertEquals(0x1234, fields["hpts"])
+        assertTrue(fields.keys.containsAll(listOf("name", "PC_num", "hpts", "gold")))
     }
 
     @Test fun `readObjectFields sign-extends word exports`() = runTest {

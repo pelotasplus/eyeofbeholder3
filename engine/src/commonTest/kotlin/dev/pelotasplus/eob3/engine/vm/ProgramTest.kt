@@ -20,7 +20,11 @@ class ProgramTest {
 
     @Test fun `rejects a truncated header and resource ids past an int`() {
         assertFailsWith<ResFormatException> { Program(ResourceId(10), ByteArray(13)) }
-        val huge = Le().u16(0).u32(0x80000000L).u32(0).u32(0xFFFFFFFFL).toByteArray()
-        assertFailsWith<ResFormatException> { Program(ResourceId(10), huge) }
+        val hugeImports = Le().u16(0).u32(0x80000000L).u32(0).u32(0xFFFFFFFFL).toByteArray()
+        assertFailsWith<ResFormatException> { Program(ResourceId(10), hugeImports) }
+        val hugeExports = Le().u16(0).u32(0).u32(0x80000000L).u32(0xFFFFFFFFL).toByteArray()
+        assertFailsWith<ResFormatException> { Program(ResourceId(10), hugeExports) }
+        val hugeParent = Le().u16(0).u32(0).u32(0).u32(0x80000000L).toByteArray()
+        assertFailsWith<ResFormatException> { Program(ResourceId(10), hugeParent) }
     }
 }
