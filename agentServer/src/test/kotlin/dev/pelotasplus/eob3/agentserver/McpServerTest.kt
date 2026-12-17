@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.agentserver
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -125,8 +126,8 @@ class McpServerTest {
             val body = json.parseToJsonElement(text).jsonObject
             assertEquals("idle", body["status"]!!.jsonPrimitive.content)
             assertEquals("call start first", body["detail"]!!.jsonPrimitive.content)
-            assertEquals("false", body["pointer"]!!.jsonObject["visible"]!!.jsonPrimitive.content)
-            assertEquals("0", body["screenVersion"]!!.jsonPrimitive.content)
+            assertFalse(body["pointer"]!!.jsonObject["visible"]!!.jsonPrimitive.boolean)
+            assertEquals(0, body["screenVersion"]!!.jsonPrimitive.int)
             assertFalse("party" in body)
         }
     }

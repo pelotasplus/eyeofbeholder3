@@ -173,6 +173,10 @@ class HostNativesTest {
             vm.callNative("assign_window", listOf(5, 10, 0, 9, 9), Vm.STACK_SIZE)
         }
         assertEquals("window (10,0)-(9,9) has no pixels", err.message)
+        val yErr = assertFailsWith<VmFault> {
+            vm.callNative("assign_window", listOf(5, 0, 10, 9, 9), Vm.STACK_SIZE)
+        }
+        assertEquals("window (0,10)-(9,9) has no pixels", yErr.message)
     }
 
     @Test fun `print with a missing resource faults`() = runTest {
@@ -1045,8 +1049,13 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val packed = (1 shl 12) or (2 shl 6) or 3
-        vm.callNative("write_palette", listOf(255, packed), Vm.STACK_SIZE)
-        assertEquals(packed, vm.callNative("read_palette", listOf(-1), Vm.STACK_SIZE))
+        vm.callNative("write_palette", listOf(-1, packed), Vm.STACK_SIZE)
+        assertEquals(packed, vm.callNative("read_palette", listOf(255), Vm.STACK_SIZE))
+        assertEquals(listOf<Byte>(1, 2, 3), host.dac.rgb.slice(765..767))
+        val other = (4 shl 12) or (5 shl 6) or 6
+        vm.callNative("write_palette", listOf(255, other), Vm.STACK_SIZE)
+        assertEquals(other, vm.callNative("read_palette", listOf(-1), Vm.STACK_SIZE))
+        assertEquals(listOf<Byte>(4, 5, 6), host.dac.rgb.slice(765..767))
     }
 
     @Test fun `write_palette ignores bits above the six-bit channels`() = runTest {

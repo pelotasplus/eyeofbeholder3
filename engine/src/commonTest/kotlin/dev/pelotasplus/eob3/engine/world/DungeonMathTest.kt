@@ -105,6 +105,12 @@ class DungeonMathTest {
     @Test fun `diagonal movement rotates with facing`() {
         assertEquals(11, stepX(10, fdir = 1, mtype = 7, distance = 1))
         assertEquals(9, stepY(10, fdir = 1, mtype = 7, distance = 1))
+        assertEquals(11, stepX(10, fdir = 1, mtype = 9, distance = 1))
+        assertEquals(11, stepY(10, fdir = 1, mtype = 9, distance = 1))
+        assertEquals(12, stepX(10, fdir = 1, mtype = 8, distance = 1))
+        assertEquals(10, stepY(10, fdir = 1, mtype = 8, distance = 1))
+        assertEquals(11, stepX(10, fdir = 2, mtype = 7, distance = 1))
+        assertEquals(11, stepY(10, fdir = 2, mtype = 7, distance = 1))
     }
 
     @Test fun `diagonal and double-forward movement types step correctly`() {
