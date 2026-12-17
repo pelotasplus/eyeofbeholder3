@@ -1295,7 +1295,7 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("set_palette", listOf(4, 57), Vm.STACK_SIZE))
         assertEquals(listOf(5), waits)
         assertEquals(listOf<Byte>(15, 15, 15), host.dac.rgb.slice((0xB0 + 15) * 3..(0xB0 + 15) * 3 + 2))
-        assertEquals(listOf<Byte>(0, 0, 0), host.dac.rgb.slice((0xB0 + 64) * 3..(0xB0 + 64) * 3 + 2))
+        assertEquals(listOf<Byte>(15, 15, 15), host.dac.rgb.slice((0xB0 + 79) * 3..(0xB0 + 79) * 3 + 2))
     }
 
     @Test fun `init_interface after a hide shows the pointer on the next show`() = runTest {

@@ -233,11 +233,10 @@ class ScratchTest(unittest.TestCase):
         command = s.spice86_command(self.work, 8370, ["--Debug", "--ExeArgs", "foo"])
         self.assertEqual(1, command.count("--Debug"))
         self.assertEqual(1, command.count("--ExeArgs"))
-        self.assertIn("foo", command)
+        self.assertEqual("foo", command[command.index("--ExeArgs") + 1])
         self.assertNotIn("eye start", command)
         self.assertIn("--ReproducibleRun", command)
-        self.assertEqual("--CDrive", command[command.index("--CDrive")])
-        self.assertIn(os.path.join(self.work, "cdrive"), command)
+        self.assertEqual(os.path.join(self.work, "cdrive"), command[command.index("--CDrive") + 1])
 
     def test_staging_copies_the_seed_saves(self):
         run = s.stage_run(work=self.work, game=self.game)
