@@ -1051,27 +1051,28 @@ class HostNativesTest {
         assertEquals("cannot copy LVL01_00.BIN to LVL01.TMP", err.message)
     }
 
-    @Test fun `line_to continues from draw_dot on the same page`() = runTest {
-        val script = Asm().run {
-            val create = handler(2)
-            op(RCRS).u16(0).push().shtc(0).push().shtc(1).push().shtc(1).push().shtc(7).op(CALL).u8(4) // draw_dot(0, 1, 1, 7)
-            op(RCRS).u16(1).push().shtc(4).push().shtc(1).push().shtc(9).op(CALL).u8(3) // line_to(4, 1, 9)
-            end()
-            ObjectSpec(
-                10,
-                "lines",
-                exports = listOf("M:0" to "$create"),
-                imports = listOf("C:draw_dot" to "0", "C:line_to" to "1"),
-                body = build(),
-            )
-        }
-        val res = gameWith(listOf(script), listOf("draw_dot", "line_to"))
+    @Test fun `line_to continues from draw_dot and chains multiple segments`() = runTest {
+        val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        vm.createInstance(ObjectIndex(1), ResourceId(10))
-        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+        vm.callNative("draw_dot", listOf(0, 1, 1, 7), Vm.STACK_SIZE)
+        vm.callNative("line_to", listOf(3, 1, 8, 3, 3, 9), Vm.STACK_SIZE)
+        assertEquals(8, host.screen.page1[2, 1])
+        assertEquals(9, host.screen.page1[3, 2])
+        assertEquals(9, host.screen.page1[3, 3])
+        vm.callNative("line_to", listOf(5, 3, 6), Vm.STACK_SIZE)
+        assertEquals(6, host.screen.page1[4, 3])
+        assertEquals(6, host.screen.page1[5, 3])
+    }
 
-        assertEquals(9, host.screen.page1[2, 1])
-        assertEquals(9, host.screen.page1[4, 1])
+    @Test fun `draw_line updates the last gfx point used by line_to`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("draw_line", listOf(0, 5, 5, 3, 5, 8), Vm.STACK_SIZE)
+        vm.callNative("line_to", listOf(3, 7, 9), Vm.STACK_SIZE)
+        assertEquals(8, host.screen.page1[4, 5])
+        assertEquals(9, host.screen.page1[3, 6])
+        assertEquals(9, host.screen.page1[3, 7])
     }
 }
