@@ -117,6 +117,16 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(1, 2, 3), store.read("A.BIN"))
     }
 
+    @Test fun `write overrides initial data and reports the normalized key`() {
+        val written = mutableListOf<String>()
+        val store = SaveStore(mapOf("A.BIN" to byteArrayOf(1)), onWrite = { name, _ -> written += name })
+        val newer = byteArrayOf(2, 3)
+        store.write("savegame\\a.bin", newer)
+        newer[0] = 9
+        assertContentEquals(byteArrayOf(2, 3), store.read("A.BIN"))
+        assertEquals(listOf("A.BIN"), written)
+    }
+
     @Test fun `exists is case-insensitive and strips path prefixes`() {
         val store = SaveStore(mapOf("SAVEGAME/items_00.bin" to byteArrayOf(1)))
         assertTrue(store.exists("ITEMS_00.BIN"))
