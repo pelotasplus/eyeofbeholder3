@@ -94,6 +94,14 @@ class BlitTest {
         assertEquals(listOf(listOf(0x10, 0x11)), rect(10, 10, 11, 10))
     }
 
+    @Test fun `a fade level past 10 promotes an unscaled draw to full scale through a loaded tint table`() {
+        val fades = FadeTables()
+        fades.load(0, 11, ByteArray(256) { c -> (c + 1).toByte() })
+        val f = frame(2, 1, 0x10, 0x11)
+        screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 0, 0, fades, fadeTable = 0, fadeLevel = 11)
+        assertEquals(listOf(listOf(0x11, 0x12)), rect(10, 10, 11, 10))
+    }
+
     @Test fun `a fade table or level past the table is a fault`() {
         val f = frame(1, 1, 1)
         assertFailsWith<VmFault> { screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 5, fadeLevel = 0) }
