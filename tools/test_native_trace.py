@@ -74,6 +74,17 @@ class FilterTest(unittest.TestCase):
         self.assertIs(entries[3], kept[2])
 
 
+class StopTest(unittest.TestCase):
+    def test_unrelated_addresses_are_ignored_and_a_foreign_segment_is_stray(self):
+        code, call_site, return_site = 0x100, 0x1E43, 0x1E46
+        calls = trace.Calls({0: "a"})
+        other = {"CS": 0x100, "IP": 0x0E44, "Cycles": 1}
+        self.assertIsNone(trace.record_call_stop(None, other, code, call_site, return_site, {}, calls))
+        stray = {"CS": 0x101, "IP": 0x0E33, "Cycles": 2}
+        self.assertEqual("stray", trace.record_call_stop(None, stray, code, call_site, return_site, {}, calls))
+        self.assertEqual([], calls.entries)
+
+
 class RegistersTest(unittest.TestCase):
     def test_sp_and_reg16_prefer_the_16_bit_register_and_mask_the_32_bit_one(self):
         self.assertEqual(0x1234, trace.sp({"SP": 0x1234, "ESP": 0xABCDEFFF}))
