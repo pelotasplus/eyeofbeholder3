@@ -206,6 +206,16 @@ class ShapesTest {
         assertEquals(4, p2[29, 13])
     }
 
+    @Test fun `solidBarGraph treats the critical value as red and the next value as yellow`() {
+        val screen = Screen()
+        val p2 = screen.pane(WindowId.PAGE2).buffer
+        screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 20, 0, 20, 200)
+        assertEquals(6, p2[11, 11])
+        screen.wipe(WindowId.PAGE2, 0)
+        screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 21, 0, 20, 200)
+        assertEquals(5, p2[11, 11])
+    }
+
     @Test fun `solidBarGraph with zero range draws the background without dividing by zero`() {
         val screen = Screen()
         val p2 = screen.pane(WindowId.PAGE2).buffer
