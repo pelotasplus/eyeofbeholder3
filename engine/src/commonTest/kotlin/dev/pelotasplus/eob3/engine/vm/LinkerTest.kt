@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.vm
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class LinkerTest {
     private val root = ObjectSpec(
@@ -22,6 +23,11 @@ class LinkerTest {
         val create = cls.handlers.getValue(MessageNumber.CREATE)
         assertEquals(listOf(ResourceId(11) to 30, ResourceId(10) to 14), create.map { it.slot.code to it.offset })
         assertEquals(listOf(ResourceId(10) to 20), cls.handlers.getValue(MessageNumber(7)).map { it.slot.code to it.offset })
+    }
+
+    @Test fun `a class with no message exports has no handlers`() {
+        val empty = ObjectSpec(code = 12, name = "empty")
+        assertTrue(link(syntheticGame(listOf(empty)), ResourceId(12)).handlers.isEmpty())
     }
 
     @Test fun `the root class is named after its resource entry`() {
