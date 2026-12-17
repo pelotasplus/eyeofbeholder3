@@ -264,6 +264,13 @@ class ScreenTest {
         assertFailsWith<VmFault> { screen.assignSubwindow(owner, w, 0, 0, 1, 1) }
     }
 
+    @Test fun `refresh with a released window is a fault`() {
+        val w = screen.assignWindow(owner, 0, 0, 9, 9)
+        screen.release(w)
+        assertFailsWith<VmFault> { screen.refresh(w, WindowId.PAGE1) }
+        assertFailsWith<VmFault> { screen.refresh(WindowId.PAGE1, w) }
+    }
+
     @Test fun `the 257th window is a fault`() {
         repeat(252) { screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9) }
         assertFailsWith<VmFault> { screen.assignWindow(owner, 0, 0, 9, 9) }
