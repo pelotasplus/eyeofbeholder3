@@ -162,6 +162,10 @@ class SlotsTest(unittest.TestCase):
         table = far(0x0CBA, 0x0008) + far(0x0CBA, 0x00DB) + far(0x10D9, 0x06CA)
         self.assertEqual({0xCBA8: 0, 0xCC7B: 1, 0x1145A: 2}, trace.slots(table))
 
+    def test_an_empty_or_partial_table_has_no_slots(self):
+        self.assertEqual({}, trace.slots(b""))
+        self.assertEqual({}, trace.slots(b"\x01\x02"))
+
     def test_two_slots_landing_on_one_function_fail(self):
         with self.assertRaises(RuntimeError):
             trace.slots(far(0x0CBA, 0x0008) + far(0x0CB9, 0x0018))
