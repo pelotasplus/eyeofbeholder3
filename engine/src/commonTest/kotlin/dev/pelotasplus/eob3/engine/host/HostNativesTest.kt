@@ -1191,7 +1191,9 @@ class HostNativesTest {
         val found = vm.callNative("visible_bitmap_rect", listOf(10, 20, 0, 54, 0, 0x100), Vm.STACK_SIZE)
         assertEquals(1, found)
         assertEquals(listOf(10, 20, 10, 20), (0 until 4).map { vm.memory.u16(VmPointer(0x100 + it * 2)) })
+        for (i in 0 until 4) vm.memory.setU16(VmPointer(0x100 + i * 2), 0xAAAA)
         assertEquals(0, vm.callNative("visible_bitmap_rect", listOf(-5, 20, 0, 54, 0, 0x100), Vm.STACK_SIZE))
+        assertEquals(listOf(0xAAAA, 0xAAAA, 0xAAAA, 0xAAAA), (0 until 4).map { vm.memory.u16(VmPointer(0x100 + it * 2)) })
         val err = assertFailsWith<VmFault> { vm.callNative("get_bitmap_height", listOf(54, 1), Vm.STACK_SIZE) }
         assertEquals("bitmap frame 1 out of bounds for res 54", err.message)
         val err2 = assertFailsWith<VmFault> {
