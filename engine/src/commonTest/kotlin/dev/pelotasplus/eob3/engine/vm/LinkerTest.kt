@@ -24,6 +24,10 @@ class LinkerTest {
         assertEquals(listOf(ResourceId(10) to 20), cls.handlers.getValue(MessageNumber(7)).map { it.slot.code to it.offset })
     }
 
+    @Test fun `the root class is named after its resource entry`() {
+        assertEquals("root", link(game(), ResourceId(10)).name)
+    }
+
     @Test fun `statics are laid out root first after a 4-byte header`() {
         val cls = link(game(), ResourceId(11))
         assertEquals(listOf(ResourceId(10) to 4, ResourceId(11) to 10), cls.slots.map { it.code to it.staticBase })
