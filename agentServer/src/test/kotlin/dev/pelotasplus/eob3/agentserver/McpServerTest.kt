@@ -111,6 +111,19 @@ class McpServerTest {
         }
     }
 
+    @Test fun `initialize falls back when protocolVersion is not a string`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            for ((i, params) in listOf("""{"protocolVersion":123}""", """{"protocolVersion":null}""").withIndex()) {
+                val response = call(server, i + 1, "initialize", params)
+                assertEquals(
+                    "2024-11-05",
+                    response["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content,
+                )
+            }
+        }
+    }
+
     @Test fun `driver state before start is idle and closing twice is safe`() {
         val driver = GameDriver(gameDir)
         val before = driver.state()
