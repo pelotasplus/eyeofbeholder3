@@ -237,6 +237,18 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `mouse pointer natives set, show and hide the pointer`() = runTest {
+        val res = gameWith(emptyList(), listOf("set_mouse_pointer", "show_mouse", "hide_mouse"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("set_mouse_pointer", listOf(54, 0, 0, 0), Vm.STACK_SIZE)
+        assertFalse(host.pointer.visible)
+        vm.callNative("show_mouse", emptyList(), Vm.STACK_SIZE)
+        assertTrue(host.pointer.visible)
+        vm.callNative("hide_mouse", emptyList(), Vm.STACK_SIZE)
+        assertFalse(host.pointer.visible)
+    }
+
     @Test fun `mouse natives report the pointer position and its window`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
@@ -518,6 +530,17 @@ class HostNativesTest {
         assertEquals(3, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 10), Vm.STACK_SIZE))
         assertEquals(listOf(0, 0, 1), (0 until 3).map { vm.memory.u8(VmPointer(list + it)) })
         assertEquals(2, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 2), Vm.STACK_SIZE))
+    }
+
+    @Test fun `stub sound, cursor, mouse and cache natives return zero`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val names = listOf(
+            "init_sound", "load_music", "beep", "standby_cursor", "resume_cursor",
+            "lock_mouse", "unlock_mouse", "thrash_cache", "diagnose", "create_initial_binary_files",
+        )
+        for (name in names) assertEquals(0, vm.callNative(name, emptyList(), Vm.STACK_SIZE), name)
     }
 
     @Test fun `cache, heap, envval and retrace natives answer their constants`() = runTest {
