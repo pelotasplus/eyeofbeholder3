@@ -27,6 +27,8 @@ class DacTest {
         assertTrue(v1 > v0)
         dac.set(255, 1, 2, 3)
         assertEquals(v1, dac.version)
+        dac.set(0, 0, 0, 0)
+        assertEquals(v1, dac.version)
     }
 
     @Test fun `a channel past six bits or an index past 255 is refused`() {
