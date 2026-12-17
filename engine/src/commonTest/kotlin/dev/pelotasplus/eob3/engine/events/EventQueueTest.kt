@@ -85,6 +85,20 @@ class EventQueueTest {
         assertNull(queue.fetch())
     }
 
+    @Test fun `flushInput clears input currentEventType but keeps an app one`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, -1)
+        queue.add(EventType.FIRST_APP_EVENT, 1, -1)
+        queue.currentEventType = EventType.KEYDOWN
+        queue.flushInput()
+        assertEquals(EventType.FREE, queue.currentEventType)
+        assertTrue(queue.hasPending())
+        queue.currentEventType = EventType.FIRST_APP_EVENT
+        queue.flushInput()
+        assertEquals(EventType.FIRST_APP_EVENT, queue.currentEventType)
+        assertTrue(queue.hasPending())
+    }
+
     @Test fun `reset clears queued events and the current event type`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
