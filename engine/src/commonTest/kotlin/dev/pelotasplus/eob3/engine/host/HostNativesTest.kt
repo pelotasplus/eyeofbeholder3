@@ -842,6 +842,13 @@ class HostNativesTest {
         assertEquals(listOf(10, 10, 11), (0 until 3).map { vm.memory.u8(VmPointer(list + it)) })
     }
 
+    @Test fun `spell_request with zero spells returns zero`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("spell_request", listOf(0, 0, 0, 0), Vm.STACK_SIZE))
+    }
+
     @Test fun `spell_request uses the second table for a nonzero type`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
