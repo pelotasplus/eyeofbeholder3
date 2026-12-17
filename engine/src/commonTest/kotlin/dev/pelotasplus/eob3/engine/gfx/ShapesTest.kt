@@ -266,6 +266,13 @@ class ShapesTest {
         assertContentEquals(intArrayOf(318, 198, 319, 199), screen.visibleBitmapRect(318, 198, NO_MIRROR, clipped))
     }
 
+    @Test fun `magicField with both fields zero leaves the page untouched`() {
+        val screen = Screen()
+        screen.wipe(WindowId.PAGE2, 9)
+        screen.magicField(p = 0, redfield = 0, yelfield = 0, sparkle = 0)
+        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 9.toByte() })
+    }
+
     @Test fun `magicField draws red, yellow and combined borders on PAGE2`() {
         val screen = Screen()
         screen.magicField(p = 0, redfield = 1, yelfield = 0, sparkle = -1)
