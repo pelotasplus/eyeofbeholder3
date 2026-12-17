@@ -40,6 +40,7 @@ class TouchControlsTest {
 
     @Test fun `touch utility buttons are ordered Camp then Escape`() {
         assertEquals(listOf("Camp", "Esc"), TouchKeyLayout.utilityRow.map { it.label })
+        assertEquals(listOf(0x2E63, 0x011B), TouchKeyLayout.utilityRow.map { it.biosKey })
     }
 
     @Test fun `touch utility layout matches Camp and Escape BIOS codes`() {
