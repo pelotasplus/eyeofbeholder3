@@ -101,6 +101,22 @@ class SoundBankTest {
         assertContentEquals(pcm, played[1])
     }
 
+    @Test fun `playMusic caches the sequence bytes`() {
+        val bytes = SyntheticRes.build(mapOf(20 to xmi))
+        val bankRes = ResFile(bytes)
+        val sequences = mutableListOf<ByteArray>()
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) = Unit
+            override fun playSequence(xmi: ByteArray) { sequences += xmi }
+        }
+        val bank = SoundBank(bankRes, sink)
+        bank.playMusic(ResourceId(-1), ResourceId(-1), ResourceId(20))
+        bytes[bankRes.entries().single { it.id == 20 }.offset + 12] = 0
+        bank.playMusic(ResourceId(-1), ResourceId(-1), ResourceId(20))
+        assertEquals(2, sequences.size)
+        assertContentEquals(xmi, sequences[1])
+    }
+
     @Test fun `loadBlock clears a slot when its resource id is missing`() {
         var samples = 0
         val sink = object : SoundSink {
