@@ -1087,10 +1087,12 @@ class HostNativesTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        vm.callNative("draw_line", listOf(0, 5, 5, 3, 5, 8), Vm.STACK_SIZE)
+        vm.callNative("draw_line", listOf(1, 5, 5, 3, 5, 8), Vm.STACK_SIZE)
         vm.callNative("line_to", listOf(3, 7, 9), Vm.STACK_SIZE)
-        assertEquals(8, host.screen.page1[4, 5])
-        assertEquals(9, host.screen.page1[3, 6])
-        assertEquals(9, host.screen.page1[3, 7])
+        val page2 = host.screen.pane(WindowId.PAGE2).buffer
+        assertEquals(8, page2[4, 5])
+        assertEquals(9, page2[3, 6])
+        assertEquals(9, page2[3, 7])
+        assertEquals(0, host.screen.page1[4, 5])
     }
 }
