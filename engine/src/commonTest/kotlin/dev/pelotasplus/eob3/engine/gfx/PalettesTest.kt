@@ -54,6 +54,14 @@ class PalettesTest {
         assertEquals(0xC2, reloaded[0xC0].toInt() and 0xFF)
     }
 
+    @Test fun `set_palette region 3 writes 32 colours from 0xE0 and loads fades`() {
+        dac.set(0xDF, 9, 9, 9)
+        dac.setPalette(3, palette(32, { 0x3F0000 or it }, { l, j -> (j + l) % 32 }), fades)
+        assertEquals(listOf(9, 9, 9), rgb(0xDF))
+        assertEquals(listOf(63, 0, 7), rgb(0xE7))
+        assertContentEquals(ByteArray(32) { j -> (0xE0 + (j + 2) % 32).toByte() }, fades[3][2])
+    }
+
     @Test fun `region 4 writes 80 colours from 0xB0 and keeps no fade tables`() {
         dac.setPalette(4, palette(80, { 0x010203 }), fades)
         assertEquals(listOf(1, 2, 3), rgb(0xB0))
