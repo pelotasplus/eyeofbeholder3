@@ -81,6 +81,15 @@ class SaveChangesTest(unittest.TestCase):
         self.assertFalse(changes["NEW.BIN"]["seed_exists"])
         self.assertTrue(changes["NEW.BIN"]["exists"])
 
+    def test_a_new_non_empty_file_records_its_bytes_range(self):
+        changes = capture.save_changes(*self.folders({}, {"NEW.BIN": b"hi"}))
+        entry = changes["NEW.BIN"]
+        self.assertFalse(entry["seed_exists"])
+        self.assertTrue(entry["exists"])
+        self.assertEqual([[0, 2]], entry["ranges"])
+        self.assertEqual(0, entry["seed_size"])
+        self.assertEqual(2, entry["size"])
+
     def test_changed_files_are_listed_in_name_order(self):
         names = [f"{c}.BIN" for c in "HGFEDCBA"]
         changes = capture.save_changes(*self.folders({}, {n: b"x" for n in names}))
