@@ -87,6 +87,19 @@ class PointerTest {
         assertEquals(7, pointer.composite(page, 5, 5)[4, 4])
     }
 
+    @Test fun `setting a different pointer table reloads its frames`() {
+        val res = ResFile(SyntheticRes.build(mapOf(10 to singleFrameShape(), 11 to singleFrameShape())))
+        val page = Bitmap8(10, 10)
+        page.fill(1)
+        val pointer = Pointer(res)
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.show()
+        pointer.set(ResourceId(11), 0, 1, 1)
+        val out = pointer.composite(page, 5, 5)
+        assertEquals(7, out[4, 4])
+        assertEquals(1, out[5, 4])
+    }
+
     @Test fun `show and hide bump the pointer version`() {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
