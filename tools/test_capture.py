@@ -134,12 +134,15 @@ class WithoutPathsTest(unittest.TestCase):
         self.assertEqual("b", stripped["palette"]["sha256"])
         self.assertEqual("r/x.idx", entry["frame"]["path"])
         self.assertEqual("r/x.rgb", entry["palette"]["path"])
+        self.assertEqual(5, stripped["cycle"])
 
 
 class ManifestTest(unittest.TestCase):
     def test_an_entry_names_the_work_area_files_with_their_hashes_and_sizes(self):
         frame, palette = bytes(64000), bytes(range(64)) * 12
         e = capture.fixture_entry("title", 60_000_000, "run-058/fixtures", frame, palette)
+        self.assertEqual("title", e["name"])
+        self.assertEqual(60_000_000, e["cycle"])
         self.assertEqual("run-058/fixtures/title.idx", e["frame"]["path"])
         self.assertEqual(sha(frame), e["frame"]["sha256"])
         self.assertEqual((320, 200, 1), (e["frame"]["width"], e["frame"]["height"], e["frame"]["frames"]))
