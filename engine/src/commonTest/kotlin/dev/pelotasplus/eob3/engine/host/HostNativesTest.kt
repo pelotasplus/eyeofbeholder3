@@ -356,6 +356,15 @@ class HostNativesTest {
         assertEquals(5, vm.callNative("font_height", listOf(0), Vm.STACK_SIZE))
     }
 
+    @Test fun `char_width returns zero for a glyph outside the font`() = runTest {
+        val res = gameWith(emptyList(), listOf("char_width"))
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(3, vm.callNative("char_width", listOf(0, 'A'.code), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("char_width", listOf(0, 999), Vm.STACK_SIZE))
+    }
+
     @Test fun `getkey consumes an already queued keydown without idling`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, { error("getkey should not idle with a queued keydown") })
