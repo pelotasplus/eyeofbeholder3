@@ -99,6 +99,13 @@ class EventQueueTest {
         assertEquals(65, queue.find(EventType.KEYDOWN, -1)?.parameter)
     }
 
+    @Test fun `find never matches the FREE event type`() {
+        val queue = EventQueue()
+        queue.add(EventType.FREE, 5, -1)
+        assertNull(queue.find(EventType.FREE, -1))
+        assertNull(queue.find(EventType.FREE, 5))
+    }
+
     @Test fun `find returns null for a missing type or parameter`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
