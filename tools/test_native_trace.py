@@ -102,6 +102,15 @@ class StopTest(unittest.TestCase):
         self.assertEqual(("beep", 42, [10, 0x20]), (entry["name"], entry["cycle"], entry["args"]))
         self.assertEqual(0x20FF0, calls.open[0][1])
 
+    def test_a_return_stop_joins_dx_and_ax(self):
+        calls = trace.Calls({0: "a"})
+        calls.call(0, [], 1, stack=0x9000)
+        st = {"CS": 0x100, "IP": 0x0E46, "Cycles": 2, "DX": 0x1234, "AX": 0x5678}
+        self.assertEqual("ret", trace.record_call_stop(
+            None, st, 0x100, 0x1E43, 0x1E46, {}, calls,
+        ))
+        self.assertEqual(0x12345678, calls.entries[0]["ret"])
+
 
 class RegistersTest(unittest.TestCase):
     def test_sp_and_reg16_prefer_the_16_bit_register_and_mask_the_32_bit_one(self):
