@@ -46,6 +46,13 @@ class SaveCodecTest {
         ObjectSpec(11, "driver", exports = listOf("M:0" to "$create"), imports = listOf("C:go" to "0"), body = build())
     }
 
+    @Test fun `save file names zero-pad level and slot`() {
+        assertEquals("ITEMS_05.BIN", itemsBinName(5))
+        assertEquals("LVL03_07.BIN", lvlBinName(3, 7))
+        assertEquals("LVL12.TMP", lvlTmpName(12))
+        assertEquals("ITEMS.TMP", ITM_TMP_NAME)
+    }
+
     @Test fun `saveRange and restoreRange round-trip instance statics and send RESTORE`() = runTest {
         val restoredValues = mutableListOf<Int>()
         val store = SaveStore()
