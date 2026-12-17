@@ -71,6 +71,8 @@ class ViewportTest {
         assertEquals(150, tiny.rect.height.roundToInt())
         assertEquals(25, tiny.rect.top.roundToInt())
 
+        val zeroHeight = Viewport(640f, 0f)
+        assertEquals(0f, zeroHeight.rect.width)
         val zero = Viewport(0f, 0f)
         assertEquals(IntOffset.Zero, zero.toGame(50f, 50f))
         assertEquals(0f, zero.rect.width)
