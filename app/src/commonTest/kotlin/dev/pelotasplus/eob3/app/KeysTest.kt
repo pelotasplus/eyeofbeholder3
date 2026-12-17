@@ -12,6 +12,13 @@ class KeysTest {
         assertEquals(0x1E61, biosKey(Key.A, 'a'))
     }
 
+    @Test fun `letters and digits without a character fall back to lowercase ASCII`() {
+        assertEquals(0x1E61, biosKey(Key.A, null))
+        assertEquals(0x2C7A, biosKey(Key.Z, null))
+        assertEquals(0x0B30, biosKey(Key.Zero, null))
+        assertEquals(0x0A39, biosKey(Key.Nine, null))
+    }
+
     @Test fun `Enter is 0x1C0D whatever character comes with it`() {
         assertEquals(0x1C0D, biosKey(Key.Enter, '\n'))
         assertEquals(0x1C0D, biosKey(Key.Enter, '\r'))
