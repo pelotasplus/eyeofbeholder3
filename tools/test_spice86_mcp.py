@@ -222,6 +222,11 @@ class ScratchTest(unittest.TestCase):
         self.assertTrue(os.path.isfile(os.path.join(first, "cdrive", "EYE.RES")))
         self.assertTrue(os.path.isdir(os.path.join(first, "dumps")))
 
+    def test_staging_copies_the_seed_saves(self):
+        run = s.stage_run(work=self.work, game=self.game)
+        with open(os.path.join(run, "cdrive", "SAVEGAME", "ITEMS.TMP"), "rb") as f:
+            self.assertEqual(b"seed", f.read())
+
     def test_writes_to_a_run_never_reach_the_seed_saves(self):
         run = s.stage_run(work=self.work, game=self.game)
         with open(os.path.join(run, "cdrive", "SAVEGAME", "ITEMS.TMP"), "wb") as f:
