@@ -49,7 +49,7 @@ fun XmiSequence.toSmf(): ByteArray {
     }
 
     // End of track
-    track.vlq(0)
+    track.vlq(maxOf(0, durationTicks - lastTick))
     track.u8(0xFF)
     track.u8(0x2F)
     track.u8(0x00)

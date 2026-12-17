@@ -60,6 +60,18 @@ class XmiToMidiTest {
         assertEquals("MThd", smf.copyOfRange(0, 4).decodeToString())
     }
 
+    @Test fun `toSmf preserves trailing silence until durationTicks`() {
+        val seq = XmiSequence(
+            events = listOf(MidiEvent(tick = 0, status = 0xC0, data1 = 5)),
+            durationTicks = 480,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(0x83.toByte(), 0x60, 0xFF.toByte(), 0x2F, 0x00),
+            smf.copyOfRange(smf.size - 5, smf.size),
+        )
+    }
+
     @Test fun `toSmf encodes multi-byte tick deltas`() {
         val seq = XmiSequence(
             events = listOf(MidiEvent(tick = 128, status = 0xC0, data1 = 5)),
