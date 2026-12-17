@@ -202,6 +202,31 @@ class TitleTraceTest(unittest.TestCase):
         self.assertTrue(emu.events[2][2])
         self.assertNotIn(wait_lin, emu.events[0][3])
 
+    def test_a_click_releases_and_drifts_after_the_click_step_limits(self):
+        load = 0x017E
+        code = load + native_trace.INTERPRETER
+        wait_seg, wait_off = load + capture.WAIT_SITE[0], capture.WAIT_SITE[1]
+        names = {1: "dispatch_event", 2: "refresh_window"}
+        slot_targets = {1: (0x4000, 0x10), 2: (0x4000, 0x20)}
+        start = 60_000_000
+        stops = [
+            {"CS": code, "IP": native_trace.CALL_SITE, "Cycles": start + 100_000,
+             "SP": 0x1000, "_slot": 1, "_args": []},
+            {"CS": code, "IP": native_trace.CALL_SITE, "Cycles": start + 200_000,
+             "SP": 0x0FE0, "_slot": 2, "_args": [9]},
+            {"CS": wait_seg, "IP": wait_off, "Cycles": start + 200_100, "SP": 0x1000},
+        ]
+        emu = FakeTraceEmulator(load, stops, slot_targets)
+        run = eob3.Run(emu, load=load)
+        doc = title_trace.trace_actions(emu, run, names, [{"do": "click", "x": 160, "y": 118}], poll=0.0)
+        self.assertEqual(["dispatch_event", "refresh_window"], [c["name"] for c in doc["calls"]])
+        self.assertEqual([], doc["frames"])
+        self.assertEqual(
+            [("button", True), ("button", False), ("move", (161, 118))],
+            [(e[0], e[1]) for e in emu.events[:3]],
+        )
+        self.assertEqual([], emu.breakpoints)
+
 
 if __name__ == "__main__":
     unittest.main()
