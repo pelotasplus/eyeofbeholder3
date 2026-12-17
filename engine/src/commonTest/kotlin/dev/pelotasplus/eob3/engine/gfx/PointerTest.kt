@@ -65,6 +65,17 @@ class PointerTest {
         assertTrue(pointer.visible)
     }
 
+    @Test fun `show and hide bump the pointer version`() {
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        val before = pointer.version
+        pointer.show()
+        assertTrue(pointer.version > before)
+        val shown = pointer.version
+        pointer.hide()
+        assertTrue(pointer.version > shown)
+    }
+
     @Test fun `hidden twice needs two shows`() {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
