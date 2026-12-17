@@ -135,6 +135,27 @@ class ReentryTest {
         assertEquals(42, vm.create())
     }
 
+    @Test fun `two nested native calls stay open and a returned inner call is stale while the outer is active`() = runTest {
+        var outerCall: NativeCall? = null
+        var innerCall: NativeCall? = null
+        val vm = vm { call ->
+            if (outerCall == null) {
+                outerCall = call
+                call.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+                val err = assertFailsWith<VmFault> {
+                    innerCall!!.send(ObjectIndex(2), MessageNumber(5), listOf(1))
+                }
+                assertEquals(notInnermost, err.message)
+                call.send(ObjectIndex(2), MessageNumber(5), listOf(1))
+            } else {
+                innerCall = call
+                2
+            }
+        }
+        assertEquals(42, vm.create())
+        assertEquals(notInnermost, assertFailsWith<VmFault> { outerCall!!.send(ObjectIndex(2), MessageNumber(5), listOf(1)) }.message)
+    }
+
     @Test fun `a host send to an empty slot while a handler runs is a fault, not -1`() = runTest {
         val parked = CompletableDeferred<Unit>()
         val resume = CompletableDeferred<Unit>()
