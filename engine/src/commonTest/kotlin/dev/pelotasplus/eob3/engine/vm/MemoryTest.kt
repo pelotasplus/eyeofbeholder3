@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 class MemoryTest {
     @Test fun `a literal 0x4F0 reads the low-memory word written there`() {
@@ -33,6 +34,18 @@ class MemoryTest {
         memory.free(p.region)
         assertFailsWith<VmFault> { memory.u8(p) }
         assertEquals(p.region, memory.allocate(RegionKind.INSTANCE, 4).region)
+    }
+
+    @Test fun `freed region ids are reused lowest first`() {
+        val memory = Memory()
+        val a = memory.allocate(RegionKind.INSTANCE, 1)
+        val b = memory.allocate(RegionKind.INSTANCE, 1)
+        val c = memory.allocate(RegionKind.INSTANCE, 1)
+        assertTrue(a.region.value < b.region.value && b.region.value < c.region.value)
+        memory.free(b.region)
+        memory.free(a.region)
+        assertEquals(a.region, memory.allocate(RegionKind.INSTANCE, 1).region)
+        assertEquals(b.region, memory.allocate(RegionKind.INSTANCE, 1).region)
     }
 
     @Test fun `moving a pointer past its region's 64K is a fault, not the next region`() {
