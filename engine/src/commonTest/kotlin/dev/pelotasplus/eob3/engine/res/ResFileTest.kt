@@ -79,6 +79,7 @@ class ResFileTest {
         val r = ResFile(SyntheticRes.build(emptyMap()))
         assertTrue(r.entries().isEmpty())
         assertEquals(1, r.directoryBlockCount)
+        assertTrue(0 !in r)
     }
 
     @Test fun `nameToId maps every name in the resource table`() {
