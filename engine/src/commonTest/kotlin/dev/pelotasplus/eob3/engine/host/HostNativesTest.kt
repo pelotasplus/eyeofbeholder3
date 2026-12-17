@@ -926,8 +926,10 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         vm.memory.setU8(VmPointer(0x100), 0xAA)
-        vm.callNative("load_resource", listOf(0x100, 57), Vm.STACK_SIZE)
+        vm.memory.setU8(VmPointer(0x101), 0xBB)
+        assertEquals(0, vm.callNative("load_resource", listOf(0x100, 57), Vm.STACK_SIZE))
         assertEquals(0xAA, vm.memory.u8(VmPointer(0x100)))
+        assertEquals(0xBB, vm.memory.u8(VmPointer(0x101)))
     }
 
     @Test fun `load_resource copies raw resource bytes into VM memory`() = runTest {

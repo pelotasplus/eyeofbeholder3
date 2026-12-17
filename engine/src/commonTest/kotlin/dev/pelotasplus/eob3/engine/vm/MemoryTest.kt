@@ -127,7 +127,10 @@ class MemoryTest {
         val low = ByteArray(65536)
         val memory = Memory(low)
         memory.setU32(VmPointer(0x4F0), 0x12345678)
-        assertEquals(listOf<Byte>(0x78, 0x56, 0x34, 0x12), low.slice(0x4F0..0x4F3))
+        assertEquals(0x78, low[0x4F0].toInt() and 0xFF)
+        assertEquals(0x56, low[0x4F1].toInt() and 0xFF)
+        assertEquals(0x34, low[0x4F2].toInt() and 0xFF)
+        assertEquals(0x12, low[0x4F3].toInt() and 0xFF)
         assertEquals(0x12345678, memory.u32(VmPointer(0x4F0)))
     }
 
