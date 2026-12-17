@@ -32,6 +32,7 @@ class ViewportTest {
         val vp = Viewport(400f, 640f)
         assertEquals(400, vp.rect.width.roundToInt())
         assertEquals(300, vp.rect.height.roundToInt())
+        assertEquals(0, vp.rect.left.roundToInt())
         assertEquals(170, vp.rect.top.roundToInt())
         assertEquals(IntOffset(160, 100), vp.toGame(200f, 320f))
     }
