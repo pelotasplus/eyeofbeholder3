@@ -30,6 +30,16 @@ class ScreenTest {
         assertEquals(200, screen.pane(WindowId.PAGE2).buffer.height)
     }
 
+    @Test fun `Bitmap8 fill writes every pixel and bumps the version`() {
+        val bmp = Bitmap8(2, 2)
+        bmp.fill(9)
+        assertTrue(bmp.pixels.all { it == 9.toByte() })
+        assertEquals(1L, bmp.version)
+        bmp.fill(3)
+        assertEquals(3, bmp[1, 1])
+        assertEquals(2L, bmp.version)
+    }
+
     @Test fun `Bitmap8 rejects non-positive dimensions and mismatched pixels`() {
         assertFailsWith<IllegalArgumentException> { Bitmap8(0, 2) }
         assertFailsWith<IllegalArgumentException> { Bitmap8(2, 0) }
