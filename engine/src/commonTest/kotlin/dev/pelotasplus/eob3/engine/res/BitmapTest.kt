@@ -63,6 +63,17 @@ class BitmapTest {
         assertFailsWith<ResFormatException> { decodeFrames(bytes) }
     }
 
+    @Test fun `a run that does not use its declared token bytes fails loudly`() {
+        val frame = Le().u16(2).u16(1)
+            .u8(0).u16(0x8000).u8(2).u8(3).bytes(0x03, 7)
+            .u8(0xFF)
+            .toByteArray()
+        val bytes = Le().u32(0).u16(1).u32(10).bytes(frame).toByteArray()
+        bytes.putU32(0, bytes.size.toLong())
+        val err = assertFailsWith<ResFormatException> { decodeFrames(bytes) }
+        assertTrue(err.message!!.contains("used 2 of 3 bytes"), err.message)
+    }
+
     @Test fun `a total size that disagrees with the data fails loudly`() {
         val bytes = fourByTwo()
         bytes.putU32(0, bytes.size + 1L)
