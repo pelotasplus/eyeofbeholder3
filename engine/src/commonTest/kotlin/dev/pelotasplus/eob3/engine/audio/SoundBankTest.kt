@@ -80,6 +80,19 @@ class SoundBankTest {
         assertEquals(1, samples)
     }
 
+    @Test fun `loadBlock starts filling slots at its first index`() {
+        var samples = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { samples++ }
+        }
+        val bank = SoundBank(res, sink)
+        bank.loadBlock(5, listOf(10))
+        bank.playEffect(0)
+        assertEquals(0, samples)
+        bank.playEffect(5)
+        assertEquals(1, samples)
+    }
+
     @Test fun `shutdown stops playback on SoundSink`() {
         var stopped = 0
         val sink = object : SoundSink {
