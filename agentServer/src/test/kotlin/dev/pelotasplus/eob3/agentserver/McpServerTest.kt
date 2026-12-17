@@ -33,6 +33,7 @@ class McpServerTest {
             val server = McpServer(driver)
             val init = call(server, 1, "initialize", """{"protocolVersion":"2024-11-05"}""")
             assertEquals("eob3-agent", init["result"]!!.jsonObject["serverInfo"]!!.jsonObject["name"]!!.jsonPrimitive.content)
+            assertEquals("0.1", init["result"]!!.jsonObject["serverInfo"]!!.jsonObject["version"]!!.jsonPrimitive.content)
 
             val ping = call(server, 2, "ping")
             assertNotNull(ping["result"])
