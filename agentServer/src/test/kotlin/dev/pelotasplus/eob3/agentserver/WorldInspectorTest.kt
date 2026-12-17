@@ -300,20 +300,23 @@ class WorldInspectorTest {
     }
 
     @Test fun `readPartyState returns null when the kernel lacks a party field`() = runTest {
-        val exports = dictionary(listOf(
-            "N:OBJECT" to "kernel", "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2",
-        ))
+        val fields = listOf(
+            "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "3",
+        )
         val program = Le().u16(4).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
-        val res = ResFile(buildRes(mapOf(
-            ResFile.ROED to dictionary(listOf("kernel" to "14")),
-            NATIVE_NAMES_ID to dictionary(emptyList()),
-            14 to program,
-            11 to dictionary(emptyList()),
-            12 to exports,
-        )))
-        val vm = Vm(res, Natives { _, _, _ -> 0 })
-        vm.createProgram(ObjectIndex(0), ResourceId(14))
-        assertNull(WorldInspector().readPartyState(vm))
+        for (missing in fields) {
+            val exports = dictionary(listOf("N:OBJECT" to "kernel") + fields.filter { it.first != missing.first })
+            val res = ResFile(buildRes(mapOf(
+                ResFile.ROED to dictionary(listOf("kernel" to "14")),
+                NATIVE_NAMES_ID to dictionary(emptyList()),
+                14 to program,
+                11 to dictionary(emptyList()),
+                12 to exports,
+            )))
+            val vm = Vm(res, Natives { _, _, _ -> 0 })
+            vm.createProgram(ObjectIndex(0), ResourceId(14))
+            assertNull(WorldInspector().readPartyState(vm), missing.first)
+        }
     }
 
     @Test fun `readInventory skips a PC without an inventory export`() = runTest {
