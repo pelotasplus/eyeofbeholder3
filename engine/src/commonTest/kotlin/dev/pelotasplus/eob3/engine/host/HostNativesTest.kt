@@ -496,6 +496,18 @@ class HostNativesTest {
         assertEquals(2, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 2), Vm.STACK_SIZE))
     }
 
+    @Test fun `cache, heap, envval and retrace natives answer their constants`() = runTest {
+        val res = syntheticGame(emptyList())
+        val waits = mutableListOf<Int>()
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(1, vm.callNative("flush_cache", emptyList(), Vm.STACK_SIZE))
+        assertEquals(0x100000, vm.callNative("heapfree", emptyList(), Vm.STACK_SIZE))
+        assertEquals(-1, vm.callNative("envval", listOf(1), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("wait_vertical_retrace", emptyList(), Vm.STACK_SIZE))
+        assertEquals(listOf(1), waits)
+    }
+
     @Test fun `dice and rnd are seeded and stay in range, and arithmetic natives answer`() = runTest {
         val res = syntheticGame(emptyList())
         suspend fun roll(seed: Long): Int {
