@@ -538,6 +538,29 @@ class HostNativesTest {
         assertEquals(0x5555, vm3.memory.u16(vm3.objects[1005]!!.memory + 4))
     }
 
+    @Test fun `suspend_game writes item and current level temp files`() = runTest {
+        val obj = ObjectSpec(10, "obj", staticSize = 4)
+        val res = syntheticGame(listOf(obj))
+        val store = SaveStore()
+        val host = Host(res, Clock {}, {}, saves = store)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val item = vm.createInstance(ObjectIndex(5), ResourceId(10))
+        vm.memory.setU16(item.memory + 4, 0x1111)
+        val level = vm.createInstance(ObjectIndex(1005), ResourceId(10))
+        vm.memory.setU16(level.memory + 4, 0x2222)
+        vm.callNative("suspend_game", listOf(3), Vm.STACK_SIZE)
+
+        assertTrue(host.saves.exists(ITM_TMP_NAME))
+        assertTrue(host.saves.exists(lvlTmpName(3)))
+
+        val host2 = Host(res, Clock {}, {}, saves = store)
+        val vm2 = Vm(res, RuntimeNatives(HostNatives(host2)), onDestroyed = host2::objectDestroyed)
+        vm2.callNative("resume_items", listOf(FIRST_ITEM, LAST_ITEM, 0), Vm.STACK_SIZE)
+        vm2.callNative("resume_level", listOf(3), Vm.STACK_SIZE)
+        assertEquals(0x1111, vm2.memory.u16(vm2.objects[5]!!.memory + 4))
+        assertEquals(0x2222, vm2.memory.u16(vm2.objects[1005]!!.memory + 4))
+    }
+
     @Test fun `set_savegame_title and write_save_directory persist a title`() = runTest {
         val script = Asm().run {
             val create = handler(2)
