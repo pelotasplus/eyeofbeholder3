@@ -80,6 +80,12 @@ class EventQueueTest {
         assertFalse(matchParameter(EventType.FREE, 5, -1))
     }
 
+    @Test fun `remove on an empty queue is a no-op`() {
+        val queue = EventQueue()
+        queue.remove(EventType.KEYDOWN, -1, -1)
+        assertFalse(queue.hasPending())
+    }
+
     @Test fun `fetch and peek on an empty queue return null`() {
         assertNull(EventQueue().fetch())
         assertNull(EventQueue().peek())
