@@ -38,6 +38,16 @@ class KeysTest {
         }
     }
 
+    @Test fun `F1 to F10 map to consecutive BIOS scan codes`() {
+        val keys = listOf(
+            Key.F1, Key.F2, Key.F3, Key.F4, Key.F5,
+            Key.F6, Key.F7, Key.F8, Key.F9, Key.F10,
+        )
+        for ((i, key) in keys.withIndex()) {
+            assertEquals(0x3B00 + (i shl 8), biosKey(key, null))
+        }
+    }
+
     @Test fun `a key with no BIOS code is null`() {
         assertNull(biosKey(Key.F11, null))
         assertNull(biosKey(Key.F12, null))
