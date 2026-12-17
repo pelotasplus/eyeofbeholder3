@@ -7,6 +7,7 @@ import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class BlitTest {
     private val screen = Screen()
@@ -25,6 +26,11 @@ class BlitTest {
         val everythingTo77 = ByteArray(256) { 0x77 }
         screen.drawBitmap(sub, f, 18, 28, 0, 0, everythingTo77)
         assertEquals(listOf(listOf(9, 9, 9, 9), listOf(9, 1, 9, 9), listOf(9, 4, 5, 9), listOf(9, 9, 9, 9)), rect(17, 27, 20, 30))
+    }
+
+    @Test fun `a scale below one output pixel draws nothing`() {
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 1, 1, 2), 10, 10, 1, 0, null)
+        assertTrue(page2.pixels.all { it == 0.toByte() })
     }
 
     @Test fun `a draw off the top-left and bottom-right edges clips to the pane`() {
