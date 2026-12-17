@@ -1447,6 +1447,15 @@ class HostNativesTest {
         assertEquals("save slot -1 is out of range", low.message)
     }
 
+    @Test fun `savegame_title writes an empty string for a blank title`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val ptr = vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
+        assertEquals("", vm.memory.cString(VmPointer(ptr)))
+        assertEquals(0, vm.memory.u8(VmPointer(ptr)))
+    }
+
     @Test fun `savegame_title rejects an out-of-range slot`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
