@@ -75,6 +75,16 @@ class XmiTest {
         assertTrue(parseXmi(bytes).isEmpty())
     }
 
+    @Test fun `a sysex length larger than the remaining bytes is clamped`() {
+        val evnt = byteArrayOf(
+            0xF0.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0x7F, 0x01, 0x02,
+        )
+        val sequences = parseXmi(form("XMID", chunk("EVNT", evnt)))
+        assertEquals(1, sequences.size)
+        assertEquals(0xF0, sequences[0].events[0].status)
+        assertEquals(listOf<Byte>(1, 2), sequences[0].events[0].data!!.toList())
+    }
+
     @Test fun `parses control change, pitch bend, channel pressure, sysex and multiple sequences`() {
         val evnt1 = byteArrayOf(
             0xB1.toByte(), 0x07, 0x64, // CC7 vol=100 ch1

@@ -67,7 +67,7 @@ private fun parseEvnt(bytes: ByteArray, start: Int, end: Int): XmiSequence {
             val metaType = bytes[pos++].toInt() and 0xFF
             val (len, nextPos) = readVlq(bytes, pos, end)
             pos = nextPos
-            val payloadEnd = minOf(pos + len, end)
+            val payloadEnd = clampEnd(pos, len, end)
             if (metaType == 0x2F) {
                 if (tick > maxTick) maxTick = tick
                 break
@@ -83,7 +83,7 @@ private fun parseEvnt(bytes: ByteArray, start: Int, end: Int): XmiSequence {
         } else if (b == 0xF0 || b == 0xF7) {
             val (len, nextPos) = readVlq(bytes, pos, end)
             pos = nextPos
-            val payloadEnd = minOf(pos + len, end)
+            val payloadEnd = clampEnd(pos, len, end)
             events += MidiEvent(
                 tick = tick,
                 status = b,
@@ -127,6 +127,9 @@ private fun parseEvnt(bytes: ByteArray, start: Int, end: Int): XmiSequence {
     events.sortBy { it.tick }
     return XmiSequence(events = events, durationTicks = maxTick)
 }
+
+private fun clampEnd(start: Int, len: Int, end: Int): Int =
+    if (len < 0 || start.toLong() + len > end) end else start + len
 
 private fun readVlq(bytes: ByteArray, start: Int, end: Int): Pair<Int, Int> {
     var pos = start
