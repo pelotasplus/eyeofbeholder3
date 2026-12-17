@@ -23,6 +23,10 @@ class TouchControlsTest {
         assertEquals(labels.size, labels.toSet().size)
     }
 
+    @Test fun `touch utility buttons are ordered Camp then Escape`() {
+        assertEquals(listOf("Camp", "Esc"), TouchKeyLayout.utilityRow.map { it.label })
+    }
+
     @Test fun `touch utility layout matches Camp and Escape BIOS codes`() {
         val byLabel = TouchKeyLayout.utilityRow.associate { it.label to it.biosKey }
         assertEquals(biosKey(Key.C, 'c'), byLabel["Camp"])
