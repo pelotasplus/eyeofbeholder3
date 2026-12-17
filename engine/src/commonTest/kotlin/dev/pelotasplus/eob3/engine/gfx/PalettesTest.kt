@@ -112,6 +112,20 @@ class PalettesTest {
         assertEquals(listOf(0, 0, 0), rgb(0xAF))
     }
 
+    @Test fun `each region accepts its colour limit and refuses one more`() {
+        val limits = mapOf(0 to 256, 1 to 16, 2 to 32, 3 to 32, 4 to 80)
+        for ((region, limit) in limits) {
+            dac.setPalette(region, Palette(List(limit) { 0 }, List(11) { ByteArray(limit) }), fades)
+            assertFailsWith<VmFault> {
+                dac.setPalette(
+                    region,
+                    Palette(List(limit + 1) { 0 }, List(11) { ByteArray(limit + 1) }),
+                    fades,
+                )
+            }
+        }
+    }
+
     @Test fun `region 4 refuses a palette of 81 colours`() {
         val err = assertFailsWith<VmFault> { dac.setPalette(4, palette(81), fades) }
         assertEquals("a palette of 81 colours does not fit region 4", err.message)
