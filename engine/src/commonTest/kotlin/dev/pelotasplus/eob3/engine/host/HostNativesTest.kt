@@ -712,6 +712,15 @@ class HostNativesTest {
         assertEquals("bitmap frame 1 out of bounds for res 54", err2.message)
     }
 
+    @Test fun `draw_bitmap draws the selected frame through the host`() = runTest {
+        val res = gameWith(emptyList(), listOf("draw_bitmap"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("draw_bitmap", listOf(0, 54, 0, 5, 5, 0, 0, 0, 0), Vm.STACK_SIZE)
+        assertEquals(7, host.screen.page1[5, 5])
+        assertEquals(1, host.screen.page1.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `pane edge setters and getters agree, and a free window is a fault`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
