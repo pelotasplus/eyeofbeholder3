@@ -47,6 +47,38 @@ class McpServerTest {
         }
     }
 
+    @Test fun `protocol errors, notifications and unknown tools are handled`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+
+            assertEquals(null, server.handle("""{"jsonrpc":"2.0","method":"ping"}"""))
+            assertEquals(null, server.handle("   "))
+
+            val parse = json.parseToJsonElement(server.handle("{not json")!!).jsonObject
+            assertEquals(-32700, parse["error"]!!.jsonObject["code"]!!.jsonPrimitive.int)
+
+            val unknownMethod = call(server, 1, "no/such")
+            assertEquals(-32601, unknownMethod["error"]!!.jsonObject["code"]!!.jsonPrimitive.int)
+
+            val unknownTool = toolCall(server, 2, "no_such_tool")
+            assertTrue(unknownTool["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertTrue(unknownTool["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content.contains("unknown tool"))
+
+            val missingArg = toolCall(server, 3, "click", """{"x":1}""")
+            assertTrue(missingArg["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertTrue(missingArg["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content.contains("missing integer y"))
+        }
+    }
+
+    @Test fun `parseBiosKey maps named keys, ASCII characters and rejects unknown names`() {
+        assertEquals(0x1C0D, GameDriver.parseBiosKey("Enter"))
+        assertEquals(0x5000, GameDriver.parseBiosKey("Down"))
+        assertEquals(0x3B00, GameDriver.parseBiosKey("F1"))
+        assertEquals(0x63, GameDriver.parseBiosKey("c"))
+        assertEquals(null, GameDriver.parseBiosKey("NotAKey"))
+        assertEquals(null, GameDriver.parseBiosKey("ab"))
+    }
+
     @Test fun `agent can boot, take a PNG screenshot, load Quick Start Party, read party state and walk forward`() {
         assumeTrue(File(gameDir, "EYE.RES").isFile, "game data not staged")
 
