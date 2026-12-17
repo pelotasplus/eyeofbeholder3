@@ -303,6 +303,21 @@ class WaitPausedTest(unittest.TestCase):
         self.assertEqual(3, client.calls)
 
 
+class AbendMessageTest(unittest.TestCase):
+    def test_reads_the_far_pointer_at_sp_plus_four(self):
+        class Client:
+            def read(self, segment, offset, length):
+                if (segment, offset) == (0x1000, 0x2000):
+                    return b"\0\0\0\0" + (0x30).to_bytes(2, "little") + (0x2000).to_bytes(2, "little")
+                if (segment, offset) == (0x2000, 0x30):
+                    return b"fatal\0junk"[:length]
+                raise AssertionError((segment, offset, length))
+
+        run = eob3.Run(Client(), load=0x017E)
+        self.assertEqual("fatal", run.abend_message({"SS": 0x1000, "SP": 0x2000}))
+        self.assertEqual("fatal", run.abend_message({"SS": 0x1000, "ESP": 0x2000}))
+
+
 class AddressesTest(unittest.TestCase):
     def test_addresses_follow_the_load_segment(self):
         a = eob3.Addresses(load=0x017D)
