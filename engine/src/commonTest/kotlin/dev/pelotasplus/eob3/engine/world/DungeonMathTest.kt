@@ -14,6 +14,13 @@ class DungeonMathTest {
         assertEquals(2, stepRegion(2, dir = 4))
     }
 
+    @Test fun `ordinary movement scales its offset by distance`() {
+        assertEquals(13, stepX(10, fdir = 1, mtype = 2, distance = 3))
+        assertEquals(7, stepX(10, fdir = 3, mtype = 2, distance = 3))
+        assertEquals(13, stepY(10, fdir = 2, mtype = 2, distance = 3))
+        assertEquals(7, stepY(10, fdir = 0, mtype = 2, distance = 3))
+    }
+
     @Test fun `MTYP_INIT ignores distance and direction`() {
         for (fdir in 0..3) {
             assertEquals(10, stepX(10, fdir = fdir, mtype = 0, distance = 3))
