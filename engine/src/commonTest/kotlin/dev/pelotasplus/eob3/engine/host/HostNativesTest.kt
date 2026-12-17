@@ -223,6 +223,16 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `load_string copies a string resource and faults on a non-string one`() = runTest {
+        val res = gameWith(emptyList(), listOf("load_string"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("load_string", listOf(0x100, 51), Vm.STACK_SIZE)
+        assertEquals("A", vm.memory.cString(VmPointer(0x100)))
+        val err = assertFailsWith<VmFault> { vm.callNative("load_string", listOf(0x100, 52), Vm.STACK_SIZE) }
+        assertEquals("load_string: res 52 is not a string resource", err.message)
+    }
+
     @Test fun `string natives lower, upper, compare, measure, copy and parse numbers`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
