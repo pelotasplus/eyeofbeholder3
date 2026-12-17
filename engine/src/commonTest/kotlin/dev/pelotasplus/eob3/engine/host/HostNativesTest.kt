@@ -130,6 +130,21 @@ class HostNativesTest {
         assertEquals(40, pane.y1)
     }
 
+    @Test fun `assign_window answers the window number with a sized pane`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val win = vm.callNative("assign_window", listOf(5, 10, 20, 30, 40), Vm.STACK_SIZE)
+        assertEquals(4, win)
+        val pane = host.screen.pane(WindowId(win))
+        assertEquals(21, pane.width)
+        assertEquals(21, pane.height)
+        assertEquals(10, pane.x0)
+        assertEquals(20, pane.y0)
+        assertEquals(30, pane.x1)
+        assertEquals(40, pane.y1)
+    }
+
     @Test fun `print passes its format arguments from the script`() = runTest {
         val res = gameWith(emptyList(), listOf("print"))
         val host = Host(res, Clock {}, {})
