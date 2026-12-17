@@ -921,6 +921,15 @@ class HostNativesTest {
         assertEquals(8, vm.callNative("dice", listOf(5, -1, 8), Vm.STACK_SIZE))
     }
 
+    @Test fun `load_resource with an empty resource leaves memory unchanged`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("load_resource"), extra = mapOf(57 to ByteArray(0)))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0xAA)
+        vm.callNative("load_resource", listOf(0x100, 57), Vm.STACK_SIZE)
+        assertEquals(0xAA, vm.memory.u8(VmPointer(0x100)))
+    }
+
     @Test fun `load_resource copies raw resource bytes into VM memory`() = runTest {
         val res = gameWith(emptyList(), listOf("load_resource"))
         val host = Host(res, Clock {}, {})
