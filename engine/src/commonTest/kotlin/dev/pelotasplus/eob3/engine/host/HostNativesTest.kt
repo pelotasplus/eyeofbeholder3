@@ -165,6 +165,19 @@ class HostNativesTest {
         assertEquals(11, host.screen.page1[4, 5])
     }
 
+    @Test fun `home wipes the pane and moves the cursor to its origin`() = runTest {
+        val res = gameWith(emptyList(), listOf("home"))
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 7, 8)
+        host.screen.page1.fill(9)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("home", listOf(0), Vm.STACK_SIZE))
+        assertEquals(0, host.text.textX(TextWindowId(0)))
+        assertEquals(0, host.text.textY(TextWindowId(0)))
+        assertTrue(host.screen.page1.pixels.all { it == 0.toByte() })
+    }
+
     @Test fun `text_color remaps glyph ink for the next print`() = runTest {
         val res = gameWith(emptyList(), listOf("text_color", "print"))
         val host = Host(res, Clock {}, {})
