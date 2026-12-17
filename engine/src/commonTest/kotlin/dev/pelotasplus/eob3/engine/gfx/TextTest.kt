@@ -264,6 +264,7 @@ class TextTest {
         assertFailsWith<VmFault> { text.print(tw, ResourceId(10), emptyList()) }
         assertFailsWith<VmFault> { text.charWidth(tw, 'A'.code) }
         assertFailsWith<VmFault> { text.fontHeight(tw) }
+        assertFailsWith<VmFault> { text.home(tw) }
     }
 
     @Test fun `text colour index bounds and a missing font resource are faults`() {
