@@ -46,6 +46,16 @@ class XmiToMidiTest {
         assertNull(xmiToSmf(byteArrayOf(1, 2, 3)))
     }
 
+    @Test fun `xmiToSmf returns null for a sequence index past the first`() {
+        fun be32(v: Int) = byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte())
+        val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
+        val body = "XMID".encodeToByteArray() + "EVNT".encodeToByteArray() + be32(evnt.size) + evnt
+        val xmi = "FORM".encodeToByteArray() + be32(body.size) + body
+        assertNull(xmiToSmf(xmi, 1))
+        assertNull(xmiToSmf(xmi, -1))
+        assertEquals(1, parseXmi(xmi).size)
+    }
+
     @Test fun `toSmf strips embedded XMI tempo meta events and preserves channel and sysex events`() {
         val seq = XmiSequence(
             events = listOf(
