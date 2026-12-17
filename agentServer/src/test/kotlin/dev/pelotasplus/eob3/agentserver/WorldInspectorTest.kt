@@ -228,6 +228,21 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `readPartyMembers defaults missing optional exports`() = runTest {
+        val resources = pcResources().toMutableMap()
+        resources[12] = dictionary(listOf(
+            "N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "B:PCstat" to "69",
+            "W:hpts" to "72", "W:hmax" to "74", "W:food" to "76",
+        ))
+        val res = ResFile(buildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        assertEquals(
+            listOf(PcInfo(32, 0, "", 0, 0, 0, 0, 0, 0)),
+            WorldInspector().readPartyMembers(vm),
+        )
+    }
+
     @Test fun `readPartyMembers skips a PC missing a required export`() = runTest {
         val exports = listOf(
             "N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17",
