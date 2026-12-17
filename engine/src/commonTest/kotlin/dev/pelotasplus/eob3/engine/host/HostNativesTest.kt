@@ -286,6 +286,31 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
     }
 
+    @Test fun `send_event dispatches a queued event to a notified object`() = runTest {
+        val target = Asm().run {
+            val onKey = handler(2)
+            op(RCRS).u16(0).push().op(LNGC).u32(0x100).push()
+            op(LAD).u16(0).push().op(LAD).u16(0xFFFC).op(ADD)
+            op(CALL).u8(2)
+            end()
+            ObjectSpec(
+                11,
+                "target",
+                exports = listOf("M:5" to "$onKey"),
+                imports = listOf("C:pokemem" to "0"),
+                body = build(),
+            )
+        }
+        val res = syntheticGame(listOf(target), listOf("notify", "send_event", "pokemem"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(2), ResourceId(11))
+        vm.callNative("notify", listOf(2, 5, 17, -1), Vm.STACK_SIZE)
+        vm.callNative("send_event", listOf(9, 17, 65), Vm.STACK_SIZE)
+        assertEquals(74, vm.memory.u32(VmPointer(0x100)))
+        assertFalse(host.queue.hasPending())
+    }
+
     @Test fun `do_dots and do_ice forward particles and wait for zero dots`() = runTest {
         val res = syntheticGame(emptyList())
         val waits = mutableListOf<Int>()
