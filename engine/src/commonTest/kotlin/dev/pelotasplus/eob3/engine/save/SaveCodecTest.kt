@@ -91,6 +91,54 @@ class SaveCodecTest {
         assertEquals(listOf(0x1234), restoredValues)
     }
 
+    @Test fun `restoreRange replaces an object of another class and restores the saved class`() = runTest {
+        val otherSpec = ObjectSpec(
+            13, "other", staticSize = 4,
+            exports = itemSpec.exports, imports = itemSpec.imports, body = itemSpec.body,
+        )
+        val restoredValues = mutableListOf<Int>()
+        val destroyed = mutableListOf<ObjectIndex>()
+        val store = SaveStore()
+        val res = syntheticGame(listOf(itemSpec, otherSpec, driverSpec), listOf("restored", "go"))
+
+        lateinit var vm: Vm
+        vm = Vm(
+            res,
+            Natives { call, name, args ->
+                when (name) {
+                    "restored" -> {
+                        restoredValues += args[0]
+                        0
+                    }
+                    "go" -> {
+                        restoreRange(call, store, "SNAP.BIN", 0, 1, restoring = true) {}
+                        0
+                    }
+                    else -> error(name)
+                }
+            },
+            onDestroyed = { destroyed += it },
+        )
+
+        val saved = vm.createInstance(ObjectIndex(1), ResourceId(13))
+        vm.memory.setU16(saved.memory + 4, 0x5678)
+        saveRange(vm, store, "SNAP.BIN", 0, 1)
+
+        vm.destroyInstance(ObjectIndex(1))
+        val old = vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.memory.setU16(old.memory + 4, 0x1111)
+
+        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList())
+
+        val restored = vm.objects[1]
+        assertNotNull(restored)
+        assertEquals(ResourceId(13), restored.cls.slots.last().code)
+        assertEquals(0x5678, vm.memory.u16(restored.memory + 4))
+        assertEquals(listOf(ObjectIndex(1)), destroyed)
+        assertEquals(listOf(0x5678), restoredValues)
+    }
+
     @Test fun `restoreRange faults on missing, non-binary, corrupt, truncated and wrong-size files`() = runTest {
         val store = SaveStore()
         val res = syntheticGame(listOf(itemSpec, driverSpec), listOf("restored", "go"))
