@@ -63,6 +63,7 @@ class PalettesTest {
     }
 
     @Test fun `lookaside rejects regions past four and levels past 15`() {
+        assertFailsWith<VmFault> { fades[5] }
         assertFailsWith<VmFault> { fades.lookaside(5, 0) }
         assertFailsWith<VmFault> { fades.lookaside(-1, 0) }
         assertFailsWith<VmFault> { fades.lookaside(0, -1) }
