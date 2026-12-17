@@ -78,6 +78,16 @@ class ExternOpcodesTest {
         assertEquals(0x1234, vm.memory.u16(vm.ownerAt(12 + 2)))
     }
 
+    @Test fun `dword array extern store and load use the packed byte offset`() = runTest {
+        val (vm, result) = play {
+            shtc(3).push().shtc(0).op(SXAS)
+            push().lngc(0x12345678).at(SXDA, 6)
+            shtc(3).push().shtc(0).op(SXAS).at(LXDA, 6)
+        }
+        assertEquals(0x12345678, result)
+        assertEquals(0x12345678, vm.memory.u32(vm.ownerAt(12)))
+    }
+
     @Test fun `LEXA points at the variable inside the exporting instance`() = runTest {
         val (vm, p) = play { shtc(3).at(LEXA, 4) }
         assertEquals(vm.ownerAt(8), VmPointer(p))
