@@ -13,6 +13,11 @@ class ScreenTest {
     private val owner = ObjectIndex(5)
     private val screen = Screen()
 
+    @Test fun `both pages start black`() {
+        assertTrue(screen.page1.pixels.all { it == 0.toByte() })
+        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
+    }
+
     @Test fun `both pages are 320 by 200`() {
         assertEquals(320, screen.page1.width)
         assertEquals(200, screen.page1.height)
