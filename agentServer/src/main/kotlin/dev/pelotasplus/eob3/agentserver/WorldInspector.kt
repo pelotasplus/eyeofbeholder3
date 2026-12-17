@@ -234,8 +234,9 @@ class WorldInspector {
     }
 
     fun listObjects(vm: Vm, fromIndex: Int, toIndex: Int): List<ObjectSummary> {
-        val lo = fromIndex.coerceIn(0, vm.objects.size - 1)
-        val hi = toIndex.coerceIn(lo, vm.objects.size - 1)
+        if (fromIndex > toIndex || toIndex < 0 || fromIndex >= vm.objects.size) return emptyList()
+        val lo = fromIndex.coerceAtLeast(0)
+        val hi = toIndex.coerceAtMost(vm.objects.size - 1)
         val out = mutableListOf<ObjectSummary>()
         for (idx in lo..hi) {
             val inst = vm.objects[idx] ?: continue
