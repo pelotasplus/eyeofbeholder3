@@ -133,7 +133,9 @@ class PointerTest {
         page.fill(1)
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
-        assertFailsWith<VmFault> { pointer.set(ResourceId(10), 5, 0, 0) }
+        val version = pointer.version
+        assertFailsWith<VmFault> { pointer.set(ResourceId(10), 5, 1, 1) }
+        assertEquals(version, pointer.version)
         pointer.show()
         assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
     }

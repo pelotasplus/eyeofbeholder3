@@ -316,6 +316,9 @@ class HostNativesTest {
             if (ev.type != EventType.FREE) remaining += ev.type to ev.parameter
         }
         assertEquals(listOf(EventType.KEYDOWN to 66), remaining)
+        host.queue.add(EventType.CLICK, 0, 3)
+        vm.callNative("flush_event_queue", listOf(-1, -1, -1), Vm.STACK_SIZE)
+        assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
     }
 
     @Test fun `event queue natives post, peek, flush, send and drain`() = runTest {

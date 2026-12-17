@@ -110,6 +110,7 @@ class TextTest {
 
     @Test fun `remapping colour 15 to itself keeps the glyph colour`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
+        text.color(tw, 15, 3)
         text.color(tw, 15, 15)
         text.print(tw, ResourceId(12), emptyList())
         assertEquals(glyphA, rows(0, 0, 2, 4))

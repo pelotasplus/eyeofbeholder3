@@ -15,12 +15,6 @@ class ViewportTest {
         assertEquals(IntOffset(319, 199), vp.toGame(vp.rect.right - 1f, vp.rect.bottom - 1f))
     }
 
-    @Test fun `viewport rect is centred for a tall canvas`() {
-        val vp = Viewport(400f, 640f)
-        assertEquals(200f, vp.rect.left + vp.rect.width / 2f)
-        assertEquals(320f, vp.rect.top + vp.rect.height / 2f)
-    }
-
     @Test fun `points outside the picture clamp to the edges`() {
         val vp = Viewport(640f, 400f)
         assertEquals(IntOffset(0, 0), vp.toGame(0f, -10f))

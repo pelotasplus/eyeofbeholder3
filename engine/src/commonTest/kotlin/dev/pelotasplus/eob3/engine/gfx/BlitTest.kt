@@ -32,6 +32,7 @@ class BlitTest {
         val before = screen.version
         screen.drawBitmap(WindowId.PAGE2, frame(1, 1, 5), 0, 0, 0, 0, null)
         assertEquals(before, screen.version)
+        assertEquals(5, page2[0, 0])
     }
 
     @Test fun `an unscaled draw at the origin writes the frame pixels`() {

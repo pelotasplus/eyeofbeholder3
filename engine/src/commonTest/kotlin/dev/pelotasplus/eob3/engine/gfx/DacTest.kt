@@ -34,6 +34,10 @@ class DacTest {
         assertEquals(v1, dac.version)
         dac.set(255, 1, 2, 4)
         assertEquals(v1 + 1, dac.version)
+        dac.set(255, 1, 3, 4)
+        assertEquals(v1 + 2, dac.version)
+        dac.set(255, 2, 3, 4)
+        assertEquals(v1 + 3, dac.version)
     }
 
     @Test fun `untouched DAC colours are opaque black`() {
