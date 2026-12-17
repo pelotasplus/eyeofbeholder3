@@ -191,6 +191,8 @@ class InputTest {
         input.tick()
 
         assertNull(queue.peek())
+        assertEquals(160, input.x)
+        assertEquals(99, input.y)
     }
 
     @Test fun `a move outside the screen clamps to its edges`() {
