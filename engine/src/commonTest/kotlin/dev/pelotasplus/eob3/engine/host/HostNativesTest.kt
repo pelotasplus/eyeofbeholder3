@@ -34,6 +34,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class HostNativesTest {
@@ -143,6 +144,16 @@ class HostNativesTest {
         assertEquals(20, pane.y0)
         assertEquals(30, pane.x1)
         assertEquals(40, pane.y1)
+    }
+
+    @Test fun `release_window frees an assigned window`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val win = vm.callNative("assign_window", listOf(5, 0, 0, 10, 10), Vm.STACK_SIZE)
+        assertEquals(0, vm.callNative("release_window", listOf(win), Vm.STACK_SIZE))
+        assertNull(host.screen.paneOrNull(WindowId(win)))
+        assertEquals(0, vm.callNative("release_window", listOf(win), Vm.STACK_SIZE))
     }
 
     @Test fun `print passes its format arguments from the script`() = runTest {
