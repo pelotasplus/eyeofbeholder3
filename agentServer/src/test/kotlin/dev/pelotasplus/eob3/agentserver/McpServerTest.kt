@@ -111,6 +111,28 @@ class McpServerTest {
         }
     }
 
+    @Test fun `tool schemas describe every tool and list their required arguments`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val list = call(server, 1, "tools/list")["result"]!!.jsonObject["tools"]!!.jsonArray
+            val required = mapOf(
+                "move" to listOf("x", "y"), "click" to listOf("x", "y"),
+                "key" to listOf("key"), "keys" to listOf("keys"),
+                "step" to listOf("direction"), "walk_path" to listOf("steps"),
+                "inspect_object" to listOf("index"),
+            )
+            for (entry in list) {
+                val tool = entry.jsonObject
+                val name = tool["name"]!!.jsonPrimitive.content
+                assertTrue(tool["description"]!!.jsonPrimitive.content.isNotBlank(), name)
+                val schema = tool["inputSchema"]!!.jsonObject
+                assertEquals("object", schema["type"]!!.jsonPrimitive.content, name)
+                val listed = schema["required"]?.jsonArray?.map { it.jsonPrimitive.content } ?: emptyList()
+                assertEquals(required[name] ?: emptyList(), listed, name)
+            }
+        }
+    }
+
     @Test fun `initialize tolerates non-string protocolVersion values`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
