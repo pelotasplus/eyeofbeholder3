@@ -202,6 +202,7 @@ class MemoryTest {
         assertEquals(0xAB, memory.u8(full + 65535))
         val empty = memory.load(RegionKind.CODE, ByteArray(0))
         assertEquals(RegionKind.CODE, memory.kindOf(empty))
+        assertFailsWith<VmFault> { memory.u8(empty) }
     }
 
     @Test fun `a loaded region holds a copy of the bytes`() {
