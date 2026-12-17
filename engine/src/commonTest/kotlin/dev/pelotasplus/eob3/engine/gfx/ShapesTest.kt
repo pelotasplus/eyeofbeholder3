@@ -178,6 +178,14 @@ class ShapesTest {
         assertEquals(18, screen.page1.pixels.count { it != 0.toByte() })
     }
 
+    @Test fun `hashRect on one point checks its parity`() {
+        val screen = Screen()
+        screen.hashRect(WindowId.PAGE1, 2, 2, 2, 2, 5)
+        assertEquals(5, screen.page1[2, 2])
+        screen.hashRect(WindowId.PAGE1, 3, 2, 3, 2, 6)
+        assertEquals(0, screen.page1[3, 2])
+    }
+
     @Test fun `hashRect accepts reversed coordinates`() {
         val screen = Screen()
         val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 1, 2, 6, 7)
