@@ -48,6 +48,7 @@ class PointerTest {
         page.fill(3)
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
+        assertFalse(pointer.visible)
         val out = pointer.composite(page, 0, 0)
         assertContentEquals(page.pixels, out.pixels)
         out[0, 0] = 7
