@@ -23,6 +23,8 @@ class ResFileTest {
         val r = ResFile(SyntheticRes.build(mapOf(ResFile.ROED to dictionary(emptyList()), 5 to byteArrayOf(1))))
         assertFailsWith<IllegalArgumentException> { r.bytesOf("missing") }
         assertFailsWith<IllegalArgumentException> { r.bytesOf(99) }
+        assertTrue(5 in r)
+        assertTrue(99 !in r)
     }
 
     @Test fun `a deleted slot is skipped`() {
