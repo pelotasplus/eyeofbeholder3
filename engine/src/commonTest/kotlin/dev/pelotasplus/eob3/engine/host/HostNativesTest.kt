@@ -96,6 +96,7 @@ class HostNativesTest {
         54 to pointerShape(),
         55 to twoFrameBitmap(),
         56 to Le().latin1("S:%c").u8(0).toByteArray(),
+        57 to palette(80, 11),
     )
 
     private fun callScript(specId: Int, nativeName: String, args: List<Int>): ObjectSpec = Asm().run {
@@ -994,6 +995,23 @@ class HostNativesTest {
         assertEquals("res 99 does not exist", err.message)
     }
 
+    @Test fun `strval of an empty string is minus one`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0)
+        assertEquals(-1, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
+    }
+
+    @Test fun `string_compare treats empty strings as equal`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0)
+        vm.memory.setU8(VmPointer(0x110), 0)
+        assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE))
+    }
+
     @Test fun `string_compare orders a prefix before a longer string`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
@@ -1267,6 +1285,17 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(5, 52), Vm.STACK_SIZE) }
         assertEquals("palette region 5 is past 4", err.message)
+    }
+
+    @Test fun `set_palette region 4 writes 80 colours and waits five vblanks`() = runTest {
+        val waits = mutableListOf<Int>()
+        val res = gameWith(emptyList(), listOf("set_palette"))
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("set_palette", listOf(4, 57), Vm.STACK_SIZE))
+        assertEquals(listOf(5), waits)
+        assertEquals(listOf<Byte>(15, 15, 15), host.dac.rgb.slice((0xB0 + 15) * 3..(0xB0 + 15) * 3 + 2))
+        assertEquals(listOf<Byte>(0, 0, 0), host.dac.rgb.slice((0xB0 + 64) * 3..(0xB0 + 64) * 3 + 2))
     }
 
     @Test fun `init_interface after a hide shows the pointer on the next show`() = runTest {
