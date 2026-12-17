@@ -315,7 +315,7 @@ class AbendMessageTest(unittest.TestCase):
 
         run = eob3.Run(Client(), load=0x017E)
         self.assertEqual("fatal", run.abend_message({"SS": 0x1000, "SP": 0x2000}))
-        self.assertEqual("fatal", run.abend_message({"SS": 0x1000, "ESP": 0x2000}))
+        self.assertEqual("fatal", run.abend_message({"SS": 0x1000, "ESP": 0x12342000}))
 
 
 class AddressesTest(unittest.TestCase):

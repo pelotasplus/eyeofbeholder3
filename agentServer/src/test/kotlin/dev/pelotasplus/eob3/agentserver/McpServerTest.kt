@@ -111,7 +111,7 @@ class McpServerTest {
         }
     }
 
-    @Test fun `initialize falls back when protocolVersion is not a string`() {
+    @Test fun `initialize tolerates non-string protocolVersion values`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
             for ((i, params) in listOf("""{"protocolVersion":123}""", """{"protocolVersion":null}""").withIndex()) {

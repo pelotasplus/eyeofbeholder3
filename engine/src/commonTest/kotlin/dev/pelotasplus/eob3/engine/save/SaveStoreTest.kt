@@ -37,6 +37,8 @@ class SaveStoreTest {
 
     @Test fun `an empty SAVEGAME DIR file leaves every title blank`() {
         val store = SaveStore(mapOf("SAVEGAME.DIR" to ByteArray(0)))
+        store.setTitle(SaveSlot(0), "Old")
+        store.setTitle(SaveSlot(11), "Old")
         store.readDirectory()
         for (slot in 0 until SaveSlot.NUM_SAVEGAMES) assertEquals("", store.title(SaveSlot(slot)))
     }
