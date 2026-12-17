@@ -79,6 +79,13 @@ class ShapesTest {
         assertEquals(9, screen.page1.pixels.count { it != 0.toByte() })
     }
 
+    @Test fun `drawLine from a point to itself draws one pixel`() {
+        val screen = Screen()
+        screen.drawLine(WindowId.PAGE1, 2, 3, 2, 3, 7)
+        assertEquals(7, screen.page1[2, 3])
+        assertEquals(1, screen.page1.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `drawLine draws a diagonal in either direction without overshooting`() {
         val screen = Screen()
         screen.drawLine(WindowId.PAGE1, 3, 3, 1, 1, 4)
