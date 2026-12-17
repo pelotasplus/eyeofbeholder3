@@ -62,6 +62,14 @@ class DacTest {
         for (i in 0 until Dac.COLOURS) assertEquals(0xFF000000.toInt(), dac.argb(i), "colour $i")
     }
 
+    @Test fun `light_fade bumps the version when it changes colours`() {
+        val dac = Dac()
+        dac.set(0, 1, 2, 3)
+        val before = dac.version
+        dac.lightFade(0)
+        assertEquals(before + Dac.COLOURS - 1, dac.version)
+    }
+
     @Test fun `a channel past six bits or an index past 255 is refused`() {
         val dac = Dac()
         assertFailsWith<IllegalArgumentException> { dac.set(0, 64, 0, 0) }
