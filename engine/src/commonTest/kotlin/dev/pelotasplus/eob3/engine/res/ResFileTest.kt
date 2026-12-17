@@ -20,6 +20,8 @@ class ResFileTest {
         assertEquals(1, r.directoryBlockCount)
         assertEquals("AESOP/16 V1.00", r.signature)
         assertEquals(3, r.entries().single { it.id == 5 }.size)
+        assertEquals(0L, r.entries().single { it.id == 5 }.timestamp)
+        assertEquals(0L, r.entries().single { it.id == 5 }.attributes)
         val bytes = r.bytesOf("Thing")
         bytes[0] = 9
         assertEquals(1, r.bytesOf("Thing")[0].toInt())
