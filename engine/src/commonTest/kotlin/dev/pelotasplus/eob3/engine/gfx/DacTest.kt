@@ -35,7 +35,8 @@ class DacTest {
     }
 
     @Test fun `untouched DAC colours are opaque black`() {
-        assertEquals(0, Dac().argb(100) and 0xFFFFFF)
+        val dac = Dac()
+        for (i in 0 until Dac.COLOURS) assertEquals(0xFF000000.toInt(), dac.argb(i), "colour $i")
     }
 
     @Test fun `a channel past six bits or an index past 255 is refused`() {

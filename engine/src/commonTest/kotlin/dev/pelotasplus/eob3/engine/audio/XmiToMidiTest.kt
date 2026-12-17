@@ -126,5 +126,12 @@ class XmiToMidiTest {
             if (smf[i] == 0xFF.toByte() && smf[i + 1] == 0x51.toByte()) tempoCount++
         }
         assertEquals(1, tempoCount)
+        assertContentEquals(
+            byteArrayOf(
+                0, 0xB0.toByte(), 0x07, 0x64,
+                0x0A, 0xF0.toByte(), 0x02, 0x7E, 0xF7.toByte(),
+            ),
+            smf.copyOfRange(29, 38),
+        )
     }
 }
