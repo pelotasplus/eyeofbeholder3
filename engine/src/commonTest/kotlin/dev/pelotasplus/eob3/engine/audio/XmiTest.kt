@@ -74,10 +74,13 @@ class XmiTest {
         val cases = listOf(
             byteArrayOf(0xFF.toByte()),
             byteArrayOf(0xFF.toByte(), 0x01),
+            byteArrayOf(0xFF.toByte(), 0x01, 0x81.toByte()),
             byteArrayOf(0xF0.toByte()),
+            byteArrayOf(0xF0.toByte(), 0x81.toByte()),
             byteArrayOf(0xF7.toByte()),
             byteArrayOf(0x90.toByte(), 60),
             byteArrayOf(0x90.toByte(), 60, 100),
+            byteArrayOf(0x90.toByte(), 60, 100, 0x81.toByte()),
             byteArrayOf(0xB0.toByte(), 7),
             byteArrayOf(0xC0.toByte()),
             byteArrayOf(0xF1.toByte()),

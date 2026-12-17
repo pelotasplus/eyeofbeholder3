@@ -66,7 +66,7 @@ private fun parseEvnt(bytes: ByteArray, start: Int, end: Int): XmiSequence {
             if (pos >= end) break
             val metaType = bytes[pos++].toInt() and 0xFF
             if (pos >= end) break
-            val (len, nextPos) = readVlq(bytes, pos, end)
+            val (len, nextPos) = readVlq(bytes, pos, end) ?: break
             pos = nextPos
             val payloadEnd = clampEnd(pos, len, end)
             if (metaType == 0x2F) {
@@ -83,7 +83,7 @@ private fun parseEvnt(bytes: ByteArray, start: Int, end: Int): XmiSequence {
             if (tick > maxTick) maxTick = tick
         } else if (b == 0xF0 || b == 0xF7) {
             if (pos >= end) break
-            val (len, nextPos) = readVlq(bytes, pos, end)
+            val (len, nextPos) = readVlq(bytes, pos, end) ?: break
             pos = nextPos
             val payloadEnd = clampEnd(pos, len, end)
             events += MidiEvent(
@@ -114,7 +114,7 @@ private fun parseEvnt(bytes: ByteArray, start: Int, end: Int): XmiSequence {
                     val note = bytes[pos++].toInt() and 0x7F
                     val vel = bytes[pos++].toInt() and 0x7F
                     if (pos >= end) break
-                    val (dur, nextPos) = readVlq(bytes, pos, end)
+                    val (dur, nextPos) = readVlq(bytes, pos, end) ?: break
                     pos = nextPos
                     events += MidiEvent(tick = tick, status = b, data1 = note, data2 = vel)
                     val offTick = if (dur > Int.MAX_VALUE - tick) Int.MAX_VALUE else tick + dur
@@ -134,15 +134,15 @@ private fun parseEvnt(bytes: ByteArray, start: Int, end: Int): XmiSequence {
 private fun clampEnd(start: Int, len: Int, end: Int): Int =
     if (len < 0 || start.toLong() + len > end) end else start + len
 
-private fun readVlq(bytes: ByteArray, start: Int, end: Int): Pair<Int, Int> {
+private fun readVlq(bytes: ByteArray, start: Int, end: Int): Pair<Int, Int>? {
     var pos = start
     var value = 0L
     while (pos < end) {
         val b = bytes[pos++].toInt() and 0xFF
         if (value <= Int.MAX_VALUE) value = (value shl 7) or (b and 0x7F).toLong()
-        if ((b and 0x80) == 0) break
+        if ((b and 0x80) == 0) return value.coerceAtMost(Int.MAX_VALUE.toLong()).toInt() to pos
     }
-    return value.coerceAtMost(Int.MAX_VALUE.toLong()).toInt() to pos
+    return null
 }
 
 private fun fourCc(bytes: ByteArray, offset: Int): String =
