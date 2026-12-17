@@ -48,9 +48,11 @@ class EventQueueTest {
         assertEquals(128, last)
     }
 
-    @Test fun `scanRange includes its endpoints`() {
+    @Test fun `scanRange includes its endpoints and excludes neighbours`() {
         val queue = EventQueue()
+        queue.add(EventType(31), 4, -1)
         queue.add(EventType.FIRST_APP_EVENT, 5, -1)
+        queue.add(EventType(256), 6, -1)
         assertEquals(5, queue.scanRange(EventType.FIRST_APP_EVENT, EventType.FIRST_APP_EVENT)?.parameter)
     }
 

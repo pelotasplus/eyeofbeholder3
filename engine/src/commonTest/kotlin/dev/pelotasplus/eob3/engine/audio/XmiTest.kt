@@ -75,9 +75,10 @@ class XmiTest {
     }
 
     @Test fun `two EVNT chunks yield two sequences`() {
-        val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
-        val xmi = form("XMID", chunk("EVNT", evnt), chunk("EVNT", evnt))
-        assertEquals(2, parseXmi(xmi).size)
+        val first = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
+        val second = byteArrayOf(0x14, 0xFF.toByte(), 0x2F, 0)
+        val xmi = form("XMID", chunk("EVNT", first), chunk("EVNT", second))
+        assertEquals(listOf(10, 20), parseXmi(xmi).map { it.durationTicks })
     }
 
     @Test fun `an empty XDIR form has no sequences`() {

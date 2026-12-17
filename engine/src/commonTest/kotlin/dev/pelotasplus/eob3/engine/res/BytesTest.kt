@@ -64,7 +64,8 @@ class BytesTest {
     }
 
     @Test fun `u32 with short data fails`() {
-        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1, 2, 3), "test").u32(0) }
+        val err = assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1, 2, 3), "test").u32(0) }
+        assertEquals("test: needs 4 bytes at 0, has 3", err.message)
     }
 
     @Test fun `u32 with negative offset fails`() {

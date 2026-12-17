@@ -3,7 +3,6 @@ package dev.pelotasplus.eob3.app
 import androidx.compose.ui.input.key.Key
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class TouchControlsTest {
     @Test fun `touch movement layout matches BIOS movement scan codes`() {
@@ -33,10 +32,6 @@ class TouchControlsTest {
     @Test fun `movement rows have expected left-to-right order`() {
         assertEquals(listOf("TL", "^", "TR"), TouchKeyLayout.movementRows[0].map { it.label })
         assertEquals(listOf("<", "v", ">"), TouchKeyLayout.movementRows[1].map { it.label })
-    }
-
-    @Test fun `movement buttons all have non-zero BIOS codes`() {
-        assertTrue(TouchKeyLayout.movementRows.flatten().all { it.biosKey != 0 })
     }
 
     @Test fun `movement rows each contain three buttons`() {
