@@ -117,6 +117,16 @@ class KeysTest {
         }
     }
 
+    @Test fun `F1 to F10 ignore a character argument`() {
+        val keys = listOf(
+            Key.F1, Key.F2, Key.F3, Key.F4, Key.F5,
+            Key.F6, Key.F7, Key.F8, Key.F9, Key.F10,
+        )
+        for ((i, key) in keys.withIndex()) {
+            assertEquals(0x3B00 + (i shl 8), biosKey(key, 'x'))
+        }
+    }
+
     @Test fun `Escape maps to its BIOS code`() {
         assertEquals(0x011B, biosKey(Key.Escape, null))
         assertEquals(0x011B, biosKey(Key.Escape, 'x'))
