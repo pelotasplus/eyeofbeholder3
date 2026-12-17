@@ -4,8 +4,10 @@ import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.SyntheticRes
 import dev.pelotasplus.eob3.engine.vm.ResourceId
+import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -66,6 +68,12 @@ class PointerTest {
 
         pointer.hide()
         assertFalse(pointer.visible)
+    }
+
+    @Test fun `setting a pointer from a missing resource is a VM fault`() {
+        val pointer = Pointer(pointerRes())
+        val err = assertFailsWith<VmFault> { pointer.set(ResourceId(99), 0, 0, 0) }
+        assertEquals("res 99 does not exist", err.message)
     }
 
     @Test fun `reset hides it at -1`() {

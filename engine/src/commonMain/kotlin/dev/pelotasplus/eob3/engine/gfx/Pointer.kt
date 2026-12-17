@@ -24,6 +24,7 @@ class Pointer(private val res: ResFile) {
 
     fun set(table: ResourceId, number: Int, hotX: Int, hotY: Int) {
         if (this.table != table) {
+            if (table.value !in res) throw VmFault("$table does not exist")
             frames = decodeFrames(res.bytesOf(table.value))
             this.table = table
         }
