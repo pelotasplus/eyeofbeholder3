@@ -165,6 +165,16 @@ class HostNativesTest {
         assertEquals(11, host.screen.page1[4, 5])
     }
 
+    @Test fun `assign_subwindow with a free parent faults`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("assign_subwindow", listOf(5, 9, 0, 0, 10, 10), Vm.STACK_SIZE)
+        }
+        assertEquals("window 9 is not assigned", err.message)
+    }
+
     @Test fun `assign_window with reversed bounds faults`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
