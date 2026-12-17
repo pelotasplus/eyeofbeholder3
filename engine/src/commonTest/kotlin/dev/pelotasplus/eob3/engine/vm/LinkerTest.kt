@@ -119,6 +119,14 @@ class LinkerTest {
         assertEquals("res 12: import B is not B:name", err2.message)
     }
 
+    @Test fun `an import tag without a name fails loudly`() {
+        val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("C:" to "0"))
+        val err = assertFailsWith<LinkException> {
+            link(syntheticGame(listOf(root, broken), natives = listOf("beep")), ResourceId(12))
+        }
+        assertEquals("res 12: import C: is not C:name", err.message)
+    }
+
     @Test fun `an unknown import tag type fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("X:thing" to "0,10"))
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
