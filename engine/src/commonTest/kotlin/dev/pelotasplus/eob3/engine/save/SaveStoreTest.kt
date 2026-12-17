@@ -35,6 +35,14 @@ class SaveStoreTest {
         assertEquals("", store.title(SaveSlot(11)))
     }
 
+    @Test fun `readDirectory ignores lines beyond the twelve slots`() {
+        val lines = (0 until 13).joinToString("\r\n") { "Slot$it" }
+        val store = SaveStore(mapOf("SAVEGAME.DIR" to lines.encodeToByteArray()))
+        store.readDirectory()
+        assertEquals("Slot0", store.title(SaveSlot(0)))
+        assertEquals("Slot11", store.title(SaveSlot(11)))
+    }
+
     @Test fun `setTitle and writeDirectory round-trip through SaveStore`() {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "Quick Start Party")
