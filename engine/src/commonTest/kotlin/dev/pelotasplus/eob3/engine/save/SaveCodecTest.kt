@@ -136,6 +136,39 @@ class SaveCodecTest {
         assertEquals(0x2222, vm.memory.u16(vm.objects[1]!!.memory + 4))
     }
 
+    @Test fun `restoreRange ignores bytes after the saved range`() = runTest {
+        val restored = mutableListOf<Int>()
+        val store = SaveStore()
+        val res = syntheticGame(listOf(itemSpec, driverSpec), listOf("restored", "go"))
+        lateinit var vm: Vm
+        vm = Vm(
+            res,
+            Natives { call, name, args ->
+                when (name) {
+                    "restored" -> {
+                        restored += args[0]
+                        0
+                    }
+                    "go" -> {
+                        restoreRange(call, store, "SNAP.BIN", 0, 0, restoring = true) {}
+                        0
+                    }
+                    else -> error(name)
+                }
+            },
+        )
+        val saved = vm.createInstance(ObjectIndex(0), ResourceId(10))
+        vm.memory.setU16(saved.memory + 4, 0x1234)
+        saveRange(vm, store, "SNAP.BIN", 0, 0)
+        store.write("SNAP.BIN", store.read("SNAP.BIN")!! + byteArrayOf(0xAA.toByte(), 0xBB.toByte()))
+        vm.destroyInstance(ObjectIndex(0))
+
+        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList())
+        assertEquals(listOf(0x1234), restored)
+        assertEquals(0x1234, vm.memory.u16(vm.objects[0]!!.memory + 4))
+    }
+
     @Test fun `restoreRange replaces an object of another class and restores the saved class`() = runTest {
         val otherSpec = ObjectSpec(
             13, "other", staticSize = 4,
