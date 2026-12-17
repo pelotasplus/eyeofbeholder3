@@ -160,6 +160,12 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(1, 2), store.read("A.BIN"))
     }
 
+    @Test fun `copy from a missing source leaves the destination unchanged`() {
+        val store = SaveStore(mapOf("DST.BIN" to byteArrayOf(9, 9)))
+        assertFalse(store.copy("MISSING.BIN", "DST.BIN"))
+        assertContentEquals(byteArrayOf(9, 9), store.read("DST.BIN"))
+    }
+
     @Test fun `copy overwrites an existing destination`() {
         val store = SaveStore(mapOf(
             "SRC.BIN" to byteArrayOf(1, 2),
