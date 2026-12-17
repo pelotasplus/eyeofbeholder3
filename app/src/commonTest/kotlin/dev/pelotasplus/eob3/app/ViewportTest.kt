@@ -37,6 +37,10 @@ class ViewportTest {
         assertEquals(500, vp.rect.height.roundToInt())
         assertEquals(IntOffset(0, 0), vp.toGame(vp.rect.left, 0f))
         assertEquals(IntOffset(319, 199), vp.toGame(vp.rect.right - 1f, 499f))
+        assertEquals(
+            IntOffset(80, 50),
+            vp.toGame(vp.rect.left + vp.rect.width / 4f, vp.rect.height / 4f),
+        )
     }
 
     @Test fun `a portrait canvas letterboxes vertically and keeps the centre mapping`() {
