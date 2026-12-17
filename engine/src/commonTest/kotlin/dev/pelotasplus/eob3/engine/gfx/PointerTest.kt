@@ -111,7 +111,9 @@ class PointerTest {
         pointer.show()
         assertTrue(pointer.visible)
 
+        val before = pointer.version
         pointer.reset()
+        assertTrue(pointer.version > before)
         assertFalse(pointer.visible)
         pointer.set(ResourceId(10), 0, 0, 0)
         assertFalse(pointer.visible)
