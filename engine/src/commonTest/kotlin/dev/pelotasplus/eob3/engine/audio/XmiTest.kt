@@ -89,7 +89,7 @@ class XmiTest {
     }
 
     @Test fun `an EVNT without end of track keeps the last event tick`() {
-        val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x01, 0x01, 0x7F)
+        val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x01, 0x01, 0x7F, 0x05)
         val seq = parseXmi(form("XMID", chunk("EVNT", evnt))).single()
         assertEquals(10, seq.durationTicks)
         assertEquals(listOf<Byte>(0x7F), seq.events.single().data!!.toList())

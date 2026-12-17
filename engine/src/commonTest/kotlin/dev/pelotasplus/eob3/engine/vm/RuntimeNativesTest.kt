@@ -7,6 +7,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
+import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 /**
  * `prog` (code 10): CREATE calls `beep(this)`, DESTROY returns 55.
@@ -53,10 +55,12 @@ class RuntimeNativesTest {
     }
 
     @Test fun `create_program into an occupied slot faults`() = runTest {
-        val (vm, _) = vm()
-        vm.createInstance(ObjectIndex(1), ResourceId(10))
-        val err = assertFailsWith<VmFault> { vm.native("create_program", 1, 10) }
-        assertEquals("#1 is already taken", err.message)
+        val (vm, recording) = vm()
+        val existing = vm.createInstance(ObjectIndex(2005), ResourceId(10))
+        val err = assertFailsWith<VmFault> { vm.native("create_program", 2005, 10) }
+        assertEquals("#2005 is already taken", err.message)
+        assertSame(existing, vm.objects[2005])
+        assertTrue(recording.calls.isEmpty())
     }
 
     @Test fun `its CREATE handler runs inside the call and its natives nest`() = runTest {
