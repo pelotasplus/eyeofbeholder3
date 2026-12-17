@@ -6,7 +6,12 @@ import dev.pelotasplus.eob3.engine.gfx.WindowId
 import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.SyntheticRes
+import dev.pelotasplus.eob3.engine.save.FIRST_ITEM
+import dev.pelotasplus.eob3.engine.save.ITM_TMP_NAME
+import dev.pelotasplus.eob3.engine.save.LAST_ITEM
 import dev.pelotasplus.eob3.engine.save.SaveSlot
+import dev.pelotasplus.eob3.engine.save.SaveStore
+import dev.pelotasplus.eob3.engine.save.saveRange
 import dev.pelotasplus.eob3.engine.vm.Asm
 import dev.pelotasplus.eob3.engine.vm.MessageNumber
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
@@ -447,6 +452,28 @@ class HostNativesTest {
         vm3.createInstance(ObjectIndex(1), ResourceId(10))
         val err3 = assertFailsWith<VmFault> { vm3.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
         assertEquals("res 99 does not exist", err3.message)
+    }
+
+    @Test fun `restore_items and resume_items load item ranges from their files`() = runTest {
+        val item = ObjectSpec(10, "item", staticSize = 4)
+        val res = syntheticGame(listOf(item))
+        val setup = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        val saved = setup.createInstance(ObjectIndex(5), ResourceId(10))
+        setup.memory.setU16(saved.memory + 4, 0x1234)
+        val slotStore = SaveStore()
+        saveRange(setup, slotStore, "ITEMS_00.BIN", FIRST_ITEM, LAST_ITEM)
+        val tmpStore = SaveStore()
+        saveRange(setup, tmpStore, ITM_TMP_NAME, FIRST_ITEM, LAST_ITEM)
+
+        val host = Host(res, Clock {}, {}, saves = slotStore)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("restore_items", listOf(0), Vm.STACK_SIZE)
+        assertEquals(0x1234, vm.memory.u16(vm.objects[5]!!.memory + 4))
+
+        val host2 = Host(res, Clock {}, {}, saves = tmpStore)
+        val vm2 = Vm(res, RuntimeNatives(HostNatives(host2)), onDestroyed = host2::objectDestroyed)
+        vm2.callNative("resume_items", listOf(FIRST_ITEM, LAST_ITEM, 0), Vm.STACK_SIZE)
+        assertEquals(0x1234, vm2.memory.u16(vm2.objects[5]!!.memory + 4))
     }
 
     @Test fun `set_savegame_title and write_save_directory persist a title`() = runTest {
