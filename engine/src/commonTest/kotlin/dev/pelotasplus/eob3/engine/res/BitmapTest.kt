@@ -48,6 +48,15 @@ class BitmapTest {
         assertEquals(9, frames[1].pixels[0].toInt() and 0xFF)
     }
 
+    @Test fun `a frame with no runs is entirely uncovered`() {
+        val frame = Le().u16(2).u16(2).u8(0xFF).toByteArray()
+        val bytes = Le().u32(0).u16(1).u32(10).bytes(frame).toByteArray()
+        bytes.putU32(0, bytes.size.toLong())
+        val f = decodeFrames(bytes).single()
+        assertTrue(f.pixels.all { it == 0.toByte() })
+        assertTrue(f.present.none { it })
+    }
+
     @Test fun `a colour-0 pixel inside a run is present`() {
         val frame = Le().u16(2).u16(1)
             .u8(0).u16(0x8000).u8(2).u8(2).bytes(0x03, 0)
