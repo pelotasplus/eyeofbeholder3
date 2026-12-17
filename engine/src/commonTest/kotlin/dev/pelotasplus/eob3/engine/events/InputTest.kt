@@ -318,6 +318,18 @@ class InputTest {
         assertNull(queue.peek())
     }
 
+    @Test fun `reset keeps the cursor position`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(10, 20)
+        drain(queue)
+        input.reset()
+        assertEquals(10, input.x)
+        assertEquals(20, input.y)
+        input.move(10, 20)
+        assertNull(queue.peek())
+    }
+
     @Test fun `a free window never holds the pointer`() {
         val screen = Screen()
         val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
