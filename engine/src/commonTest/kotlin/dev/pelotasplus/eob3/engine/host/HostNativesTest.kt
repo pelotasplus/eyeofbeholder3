@@ -1161,6 +1161,14 @@ class HostNativesTest {
         assertEquals(9, host.screen.page1[0, 0])
     }
 
+    @Test fun `read_save_directory faults when the directory file is missing`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE) }
+        assertEquals("SAVEGAME.DIR is missing", err.message)
+    }
+
     @Test fun `read_save_directory and savegame_title return a readable VM pointer`() = runTest {
         val script = Asm().run {
             val create = handler(2)
