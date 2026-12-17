@@ -14,6 +14,11 @@ class DungeonMathTest {
         assertEquals(2, stepRegion(2, dir = 4))
     }
 
+    @Test fun `MTYP_INIT ignores distance and direction`() {
+        assertEquals(10, stepX(10, fdir = 1, mtype = 0, distance = 3))
+        assertEquals(10, stepY(10, fdir = 2, mtype = 0, distance = 3))
+    }
+
     @Test fun `stepX wraps west across the low edge and stepY south across the high edge`() {
         assertEquals(31, stepX(0, fdir = 3, mtype = 2, distance = 1))
         assertEquals(0, stepY(31, fdir = 2, mtype = 2, distance = 1))
