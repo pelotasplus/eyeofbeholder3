@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.audio
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
 class XmiToMidiTest {
@@ -54,6 +55,9 @@ class XmiToMidiTest {
         assertNull(xmiToSmf(xmi, 1))
         assertNull(xmiToSmf(xmi, -1))
         assertEquals(1, parseXmi(xmi).size)
+        val smf = xmiToSmf(xmi, 0)
+        assertNotNull(smf)
+        assertEquals("MThd", smf.copyOfRange(0, 4).decodeToString())
     }
 
     @Test fun `toSmf strips embedded XMI tempo meta events and preserves channel and sysex events`() {
