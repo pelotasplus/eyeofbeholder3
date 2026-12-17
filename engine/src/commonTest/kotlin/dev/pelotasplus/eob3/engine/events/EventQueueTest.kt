@@ -80,6 +80,10 @@ class EventQueueTest {
         assertFalse(matchParameter(EventType.FREE, 5, -1))
     }
 
+    @Test fun `a new queue has no current event type`() {
+        assertEquals(EventType.FREE, EventQueue().currentEventType)
+    }
+
     @Test fun `remove on an empty queue is a no-op`() {
         val queue = EventQueue()
         queue.remove(EventType.KEYDOWN, -1, -1)
