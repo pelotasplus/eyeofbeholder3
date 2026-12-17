@@ -88,6 +88,10 @@ class ExternOpcodesTest {
         assertEquals(0x12345678, vm.memory.u32(vm.ownerAt(12)))
     }
 
+    @Test fun `an extern load past the exporting instance returns zero`() = runTest {
+        assertEquals(0, value { shtc(3).push().shtc(10).op(SXAS).at(LXBA, 6) })
+    }
+
     @Test fun `LEXA points at the variable inside the exporting instance`() = runTest {
         val (vm, p) = play { shtc(3).at(LEXA, 4) }
         assertEquals(vm.ownerAt(8), VmPointer(p))
