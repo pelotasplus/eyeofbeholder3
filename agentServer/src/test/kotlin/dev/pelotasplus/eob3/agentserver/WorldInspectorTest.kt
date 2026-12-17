@@ -481,6 +481,10 @@ class WorldInspectorTest {
             ),
             fields.fields,
         )
+        assertEquals(
+            listOf("name", "PC_num", "inventory", "PCstat", "arrows", "hpts", "hmax", "food", "gold"),
+            fields.fields.keys.toList(),
+        )
         assertEquals("  ", inspector.readObjectFields(vm, 0)!!.name)
         assertEquals("", inspector.readObjectFields(vm, 2047)!!.name)
         assertEquals(null, inspector.readObjectFields(vm, -1))
