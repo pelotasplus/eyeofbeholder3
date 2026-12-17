@@ -346,6 +346,20 @@ class WorldInspectorTest {
         }
     }
 
+    @Test fun `readObjectFields on a class with no exports returns empty fields`() = runTest {
+        val program = Le().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val res = ResFile(buildRes(mapOf(
+            ResFile.ROED to dictionary(listOf("empty" to "14")),
+            NATIVE_NAMES_ID to dictionary(emptyList()),
+            14 to program,
+            11 to dictionary(emptyList()),
+            12 to dictionary(emptyList()),
+        )))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(0), ResourceId(14))
+        assertEquals(ObjectFields(0, "empty", null, emptyMap()), WorldInspector().readObjectFields(vm, 0))
+    }
+
     @Test fun `readInventory skips a PC without an inventory export`() = runTest {
         val resources = pcResources().toMutableMap()
         resources[12] = dictionary(listOf("N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16"))
