@@ -29,6 +29,13 @@ class ViewportTest {
         assertEquals(0, vp.rect.top.roundToInt())
     }
 
+    @Test fun `a wide canvas letterboxes horizontally`() {
+        val vp = Viewport(1000f, 500f)
+        assertEquals(0, vp.rect.top.roundToInt())
+        assertEquals(167, vp.rect.left.roundToInt())
+        assertEquals(IntOffset(0, 0), vp.toGame(vp.rect.left, 0f))
+    }
+
     @Test fun `a portrait canvas letterboxes vertically and keeps the centre mapping`() {
         val vp = Viewport(400f, 640f)
         assertEquals(400, vp.rect.width.roundToInt())
