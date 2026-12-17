@@ -9,6 +9,8 @@ class ViewportTest {
     @Test fun `the letterbox centre maps to 160,100`() {
         val vp = Viewport(640f, 400f)
         assertEquals(IntOffset(160, 100), vp.toGame(320f, 200f))
+        assertEquals(IntOffset(0, 0), vp.toGame(vp.rect.left, vp.rect.top))
+        assertEquals(IntOffset(319, 199), vp.toGame(vp.rect.right, vp.rect.bottom))
     }
 
     @Test fun `points outside the picture clamp to the edges`() {
