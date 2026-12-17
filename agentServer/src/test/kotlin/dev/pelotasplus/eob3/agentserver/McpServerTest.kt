@@ -209,6 +209,20 @@ class McpServerTest {
         assertEquals(null, GameDriver.parseBiosKey(""))
     }
 
+    @Test fun `parseBiosKey maps every named key and function key`() {
+        val expected = mapOf(
+            "enter" to 0x1C0D, "return" to 0x1C0D, "escape" to 0x011B, "esc" to 0x011B,
+            "backspace" to 0x0E08, "tab" to 0x0F09, "space" to 0x3920,
+            "up" to 0x4800, "down" to 0x5000, "left" to 0x4B00, "right" to 0x4D00,
+            "home" to 0x4700, "end" to 0x4F00,
+            "pageup" to 0x4900, "pgup" to 0x4900, "pagedown" to 0x5100, "pgdn" to 0x5100,
+        )
+        for ((name, code) in expected) assertEquals(code, GameDriver.parseBiosKey(name), name)
+        for (i in 0 until 10) {
+            assertEquals(0x3B00 + (i shl 8), GameDriver.parseBiosKey("f${i + 1}"), "f${i + 1}")
+        }
+    }
+
     @Test fun `agent can boot, take a PNG screenshot, load Quick Start Party, read party state and walk forward`() {
         assumeTrue(File(gameDir, "EYE.RES").isFile, "game data not staged")
 
