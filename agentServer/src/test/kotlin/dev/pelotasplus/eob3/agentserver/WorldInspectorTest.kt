@@ -132,7 +132,6 @@ class WorldInspectorTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         suspend fun setup(index: Int, slot: Int, name: String, hp: Int, max: Int, food: Int, status: Int, arrows: Int, inv: List<Int>) {
-            vm.objects[index]?.let { return }
             vm.createProgram(ObjectIndex(index), ResourceId(10))
             val pc = vm.objects[index]!!
             for ((i, c) in name.withIndex()) vm.memory.setU8(pc.memory + 4 + i, c.code)
@@ -145,18 +144,17 @@ class WorldInspectorTest {
             for (s in 0 until 26) vm.memory.setU16(pc.memory + 4 + 17 + s * 2, 0)
             for ((s, item) in inv.withIndex()) vm.memory.setU16(pc.memory + 4 + 17 + s * 2, item)
         }
-        setup(32, 1, "Second", 90, 95, 88, 3, 12, listOf(15, 5000))
-        setup(33, 0, "First", 97, 97, 100, 0, 4, emptyList())
+        setup(32, 1, "Second", 90, 95, 88, 3, 12, listOf(15, 5000, -1))
+        setup(33, 0, "First", 96, 97, 100, 0, 4, listOf(-1))
         setup(34, 6, "OutOfRange", 1, 1, 1, 0, 0, emptyList())
 
-        val members = WorldInspector().readPartyMembers(vm)
-        assertEquals(listOf("First", "Second"), members.map { it.name })
-        assertEquals(listOf(0, 1), members.map { it.slot })
-        assertEquals(97, members[0].hp)
-        assertEquals(100, members[0].food)
-        assertEquals(3, members[1].status)
-        assertEquals(12, members[1].arrows)
-        assertEquals(2, members[1].inventoryCount)
+        assertEquals(
+            listOf(
+                PcInfo(33, 0, "First", 96, 97, 100, 0, 4, 0),
+                PcInfo(32, 1, "Second", 90, 95, 88, 3, 12, 2),
+            ),
+            WorldInspector().readPartyMembers(vm),
+        )
     }
 
     @Test fun `readPartyState reads the kernel party fields and rejects another object`() = runTest {
