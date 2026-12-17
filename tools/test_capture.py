@@ -108,6 +108,17 @@ class DifferencesTest(unittest.TestCase):
 
 
 class WithoutPathsTest(unittest.TestCase):
+    def test_read_json_and_bytes_helpers(self):
+        with tempfile.TemporaryDirectory() as d:
+            j = os.path.join(d, "x.json")
+            b = os.path.join(d, "x.bin")
+            with open(j, "w") as f:
+                f.write('{"a": 1}')
+            with open(b, "wb") as f:
+                f.write(b"\x00\x01")
+            self.assertEqual({"a": 1}, capture.read_json(j))
+            self.assertEqual(b"\x00\x01", capture.read_bytes(b))
+
     def test_paths_are_stripped_without_mutating_the_entry(self):
         entry = {
             "name": "x", "cycle": 5,
