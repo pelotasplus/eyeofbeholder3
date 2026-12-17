@@ -215,6 +215,18 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `readPartyMembers skips a PC missing a required export`() = runTest {
+        val resources = pcResources().toMutableMap()
+        resources[12] = dictionary(listOf(
+            "N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17",
+            "B:PCstat" to "69", "W:arrows" to "70", "W:hmax" to "74", "W:food" to "76",
+        ))
+        val res = ResFile(buildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        assertEquals(emptyList(), WorldInspector().readPartyMembers(vm))
+    }
+
     @Test fun `readPartyMembers and readInventory return empty without live PC objects`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
