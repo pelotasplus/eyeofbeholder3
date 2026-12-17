@@ -111,6 +111,16 @@ class PointerTest {
         assertTrue(pointer.version > shown)
     }
 
+    @Test fun `show while already visible does not bump the version`() {
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.show()
+        val version = pointer.version
+        pointer.show()
+        assertEquals(version, pointer.version)
+        assertTrue(pointer.visible)
+    }
+
     @Test fun `a new pointer is not visible`() {
         assertFalse(Pointer(pointerRes()).visible)
     }
