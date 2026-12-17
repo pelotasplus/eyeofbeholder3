@@ -165,6 +165,16 @@ class HostNativesTest {
         assertEquals(11, host.screen.page1[4, 5])
     }
 
+    @Test fun `print with a missing resource faults`() = runTest {
+        val res = gameWith(emptyList(), listOf("print"))
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 0, 0)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("print", listOf(0, 99), Vm.STACK_SIZE) }
+        assertEquals("res 99 does not exist", err.message)
+    }
+
     @Test fun `text_window sends printing to the chosen page`() = runTest {
         val res = gameWith(emptyList(), listOf("text_window", "text_style", "text_xy", "print"))
         val host = Host(res, Clock {}, {})
