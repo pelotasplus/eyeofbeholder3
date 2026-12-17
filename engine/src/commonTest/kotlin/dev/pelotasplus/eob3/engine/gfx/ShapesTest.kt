@@ -63,6 +63,16 @@ class ShapesTest {
         assertEquals(4, p2[29, 13])
     }
 
+    @Test fun `solidBarGraph with zero range draws the background without dividing by zero`() {
+        val screen = Screen()
+        val p2 = screen.pane(WindowId.PAGE2).buffer
+        screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 50, 100, 40, 100)
+        assertEquals(3, p2[11, 11])
+        assertEquals(3, p2[29, 13])
+        assertEquals(1, p2[10, 14])
+        assertEquals(2, p2[30, 10])
+    }
+
     @Test fun `visibleBitmapRect computes mirrored bounding box clipped to page 1`() {
         val screen = Screen()
         val present = BooleanArray(4 * 4)
