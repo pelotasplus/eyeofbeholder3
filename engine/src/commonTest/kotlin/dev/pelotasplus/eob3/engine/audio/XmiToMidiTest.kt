@@ -61,6 +61,18 @@ class XmiToMidiTest {
         assertEquals("MThd", smf.copyOfRange(0, 4).decodeToString())
     }
 
+    @Test fun `toSmf encodes note status and both data bytes`() {
+        val seq = XmiSequence(
+            events = listOf(MidiEvent(tick = 0, status = 0x90, data1 = 60, data2 = 100)),
+            durationTicks = 10,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(0, 0x90.toByte(), 60, 100),
+            smf.copyOfRange(29, 33),
+        )
+    }
+
     @Test fun `toSmf preserves trailing silence until durationTicks`() {
         val seq = XmiSequence(
             events = listOf(MidiEvent(tick = 0, status = 0xC0, data1 = 5)),
