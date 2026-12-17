@@ -8,6 +8,10 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class MemoryTest {
+    @Test fun `kindOf reports low memory at region zero`() {
+        assertEquals(RegionKind.LOW_MEMORY, Memory().kindOf(VmPointer(0)))
+    }
+
     @Test fun `a literal 0x4F0 reads the low-memory word written there`() {
         val low = ByteArray(65536)
         low[0x4F0] = 0x34
