@@ -85,6 +85,26 @@ class XmiTest {
         assertEquals(listOf<Byte>(1, 2), sequences[0].events[0].data!!.toList())
     }
 
+    @Test fun `a wrapping VLQ length saturates instead of parsing payload as events`() {
+        val vlq = byteArrayOf(0x90.toByte(), 0x80.toByte(), 0x80.toByte(), 0x80.toByte(), 0x01)
+        val sysex = byteArrayOf(0xF0.toByte()) + vlq + byteArrayOf(0x01, 0x02)
+        val sysexSeq = parseXmi(form("XMID", chunk("EVNT", sysex)))
+        assertEquals(1, sysexSeq.size)
+        assertEquals(0xF0, sysexSeq[0].events[0].status)
+        assertEquals(listOf<Byte>(1, 2), sysexSeq[0].events[0].data!!.toList())
+
+        val meta = byteArrayOf(0xFF.toByte(), 0x01) + vlq + byteArrayOf(0x01, 0x02)
+        val metaSeq = parseXmi(form("XMID", chunk("EVNT", meta)))
+        assertEquals(1, metaSeq.size)
+        assertEquals(0xFF, metaSeq[0].events[0].status)
+        assertEquals(0x01, metaSeq[0].events[0].metaType)
+        assertEquals(listOf<Byte>(1, 2), metaSeq[0].events[0].data!!.toList())
+
+        val note = byteArrayOf(0x90.toByte(), 60, 100) + vlq + byteArrayOf(0xFF.toByte(), 0x2F, 0)
+        val noteSeq = parseXmi(form("XMID", chunk("EVNT", note)))
+        assertEquals(listOf(0, Int.MAX_VALUE), noteSeq[0].events.map { it.tick })
+    }
+
     @Test fun `parses control change, pitch bend, channel pressure, sysex and multiple sequences`() {
         val evnt1 = byteArrayOf(
             0xB1.toByte(), 0x07, 0x64, // CC7 vol=100 ch1

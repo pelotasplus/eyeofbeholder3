@@ -114,7 +114,7 @@ private fun parseEvnt(bytes: ByteArray, start: Int, end: Int): XmiSequence {
                     val (dur, nextPos) = readVlq(bytes, pos, end)
                     pos = nextPos
                     events += MidiEvent(tick = tick, status = b, data1 = note, data2 = vel)
-                    val offTick = tick + dur
+                    val offTick = if (dur > Int.MAX_VALUE - tick) Int.MAX_VALUE else tick + dur
                     events += MidiEvent(tick = offTick, status = 0x80 or (b and 0x0F), data1 = note, data2 = 0)
                     if (offTick > maxTick) maxTick = offTick
                 }
@@ -133,13 +133,13 @@ private fun clampEnd(start: Int, len: Int, end: Int): Int =
 
 private fun readVlq(bytes: ByteArray, start: Int, end: Int): Pair<Int, Int> {
     var pos = start
-    var value = 0
+    var value = 0L
     while (pos < end) {
         val b = bytes[pos++].toInt() and 0xFF
-        value = (value shl 7) or (b and 0x7F)
+        if (value <= Int.MAX_VALUE) value = (value shl 7) or (b and 0x7F).toLong()
         if ((b and 0x80) == 0) break
     }
-    return value to pos
+    return value.coerceAtMost(Int.MAX_VALUE.toLong()).toInt() to pos
 }
 
 private fun fourCc(bytes: ByteArray, offset: Int): String =
