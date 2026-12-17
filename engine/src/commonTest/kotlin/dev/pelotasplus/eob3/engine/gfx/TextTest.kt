@@ -200,6 +200,18 @@ class TextTest {
         assertEquals(22, text.textX(tw))
     }
 
+    @Test fun `centre justify keeps a word wider than the pane at its htab`() {
+        val w = subwindow(10, 0, 15, 19)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_CENTER)
+        text.xy(tw, 13, 0)
+        text.sprint(tw, "AAAA", emptyList())
+        assertEquals(List(5) { List(3) { 0 } }, rows(10, 0, 12, 4))
+        assertEquals(glyphA, rows(13, 0, 15, 4))
+        assertEquals(0, page1[16, 0])
+        assertEquals(25, text.textX(tw))
+    }
+
     @Test fun `a word that does not fit wraps to the next line`() {
         // The second "A" would fit at 18..20; its word does not.
         val w = subwindow(10, 0, 21, 19)
