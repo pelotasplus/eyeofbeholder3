@@ -268,6 +268,20 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `readPartyMembers sign-extends negative word fields`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        vm.memory.setU16(pc.memory + 4 + 72, 0xFFFF)
+        vm.memory.setU16(pc.memory + 4 + 74, 0x8000)
+        vm.memory.setU16(pc.memory + 4 + 76, 0x7FFF)
+        val member = WorldInspector().readPartyMembers(vm).single()
+        assertEquals(-1, member.hp)
+        assertEquals(-32768, member.maxHp)
+        assertEquals(32767, member.food)
+    }
+
     @Test fun `readPartyMembers skips a PC missing a required export`() = runTest {
         val exports = listOf(
             "N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17",
