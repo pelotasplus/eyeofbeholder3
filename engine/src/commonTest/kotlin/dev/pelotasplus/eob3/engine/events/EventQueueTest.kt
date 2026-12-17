@@ -63,6 +63,12 @@ class EventQueueTest {
         assertEquals(5, queue.scanRange(EventType.FIRST_APP_EVENT, EventType.FIRST_APP_EVENT)?.parameter)
     }
 
+    @Test fun `find matches a timer with wildcard parameter`() {
+        val queue = EventQueue()
+        queue.add(EventType.TIMER, 7, -1)
+        assertEquals(7, queue.find(EventType.TIMER, -1)?.parameter)
+    }
+
     @Test fun `find ignores removed events`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
@@ -135,6 +141,13 @@ class EventQueueTest {
         val kept = queue.fetch()
         assertEquals(EventType.CLICK, kept?.type)
         assertEquals(2, kept?.owner)
+    }
+
+    @Test fun `remove with another owner leaves events`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, 1)
+        queue.remove(EventType.KEYDOWN, 65, 2)
+        assertTrue(queue.hasPending())
     }
 
     @Test fun `remove on an empty queue is a no-op`() {
