@@ -70,6 +70,11 @@ class XmiTest {
         assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
     }
 
+    @Test fun `a chunk with a huge size is ignored instead of looping`() {
+        val bytes = "FORM".encodeToByteArray() + be32(Int.MAX_VALUE) + "XMID".encodeToByteArray()
+        assertTrue(parseXmi(bytes).isEmpty())
+    }
+
     @Test fun `parses control change, pitch bend, channel pressure, sysex and multiple sequences`() {
         val evnt1 = byteArrayOf(
             0xB1.toByte(), 0x07, 0x64, // CC7 vol=100 ch1

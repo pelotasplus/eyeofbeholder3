@@ -29,7 +29,7 @@ private fun walkChunks(bytes: ByteArray, start: Int, end: Int, out: MutableList<
         val tag = fourCc(bytes, pos)
         val size = be32(bytes, pos + 4)
         val bodyStart = pos + 8
-        if (size < 0 || bodyStart + size > end) break
+        if (size < 0 || bodyStart.toLong() + size > end) break
         val bodyEnd = bodyStart + size
         when (tag) {
             "FORM", "CAT ", "LIST" -> {
