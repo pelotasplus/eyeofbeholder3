@@ -1005,6 +1005,15 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("string_len", listOf(0x100), Vm.STACK_SIZE))
     }
 
+    @Test fun `strval accepts a leading plus sign`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "+42".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x103), 0)
+        assertEquals(42, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
+    }
+
     @Test fun `strval of an empty string is minus one`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
