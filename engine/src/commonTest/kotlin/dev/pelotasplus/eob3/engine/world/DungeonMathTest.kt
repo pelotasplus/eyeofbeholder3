@@ -28,6 +28,11 @@ class DungeonMathTest {
         }
     }
 
+    @Test fun `diagonal steps wrap at the low edge`() {
+        assertEquals(31, stepX(0, fdir = 3, mtype = 7, distance = 1))
+        assertEquals(31, stepY(0, fdir = 0, mtype = 7, distance = 1))
+    }
+
     @Test fun `stepX wraps west across the low edge and stepY south across the high edge`() {
         assertEquals(31, stepX(0, fdir = 3, mtype = 2, distance = 1))
         assertEquals(0, stepY(31, fdir = 2, mtype = 2, distance = 1))
