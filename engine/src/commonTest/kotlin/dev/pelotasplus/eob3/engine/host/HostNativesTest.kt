@@ -223,6 +223,26 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `dice and rnd are seeded and stay in range, and arithmetic natives answer`() = runTest {
+        val res = syntheticGame(emptyList())
+        suspend fun roll(seed: Long): Int {
+            val host = Host(res, Clock {}, {}, seed = seed)
+            val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+            return vm.callNative("dice", listOf(3, 6, 10), Vm.STACK_SIZE)
+        }
+        val first = roll(42)
+        assertTrue(first in 13..28, "3d6+10 = $first")
+        assertEquals(first, roll(42))
+
+        val host = Host(res, Clock {}, {}, seed = 7)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(5, vm.callNative("rnd", listOf(5, 5), Vm.STACK_SIZE))
+        assertEquals(7, vm.callNative("rnd", listOf(7, 3), Vm.STACK_SIZE))
+        assertEquals(3, vm.callNative("absv", listOf(-3), Vm.STACK_SIZE))
+        assertEquals(2, vm.callNative("minv", listOf(2, 9), Vm.STACK_SIZE))
+        assertEquals(9, vm.callNative("maxv", listOf(2, 9), Vm.STACK_SIZE))
+    }
+
     @Test fun `load_string copies a string resource and faults on a non-string one`() = runTest {
         val res = gameWith(emptyList(), listOf("load_string"))
         val host = Host(res, Clock {}, {})
