@@ -46,6 +46,16 @@ class MemoryTest {
         assertFailsWith<VmFault> { Memory().free(RegionId(0)) }
     }
 
+    @Test fun `freeing a region twice or an unallocated one is a fault, and a zero-byte region holds nothing`() {
+        val memory = Memory()
+        assertFailsWith<VmFault> { memory.free(RegionId(7)) }
+        val p = memory.allocate(RegionKind.BUFFER, 0)
+        assertFailsWith<VmFault> { memory.u8(p) }
+        memory.free(p.region)
+        assertFailsWith<VmFault> { memory.free(p.region) }
+        assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, -1) }
+    }
+
     @Test fun `a region holds at most 64K`() {
         assertFailsWith<VmFault> { Memory().allocate(RegionKind.BUFFER, 65537) }
     }
