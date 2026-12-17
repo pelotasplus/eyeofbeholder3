@@ -53,7 +53,8 @@ class PaletteTest {
     }
 
     @Test fun `a palette of no colours fails loudly`() {
-        assertFailsWith<ResFormatException> { decodePalette(ByteArray(3610)) }
+        val err = assertFailsWith<ResFormatException> { decodePalette(ByteArray(3610)) }
+        assertEquals("palette: has 0 colours", err.message)
     }
 
     @Test fun `a one-colour palette is valid and 257 colours are refused`() {
