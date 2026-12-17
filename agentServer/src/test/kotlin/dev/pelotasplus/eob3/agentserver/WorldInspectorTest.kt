@@ -433,6 +433,12 @@ class WorldInspectorTest {
         assertTrue(fields.keys.containsAll(listOf("name", "PC_num", "hpts", "gold")))
     }
 
+    @Test fun `listObjects without objects returns empty`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        assertEquals(emptyList<ObjectSummary>(), WorldInspector().listObjects(vm, 0, 63))
+    }
+
     @Test fun `readObjectFields sign-extends word exports`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val exports = res.table(12)
