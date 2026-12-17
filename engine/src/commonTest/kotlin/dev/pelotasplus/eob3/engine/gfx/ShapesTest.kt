@@ -90,6 +90,17 @@ class ShapesTest {
         assertEquals(9, screen.page1.pixels.count { it != 0.toByte() })
     }
 
+    @Test fun `drawLine draws vertical and steep lines without gaps`() {
+        val screen = Screen()
+        screen.drawLine(WindowId.PAGE1, 5, 1, 5, 5, 3)
+        for (y in 1..5) assertEquals(3, screen.page1[5, y], "y=$y")
+        screen.wipe(WindowId.PAGE1, 0)
+        screen.drawLine(WindowId.PAGE1, 0, 0, 2, 5, 4)
+        val expected = listOf(0 to 0, 0 to 1, 1 to 2, 1 to 3, 2 to 4, 2 to 5)
+        for ((x, y) in expected) assertEquals(4, screen.page1[x, y], "$x,$y")
+        assertEquals(6, screen.page1.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `drawLine clips to the pane`() {
         val screen = Screen()
         val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 10, 10, 19, 19)
