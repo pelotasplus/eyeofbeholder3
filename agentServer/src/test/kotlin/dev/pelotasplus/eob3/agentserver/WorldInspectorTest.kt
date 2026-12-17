@@ -228,8 +228,8 @@ class WorldInspectorTest {
             ),
             fields.fields,
         )
-        assertEquals(null, inspector.readObjectFields(vm, 999))
-        assertEquals(null, inspector.readObjectFields(vm, 2046))
+        assertEquals(null, inspector.readObjectFields(vm, -1))
+        assertEquals(null, inspector.readObjectFields(vm, 2048))
 
         val listed = inspector.listObjects(vm, -5, 99999)
         assertEquals(listOf(0, 32, 2047), listed.map { it.index })
