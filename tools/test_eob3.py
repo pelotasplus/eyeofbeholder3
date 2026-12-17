@@ -250,10 +250,11 @@ class FramebufferTest(unittest.TestCase):
         self.assertEqual({(0xA000, 0, 16000)}, {r[:3] for r in vga.reads})
 
     def test_the_page_shown_is_the_one_at_the_crtc_start_address(self):
-        planes = [bytes(0x4000) + bytes([p + 1]) * 0xC000 for p in range(4)]
-        vga = FakeVga(start=0x4000, planes=planes)
+        start = 0x4123
+        planes = [bytes(start) + bytes([p + 1]) * (0x10000 - start) for p in range(4)]
+        vga = FakeVga(start=start, planes=planes)
         frame = eob3.framebuffer(vga)
-        self.assertEqual({(0xA000, 0x4000, 16000)}, {r[:3] for r in vga.reads})
+        self.assertEqual({(0xA000, start, 16000)}, {r[:3] for r in vga.reads})
         self.assertEqual(bytes([1, 2, 3, 4]) * 16000, frame)
 
     def test_the_index_registers_and_read_map_are_put_back(self):

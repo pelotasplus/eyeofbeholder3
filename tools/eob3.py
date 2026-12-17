@@ -48,8 +48,7 @@ def framebuffer(client):
             client.io_write(GC + 1, read_map)
         out = bytearray(320 * 200)
         for p, data in enumerate(planes):
-            for y in range(200):
-                out[y * 320 + p:(y + 1) * 320:4] = data[y * 80:(y + 1) * 80]
+            out[p::4] = data
         return bytes(out)
     finally:
         client.io_write(SEQ, seq_index)
