@@ -27,6 +27,16 @@ class BlitTest {
         assertEquals(listOf(listOf(9, 9, 9, 9), listOf(9, 1, 9, 9), listOf(9, 4, 5, 9), listOf(9, 9, 9, 9)), rect(17, 27, 20, 30))
     }
 
+    @Test fun `a draw off the top-left and bottom-right edges clips to the pane`() {
+        val f = frame(3, 3, 1, 2, 3, 4, 5, 6, 7, 8, 9)
+        screen.drawBitmap(WindowId.PAGE2, f, -1, -1, 0, 0, null)
+        assertEquals(listOf(listOf(5, 6), listOf(8, 9)), rect(0, 0, 1, 1))
+        screen.drawBitmap(WindowId.PAGE2, f, 319, 199, 0, 0, null)
+        assertEquals(listOf(listOf(1)), rect(319, 199, 319, 199))
+        assertEquals(0, page2[318, 199])
+        assertEquals(0, page2[319, 198])
+    }
+
     @Test fun `a draw at scale 128 is centred on the full-size box`() {
         val f = frame(4, 4, *IntArray(16) { 16 + it })
         screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 128, 0, null)
