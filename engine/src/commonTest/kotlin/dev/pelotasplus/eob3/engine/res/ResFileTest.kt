@@ -18,6 +18,16 @@ class ResFileTest {
         assertEquals(listOf(0, 5), r.entries().map { it.id })
     }
 
+    @Test fun `a bad signature or declared file size fails loudly`() {
+        val badSignature = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
+        badSignature[0] = 'X'.code.toByte()
+        assertFailsWith<ResFormatException> { ResFile(badSignature) }
+
+        val badSize = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
+        badSize.putU32(16, 999L)
+        assertFailsWith<ResFormatException> { ResFile(badSize) }
+    }
+
     @Test fun `a first directory block inside the header fails loudly`() {
         val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         bytes.putU32(24, 10)
