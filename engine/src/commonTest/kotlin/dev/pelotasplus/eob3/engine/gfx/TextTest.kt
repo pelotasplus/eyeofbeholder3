@@ -71,6 +71,15 @@ class TextTest {
     private fun subwindow(x1: Int, y1: Int, x2: Int, y2: Int) =
         screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, x1, y1, x2, y2)
 
+    @Test fun `printing twice advances the cursor across calls`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.xy(tw, 0, 0)
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(3, text.textX(tw))
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(6, text.textX(tw))
+    }
+
     @Test fun `print draws glyphs left to right from htab and advances htab`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, 10, 20)
