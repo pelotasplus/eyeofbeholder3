@@ -29,6 +29,17 @@ class SavePersistenceTest {
         }
     }
 
+    @Test fun `writeSaveFile ignores temp names without creating directories`() {
+        val parent = Files.createTempDirectory("eob3-saves").toFile()
+        try {
+            val root = File(parent, "nested")
+            writeSaveFile(root, "A.TMP", byteArrayOf(1))
+            assertFalse(root.exists())
+        } finally {
+            parent.deleteRecursively()
+        }
+    }
+
     @Test fun `writeSaveFile creates a missing directory chain`() {
         val parent = Files.createTempDirectory("eob3-saves").toFile()
         try {
