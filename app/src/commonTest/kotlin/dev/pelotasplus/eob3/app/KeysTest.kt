@@ -37,7 +37,7 @@ class KeysTest {
 
     @Test fun `letters and punctuation use PC scan codes`() {
         val expected = mapOf(
-            'q' to 0x10, 'z' to 0x2C, '1' to 0x02, '0' to 0x0B,
+            'q' to 0x10, 'z' to 0x2C, '1' to 0x02, '#' to 0x04, '0' to 0x0B,
             '[' to 0x1A, ']' to 0x1B, ';' to 0x27, '\'' to 0x28,
             '`' to 0x29, '~' to 0x29, '\\' to 0x2B, ',' to 0x33, '/' to 0x35,
         )
