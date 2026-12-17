@@ -36,6 +36,11 @@ class LinkerTest {
         assertEquals(mapOf(0 to "beep", 8 to "rnd"), cls.slots.last().nativeFixups)
     }
 
+    @Test fun `linking a missing program id fails loudly`() {
+        val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root)), ResourceId(99)) }
+        assertEquals("no program res 99", err.message)
+    }
+
     @Test fun `an import naming no native fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("C:no_such_native" to "0"))
         assertFailsWith<LinkException> { link(syntheticGame(listOf(broken), natives = listOf("beep")), ResourceId(12)) }
