@@ -26,11 +26,13 @@ class Input(
 
     fun move(x: Int, y: Int) {
         if (!enabled) return
-        if (x == this.x && y == this.y) return
-        this.x = x
-        this.y = y
+        val cx = x.coerceIn(0, Screen.WIDTH - 1)
+        val cy = y.coerceIn(0, Screen.HEIGHT - 1)
+        if (cx == this.x && cy == this.y) return
+        this.x = cx
+        this.y = cy
 
-        val packed = (y shl 16) or (x and 0xFFFF)
+        val packed = (cy shl 16) or (cx and 0xFFFF)
         val existing = queue.find(EventType.MOUSEMOVE, -1)
         if (existing == null) queue.add(EventType.MOUSEMOVE, packed, -1) else existing.parameter = packed
 

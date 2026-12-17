@@ -142,6 +142,21 @@ class InputTest {
         assertNull(queue.peek())
     }
 
+    @Test fun `a move outside the screen clamps to its edges`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+
+        input.move(-10, 250)
+        assertEquals(0, input.x)
+        assertEquals(199, input.y)
+        assertEquals(listOf(EventType.MOUSEMOVE to ((199 shl 16) or 0)), drain(queue))
+
+        input.move(400, -5)
+        assertEquals(319, input.x)
+        assertEquals(0, input.y)
+        assertEquals(listOf(EventType.MOUSEMOVE to 319), drain(queue))
+    }
+
     @Test fun `a move to the same point adds nothing`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
