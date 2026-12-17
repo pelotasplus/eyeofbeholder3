@@ -585,6 +585,9 @@ class HostNativesTest {
             val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
             return vm.callNative("dice", listOf(3, 6, 10), Vm.STACK_SIZE)
         }
+        val zeroSidesHost = Host(res, Clock {}, {}, seed = 1)
+        val zeroSidesVm = Vm(res, RuntimeNatives(HostNatives(zeroSidesHost)), onDestroyed = zeroSidesHost::objectDestroyed)
+        assertEquals(7, zeroSidesVm.callNative("dice", listOf(5, 0, 7), Vm.STACK_SIZE))
         val first = roll(42)
         assertTrue(first in 13..28, "3d6+10 = $first")
         assertEquals(first, roll(42))
