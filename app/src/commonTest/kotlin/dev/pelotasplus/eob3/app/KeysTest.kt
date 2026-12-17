@@ -93,6 +93,20 @@ class KeysTest {
         }
     }
 
+    @Test fun `every punctuation symbol maps to its PC scan code`() {
+        val expected = mapOf(
+            '!' to 0x02, '@' to 0x03, '#' to 0x04, '$' to 0x05, '%' to 0x06, '^' to 0x07,
+            '&' to 0x08, '*' to 0x09, '(' to 0x0A, ')' to 0x0B, '-' to 0x0C, '_' to 0x0C,
+            '=' to 0x0D, '+' to 0x0D, '[' to 0x1A, '{' to 0x1A, ']' to 0x1B, '}' to 0x1B,
+            ';' to 0x27, ':' to 0x27, '\'' to 0x28, '"' to 0x28, '`' to 0x29, '~' to 0x29,
+            '\\' to 0x2B, '|' to 0x2B, ',' to 0x33, '<' to 0x33, '.' to 0x34, '>' to 0x34,
+            '/' to 0x35, '?' to 0x35, ' ' to 0x39,
+        )
+        for ((c, scan) in expected) {
+            assertEquals((scan shl 8) or c.code, biosKey(Key.Unknown, c), c.toString())
+        }
+    }
+
     @Test fun `F1 to F10 map to consecutive BIOS scan codes`() {
         val keys = listOf(
             Key.F1, Key.F2, Key.F3, Key.F4, Key.F5,
