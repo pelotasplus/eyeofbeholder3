@@ -222,6 +222,21 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `pane edge setters and getters agree, and a free window is a fault`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("set_x1", listOf(0, 11), Vm.STACK_SIZE)
+        vm.callNative("set_x2", listOf(0, 22), Vm.STACK_SIZE)
+        vm.callNative("set_y1", listOf(0, 33), Vm.STACK_SIZE)
+        vm.callNative("set_y2", listOf(0, 44), Vm.STACK_SIZE)
+        assertEquals(11, vm.callNative("get_x1", listOf(0), Vm.STACK_SIZE))
+        assertEquals(22, vm.callNative("get_x2", listOf(0), Vm.STACK_SIZE))
+        assertEquals(33, vm.callNative("get_y1", listOf(0), Vm.STACK_SIZE))
+        assertEquals(44, vm.callNative("get_y2", listOf(0), Vm.STACK_SIZE))
+        assertFailsWith<VmFault> { vm.callNative("get_x1", listOf(9), Vm.STACK_SIZE) }
+    }
+
     @Test fun `write_palette and read_palette round-trip six-bit channels`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
