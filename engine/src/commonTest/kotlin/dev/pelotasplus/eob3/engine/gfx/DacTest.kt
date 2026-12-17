@@ -40,6 +40,10 @@ class DacTest {
         assertEquals(v1 + 3, dac.version)
     }
 
+    @Test fun `the DAC has a 768 byte RGB buffer`() {
+        assertEquals(768, Dac().rgb.size)
+    }
+
     @Test fun `untouched DAC colours are opaque black`() {
         val dac = Dac()
         for (i in 0 until Dac.COLOURS) assertEquals(0xFF000000.toInt(), dac.argb(i), "colour $i")
