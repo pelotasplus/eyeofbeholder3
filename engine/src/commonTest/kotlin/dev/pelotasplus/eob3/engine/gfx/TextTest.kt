@@ -317,6 +317,11 @@ class TextTest {
         assertEquals(glyphB, rows(120, 50, 122, 54))
     }
 
+    @Test fun `fontHeight is measured for the styled font only`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals(5, text.fontHeight(tw))
+    }
+
     @Test fun `charWidth and fontHeight measure the styled font`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals(3, text.charWidth(tw, 'A'.code))
