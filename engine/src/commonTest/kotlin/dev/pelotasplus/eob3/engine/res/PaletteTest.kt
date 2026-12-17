@@ -38,6 +38,10 @@ class PaletteTest {
         assertFailsWith<ResFormatException> { decodePalette(twoColours(firstFadeAt = 26)) }
     }
 
+    @Test fun `a colours offset past the end fails loudly`() {
+        assertFailsWith<ResFormatException> { decodePalette(twoColours(coloursAt = 500)) }
+    }
+
     @Test fun `a palette of no colours fails loudly`() {
         assertFailsWith<ResFormatException> { decodePalette(ByteArray(3610)) }
     }
