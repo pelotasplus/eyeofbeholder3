@@ -35,7 +35,10 @@ class ViewportTest {
 
     @Test fun `integer scale maps the centre and edges through its rect`() {
         val vp = Viewport(900f, 700f, integerScale = true)
+        assertEquals(IntOffset(0, 0), vp.toGame(130f, 110f))
+        assertEquals(IntOffset(80, 50), vp.toGame(290f, 230f))
         assertEquals(IntOffset(160, 100), vp.toGame(450f, 350f))
+        assertEquals(IntOffset(319, 199), vp.toGame(769f, 589f))
         assertEquals(IntOffset(0, 0), vp.toGame(100f, 100f))
         assertEquals(IntOffset(319, 199), vp.toGame(800f, 650f))
     }
