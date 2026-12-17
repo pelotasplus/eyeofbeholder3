@@ -14,6 +14,13 @@ class DungeonMathTest {
         assertEquals(2, stepRegion(2, dir = 4))
     }
 
+    @Test fun `movement wraps with distance greater than one`() {
+        assertEquals(3, stepX(30, fdir = 1, mtype = 2, distance = 5))
+        assertEquals(29, stepX(2, fdir = 3, mtype = 2, distance = 5))
+        assertEquals(3, stepY(30, fdir = 2, mtype = 2, distance = 5))
+        assertEquals(29, stepY(2, fdir = 0, mtype = 2, distance = 5))
+    }
+
     @Test fun `ordinary movement scales its offset by distance`() {
         assertEquals(13, stepX(10, fdir = 1, mtype = 2, distance = 3))
         assertEquals(7, stepX(10, fdir = 3, mtype = 2, distance = 3))
