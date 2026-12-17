@@ -294,6 +294,18 @@ class McpServerTest {
         }
     }
 
+    @Test fun `audioLog keeps only the newest 64 events`() {
+        GameDriver(gameDir).use { driver ->
+            val record = GameDriver::class.java.getDeclaredMethod("recordAudio", AudioEvent::class.java)
+            record.isAccessible = true
+            for (i in 0 until 66) record.invoke(driver, AudioEvent("sample", i))
+            val log = driver.audioLog()
+            assertEquals(64, log.size)
+            assertEquals(2, log.first().bytes)
+            assertEquals(65, log.last().bytes)
+        }
+    }
+
     @Test fun `driver rejects invalid save slots and step directions`() {
         GameDriver(gameDir).use { driver ->
             val low = assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
