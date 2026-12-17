@@ -192,6 +192,13 @@ class MemoryTest {
         assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, 1) }
     }
 
+    @Test fun `unaligned dword write spans four bytes`() {
+        val memory = Memory()
+        val p = memory.allocate(RegionKind.BUFFER, 5)
+        memory.setU32(p + 1, 0x11223344)
+        assertEquals(listOf(0, 0x44, 0x33, 0x22, 0x11), (0 until 5).map { memory.u8(p + it) })
+    }
+
     @Test fun `values are little-endian`() {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 4)
