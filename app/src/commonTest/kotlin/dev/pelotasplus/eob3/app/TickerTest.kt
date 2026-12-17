@@ -43,6 +43,14 @@ class TickerTest {
         assertEquals(0, ticker.advance(131 * ms))
     }
 
+    @Test fun `exactly four ticks keeps the accumulated remainder`() {
+        val ticker = Ticker()
+        val ms = 1_000_000L
+        assertEquals(0, ticker.advance(0L))
+        assertEquals(4, ticker.advance(83 * ms))
+        assertEquals(1, ticker.advance(85 * ms))
+    }
+
     @Test fun `large frame gaps clamp to MAX_TICKS_PER_FRAME and backwards timestamps yield zero`() {
         val ticker = Ticker()
         assertEquals(0, ticker.advance(1_000_000_000L))
