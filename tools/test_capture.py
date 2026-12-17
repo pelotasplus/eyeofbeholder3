@@ -122,6 +122,37 @@ class Mode13hTest(unittest.TestCase):
         self.assertFalse(capture.mode_13h({}))
 
 
+class ScheduleTest(unittest.TestCase):
+    def test_the_session_schedule_is_ordered_and_runs_its_takes_save_and_exit(self):
+        class Client:
+            def __init__(self):
+                self.calls = []
+
+            def key(self, name):
+                self.calls.append(("key", name))
+
+            def mouse_move(self, x, y):
+                self.calls.append(("move", x, y))
+
+            def button(self, pressed):
+                self.calls.append(("button", pressed))
+
+        client = Client()
+        takes = []
+        saved = []
+        actions = capture.schedule(client, takes.append, lambda: saved.append(True))
+        cycles = [at for at, _ in actions]
+        self.assertEqual(sorted(cycles), cycles)
+        self.assertEqual(42, len(actions))
+        self.assertEqual((30_000_000, 357_000_000), (cycles[0], cycles[-1]))
+        for _, act in actions:
+            act()
+        self.assertEqual(["title", "restore-menu", "quick-start-loaded", "one-step"], takes)
+        self.assertEqual([True], saved)
+        self.assertEqual(("key", "Escape"), client.calls[0])
+        self.assertEqual(18, sum(1 for call in client.calls if call[0] == "button"))
+
+
 class ReadHelpersTest(unittest.TestCase):
     def test_read_json_and_bytes_helpers(self):
         with tempfile.TemporaryDirectory() as d:
