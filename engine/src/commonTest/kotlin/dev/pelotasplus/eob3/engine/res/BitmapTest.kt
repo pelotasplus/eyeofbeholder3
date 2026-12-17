@@ -44,6 +44,16 @@ class BitmapTest {
         assertEquals(listOf(true, true, true, true, false, true, true, false), f.present.toList())
     }
 
+    @Test fun `a token overfilling its run or a run wider than the frame fails loudly`() {
+        val over = Le().u16(4).u16(1).u8(0).u16(0x8000).u8(2).u8(1).u8(0x05).u8(7).u8(0xFF).toByteArray()
+        val overBytes = Le().u32((10 + over.size).toLong()).u16(1).u32(10).bytes(over).toByteArray()
+        assertFailsWith<ResFormatException> { decodeFrames(overBytes) }
+
+        val wide = Le().u16(2).u16(1).u8(0).u16(0x8000).u8(3).u8(2).u8(0x03).u8(7).u8(0xFF).toByteArray()
+        val wideBytes = Le().u32((10 + wide.size).toLong()).u16(1).u32(10).bytes(wide).toByteArray()
+        assertFailsWith<ResFormatException> { decodeFrames(wideBytes) }
+    }
+
     @Test fun `tokens that run past the end fail loudly`() {
         val bytes = fourByTwo().let { it.copyOf(it.size - 3) }
         bytes.putU32(0, bytes.size.toLong())
