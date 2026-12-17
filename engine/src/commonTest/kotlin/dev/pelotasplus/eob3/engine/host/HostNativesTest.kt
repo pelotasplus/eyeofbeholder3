@@ -302,6 +302,22 @@ class HostNativesTest {
         assertFalse(host.queue.hasPending())
     }
 
+    @Test fun `flush_event_queue wildcards clear all events of one owner`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        host.queue.add(EventType.KEYDOWN, 65, 1)
+        host.queue.add(EventType.CLICK, 0, 1)
+        host.queue.add(EventType.KEYDOWN, 66, 2)
+        vm.callNative("flush_event_queue", listOf(1, -1, -1), Vm.STACK_SIZE)
+        val remaining = mutableListOf<Pair<EventType, Int>>()
+        while (true) {
+            val ev = host.queue.fetch() ?: break
+            if (ev.type != EventType.FREE) remaining += ev.type to ev.parameter
+        }
+        assertEquals(listOf(EventType.KEYDOWN to 66), remaining)
+    }
+
     @Test fun `event queue natives post, peek, flush, send and drain`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
