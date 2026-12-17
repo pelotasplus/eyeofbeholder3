@@ -156,6 +156,15 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("release_window", listOf(win), Vm.STACK_SIZE))
     }
 
+    @Test fun `refresh_window copies the source pane into the target`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        host.screen.pane(WindowId.PAGE2).put(4, 5, 11)
+        assertEquals(0, vm.callNative("refresh_window", listOf(1, 0), Vm.STACK_SIZE))
+        assertEquals(11, host.screen.page1[4, 5])
+    }
+
     @Test fun `print passes its format arguments from the script`() = runTest {
         val res = gameWith(emptyList(), listOf("print"))
         val host = Host(res, Clock {}, {})
