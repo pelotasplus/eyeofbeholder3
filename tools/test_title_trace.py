@@ -238,7 +238,24 @@ class TitleTraceTest(unittest.TestCase):
             title_trace.trace_actions(emu, run, {1: "dispatch_event"},
                                       [{"do": "hover", "x": 1, "y": 2}], poll=0.0)
 
-
+    def test_an_action_with_no_work_is_cut_off_at_the_cycle_limit(self):
+        load = 0x017E
+        wait_seg, wait_off = load + capture.WAIT_SITE[0], capture.WAIT_SITE[1]
+        start = 60_000_000
+        stops = [
+            {"CS": wait_seg, "IP": wait_off, "Cycles": start + 50, "SP": 0x1000},
+            {"CS": wait_seg, "IP": wait_off, "Cycles": start + 150, "SP": 0x1000},
+            {"CS": wait_seg, "IP": wait_off, "Cycles": start + 160, "SP": 0x1000},
+        ]
+        emu = FakeTraceEmulator(load, stops, {1: (0x4000, 0x10)})
+        run = eob3.Run(emu, load=load)
+        doc = title_trace.trace_actions(emu, run, {1: "dispatch_event"},
+                                        [{"do": "hover", "x": 1, "y": 2}],
+                                        poll=0.0, action_limit=100)
+        self.assertEqual([], doc["calls"])
+        self.assertEqual([{"after_action": 0,
+                           "frame_sha256": hashlib.sha256(bytes(320 * 200)).hexdigest(),
+                           "palette_sha256": hashlib.sha256(bytes(768)).hexdigest()}], doc["frames"])
 
 
 if __name__ == "__main__":
