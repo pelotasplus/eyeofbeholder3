@@ -123,6 +123,14 @@ class MemoryTest {
         assertEquals(0x1234, Memory(low).u16(VmPointer(0x4F0)))
     }
 
+    @Test fun `low memory setU32 writes little-endian bytes into the shared array`() {
+        val low = ByteArray(65536)
+        val memory = Memory(low)
+        memory.setU32(VmPointer(0x4F0), 0x12345678)
+        assertEquals(listOf<Byte>(0x78, 0x56, 0x34, 0x12), low.slice(0x4F0..0x4F3))
+        assertEquals(0x12345678, memory.u32(VmPointer(0x4F0)))
+    }
+
     @Test fun `low memory setU16 writes little-endian bytes into the shared array`() {
         val low = ByteArray(65536)
         val memory = Memory(low)
