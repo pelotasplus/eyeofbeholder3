@@ -8,6 +8,15 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class MemoryTest {
+    @Test fun `a reused region takes the new kind`() {
+        val memory = Memory()
+        val first = memory.allocate(RegionKind.INSTANCE, 1)
+        memory.free(first.region)
+        val second = memory.allocate(RegionKind.STACK, 1)
+        assertEquals(first.region, second.region)
+        assertEquals(RegionKind.STACK, memory.kindOf(second))
+    }
+
     @Test fun `kindOf reports the kind of an allocated region`() {
         val memory = Memory()
         assertEquals(RegionKind.STACK, memory.kindOf(memory.allocate(RegionKind.STACK, 4)))
