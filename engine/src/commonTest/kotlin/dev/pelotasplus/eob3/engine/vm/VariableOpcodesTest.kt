@@ -42,6 +42,11 @@ class VariableOpcodesTest {
         assertEquals(100 + 0x20000, value { lngc(100).push().intc(0x1000).op(AIS).u8(5) })
     }
 
+    @Test fun `SSBA stores a byte at a static array index and leaves the value`() = runTest {
+        assertEquals(0x41, value { shtc(2).push().shtc(0x41).at(SSBA, 0) })
+        assertEquals(0x41, value { shtc(2).push().shtc(0x41).at(SSBA, 0).shtc(0).at(LSB, 2) })
+    }
+
     @Test fun `LSDA loads a dword through the static array base`() = runTest {
         assertEquals(0x12345678, value { lngc(0x12345678).at(SSD, 0).shtc(0).at(LSDA, 0) })
     }
