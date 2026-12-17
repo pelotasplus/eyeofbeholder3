@@ -25,6 +25,9 @@ class EnvelopeTest(unittest.TestCase):
                         "arguments": {"segment": 0xA000, "offset": 0, "length": 16}}},
         )
 
+    def test_explicit_empty_arguments_are_sent_as_an_empty_object(self):
+        self.assertEqual({}, s.envelope("pause_emulator", {})["params"]["arguments"])
+
     def test_no_arguments_is_an_empty_object(self):
         self.assertEqual(s.envelope("pause_emulator")["params"]["arguments"], {})
 
