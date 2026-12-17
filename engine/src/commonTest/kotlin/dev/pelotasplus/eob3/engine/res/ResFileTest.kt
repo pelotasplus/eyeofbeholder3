@@ -53,6 +53,14 @@ class ResFileTest {
         assertFalse(5 in r)
     }
 
+    @Test fun `a slot flagged unused and deleted is skipped`() {
+        val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1, 2)))
+        bytes[SyntheticRes.BLOCK_AT + 4 + 5] = 3
+        val r = ResFile(bytes)
+        assertTrue(r.entries().none { it.id == 5 })
+        assertFalse(5 in r)
+    }
+
     @Test fun `a bad signature or declared file size fails loudly`() {
         val badSignature = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         badSignature[0] = 'X'.code.toByte()
