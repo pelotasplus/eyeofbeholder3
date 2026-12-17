@@ -5,6 +5,7 @@ import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
 
@@ -162,6 +163,15 @@ class ScreenTest {
         assertEquals(7, buffer[5, 5])
         assertEquals(25, buffer.pixels.count { it == 7.toByte() })
         assertTrue(screen.page1.pixels.all { it == 0.toByte() })
+    }
+
+    @Test fun `paneOrNull is null for missing ids and pane read rejects outside points`() {
+        assertNull(screen.paneOrNull(WindowId(-1)))
+        assertNull(screen.paneOrNull(WindowId(4)))
+        assertNull(screen.paneOrNull(WindowId(256)))
+        assertEquals(320, screen.paneOrNull(WindowId.PAGE1)!!.width)
+        assertFailsWith<IllegalArgumentException> { screen.pane(WindowId.PAGE1).read(-1, 0) }
+        assertFailsWith<IllegalArgumentException> { screen.pane(WindowId.PAGE1).read(0, 200) }
     }
 
     @Test fun `a released or never assigned window is a fault`() {
