@@ -33,6 +33,21 @@ class BitmapTest {
         assertTrue(decodeFrames(bytes).isEmpty())
     }
 
+    @Test fun `two frames decode from their offset table entries in order`() {
+        fun onePixel(colour: Int) = Le().u16(1).u16(1)
+            .u8(0).u16(0x8000).u8(1).u8(2).bytes(0x01, colour)
+            .u8(0xFF)
+            .toByteArray()
+        val f0 = onePixel(7)
+        val f1 = onePixel(9)
+        val bytes = Le().u32(0).u16(2).u32(14).u32((14 + f0.size).toLong()).bytes(f0).bytes(f1).toByteArray()
+        bytes.putU32(0, bytes.size.toLong())
+        val frames = decodeFrames(bytes)
+        assertEquals(2, frames.size)
+        assertEquals(7, frames[0].pixels[0].toInt() and 0xFF)
+        assertEquals(9, frames[1].pixels[0].toInt() and 0xFF)
+    }
+
     @Test fun `a colour-0 pixel inside a run is present`() {
         val frame = Le().u16(2).u16(1)
             .u8(0).u16(0x8000).u8(2).u8(2).bytes(0x03, 0)
