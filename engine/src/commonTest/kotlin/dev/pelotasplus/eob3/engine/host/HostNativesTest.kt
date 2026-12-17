@@ -286,6 +286,25 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
     }
 
+    @Test fun `init_interface resets input, pointer, queue and notifications`() = runTest {
+        val res = gameWith(emptyList(), listOf("init_interface"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        host.input.enabled = true
+        host.input.move(10, 10)
+        host.notifications.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
+        host.pointer.set(ResourceId(54), 0, 0, 0)
+        host.pointer.show()
+        assertTrue(host.queue.hasPending())
+        assertTrue(host.pointer.visible)
+
+        vm.callNative("init_interface", emptyList(), Vm.STACK_SIZE)
+        assertTrue(host.input.enabled)
+        assertFalse(host.queue.hasPending())
+        assertEquals(emptyList(), host.notifications.requests(EventType.KEYDOWN))
+        assertFalse(host.pointer.visible)
+    }
+
     @Test fun `notify rejects an event type outside the event range`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
