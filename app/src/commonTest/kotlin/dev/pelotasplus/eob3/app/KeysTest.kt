@@ -89,7 +89,10 @@ class KeysTest {
         assertNull(biosKey(Key.F11, null))
         assertNull(biosKey(Key.F12, null))
         assertNull(biosKey(Key.Unknown, 'é'))
+        assertNull(biosKey(Key.Unknown, null))
         assertNull(biosKey(Key.ShiftLeft, null))
+        assertNull(biosKey(Key.A, '\u0001'))
+        assertNull(biosKey(Key.Minus, null))
     }
 
     @Test fun `dungeon movement and function keys map to BIOS scan codes`() {
