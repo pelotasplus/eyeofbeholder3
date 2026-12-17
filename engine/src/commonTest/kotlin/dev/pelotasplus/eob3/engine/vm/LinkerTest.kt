@@ -25,6 +25,11 @@ class LinkerTest {
         assertEquals(listOf(ResourceId(10) to 20), cls.handlers.getValue(MessageNumber(7)).map { it.slot.code to it.offset })
     }
 
+    @Test fun `the root class keeps its exported message handler`() {
+        val cls = link(game(), ResourceId(10))
+        assertTrue(MessageNumber.CREATE in cls.handlers)
+    }
+
     @Test fun `a class with no message exports has no handlers`() {
         val empty = ObjectSpec(code = 12, name = "empty")
         assertTrue(link(syntheticGame(listOf(empty)), ResourceId(12)).handlers.isEmpty())
