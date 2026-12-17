@@ -7,6 +7,14 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class PngTest {
+    @Test fun `encodePng writes the PNG signature`() {
+        val png = encodePng(Bitmap8(1, 1), IntArray(256) { 0xFF000000.toInt() })
+        assertEquals(
+            listOf<Byte>(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte()),
+            png.take(4),
+        )
+    }
+
     @Test fun `encodePng keeps a non-square frame width and height`() {
         val frame = Bitmap8(3, 2, byteArrayOf(1, 2, 3, 4, 5, 6))
         val palette = IntArray(256) { 0xFF000000.toInt() }
