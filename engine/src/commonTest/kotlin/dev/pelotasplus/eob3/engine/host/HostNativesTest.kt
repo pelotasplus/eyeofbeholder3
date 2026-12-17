@@ -384,6 +384,16 @@ class HostNativesTest {
         assertFalse(host.pointer.visible)
     }
 
+    @Test fun `set_mouse_pointer with a missing resource faults`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("set_mouse_pointer", listOf(99, 0, 0, 0), Vm.STACK_SIZE)
+        }
+        assertEquals("res 99 does not exist", err.message)
+    }
+
     @Test fun `mouse natives report the pointer position and its window`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
