@@ -435,6 +435,16 @@ class TextTest {
         assertEquals(3, text.charWidth(tw, -256 + 'A'.code))
     }
 
+    @Test fun `centre justify starts the line after a leading newline centred`() {
+        val w = subwindow(10, 0, 29, 19)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_CENTER)
+        text.xy(tw, 10, 0)
+        text.sprint(tw, "\nA", emptyList())
+        assertEquals(List(5) { List(20) { 0 } }, rows(10, 0, 29, 4))
+        assertEquals(glyphA, rows(19, 5, 21, 9))
+    }
+
     @Test fun `text drawn to page 2 does not touch page 1`() {
         text.window(tw, WindowId.PAGE2)
         text.style(tw, ResourceId(FONT), J_LEFT)
