@@ -23,7 +23,7 @@ class Session(
     private val res: ResFile,
     clock: Clock,
     private val pause: suspend () -> Unit = {},
-    private val stepsPerSlice: Int = 20_000,
+    private val stepsPerSlice: Int = PacedBudget.DEFAULT_STEPS,
     seed: Long = 0,
     saves: SaveStore = SaveStore(),
     soundSink: SoundSink = SoundSink.Silent,

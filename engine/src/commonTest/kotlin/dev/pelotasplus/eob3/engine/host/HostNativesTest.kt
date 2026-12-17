@@ -72,12 +72,28 @@ class HostNativesTest {
         return Le().u32(total.toLong()).u16(1).u32(10L).bytes(frame).toByteArray()
     }
 
+    private fun twoFrameBitmap(): ByteArray {
+        val frame0 = Le().u16(2).u16(2)
+            .u8(0).u16(0x8000).u8(2).u8(3).bytes(0x02, 1, 2)
+            .u8(1).u16(0x8000).u8(2).u8(3).bytes(0x02, 3, 4)
+            .u8(0xFF)
+            .toByteArray()
+        val frame1 = Le().u16(1).u16(1)
+            .u8(0).u16(0x8000).u8(1).u8(2).bytes(0x01, 9)
+            .u8(0xFF)
+            .toByteArray()
+        val total = 14 + frame0.size + frame1.size
+        return Le().u32(total.toLong()).u16(2).u32(14L).u32((14 + frame0.size).toLong())
+            .bytes(frame0).bytes(frame1).toByteArray()
+    }
+
     private fun extraRes(): Map<Int, ByteArray> = mapOf(
         50 to font(),
         51 to Le().latin1("S:A").u8(0).toByteArray(),
         52 to palette(256, 11),
         53 to palette(32, 11),
         54 to pointerShape(),
+        55 to twoFrameBitmap(),
     )
 
     private fun callScript(specId: Int, nativeName: String, args: List<Int>): ObjectSpec = Asm().run {
@@ -712,13 +728,44 @@ class HostNativesTest {
         assertEquals("bitmap frame 1 out of bounds for res 54", err2.message)
     }
 
-    @Test fun `draw_bitmap draws the selected frame through the host`() = runTest {
+    @Test fun `draw_bitmap draws the selected frame with scale, flip and fade`() = runTest {
         val res = gameWith(emptyList(), listOf("draw_bitmap"))
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        vm.callNative("draw_bitmap", listOf(0, 54, 0, 5, 5, 0, 0, 0, 0), Vm.STACK_SIZE)
-        assertEquals(7, host.screen.page1[5, 5])
+
+        vm.callNative("draw_bitmap", listOf(0, 55, 0, 5, 9, 0, 0, 0, 0), Vm.STACK_SIZE)
+        assertEquals(1, host.screen.page1[5, 9])
+        assertEquals(2, host.screen.page1[6, 9])
+        assertEquals(3, host.screen.page1[5, 10])
+        assertEquals(4, host.screen.page1[6, 10])
+        assertEquals(0, host.screen.page1[9, 5])
+
+        host.screen.wipe(WindowId.PAGE1, 0)
+        vm.callNative("draw_bitmap", listOf(0, 55, 1, 5, 9, 0, 0, 0, 0), Vm.STACK_SIZE)
+        assertEquals(9, host.screen.page1[5, 9])
         assertEquals(1, host.screen.page1.pixels.count { it != 0.toByte() })
+
+        host.screen.wipe(WindowId.PAGE1, 0)
+        vm.callNative("draw_bitmap", listOf(0, 55, 0, 10, 10, 512, 1, 0, 0), Vm.STACK_SIZE)
+        assertEquals(2, host.screen.page1[9, 9])
+        assertEquals(1, host.screen.page1[11, 9])
+        assertEquals(1, host.screen.page1[12, 10])
+        assertEquals(4, host.screen.page1[9, 11])
+        assertEquals(3, host.screen.page1[11, 12])
+        assertEquals(16, host.screen.page1.pixels.count { it != 0.toByte() })
+
+        host.screen.wipe(WindowId.PAGE1, 0)
+        host.fades.load(0, 11, ByteArray(256) { c -> (c + 10).toByte() })
+        vm.callNative("draw_bitmap", listOf(0, 55, 0, 10, 10, 256, 0, 0, 11), Vm.STACK_SIZE)
+        assertEquals(11, host.screen.page1[10, 10])
+        assertEquals(12, host.screen.page1[11, 10])
+        assertEquals(13, host.screen.page1[10, 11])
+        assertEquals(14, host.screen.page1[11, 11])
+
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("draw_bitmap", listOf(0, 55, 2, 0, 0, 0, 0, 0, 0), Vm.STACK_SIZE)
+        }
+        assertEquals("bitmap frame 2 out of bounds for res 55", err.message)
     }
 
     @Test fun `pane edge setters and getters agree, and a free window is a fault`() = runTest {

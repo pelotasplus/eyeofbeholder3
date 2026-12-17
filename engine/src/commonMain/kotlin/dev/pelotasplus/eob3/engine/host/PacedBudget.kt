@@ -3,7 +3,7 @@ package dev.pelotasplus.eob3.engine.host
 import dev.pelotasplus.eob3.engine.vm.StepBudget
 
 class PacedBudget(
-    private val stepsPerSlice: Int = 20_000,
+    private val stepsPerSlice: Int = DEFAULT_STEPS,
     private val pause: suspend () -> Unit,
 ) : StepBudget {
     private var steps = 0
@@ -17,5 +17,9 @@ class PacedBudget(
             steps = 0
             pause()
         }
+    }
+
+    companion object {
+        const val DEFAULT_STEPS = 20_000
     }
 }

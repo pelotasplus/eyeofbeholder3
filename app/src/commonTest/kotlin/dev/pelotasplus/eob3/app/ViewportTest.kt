@@ -75,7 +75,8 @@ class ViewportTest {
         assertEquals(IntOffset.Zero, negativeWidth.toGame(10f, 10f))
         val negativeHeight = Viewport(640f, -1f)
         assertEquals(Rect.Zero, negativeHeight.rect)
-        assertEquals(IntOffset.Zero, Viewport(-1f, -1f).toGame(-10f, -10f))
+        assertEquals(IntOffset.Zero, negativeHeight.toGame(10f, 10f))
+        assertEquals(IntOffset.Zero, Viewport(-1f, -1f).toGame(10f, 10f))
     }
 
     @Test fun `integerScale picks largest integer multiple of 320x240 and zero canvas returns Zero`() {

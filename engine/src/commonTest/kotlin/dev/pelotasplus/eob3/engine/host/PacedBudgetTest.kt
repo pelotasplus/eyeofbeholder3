@@ -13,7 +13,7 @@ class PacedBudgetTest {
         assertEquals(2, pauses)
     }
 
-    @Test fun `the default slice pauses on the twentieth-thousandth step`() = runTest {
+    @Test fun `the default slice pauses on the twenty-thousandth step`() = runTest {
         var pauses = 0
         val budget = PacedBudget { pauses++ }
         repeat(19_999) { budget.step() }

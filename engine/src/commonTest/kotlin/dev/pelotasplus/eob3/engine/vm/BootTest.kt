@@ -68,8 +68,18 @@ class BootTest {
             end()
             ObjectSpec(10, "start", exports = listOf("M:0" to "$create"), imports = listOf("C:launch" to "0"), body = build())
         }
-        val err = assertFailsWith<VmFault> { boot(syntheticGame(listOf(always), listOf("launch")), RecordingNatives()) }
+        var launches = 0
+        val res = syntheticGame(listOf(always), listOf("launch"))
+        val err = assertFailsWith<VmFault> {
+            boot(res, RecordingNatives(), wrap = { inner ->
+                Natives { call, name, args ->
+                    if (name == "launch") launches++
+                    inner.call(call, name, args)
+                }
+            })
+        }
         assertEquals("the game launched another program 8 times without ending", err.message)
+        assertEquals(8, launches)
     }
 
     @Test fun `a game without a start program fails loudly`() = runTest {
