@@ -480,6 +480,13 @@ class HostNativesTest {
         assertEquals("res 99 does not exist", err.message)
     }
 
+    @Test fun `mouse_XY reports the initial pointer position`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals((99 shl 16) or 160, vm.callNative("mouse_XY", emptyList(), Vm.STACK_SIZE))
+    }
+
     @Test fun `mouse natives report the pointer position and its window`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
