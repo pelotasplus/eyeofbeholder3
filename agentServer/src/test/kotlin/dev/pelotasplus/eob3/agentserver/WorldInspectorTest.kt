@@ -295,6 +295,24 @@ class WorldInspectorTest {
         assertEquals(emptyList(), inspector.readInventory(vm, 5))
     }
 
+    @Test fun `readObjectFields skips exports past the instance and non-numeric offsets`() = runTest {
+        val resources = pcResources().toMutableMap()
+        resources[12] = dictionary(listOf(
+            "N:OBJECT" to "pc",
+            "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17",
+            "B:PCstat" to "69", "W:arrows" to "70", "W:hpts" to "72",
+            "W:hmax" to "74", "W:food" to "76", "L:gold" to "78",
+            "W:past" to "200", "B:bad" to "notanumber",
+        ))
+        val res = ResFile(buildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val fields = WorldInspector().readObjectFields(vm, 32)!!.fields
+        assertEquals(false, "past" in fields)
+        assertEquals(false, "bad" in fields)
+        assertEquals(0, fields["hpts"])
+    }
+
     @Test fun `readObjectFields sign-extends word exports`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val exports = res.table(12)
