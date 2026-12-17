@@ -95,6 +95,13 @@ class DungeonMathTest {
         assertEquals(1, stepRegion(0, dir = 3))
     }
 
+    @Test fun `stepSquareY switches quadrants at row two`() {
+        assertEquals(9, stepSquareY(10, r = 1, dir = 0))
+        assertEquals(10, stepSquareY(10, r = 3, dir = 0))
+        assertEquals(10, stepSquareY(10, r = 1, dir = 2))
+        assertEquals(11, stepSquareY(10, r = 3, dir = 2))
+    }
+
     @Test fun `diagonal and double-forward movement types step correctly`() {
         // Facing North (0): ML = (-1, -1), MR = (+1, -1), MM = (0, -2)
         assertEquals(9, stepX(10, fdir = 0, mtype = 7, distance = 1))
