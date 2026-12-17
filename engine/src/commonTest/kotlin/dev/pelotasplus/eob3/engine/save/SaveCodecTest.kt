@@ -239,6 +239,42 @@ class SaveCodecTest {
         assertEquals(listOf(ObjectIndex(2001)), notes.requests(EventType.KEYDOWN).map { it.client })
     }
 
+    @Test fun `restoreRange releasing an object in place still sends RESTORE`() = runTest {
+        val restoredValues = mutableListOf<Int>()
+        val released = mutableListOf<ObjectIndex>()
+        val store = SaveStore()
+        val res = syntheticGame(listOf(itemSpec, driverSpec), listOf("restored", "go"))
+
+        lateinit var vm: Vm
+        vm = Vm(
+            res,
+            Natives { call, name, args ->
+                when (name) {
+                    "restored" -> {
+                        restoredValues += args[0]
+                        0
+                    }
+                    "go" -> {
+                        restoreRange(call, store, "SNAP.BIN", 0, 1, restoring = true) { released += it }
+                        0
+                    }
+                    else -> error(name)
+                }
+            },
+        )
+        val saved = vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.memory.setU16(saved.memory + 4, 0x1234)
+        saveRange(vm, store, "SNAP.BIN", 0, 1)
+        vm.memory.setU16(saved.memory + 4, 0x9999)
+
+        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList())
+
+        assertEquals(listOf(0x1234), restoredValues)
+        assertEquals(listOf(ObjectIndex(1)), released)
+        assertEquals(0x1234, vm.memory.u16(vm.objects[1]!!.memory + 4))
+    }
+
     @Test fun `restoreRange destroys cleared slots, releases in-place resources, and skips RESTORE when restoring is false`() = runTest {
         val restoredValues = mutableListOf<Int>()
         val destroyed = mutableListOf<ObjectIndex>()
