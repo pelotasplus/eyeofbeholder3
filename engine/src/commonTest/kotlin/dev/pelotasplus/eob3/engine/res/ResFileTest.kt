@@ -20,6 +20,7 @@ class ResFileTest {
         file.putU32(at + 4, 0x55667788L)
         val r = ResFile(file)
         assertEquals(listOf<Byte>(1, 2, 3), r.bytesOf("Thing").toList())
+        assertEquals(listOf<Byte>(1, 2, 3), r.bytesOf(5).toList())
         assertEquals(listOf(0, 5), r.entries().map { it.id })
         assertEquals(1, r.directoryBlockCount)
         assertEquals("AESOP/16 V1.00", r.signature)
