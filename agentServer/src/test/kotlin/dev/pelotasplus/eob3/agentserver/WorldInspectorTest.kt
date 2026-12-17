@@ -163,6 +163,13 @@ class WorldInspectorTest {
         }
     }
 
+    @Test fun `readNearbyEntities with a negative radius returns empty`() = runTest {
+        val res = ResFile(buildRes(entityResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(1001), ResourceId(20))
+        assertEquals(emptyList(), WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), -1))
+    }
+
     @Test fun `readNearbyEntities radius zero includes only entities on the party square`() = runTest {
         val res = ResFile(buildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
