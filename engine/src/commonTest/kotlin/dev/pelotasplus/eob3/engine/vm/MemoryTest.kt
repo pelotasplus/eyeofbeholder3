@@ -82,6 +82,10 @@ class MemoryTest {
         assertEquals(0xA5, Memory(low).u8(VmPointer(65535)))
     }
 
+    @Test fun `low memory must be exactly one region long`() {
+        assertFailsWith<IllegalArgumentException> { Memory(ByteArray(10)) }
+    }
+
     @Test fun `a literal 0x4F0 reads the low-memory word written there`() {
         val low = ByteArray(65536)
         low[0x4F0] = 0x34
