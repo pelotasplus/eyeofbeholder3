@@ -179,7 +179,10 @@ class McpServerTest {
             val body = json.parseToJsonElement(text).jsonObject
             assertEquals("idle", body["status"]!!.jsonPrimitive.content)
             assertEquals("call start first", body["detail"]!!.jsonPrimitive.content)
-            assertFalse(body["pointer"]!!.jsonObject["visible"]!!.jsonPrimitive.boolean)
+            val pointer = body["pointer"]!!.jsonObject
+            assertEquals(0, pointer["x"]!!.jsonPrimitive.int)
+            assertEquals(0, pointer["y"]!!.jsonPrimitive.int)
+            assertFalse(pointer["visible"]!!.jsonPrimitive.boolean)
             assertEquals(0, body["screenVersion"]!!.jsonPrimitive.int)
             assertFalse("party" in body)
         }
