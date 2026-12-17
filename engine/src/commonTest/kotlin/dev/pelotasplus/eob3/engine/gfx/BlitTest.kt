@@ -87,6 +87,18 @@ class BlitTest {
         assertEquals(listOf(listOf(0x11, 0x10)), rect(10, 10, 11, 10))
     }
 
+    @Test fun `Y and XY mirrors at scale 0 ignore the lookaside`() {
+        val lookaside = ByteArray(256) { 0x77 }
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 2, 1, 2, 3, 4), 10, 10, 0, Y_MIRROR, lookaside)
+        assertEquals(listOf(listOf(3, 4), listOf(1, 2)), rect(10, 10, 11, 11))
+        screen.wipe(WindowId.PAGE2, 0)
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 2, 1, 2, 3, 4), 10, 10, 0, Y_MIRROR, null)
+        assertEquals(listOf(listOf(3, 4), listOf(1, 2)), rect(10, 10, 11, 11))
+        screen.wipe(WindowId.PAGE2, 0)
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 2, 1, 2, 3, 4), 10, 10, 0, XY_MIRROR, lookaside)
+        assertEquals(listOf(listOf(4, 3, 0), listOf(2, 1, 0), listOf(0, 0, 0)), rect(9, 9, 11, 11))
+    }
+
     @Test fun `a fade level picks the lookaside from the fade tables and applies it only when scaled`() {
         val fades = FadeTables()
         val colours = List(16) { 0 }
