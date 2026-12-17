@@ -6,6 +6,7 @@ import dev.pelotasplus.eob3.engine.gfx.WindowId
 import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.SyntheticRes
+import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.vm.Asm
 import dev.pelotasplus.eob3.engine.vm.MessageNumber
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
@@ -414,6 +415,32 @@ class HostNativesTest {
         vm3.createInstance(ObjectIndex(1), ResourceId(10))
         val err3 = assertFailsWith<VmFault> { vm3.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
         assertEquals("res 99 does not exist", err3.message)
+    }
+
+    @Test fun `set_savegame_title and write_save_directory persist a title`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).push().op(LNGC).u32(0x100).push().shtc(1).op(CALL).u8(2) // set_savegame_title(0x100, 1)
+            op(RCRS).u16(1).op(CALL).u8(0) // write_save_directory()
+            end()
+            ObjectSpec(
+                10,
+                "titles",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf("C:set_savegame_title" to "0", "C:write_save_directory" to "1"),
+                body = build(),
+            )
+        }
+        val res = gameWith(listOf(script), listOf("set_savegame_title", "write_save_directory"))
+        val host = Host(res, Clock {}, {})
+        val low = ByteArray(65536).also { "My Save".forEachIndexed { i, c -> it[0x100 + i] = c.code.toByte() } }
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), lowMemory = low, onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals("My Save", host.saves.title(SaveSlot(1)))
+        val dir = host.saves.read("SAVEGAME.DIR")!!.decodeToString()
+        assertTrue(dir.lines().getOrNull(1) == "My Save", dir)
     }
 
     @Test fun `save_game refuses slot 0`() = runTest {
