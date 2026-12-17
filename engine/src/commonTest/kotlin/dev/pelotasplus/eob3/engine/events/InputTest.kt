@@ -218,6 +218,21 @@ class InputTest {
         assertNull(queue.peek())
     }
 
+    @Test fun `window bounds include both edges and exclude just outside`() {
+        val screen = Screen()
+        val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+
+        input.move(10, 10)
+        assertTrue(input.mouseInWindow(wnd))
+        input.move(20, 20)
+        assertTrue(input.mouseInWindow(wnd))
+        input.move(9, 10)
+        assertFalse(input.mouseInWindow(wnd))
+        input.move(10, 9)
+        assertFalse(input.mouseInWindow(wnd))
+    }
+
     @Test fun `a free window never holds the pointer`() {
         val screen = Screen()
         val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
