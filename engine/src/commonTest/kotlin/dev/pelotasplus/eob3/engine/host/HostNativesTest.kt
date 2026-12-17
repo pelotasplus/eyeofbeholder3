@@ -539,6 +539,7 @@ class HostNativesTest {
         val names = listOf(
             "init_sound", "load_music", "beep", "standby_cursor", "resume_cursor",
             "lock_mouse", "unlock_mouse", "thrash_cache", "diagnose", "create_initial_binary_files",
+            "shutdown_graphics",
         )
         for (name in names) assertEquals(0, vm.callNative(name, emptyList(), Vm.STACK_SIZE), name)
     }
