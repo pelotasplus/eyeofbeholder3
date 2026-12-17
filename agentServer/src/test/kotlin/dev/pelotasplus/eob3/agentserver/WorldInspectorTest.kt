@@ -65,6 +65,36 @@ class WorldInspectorTest {
         )
     }
 
+    private fun kernelResources(): Map<Int, ByteArray> {
+        val exports = dictionary(
+            listOf("N:OBJECT" to "kernel", "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "3"),
+        )
+        val program = Le().u16(4).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        return mapOf(
+            ResFile.ROED to dictionary(listOf("kernel" to "14")),
+            NATIVE_NAMES_ID to dictionary(emptyList()),
+            14 to program,
+            11 to dictionary(emptyList()),
+            12 to exports,
+        )
+    }
+
+    @Test fun `readPartyState reads the kernel party fields and rejects another object`() = runTest {
+        val res = ResFile(buildRes(kernelResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(0), ResourceId(14))
+        val kernel = vm.objects[0]!!
+        vm.memory.setU8(kernel.memory + 4 + 0, 3)
+        vm.memory.setU8(kernel.memory + 4 + 1, 12)
+        vm.memory.setU8(kernel.memory + 4 + 2, 34)
+        vm.memory.setU8(kernel.memory + 4 + 3, 2)
+        assertEquals(PartyState(3, 12, 34, 2), WorldInspector().readPartyState(vm))
+
+        val other = Vm(ResFile(buildRes(pcResources())), Natives { _, _, _ -> 0 })
+        other.createProgram(ObjectIndex(0), ResourceId(10))
+        assertEquals(null, WorldInspector().readPartyState(other))
+    }
+
     @Test fun `readInventory names a missing item index instead of crashing`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
