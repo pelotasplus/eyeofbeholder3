@@ -73,6 +73,18 @@ class XmiToMidiTest {
         )
     }
 
+    @Test fun `toSmf encodes one-data-byte channel pressure`() {
+        val seq = XmiSequence(
+            events = listOf(MidiEvent(tick = 0, status = 0xD0, data1 = 0x40)),
+            durationTicks = 1,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(0, 0xD0.toByte(), 0x40),
+            smf.copyOfRange(29, 32),
+        )
+    }
+
     @Test fun `toSmf encodes note status and both data bytes`() {
         val seq = XmiSequence(
             events = listOf(MidiEvent(tick = 0, status = 0x90, data1 = 60, data2 = 100)),
