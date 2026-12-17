@@ -286,6 +286,16 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("peek_event", emptyList(), Vm.STACK_SIZE))
     }
 
+    @Test fun `notify rejects an event type outside the event range`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val low = assertFailsWith<VmFault> { vm.callNative("notify", listOf(2, 5, 0, -1), Vm.STACK_SIZE) }
+        assertEquals("event type 0 out of range", low.message)
+        val high = assertFailsWith<VmFault> { vm.callNative("notify", listOf(2, 5, 256, -1), Vm.STACK_SIZE) }
+        assertEquals("event type 256 out of range", high.message)
+    }
+
     @Test fun `cancel native removes only matching notification requests`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
