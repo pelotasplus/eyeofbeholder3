@@ -69,6 +69,23 @@ class EventQueueTest {
         assertNull(queue.fetch())
     }
 
+    @Test fun `remove can match by owner and with type or parameter wildcards`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, 1)
+        queue.add(EventType.KEYDOWN, 65, 2)
+        queue.remove(EventType.KEYDOWN, 65, 1)
+        val first = queue.fetch()!!
+        assertEquals(EventType.FREE, first.type)
+        assertEquals(2, queue.fetch()!!.owner)
+
+        queue.add(EventType.KEYDOWN, 65, 3)
+        queue.add(EventType.CLICK, 0, 4)
+        queue.remove(null, -1, -1)
+        assertEquals(EventType.FREE, queue.fetch()!!.type)
+        assertEquals(EventType.FREE, queue.fetch()!!.type)
+        assertNull(queue.fetch())
+    }
+
     @Test fun `remove marks matching slots free in place`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, 1)
