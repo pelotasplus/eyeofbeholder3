@@ -218,6 +218,30 @@ class InputTest {
         assertNull(queue.peek())
     }
 
+    @Test fun `a left release inside a window posts release, left release and region releases`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.LEFT_RELEASE_REGION, wnd.value)
+        notes.add(ObjectIndex(1), MessageNumber(6), EventType.RELEASE_REGION, wnd.value)
+        val input = Input(queue, notes, screen).apply { enabled = true }
+        input.move(15, 15)
+        input.button(left = true, right = false)
+        drain(queue)
+
+        input.button(left = false, right = false)
+        assertEquals(
+            listOf(
+                EventType.RELEASE to 0,
+                EventType.LEFT_RELEASE to 0,
+                EventType.LEFT_RELEASE_REGION to wnd.value,
+                EventType.RELEASE_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+    }
+
     @Test fun `window bounds include both edges and exclude just outside`() {
         val screen = Screen()
         val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
