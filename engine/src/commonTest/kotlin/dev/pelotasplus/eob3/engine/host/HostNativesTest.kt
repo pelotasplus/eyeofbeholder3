@@ -760,6 +760,17 @@ class HostNativesTest {
         assertEquals(listOf(5), waits)
     }
 
+    @Test fun `pixel_fade clamps a negative wait to zero`() = runTest {
+        val res = syntheticGame(emptyList())
+        val waits = mutableListOf<Int>()
+        val host = Host(res, Clock { waits.add(it) }, {})
+        host.screen.pane(WindowId.PAGE2).put(0, 0, 8)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("pixel_fade", listOf(1, 0, -5), Vm.STACK_SIZE)
+        assertEquals(8, host.screen.page1[0, 0])
+        assertEquals(listOf(0), waits)
+    }
+
     @Test fun `set_palette of 256 colours waits 16 vblanks, of 32 waits 2`() = runTest {
         val script = Asm().run {
             val create = handler(2)
