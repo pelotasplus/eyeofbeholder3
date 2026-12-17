@@ -197,6 +197,12 @@ class ScratchTest(unittest.TestCase):
             with self.assertRaises(s.NotScratch, msg=extra):
                 s.spice86_command(self.work, 8370, extra)
 
+    def test_staging_ignores_non_numeric_run_entries(self):
+        for name in ("run-abc", "run-", "run-001x", "notes"):
+            open(os.path.join(self.work, name), "w").close()
+        run = s.stage_run(work=self.work, game=self.game)
+        self.assertEqual("run-001", os.path.basename(run))
+
     def test_staging_copies_the_game_into_numbered_runs(self):
         first = s.stage_run(work=self.work, game=self.game)
         second = s.stage_run(work=self.work, game=self.game)
