@@ -63,6 +63,10 @@ class BytesTest {
         assertEquals(0x0302, Bytes(byteArrayOf(1, 2, 3), "test").u16(1))
     }
 
+    @Test fun `u32 with short data fails`() {
+        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1, 2, 3), "test").u32(0) }
+    }
+
     @Test fun `u32 with negative offset fails`() {
         assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1, 2, 3, 4), "test").u32(-1) }
     }
