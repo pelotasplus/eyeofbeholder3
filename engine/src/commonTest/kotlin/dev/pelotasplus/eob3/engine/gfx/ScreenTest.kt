@@ -290,6 +290,14 @@ class ScreenTest {
         screen.pane(WindowId.PAGE2)
     }
 
+    @Test fun `releaseEntityWindows frees owners below 2000 only`() {
+        val entity = screen.assignWindow(ObjectIndex(1999), 0, 0, 9, 9)
+        val program = screen.assignWindow(ObjectIndex(2000), 0, 0, 9, 9)
+        screen.releaseEntityWindows()
+        assertNull(screen.paneOrNull(entity))
+        screen.pane(program)
+    }
+
     @Test fun `pages cannot be released`() {
         assertFailsWith<VmFault> { screen.release(WindowId.PAGE1) }
         assertFailsWith<VmFault> { screen.release(WindowId.PAGE2) }
