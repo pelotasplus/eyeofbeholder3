@@ -509,6 +509,35 @@ class HostNativesTest {
         assertEquals(null, host.saves.read(lvlTmpName(3)))
     }
 
+    @Test fun `change_level saves the current level and resumes the destination, and resume_level loads its temp file`() = runTest {
+        val levelObj = ObjectSpec(10, "levelObj", staticSize = 4)
+        val res = syntheticGame(listOf(levelObj))
+        val store = SaveStore()
+        for ((lvl, value) in listOf(3 to 0x3333, 4 to 0x4444)) {
+            val setup = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+            val saved = setup.createInstance(ObjectIndex(1005), ResourceId(10))
+            setup.memory.setU16(saved.memory + 4, value)
+            saveRange(setup, store, lvlTmpName(lvl), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+        }
+
+        val host = Host(res, Clock {}, {}, saves = store)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("resume_level", listOf(3), Vm.STACK_SIZE)
+        assertEquals(0x3333, vm.memory.u16(vm.objects[1005]!!.memory + 4))
+
+        val host2 = Host(res, Clock {}, {}, saves = store)
+        val vm2 = Vm(res, RuntimeNatives(HostNatives(host2)), onDestroyed = host2::objectDestroyed)
+        val current = vm2.createInstance(ObjectIndex(1005), ResourceId(10))
+        vm2.memory.setU16(current.memory + 4, 0x5555)
+        vm2.callNative("change_level", listOf(3, 4), Vm.STACK_SIZE)
+        assertEquals(0x4444, vm2.memory.u16(vm2.objects[1005]!!.memory + 4))
+
+        val host3 = Host(res, Clock {}, {}, saves = store)
+        val vm3 = Vm(res, RuntimeNatives(HostNatives(host3)), onDestroyed = host3::objectDestroyed)
+        vm3.callNative("resume_level", listOf(3), Vm.STACK_SIZE)
+        assertEquals(0x5555, vm3.memory.u16(vm3.objects[1005]!!.memory + 4))
+    }
+
     @Test fun `set_savegame_title and write_save_directory persist a title`() = runTest {
         val script = Asm().run {
             val create = handler(2)
