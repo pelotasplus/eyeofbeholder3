@@ -250,6 +250,23 @@ class TitleTraceTest(unittest.TestCase):
             title_trace.trace_actions(emu, run, {1: "dispatch_event", 2: "refresh_window"},
                                       [{"do": "hover", "x": 1, "y": 2}], poll=0.0)
 
+    def test_a_click_that_never_works_stops_at_the_click_limit(self):
+        load = 0x017E
+        wait_seg, wait_off = load + capture.WAIT_SITE[0], capture.WAIT_SITE[1]
+        start = 60_000_000
+        stops = [
+            {"CS": wait_seg, "IP": wait_off, "Cycles": start + 5, "SP": 0x1000},
+            {"CS": wait_seg, "IP": wait_off, "Cycles": start + 105, "SP": 0x1000},
+        ]
+        emu = FakeTraceEmulator(load, stops, {1: (0x4000, 0x10)})
+        run = eob3.Run(emu, load=load)
+        doc = title_trace.trace_actions(emu, run, {1: "dispatch_event"},
+                                        [{"do": "click", "x": 1, "y": 2}],
+                                        poll=0.0, click_limit=100, click_step=1000)
+        self.assertEqual([], doc["calls"])
+        self.assertEqual([], doc["frames"])
+        self.assertEqual([], emu.stops)
+
     def test_an_action_with_no_work_is_cut_off_at_the_cycle_limit(self):
         load = 0x017E
         wait_seg, wait_off = load + capture.WAIT_SITE[0], capture.WAIT_SITE[1]
