@@ -1069,6 +1069,14 @@ class HostNativesTest {
         assertEquals(listOf(16, 2), waits)
     }
 
+    @Test fun `set_palette with an out-of-range region faults`() = runTest {
+        val res = gameWith(emptyList(), listOf("set_palette"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(5, 52), Vm.STACK_SIZE) }
+        assertEquals("palette region 5 is past 4", err.message)
+    }
+
     @Test fun `init_interface after a hide shows the pointer on the next show`() = runTest {
         val script = Asm().run {
             val create = handler(2)
