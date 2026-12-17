@@ -45,6 +45,13 @@ class DungeonMathTest {
         assertEquals(0, stepY(31, fdir = 2, mtype = 2, distance = 1))
     }
 
+    @Test fun `movement masks facing to a byte`() {
+        assertEquals(0, stepFdir(0x100 + 1, mtype = 1))
+        assertEquals(0, stepFdir(0x100 + 3, mtype = 3))
+        assertEquals(11, stepX(10, fdir = 0x100 + 1, mtype = 2, distance = 1))
+        assertEquals(11, stepY(10, fdir = 0x100 + 2, mtype = 2, distance = 1))
+    }
+
     @Test fun `stepFdir turns one quarter without wrapping`() {
         assertEquals(1, stepFdir(2, mtype = 1))
         assertEquals(2, stepFdir(1, mtype = 3))
