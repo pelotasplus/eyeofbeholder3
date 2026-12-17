@@ -197,6 +197,12 @@ class ScratchTest(unittest.TestCase):
             with self.assertRaises(s.NotScratch, msg=extra):
                 s.spice86_command(self.work, 8370, extra)
 
+    def test_staging_without_a_game_fails_loudly(self):
+        empty = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, empty)
+        with self.assertRaisesRegex(s.NotScratch, "no game at"):
+            s.stage_run(work=self.work, game=empty)
+
     def test_staging_ignores_non_numeric_run_entries(self):
         for name in ("run-abc", "run-", "run-001x", "notes"):
             open(os.path.join(self.work, name), "w").close()
