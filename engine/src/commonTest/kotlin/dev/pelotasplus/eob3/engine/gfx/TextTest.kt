@@ -106,6 +106,13 @@ class TextTest {
         assertEquals(glyph(glyphA, 9), rows(0, 0, 2, 4))
     }
 
+    @Test fun `color masks the replacement into a byte`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.color(tw, 15, 300)
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(44, page1[0, 0])
+    }
+
     @Test fun `a lookaside entry of 255 is not drawn`() {
         screen.wipe(WindowId.PAGE1, 9)
         text.style(tw, ResourceId(FONT), J_LEFT)
