@@ -25,6 +25,17 @@ class SavePersistenceTest {
         }
     }
 
+    @Test fun `writeSaveFile creates a missing directory chain`() {
+        val parent = Files.createTempDirectory("eob3-saves").toFile()
+        try {
+            val root = File(parent, "nested/saves")
+            writeSaveFile(root, "A.BIN", byteArrayOf(1))
+            assertContentEquals(byteArrayOf(1), File(root, "A.BIN").readBytes())
+        } finally {
+            parent.deleteRecursively()
+        }
+    }
+
     @Test fun `loadSaveOverlay normalizes names and ignores temp files`() {
         val dir = Files.createTempDirectory("eob3-saves").toFile()
         try {
