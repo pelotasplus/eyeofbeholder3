@@ -387,6 +387,16 @@ class TextTest {
         assertEquals(0, page1[2, 0])
     }
 
+    @Test fun `home after moving moves back to the pane origin`() {
+        val w = subwindow(10, 20, 19, 29)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.xy(tw, 15, 25)
+        text.home(tw)
+        assertEquals(10, text.textX(tw))
+        assertEquals(20, text.textY(tw))
+    }
+
     @Test fun `text windows keep independent cursor positions`() {
         val other = TextWindowId(4)
         text.xy(tw, 1, 2)
