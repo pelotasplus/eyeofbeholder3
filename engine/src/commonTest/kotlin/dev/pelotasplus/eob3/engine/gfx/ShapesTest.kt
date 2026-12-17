@@ -376,6 +376,21 @@ class ShapesTest {
         assertTrue(screen.page1.pixels.all { it == 5.toByte() })
     }
 
+    @Test fun `doIce stops when the palette yields no colour`() = runTest {
+        val screen = Screen()
+        screen.wipe(WindowId.PAGE1, 5)
+        screen.wipe(WindowId.PAGE2, 0)
+        val waits = mutableListOf<Int>()
+        screen.doIce(
+            view = WindowId.PAGE2, scrn = WindowId.PAGE1,
+            dotCount = 3, mag = 20, grav = 4, life = 4,
+            colorAt = { 0 }, rnd = { lo, hi -> (lo + hi) / 2 },
+            waitVblanks = { waits += it },
+        )
+        assertEquals(listOf(1), waits)
+        assertTrue(screen.page1.pixels.all { it == 5.toByte() })
+    }
+
     @Test fun `doDots and doIce animate particles and restore background`() = runTest {
         val screen = Screen()
         screen.wipe(WindowId.PAGE1, 5)
