@@ -158,7 +158,7 @@ class XmiToMidiTest {
                 MidiEvent(tick = 10, status = 0xC0, data1 = 5),
                 MidiEvent(tick = 5, status = 0xC0, data1 = 6),
             ),
-            durationTicks = 5,
+            durationTicks = 8,
         )
         val smf = seq.toSmf()
         assertContentEquals(
