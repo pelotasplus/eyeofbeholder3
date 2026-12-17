@@ -39,7 +39,7 @@ class KeysTest {
         val expected = mapOf(
             'q' to 0x10, 'z' to 0x2C, '1' to 0x02, '0' to 0x0B,
             '[' to 0x1A, ']' to 0x1B, ';' to 0x27, '\'' to 0x28,
-            '`' to 0x29, '\\' to 0x2B, ',' to 0x33, '/' to 0x35,
+            '`' to 0x29, '~' to 0x29, '\\' to 0x2B, ',' to 0x33, '/' to 0x35,
         )
         for ((c, scan) in expected) {
             assertEquals((scan shl 8) or c.code, biosKey(Key.Unknown, c), c.toString())
