@@ -41,4 +41,10 @@ class PaletteTest {
     @Test fun `a palette of no colours fails loudly`() {
         assertFailsWith<ResFormatException> { decodePalette(ByteArray(3610)) }
     }
+
+    @Test fun `a fade offset past the end fails loudly`() {
+        val bytes = twoColours()
+        bytes.putU16(4, 100)
+        assertFailsWith<ResFormatException> { decodePalette(bytes) }
+    }
 }
