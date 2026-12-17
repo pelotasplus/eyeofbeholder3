@@ -71,6 +71,14 @@ class PalettesTest {
         assertEquals("fade level 16 is past 15", err.message)
     }
 
+    @Test fun `a palette with fewer than eleven fades is a fault and leaves the DAC untouched`() {
+        val err = assertFailsWith<VmFault> {
+            dac.setPalette(0, Palette(listOf(0x010203), listOf(ByteArray(1))), fades)
+        }
+        assertEquals("a palette has 1 fades", err.message)
+        assertEquals(listOf(0, 0, 0), rgb(0))
+    }
+
     @Test fun `region 4 writes 80 colours from 0xB0 and keeps no fade tables`() {
         dac.setPalette(4, palette(80, { 0x010203 }), fades)
         assertEquals(listOf(1, 2, 3), rgb(0xB0))
