@@ -82,6 +82,8 @@ class XmiTest {
         val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
         val xmi = form("XMID", chunk("EVNT", evnt)) + byteArrayOf(1, 2, 3)
         assertEquals(listOf(10), parseXmi(xmi).map { it.durationTicks })
+        val junk = xmi + "JUNK".encodeToByteArray() + be32(Int.MAX_VALUE)
+        assertEquals(listOf(10), parseXmi(junk).map { it.durationTicks })
     }
 
     @Test fun `a top-level EVNT chunk is parsed`() {

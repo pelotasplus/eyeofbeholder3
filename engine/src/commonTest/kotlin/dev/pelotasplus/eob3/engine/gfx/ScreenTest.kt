@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.gfx
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
@@ -100,8 +101,11 @@ class ScreenTest {
 
     @Test fun `refresh of page 1 onto itself preserves pixels`() {
         screen.pane(WindowId.PAGE1).put(1, 1, 7)
+        screen.pane(WindowId.PAGE1).put(2, 2, 8)
+        screen.pane(WindowId.PAGE1).put(318, 198, 9)
+        val before = screen.page1.pixels.copyOf()
         screen.refresh(WindowId.PAGE1, WindowId.PAGE1)
-        assertEquals(7, screen.page1[1, 1])
+        assertContentEquals(before, screen.page1.pixels)
     }
 
     @Test fun `refresh copies page 2 into page 1 and bumps the version`() {
