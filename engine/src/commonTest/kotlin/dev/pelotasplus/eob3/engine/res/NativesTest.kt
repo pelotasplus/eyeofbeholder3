@@ -23,6 +23,11 @@ class NativesTest {
         assertFailsWith<ResFormatException> { nativeTable(resWithNames("beep" to "6")) }
     }
 
+    @Test fun `a negative offset fails loudly`() {
+        val err = assertFailsWith<ResFormatException> { nativeTable(resWithNames("beep" to "-4")) }
+        assertEquals("native beep at byte -4 is not a slot", err.message)
+    }
+
     @Test fun `two names in one slot fail loudly`() {
         assertFailsWith<ResFormatException> { nativeTable(resWithNames("beep" to "4", "rnd" to "4")) }
     }
