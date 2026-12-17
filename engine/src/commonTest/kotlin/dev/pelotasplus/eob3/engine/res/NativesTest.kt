@@ -20,7 +20,8 @@ class NativesTest {
     }
 
     @Test fun `an offset between two slots fails loudly`() {
-        assertFailsWith<ResFormatException> { nativeTable(resWithNames("beep" to "6")) }
+        val err = assertFailsWith<ResFormatException> { nativeTable(resWithNames("beep" to "6")) }
+        assertEquals("native beep at byte 6 is not a slot", err.message)
     }
 
     @Test fun `a negative offset fails loudly`() {
@@ -29,6 +30,7 @@ class NativesTest {
     }
 
     @Test fun `two names in one slot fail loudly`() {
-        assertFailsWith<ResFormatException> { nativeTable(resWithNames("beep" to "4", "rnd" to "4")) }
+        val err = assertFailsWith<ResFormatException> { nativeTable(resWithNames("beep" to "4", "rnd" to "4")) }
+        assertEquals("natives beep and rnd share byte 4", err.message)
     }
 }
