@@ -265,6 +265,13 @@ class TextTest {
         assertFailsWith<VmFault> { text.fontHeight(tw) }
     }
 
+    @Test fun `text colour index bounds and a missing font resource are faults`() {
+        assertFailsWith<VmFault> { text.color(tw, 256, 0) }
+        assertFailsWith<VmFault> { text.color(tw, -1, 0) }
+        val err = assertFailsWith<VmFault> { text.style(tw, ResourceId(99), J_LEFT) }
+        assertEquals("res 99 does not exist", err.message)
+    }
+
     @Test fun `charWidth and fontHeight measure the styled font`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals(3, text.charWidth(tw, 'A'.code))
