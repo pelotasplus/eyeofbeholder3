@@ -537,6 +537,22 @@ class HostNativesTest {
         assertEquals(listOf('S'.code, ':'.code, 'A'.code, 0), (0 until 4).map { vm.memory.u8(VmPointer(0x100 + it)) })
     }
 
+    @Test fun `string_compare ignores case and strval rejects non-numbers`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        fun write(at: Int, text: String) {
+            for ((i, c) in text.withIndex()) vm.memory.setU8(VmPointer(at + i), c.code)
+            vm.memory.setU8(VmPointer(at + text.length), 0)
+        }
+        write(0x100, "abc")
+        write(0x110, "ABD")
+        write(0x120, "xyz")
+        assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x100), Vm.STACK_SIZE))
+        assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
+        assertEquals(-1, vm.callNative("strval", listOf(0x120), Vm.STACK_SIZE))
+    }
+
     @Test fun `load_string copies a string resource and faults on a non-string one`() = runTest {
         val res = gameWith(emptyList(), listOf("load_string"))
         val host = Host(res, Clock {}, {})
