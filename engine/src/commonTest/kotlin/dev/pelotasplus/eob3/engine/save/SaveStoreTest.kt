@@ -43,6 +43,13 @@ class SaveStoreTest {
         for (slot in 0 until SaveSlot.NUM_SAVEGAMES) assertEquals("", store.title(SaveSlot(slot)))
     }
 
+    @Test fun `readDirectory keeps a title of exactly the maximum length`() {
+        val title = "X".repeat(SaveSlot.MAX_TITLE_LEN)
+        val store = SaveStore(mapOf("SAVEGAME.DIR" to title.encodeToByteArray()))
+        store.readDirectory()
+        assertEquals(title, store.title(SaveSlot(0)))
+    }
+
     @Test fun `readDirectory ignores lines beyond the twelve slots`() {
         val lines = (0 until 13).joinToString("\r\n") { "Slot$it" }
         val store = SaveStore(mapOf("SAVEGAME.DIR" to lines.encodeToByteArray()))
