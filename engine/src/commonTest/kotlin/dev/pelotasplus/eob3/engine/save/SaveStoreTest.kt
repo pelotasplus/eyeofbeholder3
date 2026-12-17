@@ -89,6 +89,13 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(9, 9, 9), store.read("LVL01.TMP"))
     }
 
+    @Test fun `constructor copies initial data`() {
+        val source = byteArrayOf(1, 2, 3)
+        val store = SaveStore(mapOf("A.BIN" to source))
+        source[0] = 9
+        assertContentEquals(byteArrayOf(1, 2, 3), store.read("A.BIN"))
+    }
+
     @Test fun `read returns a defensive copy`() {
         val store = SaveStore(mapOf("A.BIN" to byteArrayOf(1, 2, 3)))
         val out = store.read("A.BIN")!!
