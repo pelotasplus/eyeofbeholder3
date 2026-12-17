@@ -27,7 +27,13 @@ class BytesTest {
         b.need(0, 0)
         b.need(2, 0)
         assertFailsWith<ResFormatException> { b.need(0, -1) }
+    }
+
+    @Test fun `u8 rejects reads outside the data`() {
+        val b = Bytes(byteArrayOf(1, 2), "test")
+        assertEquals(2, b.u8(1))
         assertFailsWith<ResFormatException> { b.u8(2) }
+        assertFailsWith<ResFormatException> { b.u8(-1) }
     }
 
     @Test fun `slice returns a copy of the requested bytes`() {

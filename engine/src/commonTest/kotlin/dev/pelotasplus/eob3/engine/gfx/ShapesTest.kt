@@ -53,10 +53,10 @@ class ShapesTest {
 
     @Test fun `fillRect accepts reversed coordinates`() {
         val screen = Screen()
-        screen.fillRect(WindowId.PAGE1, 4, 4, 2, 2, 8)
-        assertEquals(8, screen.page1[2, 2])
-        assertEquals(8, screen.page1[4, 4])
-        assertEquals(0, screen.page1[1, 2])
+        screen.fillRect(WindowId.PAGE1, 5, 2, 2, 3, 8)
+        for (y in 1..4) for (x in 1..6) {
+            assertEquals(if (x in 2..5 && y in 2..3) 8 else 0, screen.page1[x, y], "$x,$y")
+        }
     }
 
     @Test fun `hashRect draws a checkerboard relative to the pane`() {
