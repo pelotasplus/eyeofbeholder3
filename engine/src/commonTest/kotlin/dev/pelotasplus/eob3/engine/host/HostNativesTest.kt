@@ -1300,6 +1300,8 @@ class HostNativesTest {
         vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
 
         assertEquals(listOf(16, 2), waits)
+        assertEquals(7, host.fades.lookaside(0, 1)!![7].toInt() and 0xFF)
+        assertEquals(0xC0, host.fades.lookaside(2, 1)!![0xC0].toInt() and 0xFF)
     }
 
     @Test fun `set_palette with an out-of-range region faults`() = runTest {
