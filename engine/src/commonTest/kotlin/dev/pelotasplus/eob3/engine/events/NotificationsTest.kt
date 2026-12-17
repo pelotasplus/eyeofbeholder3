@@ -215,6 +215,15 @@ class NotificationsTest {
         assertFailsWith<VmFault> { notes.add(ObjectIndex(1), MessageNumber(5), EventType(256), -1) }
     }
 
+    @Test fun `cancel with null type matches the message across types`() {
+        val notes = Notifications()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, 65)
+        notes.add(ObjectIndex(2), MessageNumber(6), EventType.CLICK, 65)
+        notes.cancel(ObjectIndex(2), MessageNumber(5), null, 65)
+        assertEquals(0, notes.requests(EventType.KEYDOWN).size)
+        assertEquals(1, notes.requests(EventType.CLICK).size)
+    }
+
     @Test fun `cancel with a type and wildcard message and parameter removes only that type`() {
         val notes = Notifications()
         notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, 65)
