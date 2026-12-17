@@ -30,6 +30,12 @@ class EnvelopeTest(unittest.TestCase):
         self.assertEqual(s.breakpoint_args(0x9A1B),
                          {"address": 0x9A1B, "type": "CPU_EXECUTION_ADDRESS", "condition": None})
 
+    def test_a_breakpoint_can_carry_another_kind_and_a_condition(self):
+        self.assertEqual(
+            s.breakpoint_args(0x1234, kind="CPU_CYCLES", condition="AX == 1"),
+            {"address": 0x1234, "type": "CPU_CYCLES", "condition": "AX == 1"},
+        )
+
 
 class ResponseTest(unittest.TestCase):
     def test_event_stream_answer_is_read_from_its_data_line(self):
