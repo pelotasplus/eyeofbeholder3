@@ -198,13 +198,17 @@ class WorldInspectorTest {
         vm.memory.setU16(pc.memory + 4 + 17, 5000)
         vm.memory.setU16(pc.memory + 4 + 17 + 2, 15)
 
-        val inventory = WorldInspector().readInventory(vm, null)
+        val inspector = WorldInspector()
+        val inventory = inspector.readInventory(vm, null)
         assertEquals(1, inventory.size)
         assertEquals("Hero", inventory[0].name)
         assertEquals(
             listOf(InventoryItem(0, 5000, "obj#5000"), InventoryItem(1, 15, "pc")),
             inventory[0].items,
         )
+        assertEquals(inventory, inspector.readInventory(vm, 0))
+        assertEquals(emptyList(), inspector.readInventory(vm, 1))
+        assertEquals(emptyList(), inspector.readInventory(vm, 5))
     }
 
     @Test fun `readObjectFields and listObjects expose exported values and names`() = runTest {
