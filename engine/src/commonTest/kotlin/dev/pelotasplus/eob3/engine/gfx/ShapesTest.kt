@@ -26,11 +26,15 @@ class ShapesTest {
         assertEquals(9, screen.page1[11, 11])
     }
 
-    @Test fun `readDot reads back a drawn dot`() {
+    @Test fun `readDot reads back a drawn dot in a subwindow`() {
         val screen = Screen()
         screen.drawDot(WindowId.PAGE1, 4, 5, 6)
         assertEquals(6, screen.readDot(WindowId.PAGE1, 4, 5))
         assertEquals(0, screen.readDot(WindowId.PAGE1, 5, 5))
+        val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 10, 20, 19, 29)
+        screen.drawDot(sub, 12, 23, 8)
+        assertEquals(8, screen.readDot(sub, 12, 23))
+        assertEquals(8, screen.page1[12, 23])
     }
 
     @Test fun `drawDot on page 1 bumps the screen version`() {

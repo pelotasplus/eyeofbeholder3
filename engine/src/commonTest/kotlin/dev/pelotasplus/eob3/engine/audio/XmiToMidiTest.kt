@@ -61,11 +61,15 @@ class XmiToMidiTest {
         assertEquals("MThd", smf.copyOfRange(0, 4).decodeToString())
     }
 
-    @Test fun `toSmf of an empty sequence emits a bare end of track`() {
+    @Test fun `toSmf of an empty sequence emits tempo then end of track`() {
         val smf = XmiSequence(emptyList(), 0).toSmf()
+        assertEquals(33, smf.size)
         assertContentEquals(
-            byteArrayOf(0x00, 0xFF.toByte(), 0x2F, 0x00),
-            smf.copyOfRange(smf.size - 4, smf.size),
+            byteArrayOf(
+                0x00, 0xFF.toByte(), 0x51, 0x03, 0x07, 0xA1.toByte(), 0x20,
+                0x00, 0xFF.toByte(), 0x2F, 0x00,
+            ),
+            smf.copyOfRange(22, 33),
         )
     }
 
