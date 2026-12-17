@@ -102,6 +102,19 @@ class ValueOpcodesTest {
         assertEquals(6, select(3))
     }
 
+    @Test fun `CASE with no entries takes the default`() = runTest {
+        val result = eval {
+            val other = label()
+            val done = label()
+            lngc(5).op(CASE).u16(0).target(other)
+            shtc(11).op(BRA).target(done)
+            mark(other)
+            shtc(22)
+            mark(done)
+        }
+        assertEquals(22, result)
+    }
+
     @Test fun `an opcode past the table raises VmFault`() = runTest {
         assertFailsWith<VmFault> { eval { u8(88) } }
     }
