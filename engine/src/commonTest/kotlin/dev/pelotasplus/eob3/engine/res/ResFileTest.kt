@@ -62,6 +62,10 @@ class ResFileTest {
         assertFailsWith<ResFormatException> { ResFile(bytes) }
     }
 
+    @Test fun `an empty resource file has no entries`() {
+        assertTrue(ResFile(SyntheticRes.build(emptyMap())).entries().isEmpty())
+    }
+
     @Test fun `nameToId maps every name in the resource table`() {
         val r = ResFile(SyntheticRes.build(mapOf(
             ResFile.ROED to dictionary(listOf("Thing" to "5", "Other" to "6")),
