@@ -168,6 +168,14 @@ class EventQueueTest {
         assertEquals(2, kept?.owner)
     }
 
+    @Test fun `remove with null type and wildcards clears every event`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, 1)
+        queue.add(EventType.CLICK, 0, 2)
+        queue.remove(null, -1, -1)
+        assertFalse(queue.hasPending())
+    }
+
     @Test fun `remove with another type leaves events`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, 1)
