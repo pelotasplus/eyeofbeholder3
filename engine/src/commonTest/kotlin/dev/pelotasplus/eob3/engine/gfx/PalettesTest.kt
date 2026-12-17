@@ -43,6 +43,7 @@ class PalettesTest {
         assertEquals(0xBF, lookaside[0xBF].toInt() and 0xFF)
         assertEquals(0xE0, lookaside[0xE0].toInt() and 0xFF)
         assertNull(fades.lookaside(3, 1))
+        assertNull(fades.lookaside(4, 0))
     }
 
     @Test fun `a lookaside table is cached until its fade is reloaded`() {
