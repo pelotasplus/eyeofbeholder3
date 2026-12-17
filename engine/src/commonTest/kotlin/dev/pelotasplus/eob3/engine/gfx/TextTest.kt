@@ -262,6 +262,17 @@ class TextTest {
         assertTrue(err.message!!.contains("over 1 spaces"), err.message)
     }
 
+    @Test fun `fill justify keeps leading spaces and spreads the gaps`() {
+        val w = subwindow(10, 0, 29, 19)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_FILL)
+        text.xy(tw, 10, 0)
+        text.sprint(tw, "  A A A AB", emptyList())
+        assertEquals(glyphA, rows(14, 0, 16, 4))
+        assertEquals(glyphA, rows(21, 0, 23, 4))
+        assertEquals(glyphA, rows(27, 0, 29, 4))
+    }
+
     @Test fun `a new line past the bottom scrolls the pane up by one line`() {
         val w = subwindow(0, 0, 19, 14)
         screen.wipe(WindowId.PAGE1, 9)
