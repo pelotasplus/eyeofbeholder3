@@ -58,6 +58,12 @@ class EventQueueTest {
         assertNull(queue.fetch())
     }
 
+    @Test fun `scanRange with a reversed range returns null`() {
+        val queue = EventQueue()
+        queue.add(EventType.FIRST_APP_EVENT, 1, -1)
+        assertNull(queue.scanRange(EventType.LAST_APP_EVENT, EventType.FIRST_APP_EVENT))
+    }
+
     @Test fun `scanRange returns the first matching event in queue order`() {
         val queue = EventQueue()
         queue.add(EventType(EventType.FIRST_APP_EVENT.value + 1), 6, -1)
