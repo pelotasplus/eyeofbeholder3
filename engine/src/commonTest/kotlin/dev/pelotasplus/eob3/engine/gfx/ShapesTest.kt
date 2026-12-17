@@ -155,6 +155,20 @@ class ShapesTest {
         }
     }
 
+    @Test fun `hashRect clips to the pane`() {
+        val screen = Screen()
+        val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 1, 2, 6, 7)
+        screen.hashRect(sub, 0, 0, 99, 99, 5)
+        for (y in 2..7) for (x in 1..6) {
+            val expected = if ((((x - 1) + (y - 2)) and 1) == 0) 5 else 0
+            assertEquals(expected, screen.page1[x, y], "$x,$y")
+        }
+        assertEquals(0, screen.page1[0, 2])
+        assertEquals(0, screen.page1[1, 1])
+        assertEquals(0, screen.page1[7, 2])
+        assertEquals(18, screen.page1.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `hashRect accepts reversed coordinates`() {
         val screen = Screen()
         val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 1, 2, 6, 7)
