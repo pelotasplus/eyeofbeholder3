@@ -89,6 +89,44 @@ class WorldInspectorTest {
         )
     }
 
+    private fun entityResources(): Map<Int, ByteArray> {
+        val exports = dictionary(listOf("N:OBJECT" to "grave", "B:x" to "0", "B:y" to "1", "B:region" to "2"))
+        val program = Le().u16(3).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        return mapOf(
+            ResFile.ROED to dictionary(listOf("grave" to "20")),
+            NATIVE_NAMES_ID to dictionary(emptyList()),
+            20 to program,
+            11 to dictionary(emptyList()),
+            12 to exports,
+        )
+    }
+
+    @Test fun `readNearbyEntities filters by distance and renderAsciiMap draws them`() = runTest {
+        val res = ResFile(buildRes(entityResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        suspend fun entity(index: Int, x: Int, y: Int, region: Int) {
+            vm.createProgram(ObjectIndex(index), ResourceId(20))
+            val inst = vm.objects[index]!!
+            vm.memory.setU8(inst.memory + 4, x)
+            vm.memory.setU8(inst.memory + 4 + 1, y)
+            vm.memory.setU8(inst.memory + 4 + 2, region)
+        }
+        entity(1003, 7, 5, 2)
+        entity(1001, 6, 5, 15)
+        entity(1002, 10, 10, 1)
+        val party = PartyState(3, 5, 5, 1)
+        val inspector = WorldInspector()
+        val nearby = inspector.readNearbyEntities(vm, party, 2)
+        assertEquals(listOf(1001, 1003), nearby.map { it.index })
+        assertEquals(listOf(1, 2), nearby.map { it.distance })
+        assertEquals(listOf(15, 2), nearby.map { it.region })
+        assertEquals("grave", nearby[0].name)
+
+        val map = inspector.renderAsciiMap(party, nearby, 2)
+        assertEquals("Level 3 party=(5,5) facing=> radius=2", map.lines()[0])
+        assertEquals(" 5 ..>GG", map.lines()[3])
+    }
+
     @Test fun `readPartyMembers reads PC fields, filters slots and sorts by slot`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
