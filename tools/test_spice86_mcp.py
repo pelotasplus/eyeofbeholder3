@@ -203,6 +203,11 @@ class ScratchTest(unittest.TestCase):
         with self.assertRaisesRegex(s.NotScratch, "no game at"):
             s.stage_run(work=self.work, game=empty)
 
+    def test_a_file_named_like_a_run_still_reserves_its_number(self):
+        open(os.path.join(self.work, "run-007"), "w").close()
+        run = s.stage_run(work=self.work, game=self.game)
+        self.assertEqual("run-008", os.path.basename(run))
+
     def test_staging_ignores_non_numeric_run_entries(self):
         for name in ("run-abc", "run-", "run-001x", "notes"):
             open(os.path.join(self.work, name), "w").close()

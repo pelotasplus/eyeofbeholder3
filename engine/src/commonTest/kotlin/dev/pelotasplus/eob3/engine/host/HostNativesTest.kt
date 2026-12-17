@@ -1452,8 +1452,8 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val ptr = vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
+        assertTrue(ptr != 0)
         assertEquals("", vm.memory.cString(VmPointer(ptr)))
-        assertEquals(0, vm.memory.u8(VmPointer(ptr)))
     }
 
     @Test fun `savegame_title rejects an out-of-range slot`() = runTest {

@@ -266,6 +266,10 @@ class TitleTraceTest(unittest.TestCase):
         self.assertEqual([], doc["calls"])
         self.assertEqual([], doc["frames"])
         self.assertEqual([], emu.stops)
+        self.assertEqual(
+            [("button", True), ("button", False)],
+            [(e[0], e[1]) for e in emu.events],
+        )
 
     def test_an_action_with_no_work_is_cut_off_at_the_cycle_limit(self):
         load = 0x017E

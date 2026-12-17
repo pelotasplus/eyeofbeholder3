@@ -124,6 +124,8 @@ def trace_actions(
                 if (is_click or not saw_work) and st["Cycles"] >= start_cycle + limit:
                     break
         finally:
+            if is_click and click_phase == 0:
+                c.button(False)
             c.bp_remove(bp_call)
             c.bp_remove(bp_ret)
             if bp_wait is not None:

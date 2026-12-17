@@ -81,7 +81,6 @@ class McpServerTest {
             val server = McpServer(driver)
             val instructions = call(server, 1, "initialize")["result"]!!.jsonObject["instructions"]!!
                 .jsonPrimitive.content
-            assertTrue(instructions.isNotBlank())
             assertTrue(instructions.contains("`start`"), instructions)
         }
     }
