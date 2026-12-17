@@ -198,6 +198,7 @@ class WorldInspectorTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         assertEquals(emptyList(), WorldInspector().readPartyMembers(vm))
+        assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
     }
 
     @Test fun `readPartyState reads the kernel party fields and rejects another object`() = runTest {
