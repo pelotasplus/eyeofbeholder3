@@ -66,7 +66,7 @@ class Memory(lowMemory: ByteArray = ByteArray(REGION_LIMIT)) {
         if (region.value == 0) throw VmFault("low memory cannot be freed")
         if (regions.getOrNull(region.value) == null) throw VmFault("$region is not allocated")
         regions[region.value] = null
-        lowestFree = minOf(lowestFree, region.value)
+        if (region.value >= FIRST_REGION) lowestFree = minOf(lowestFree, region.value)
     }
 
     fun kindOf(p: VmPointer): RegionKind = region(p).kind

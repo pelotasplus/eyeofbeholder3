@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class MemoryTest {
@@ -41,11 +42,28 @@ class MemoryTest {
         val a = memory.allocate(RegionKind.INSTANCE, 1)
         val b = memory.allocate(RegionKind.INSTANCE, 1)
         val c = memory.allocate(RegionKind.INSTANCE, 1)
+        memory.allocate(RegionKind.INSTANCE, 1)
         assertTrue(a.region.value < b.region.value && b.region.value < c.region.value)
         memory.free(b.region)
+        memory.free(c.region)
         memory.free(a.region)
         assertEquals(a.region, memory.allocate(RegionKind.INSTANCE, 1).region)
         assertEquals(b.region, memory.allocate(RegionKind.INSTANCE, 1).region)
+        assertEquals(c.region, memory.allocate(RegionKind.INSTANCE, 1).region)
+    }
+
+    @Test fun `freeing a fallback region does not pull lowestFree below the high range`() {
+        val memory = Memory()
+        val high = memory.allocate(RegionKind.INSTANCE, 1)
+        var fallback: RegionId? = null
+        repeat(0xFFFD) {
+            val p = memory.allocate(RegionKind.INSTANCE, 1)
+            if (fallback == null && p.region.value < 0x1000) fallback = p.region
+        }
+        assertNotNull(fallback)
+        memory.free(fallback!!)
+        memory.free(high.region)
+        assertEquals(high.region, memory.allocate(RegionKind.INSTANCE, 1).region)
     }
 
     @Test fun `moving a pointer past its region's 64K is a fault, not the next region`() {
