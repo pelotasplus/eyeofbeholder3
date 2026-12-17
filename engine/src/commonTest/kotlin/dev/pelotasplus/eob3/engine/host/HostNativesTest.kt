@@ -165,6 +165,17 @@ class HostNativesTest {
         assertEquals(11, host.screen.page1[4, 5])
     }
 
+    @Test fun `text_color remaps glyph ink for the next print`() = runTest {
+        val res = gameWith(emptyList(), listOf("text_color", "print"))
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 0, 0)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("text_color", listOf(0, 15, 2), Vm.STACK_SIZE))
+        vm.callNative("print", listOf(0, 51), Vm.STACK_SIZE)
+        assertEquals(2, host.screen.page1[0, 0])
+    }
+
     @Test fun `print passes its format arguments from the script`() = runTest {
         val res = gameWith(emptyList(), listOf("print"))
         val host = Host(res, Clock {}, {})
