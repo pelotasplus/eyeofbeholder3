@@ -61,6 +61,17 @@ class BootTest {
         )
     }
 
+    @Test fun `a game that launches on every run stops after eight runs`() = runTest {
+        val always = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0)
+            end()
+            ObjectSpec(10, "start", exports = listOf("M:0" to "$create"), imports = listOf("C:launch" to "0"), body = build())
+        }
+        val err = assertFailsWith<VmFault> { boot(syntheticGame(listOf(always), listOf("launch")), RecordingNatives()) }
+        assertEquals("the game launched another program 8 times without ending", err.message)
+    }
+
     @Test fun `a game without a start program fails loudly`() = runTest {
         val noStart = syntheticGame(listOf(menu), listOf("beep"))
         val err = assertFailsWith<VmFault> { boot(noStart, RecordingNatives()) }
