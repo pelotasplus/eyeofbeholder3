@@ -98,6 +98,12 @@ class ScreenTest {
         assertEquals(1, screen.pane(w).buffer.pixels.count { it != 0.toByte() })
     }
 
+    @Test fun `refresh of page 1 onto itself preserves pixels`() {
+        screen.pane(WindowId.PAGE1).put(1, 1, 7)
+        screen.refresh(WindowId.PAGE1, WindowId.PAGE1)
+        assertEquals(7, screen.page1[1, 1])
+    }
+
     @Test fun `refresh copies page 2 into page 1 and bumps the version`() {
         val page2 = screen.pane(WindowId.PAGE2)
         page2.put(0, 0, 1)
