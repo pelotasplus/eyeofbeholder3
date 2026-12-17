@@ -53,6 +53,12 @@ class LinkerTest {
         assertEquals(mapOf(4 to 6, 6 to 11), cls.slots.last().externFixups)
     }
 
+    @Test fun `an extern whose source program is missing fails loudly`() {
+        val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0,99"))
+        val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
+        assertEquals("no program res 99", err.message)
+    }
+
     @Test fun `an extern no class in the source's chain exports fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0,10"))
         assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
