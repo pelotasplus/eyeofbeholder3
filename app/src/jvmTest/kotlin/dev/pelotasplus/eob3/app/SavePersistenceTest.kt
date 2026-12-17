@@ -44,6 +44,8 @@ class SavePersistenceTest {
             File(dir, "lvl02_01.bin").writeBytes(byteArrayOf(7, 8))
             File(dir, "LVL01.TMP").writeBytes(byteArrayOf(9))
             File(dir, "ITEMS_01.BIN.tmp").writeBytes(byteArrayOf(9))
+            File(dir, "nested").mkdirs()
+            File(dir, "nested/IGNORED.BIN").writeBytes(byteArrayOf(1))
             val loaded = loadSaveOverlay(dir)
             assertEquals(setOf("LVL02_01.BIN"), loaded.keys)
             assertContentEquals(byteArrayOf(7, 8), loaded.getValue("LVL02_01.BIN"))
