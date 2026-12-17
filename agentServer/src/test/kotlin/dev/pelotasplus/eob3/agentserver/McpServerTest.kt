@@ -10,6 +10,7 @@ import java.io.File
 import java.util.Base64
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
@@ -54,6 +55,16 @@ class McpServerTest {
         assertEquals("call start first", before.detail)
         driver.close()
         driver.close()
+    }
+
+    @Test fun `driver walkPath and keys accept empty sequences`() {
+        GameDriver(gameDir).use { driver ->
+            val walk = driver.walkPath(emptyList())
+            assertEquals(0, walk.completed)
+            assertFalse(walk.blocked)
+            assertEquals("idle", walk.state.status)
+            assertEquals("idle", driver.keys(emptyList()).status)
+        }
     }
 
     @Test fun `protocol errors, notifications and unknown tools are handled`() {
