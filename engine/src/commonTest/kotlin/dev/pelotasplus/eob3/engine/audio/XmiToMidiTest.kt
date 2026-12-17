@@ -45,6 +45,7 @@ class XmiToMidiTest {
 
     @Test fun `xmiToSmf returns null for invalid bytes`() {
         assertNull(xmiToSmf(byteArrayOf(1, 2, 3)))
+        assertNull(xmiToSmf(ByteArray(0)))
     }
 
     @Test fun `xmiToSmf returns null for a sequence index past the first`() {
