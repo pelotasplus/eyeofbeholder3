@@ -35,6 +35,15 @@ class MemoryTest {
         assertEquals(0x1234, Memory(low).u16(VmPointer(0x4F0)))
     }
 
+    @Test fun `low memory u32 reads four bytes at an offset`() {
+        val low = ByteArray(65536)
+        low[0x4F0] = 0x78
+        low[0x4F1] = 0x56
+        low[0x4F2] = 0x34
+        low[0x4F3] = 0x12
+        assertEquals(0x12345678, Memory(low).u32(VmPointer(0x4F0)))
+    }
+
     @Test fun `low memory cString reads from an offset`() {
         val low = ByteArray(65536)
         low[0x100] = 'a'.code.toByte()
