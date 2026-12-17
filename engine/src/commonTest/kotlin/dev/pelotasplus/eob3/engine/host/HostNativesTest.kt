@@ -331,12 +331,16 @@ class HostNativesTest {
         vm.callNative("notify", listOf(2, 5, 17, -1), Vm.STACK_SIZE)
         vm.callNative("notify", listOf(2, 6, 17, 65), Vm.STACK_SIZE)
         vm.callNative("notify", listOf(3, 5, 17, -1), Vm.STACK_SIZE)
-        assertEquals(3, host.notifications.requests(EventType.KEYDOWN).size)
+        vm.callNative("notify", listOf(2, 7, 17, 66), Vm.STACK_SIZE)
+        assertEquals(4, host.notifications.requests(EventType.KEYDOWN).size)
 
         vm.callNative("cancel", listOf(2, 5, 17, -1), Vm.STACK_SIZE)
-        assertEquals(2, host.notifications.requests(EventType.KEYDOWN).size)
+        assertEquals(3, host.notifications.requests(EventType.KEYDOWN).size)
         vm.callNative("cancel", listOf(2, -1, -1, 65), Vm.STACK_SIZE)
-        assertEquals(listOf(ObjectIndex(3)), host.notifications.requests(EventType.KEYDOWN).map { it.client })
+        assertEquals(
+            listOf(ObjectIndex(3) to -1, ObjectIndex(2) to 66),
+            host.notifications.requests(EventType.KEYDOWN).map { it.client to it.parameter },
+        )
     }
 
     @Test fun `send_event dispatches a queued event to a notified object`() = runTest {
