@@ -10,6 +10,7 @@ import kotlinx.coroutines.test.runTest
 import java.io.ByteArrayOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
 
 class WorldInspectorTest {
     private class Le {
@@ -224,6 +225,23 @@ class WorldInspectorTest {
         val other = Vm(ResFile(buildRes(pcResources())), Natives { _, _, _ -> 0 })
         other.createProgram(ObjectIndex(0), ResourceId(10))
         assertEquals(null, WorldInspector().readPartyState(other))
+    }
+
+    @Test fun `readPartyState returns null when the kernel lacks a party field`() = runTest {
+        val exports = dictionary(listOf(
+            "N:OBJECT" to "kernel", "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2",
+        ))
+        val program = Le().u16(4).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val res = ResFile(buildRes(mapOf(
+            ResFile.ROED to dictionary(listOf("kernel" to "14")),
+            NATIVE_NAMES_ID to dictionary(emptyList()),
+            14 to program,
+            11 to dictionary(emptyList()),
+            12 to exports,
+        )))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(0), ResourceId(14))
+        assertNull(WorldInspector().readPartyState(vm))
     }
 
     @Test fun `readInventory skips zero and negative item slots`() = runTest {
