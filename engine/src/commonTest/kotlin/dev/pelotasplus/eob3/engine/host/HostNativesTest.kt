@@ -292,9 +292,12 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         host.input.enabled = true
         host.input.move(10, 10)
+        host.input.button(left = true, right = false)
+        host.input.tick()
         host.notifications.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
         host.pointer.set(ResourceId(54), 0, 0, 0)
         host.pointer.show()
+        host.input.enabled = false
         assertTrue(host.queue.hasPending())
         assertTrue(host.pointer.visible)
 
@@ -303,6 +306,12 @@ class HostNativesTest {
         assertFalse(host.queue.hasPending())
         assertEquals(emptyList(), host.notifications.requests(EventType.KEYDOWN))
         assertFalse(host.pointer.visible)
+
+        host.input.button(left = true, right = false)
+        assertEquals(EventType.CLICK, host.queue.fetch()?.type)
+        host.queue.reset()
+        host.input.tick()
+        assertFalse(host.queue.hasPending())
     }
 
     @Test fun `notify rejects an event type outside the event range`() = runTest {
