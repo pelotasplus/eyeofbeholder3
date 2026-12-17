@@ -42,6 +42,10 @@ class VariableOpcodesTest {
         assertEquals(100 + 0x20000, value { lngc(100).push().intc(0x1000).op(AIS).u8(5) })
     }
 
+    @Test fun `LAWA loads a sign-extended word from an auto array offset`() = runTest {
+        assertEquals(-1, value { intc(0xFFFF).at(SAW, 8).shtc(0).at(LAWA, 8) })
+    }
+
     @Test fun `an auto array index is signed, a static one unsigned`() = runTest {
         assertEquals(0x66, value { shtc(0x66).at(SAB, 4).intc(0xFFFF).at(LABA, 3) })
         assertEquals(0x55, value { shtc(0x55).at(SAB, 6).shtc(2).at(LABA, 8) })
