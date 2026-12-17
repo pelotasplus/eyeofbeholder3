@@ -40,7 +40,7 @@ class ScreenTest {
         assertEquals(2L, bmp.version)
     }
 
-    @Test fun `Bitmap8 rejects non-positive dimensions and mismatched pixels`() {
+    @Test fun `Bitmap8 rejects zero dimensions and mismatched pixels`() {
         assertFailsWith<IllegalArgumentException> { Bitmap8(0, 2) }
         assertFailsWith<IllegalArgumentException> { Bitmap8(2, 0) }
         assertFailsWith<IllegalArgumentException> { Bitmap8(2, 2, ByteArray(3)) }

@@ -32,7 +32,9 @@ fun decodeFont(bytes: ByteArray): Font {
         val at = b.u16(GLYPH_OFFSETS_AT + i * 2)
         if (at < firstGlyphAt) b.fail("glyph $i at $at is inside the header")
         val width = b.u16(at)
-        Glyph(width, b.slice(at + 2, width * height))
+        val pixelCount = width.toLong() * height
+        if (pixelCount > Int.MAX_VALUE) b.fail("glyph $i is ${width}x$height with $pixelCount pixels")
+        Glyph(width, b.slice(at + 2, pixelCount.toInt()))
     }
     return Font(height, glyphs, table)
 }
