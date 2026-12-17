@@ -25,6 +25,14 @@ class ViewportTest {
         assertEquals(0, vp.rect.top.roundToInt())
     }
 
+    @Test fun `a portrait canvas letterboxes vertically and keeps the centre mapping`() {
+        val vp = Viewport(400f, 640f)
+        assertEquals(400, vp.rect.width.roundToInt())
+        assertEquals(300, vp.rect.height.roundToInt())
+        assertEquals(170, vp.rect.top.roundToInt())
+        assertEquals(IntOffset(160, 100), vp.toGame(200f, 320f))
+    }
+
     @Test fun `integerScale picks largest integer multiple of 320x240 and zero canvas returns Zero`() {
         val vp = Viewport(1000f, 800f, integerScale = true)
         assertEquals(960, vp.rect.width.roundToInt())
@@ -32,9 +40,16 @@ class ViewportTest {
         assertEquals(20, vp.rect.left.roundToInt())
         assertEquals(40, vp.rect.top.roundToInt())
 
+        val medium = Viewport(900f, 700f, integerScale = true)
+        assertEquals(640, medium.rect.width.roundToInt())
+        assertEquals(480, medium.rect.height.roundToInt())
+        assertEquals(130, medium.rect.left.roundToInt())
+        assertEquals(110, medium.rect.top.roundToInt())
+
         val tiny = Viewport(200f, 200f, integerScale = true)
         assertEquals(200, tiny.rect.width.roundToInt())
         assertEquals(150, tiny.rect.height.roundToInt())
+        assertEquals(25, tiny.rect.top.roundToInt())
 
         val zero = Viewport(0f, 0f)
         assertEquals(IntOffset.Zero, zero.toGame(50f, 50f))
