@@ -103,6 +103,7 @@ class XmiTest {
 
     @Test fun `an empty XDIR form has no sequences`() {
         assertTrue(parseXmi(form("XDIR")).isEmpty())
+        assertTrue(parseXmi(form("XMID")).isEmpty())
     }
 
     @Test fun `trailing bytes after a form are ignored`() {
