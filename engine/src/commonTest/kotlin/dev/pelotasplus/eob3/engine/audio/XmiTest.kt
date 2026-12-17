@@ -70,6 +70,18 @@ class XmiTest {
         assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
     }
 
+    @Test fun `truncated events stop without reading past the end`() {
+        val meta = parseXmi(form("XMID", chunk("EVNT", byteArrayOf(0xFF.toByte(), 0x01))))
+        assertEquals(1, meta[0].events.size)
+        assertEquals(0, meta[0].events[0].data!!.size)
+
+        val channel = parseXmi(form("XMID", chunk("EVNT", byteArrayOf(0x90.toByte(), 60))))
+        assertTrue(channel[0].events.isEmpty())
+        val system = parseXmi(form("XMID", chunk("EVNT", byteArrayOf(0xF0.toByte()))))
+        assertEquals(1, system[0].events.size)
+        assertEquals(0, system[0].events[0].data!!.size)
+    }
+
     @Test fun `a chunk with a huge size is ignored instead of looping`() {
         val bytes = "FORM".encodeToByteArray() + be32(Int.MAX_VALUE) + "XMID".encodeToByteArray()
         assertTrue(parseXmi(bytes).isEmpty())
