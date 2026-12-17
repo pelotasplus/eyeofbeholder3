@@ -122,6 +122,13 @@ class MemoryTest {
         assertEquals("xy", memory.cString(q))
     }
 
+    @Test fun `load refuses data larger than a region and accepts an empty region`() {
+        val memory = Memory()
+        assertFailsWith<VmFault> { memory.load(RegionKind.CODE, ByteArray(65537)) }
+        val empty = memory.load(RegionKind.CODE, ByteArray(0))
+        assertEquals(RegionKind.CODE, memory.kindOf(empty))
+    }
+
     @Test fun `a loaded region holds a copy of the bytes`() {
         val memory = Memory()
         val source = byteArrayOf(9, 8, 7)
