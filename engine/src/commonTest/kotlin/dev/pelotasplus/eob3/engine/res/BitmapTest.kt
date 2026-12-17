@@ -28,6 +28,11 @@ class BitmapTest {
         assertEquals(listOf(7, 7, 8, 9, 0, 5, 5, 0), f.pixels.map { it.toInt() })
     }
 
+    @Test fun `a bitmap with zero frames decodes to an empty list`() {
+        val bytes = Le().u32(6).u16(0).toByteArray()
+        assertTrue(decodeFrames(bytes).isEmpty())
+    }
+
     @Test fun `a colour-0 pixel inside a run is present`() {
         val frame = Le().u16(2).u16(1)
             .u8(0).u16(0x8000).u8(2).u8(2).bytes(0x03, 0)
