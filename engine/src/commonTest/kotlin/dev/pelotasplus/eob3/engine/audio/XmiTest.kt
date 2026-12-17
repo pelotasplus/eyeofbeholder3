@@ -157,6 +157,10 @@ class XmiTest {
         }
     }
 
+    @Test fun `a chunk with negative size is ignored`() {
+        assertTrue(parseXmi("FORM".encodeToByteArray() + be32(-1)).isEmpty())
+    }
+
     @Test fun `a chunk with a huge size is ignored instead of looping`() {
         val bytes = "FORM".encodeToByteArray() + be32(Int.MAX_VALUE) + "XMID".encodeToByteArray()
         assertTrue(parseXmi(bytes).isEmpty())
