@@ -170,6 +170,12 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(1, 2), store.read("SRC.BIN"))
     }
 
+    @Test fun `writeDirectory with no titles writes twelve blank lines`() {
+        val store = SaveStore()
+        store.writeDirectory()
+        assertContentEquals("\r\n".repeat(12).encodeToByteArray(), store.read(SaveStore.SAVEDIR_NAME))
+    }
+
     @Test fun `writeDirectory invokes onWrite for SAVEGAME DIR`() {
         val written = mutableListOf<String>()
         val store = SaveStore(onWrite = { name, _ -> written += name })
