@@ -136,6 +136,38 @@ class HostNativesTest {
         assertEquals(0, host.screen.page1[3, 4])
     }
 
+    @Test fun `dprint prints in yellow into text window 0`() = runTest {
+        val script = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).push().shtc(0).push().shtc(0).op(CALL).u8(2) // text_window(0, 0)
+            op(RCRS).u16(1).push().shtc(0).push().shtc(50).push().shtc(0).op(CALL).u8(3) // text_style(0, 50, 0)
+            op(RCRS).u16(2).push().shtc(0).push().shtc(0).push().shtc(0).op(CALL).u8(3) // text_xy(0, 0, 0)
+            op(RCRS).u16(3).push().op(LNGC).u32(0x100).op(CALL).u8(1) // dprint("A")
+            end()
+            ObjectSpec(
+                10,
+                "printer",
+                exports = listOf("M:0" to "$create"),
+                imports = listOf(
+                    "C:text_window" to "0",
+                    "C:text_style" to "1",
+                    "C:text_xy" to "2",
+                    "C:dprint" to "3",
+                ),
+                body = build(),
+            )
+        }
+        val res = gameWith(listOf(script), listOf("text_window", "text_style", "text_xy", "dprint"))
+        val host = Host(res, Clock {}, {})
+        val low = ByteArray(65536).also { it[0x100] = 'A'.code.toByte() }
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), lowMemory = low, onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(4, host.screen.page1[0, 0])
+        assertEquals(0, host.screen.page1[1, 1])
+    }
+
     @Test fun `dispatch_event runs the notified handler with parameter and owner`() = runTest {
         val driver = Asm().run {
             val create = handler(2)
