@@ -84,6 +84,24 @@ class StopTest(unittest.TestCase):
         self.assertEqual("stray", trace.record_call_stop(None, stray, code, call_site, return_site, {}, calls))
         self.assertEqual([], calls.entries)
 
+    def test_a_call_stop_reads_the_arguments_and_the_far_pointer(self):
+        class Reader:
+            def read(self, segment, offset, length):
+                if (segment, offset) == (0x2000, 0x0FF0):
+                    return struct.pack("<H2I", 2, 10, 0x20) + b"\0" * (length - 10)
+                if (segment, offset) == (0x3000, 0x0100):
+                    return struct.pack("<HH", 0x0008, 0x0CBA)
+                raise AssertionError((segment, offset, length))
+
+        calls = trace.Calls({3: "beep"})
+        st = {"CS": 0x100, "IP": 0x0E43, "Cycles": 42, "SS": 0x2000, "SP": 0x0FF0, "ES": 0x3000, "DI": 0x0100}
+        self.assertEqual("call", trace.record_call_stop(
+            Reader(), st, 0x100, 0x1E43, 0x1E46, {0xCBA8: 3}, calls,
+        ))
+        entry = calls.entries[0]
+        self.assertEqual(("beep", 42, [10, 0x20]), (entry["name"], entry["cycle"], entry["args"]))
+        self.assertEqual(0x20FF0, calls.open[0][1])
+
 
 class RegistersTest(unittest.TestCase):
     def test_sp_and_reg16_prefer_the_16_bit_register_and_mask_the_32_bit_one(self):
