@@ -343,6 +343,10 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("sprint", listOf(0, 0x100), Vm.STACK_SIZE))
         assertEquals(5, host.text.textX(TextWindowId(0)))
         assertEquals(6, host.text.textY(TextWindowId(0)))
+        vm.memory.setU8(VmPointer(0x100), 'A'.code)
+        vm.memory.setU8(VmPointer(0x101), 0)
+        vm.callNative("sprint", listOf(0, 0x100), Vm.STACK_SIZE)
+        assertEquals(8, host.text.textX(TextWindowId(0)))
     }
 
     @Test fun `dprint substitutes its format arguments`() = runTest {

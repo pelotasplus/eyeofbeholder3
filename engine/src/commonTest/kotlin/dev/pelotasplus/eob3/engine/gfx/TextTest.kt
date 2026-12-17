@@ -226,6 +226,7 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_RIGHT)
         text.xy(tw, 10, 0)
         text.sprint(tw, "\nA", emptyList())
+        assertEquals(List(5) { List(20) { 0 } }, rows(10, 0, 29, 4))
         assertEquals(glyphA, rows(27, 5, 29, 9))
     }
 

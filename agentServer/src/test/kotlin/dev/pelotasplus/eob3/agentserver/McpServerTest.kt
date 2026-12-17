@@ -280,6 +280,20 @@ class McpServerTest {
         }
     }
 
+    @Test fun `audioLog clear returns recorded events and then empties`() {
+        GameDriver(gameDir).use { driver ->
+            val record = GameDriver::class.java.getDeclaredMethod("recordAudio", AudioEvent::class.java)
+            record.isAccessible = true
+            record.invoke(driver, AudioEvent("sample", 3, 11025))
+            record.invoke(driver, AudioEvent("sequence", 5))
+            assertEquals(
+                listOf(AudioEvent("sample", 3, 11025), AudioEvent("sequence", 5)),
+                driver.audioLog(clear = true),
+            )
+            assertEquals(emptyList(), driver.audioLog())
+        }
+    }
+
     @Test fun `driver rejects invalid save slots and step directions`() {
         GameDriver(gameDir).use { driver ->
             val low = assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
