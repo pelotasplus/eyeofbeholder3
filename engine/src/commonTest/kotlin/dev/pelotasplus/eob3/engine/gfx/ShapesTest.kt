@@ -86,6 +86,23 @@ class ShapesTest {
         assertEquals(0x39, p2[256, 2])
     }
 
+    @Test fun `magicField draws combined red and yellow borders and readDot reads them`() {
+        val screen = Screen()
+        screen.magicField(p = 0, redfield = 1, yelfield = 1, sparkle = 0)
+        val p2 = screen.pane(WindowId.PAGE2).buffer
+        assertEquals(0x23, p2[184, 2])
+        assertEquals(0x37, p2[192, 2])
+        assertEquals(0x37, p2[184, 51])
+        assertEquals(0x23, p2[192, 51])
+        assertEquals(0x37, p2[184, 3])
+        assertEquals(0x23, p2[247, 3])
+        assertEquals(0x23, p2[184, 9])
+        assertEquals(0x37, p2[247, 9])
+        assertEquals(0x23, screen.readDot(WindowId.PAGE2, 184, 2))
+        assertEquals(0, screen.readDot(WindowId.PAGE2, -1, 2))
+        assertEquals(0, screen.readDot(WindowId.PAGE1, 184, 2))
+    }
+
     @Test fun `doDots and doIce animate particles and restore background`() = runTest {
         val screen = Screen()
         screen.wipe(WindowId.PAGE1, 5)
