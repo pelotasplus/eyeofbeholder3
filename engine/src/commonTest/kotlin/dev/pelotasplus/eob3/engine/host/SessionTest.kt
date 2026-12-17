@@ -93,6 +93,47 @@ class SessionTest {
         assertEquals("load_level", stopped.reason.name)
     }
 
+    @Test fun `timer ticks wake the parked session and run a timer handler`() = runTest {
+        val start = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0) // init_interface()
+            // notify(2000, 5, TIMER=1, -1)
+            op(RCRS).u16(1).push().intc(2000).push().shtc(5).push().shtc(1).push().op(LNGC).u32(-1).op(CALL).u8(4)
+            val loop = here
+            op(RCRS).u16(2).op(CALL).u8(0) // dispatch_event()
+            op(BRA).u16(loop)
+            end()
+            val onTimer = handler(2)
+            op(RCRS).u16(3).push().shtc(0).push().shtc(7).op(CALL).u8(2) // wipe_window(0, 7)
+            end()
+            ObjectSpec(
+                10,
+                "start",
+                exports = listOf("M:0" to "$create", "M:5" to "$onTimer"),
+                imports = listOf(
+                    "C:init_interface" to "0",
+                    "C:notify" to "1",
+                    "C:dispatch_event" to "2",
+                    "C:wipe_window" to "3",
+                ),
+                body = build(),
+            )
+        }
+        val res = syntheticGame(listOf(start), listOf("init_interface", "notify", "dispatch_event", "wipe_window"))
+        val session = Session(res, Clock {}, pause = { yield() })
+        val job = async { session.run() }
+        repeat(10) { yield() }
+        assertEquals(0, session.frame()[0, 0])
+
+        session.tick()
+        session.tick()
+        repeat(20) { yield() }
+        assertEquals(7, session.frame()[0, 0])
+
+        job.cancel()
+        job.join()
+    }
+
     @Test fun `cancelling the job while parked or mid-script ends without a fault`() = runTest {
         val session = Session(waitAndCallUnknownGame(), Clock {}, pause = { yield() })
         val job = async { session.run() }
