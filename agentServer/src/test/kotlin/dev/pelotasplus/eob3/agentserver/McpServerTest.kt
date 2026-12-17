@@ -292,6 +292,10 @@ class McpServerTest {
                 val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
                 assertEquals("idle", json.parseToJsonElement(text).jsonObject["status"]!!.jsonPrimitive.content)
             }
+            val move = call(server, 3, "tools/call", """{"name":"move","arguments":[]}""")["result"]!!.jsonObject
+            assertTrue(move["isError"]!!.jsonPrimitive.content.toBoolean())
+            val moveText = move["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertTrue(moveText.contains("missing integer x"), moveText)
         }
     }
 

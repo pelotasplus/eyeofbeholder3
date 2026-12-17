@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class SavePersistenceTest {
     @Test fun `writes a save file atomically and skips temp names`() {
@@ -73,6 +72,7 @@ class SavePersistenceTest {
         val home = Files.createTempDirectory("eob3-home").toFile()
         val old = System.getProperty("user.home")
         try {
+            // Tests in this JVM run one at a time; user.home is restored in finally.
             System.setProperty("user.home", home.absolutePath)
             SavePersistence.persist("items_01.bin", byteArrayOf(4, 5))
             assertContentEquals(byteArrayOf(4, 5), File(home, ".eob3/saves/items_01.bin").readBytes())

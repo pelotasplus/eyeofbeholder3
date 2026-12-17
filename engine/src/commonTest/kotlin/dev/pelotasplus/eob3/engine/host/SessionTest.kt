@@ -169,6 +169,9 @@ class SessionTest {
         val job = async { session.run() }
         repeat(5) { yield() }
         assertTrue(pauses > 0)
+        val first = pauses
+        repeat(5) { yield() }
+        assertTrue(pauses > first)
         job.cancel()
         job.join()
         assertTrue(job.isCancelled)
