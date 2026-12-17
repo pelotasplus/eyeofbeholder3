@@ -95,6 +95,14 @@ class LinkerTest {
         assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
     }
 
+    @Test fun `a non-number native fixup fails loudly`() {
+        val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("C:beep" to "x"))
+        val err = assertFailsWith<LinkException> {
+            link(syntheticGame(listOf(root, broken), natives = listOf("beep")), ResourceId(12))
+        }
+        assertEquals("res 12: C:beep has \"x\", not a number", err.message)
+    }
+
     @Test fun `an extern definition without a comma fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0"))
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
