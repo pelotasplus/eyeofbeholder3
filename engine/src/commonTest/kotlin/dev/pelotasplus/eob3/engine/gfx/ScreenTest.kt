@@ -172,6 +172,12 @@ class ScreenTest {
         assertEquals(320, screen.paneOrNull(WindowId.PAGE1)!!.width)
         assertFailsWith<IllegalArgumentException> { screen.pane(WindowId.PAGE1).read(-1, 0) }
         assertFailsWith<IllegalArgumentException> { screen.pane(WindowId.PAGE1).read(0, 200) }
+
+        val w = screen.assignWindow(owner, 100, 50, 109, 59)
+        val sub = screen.assignSubwindow(owner, w, 105, 55, 120, 70)
+        screen.pane(w).buffer[5, 5] = 7
+        assertEquals(7, screen.pane(sub).read(0, 0))
+        assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(5, 0) }
     }
 
     @Test fun `a released or never assigned window is a fault`() {
