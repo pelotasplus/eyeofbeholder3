@@ -41,6 +41,10 @@ class FontTest {
         assertEquals(0, f.glyphs[0].pixels.size)
     }
 
+    @Test fun `a truncated glyph offset table fails loudly`() {
+        assertFailsWith<ResFormatException> { decodeFont(twoGlyphs().copyOf(266)) }
+    }
+
     @Test fun `a font of zero height fails loudly`() {
         assertFailsWith<ResFormatException> { decodeFont(twoGlyphs(height = 0)) }
     }
