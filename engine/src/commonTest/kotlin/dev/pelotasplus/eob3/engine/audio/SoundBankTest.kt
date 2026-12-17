@@ -6,6 +6,7 @@ import dev.pelotasplus.eob3.engine.vm.ResourceId
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 class SoundBankTest {
     private val pcm = byteArrayOf(0x80.toByte(), 0x90.toByte(), 0x70.toByte())
@@ -114,7 +115,9 @@ class SoundBankTest {
         bytes[bankRes.entries().single { it.id == 20 }.offset + 12] = 0
         bank.playMusic(ResourceId(-1), ResourceId(-1), ResourceId(20))
         assertEquals(2, sequences.size)
+        assertContentEquals(xmi, sequences[0])
         assertContentEquals(xmi, sequences[1])
+        assertSame(sequences[0], sequences[1])
     }
 
     @Test fun `loadBlock clears a slot when its resource id is missing`() {

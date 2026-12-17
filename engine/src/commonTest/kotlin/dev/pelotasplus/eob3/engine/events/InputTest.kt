@@ -68,7 +68,14 @@ class InputTest {
         val input = Input(queue, notes, screen).apply { enabled = true }
         input.move(12, 12)
         input.move(25, 25)
-        drain(queue)
+        assertEquals(
+            listOf(
+                EventType.MOUSEMOVE to ((25 shl 16) or 25),
+                EventType.ENTER_REGION to wnd.value,
+                EventType.LEAVE_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
         input.move(12, 12)
         assertEquals(
             listOf(EventType.MOUSEMOVE to ((12 shl 16) or 12), EventType.ENTER_REGION to wnd.value),

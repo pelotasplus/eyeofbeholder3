@@ -59,7 +59,7 @@ class HostNativesTest {
         val le = Le().u16(count).u16(header)
         repeat(fades) { f -> le.u16(header + count * 3 + f * count) }
         repeat(count) { i -> le.u8(i and 63).u8(i and 63).u8(i and 63) }
-        repeat(fades) { repeat(count) { i -> le.u8(i) } }
+        repeat(fades) { repeat(count) { i -> le.u8(i xor 1) } }
         return le.toByteArray()
     }
 
@@ -1318,8 +1318,9 @@ class HostNativesTest {
         vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
 
         assertEquals(listOf(16, 2), waits)
-        assertEquals(7, host.fades.lookaside(0, 1)!![7].toInt() and 0xFF)
-        assertEquals(0xC0, host.fades.lookaside(2, 1)!![0xC0].toInt() and 0xFF)
+        assertEquals(6, host.fades.lookaside(0, 1)!![7].toInt() and 0xFF)
+        assertEquals(0xC1, host.fades.lookaside(2, 1)!![0xC0].toInt() and 0xFF)
+        assertEquals(0x10, host.fades.lookaside(2, 1)!![0x10].toInt() and 0xFF)
     }
 
     @Test fun `set_palette with an out-of-range region faults`() = runTest {
