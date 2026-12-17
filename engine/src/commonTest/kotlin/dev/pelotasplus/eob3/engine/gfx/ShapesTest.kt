@@ -81,6 +81,16 @@ class ShapesTest {
         assertEquals(9, screen.page1.pixels.count { it != 0.toByte() })
     }
 
+    @Test fun `drawLine clips to the pane`() {
+        val screen = Screen()
+        val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 10, 10, 19, 19)
+        screen.drawLine(sub, 5, 12, 25, 12, 7)
+        for (x in 10..19) assertEquals(7, screen.page1[x, 12], "x=$x")
+        assertEquals(0, screen.page1[9, 12])
+        assertEquals(0, screen.page1[20, 12])
+        assertEquals(10, screen.page1.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `drawLine from a point to itself draws one pixel`() {
         val screen = Screen()
         screen.drawLine(WindowId.PAGE1, 2, 3, 2, 3, 7)
