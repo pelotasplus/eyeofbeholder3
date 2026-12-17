@@ -59,6 +59,16 @@ class ShapesTest {
         assertEquals(0, screen.page1[20, 10])
     }
 
+    @Test fun `fillRect clips to the pane`() {
+        val screen = Screen()
+        val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 10, 10, 12, 12)
+        screen.fillRect(sub, 9, 9, 20, 20, 7)
+        assertEquals(7, screen.page1[10, 10])
+        assertEquals(7, screen.page1[12, 12])
+        assertEquals(0, screen.page1[9, 10])
+        assertEquals(0, screen.page1[13, 10])
+    }
+
     @Test fun `drawLine draws a diagonal in either direction without overshooting`() {
         val screen = Screen()
         screen.drawLine(WindowId.PAGE1, 3, 3, 1, 1, 4)
