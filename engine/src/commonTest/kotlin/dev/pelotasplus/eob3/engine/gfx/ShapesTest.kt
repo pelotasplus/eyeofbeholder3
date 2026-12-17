@@ -39,6 +39,13 @@ class ShapesTest {
         assertEquals(0, screen.readDot(sub, 20, 23))
     }
 
+    @Test fun `readDot outside the page bounds returns zero`() {
+        val screen = Screen()
+        for ((x, y) in listOf(-1 to 0, 0 to -1, 320 to 0, 0 to 200)) {
+            assertEquals(0, screen.readDot(WindowId.PAGE1, x, y), "$x,$y")
+        }
+    }
+
     @Test fun `drawDot on page 2 leaves page 1 version unchanged`() {
         val screen = Screen()
         val before = screen.version
