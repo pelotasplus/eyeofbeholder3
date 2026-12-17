@@ -7,6 +7,19 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class PngTest {
+    @Test fun `encodePng keeps a non-square frame width and height`() {
+        val frame = Bitmap8(3, 2, byteArrayOf(1, 2, 3, 4, 5, 6))
+        val palette = IntArray(256) { 0xFF000000.toInt() }
+        for (i in 1..6) palette[i] = 0xFF000000.toInt() or (i * 0x010101)
+        val img = ImageIO.read(ByteArrayInputStream(encodePng(frame, palette)))
+        assertEquals(3, img.width)
+        assertEquals(2, img.height)
+        for (y in 0 until 2) for (x in 0 until 3) {
+            val colour = y * 3 + x + 1
+            assertEquals(colour * 0x010101, img.getRGB(x, y) and 0xFFFFFF, "$x,$y")
+        }
+    }
+
     @Test fun `encodePng writes a one-pixel frame with its dimensions`() {
         val frame = Bitmap8(1, 1, byteArrayOf(200.toByte()))
         val palette = IntArray(256) { 0xFF000000.toInt() }
