@@ -61,6 +61,21 @@ class XmiToMidiTest {
         assertEquals("MThd", smf.copyOfRange(0, 4).decodeToString())
     }
 
+    @Test fun `xmiToSmf converts the selected sequence among several`() {
+        fun be32(v: Int) = byteArrayOf((v ushr 24).toByte(), (v ushr 16).toByte(), (v ushr 8).toByte(), v.toByte())
+        fun chunk(tag: String, payload: ByteArray): ByteArray {
+            val pad = if (payload.size % 2 == 1) byteArrayOf(0) else byteArrayOf()
+            return tag.encodeToByteArray() + be32(payload.size) + payload + pad
+        }
+        val first = chunk("EVNT", byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0))
+        val second = chunk("EVNT", byteArrayOf(0x14, 0xFF.toByte(), 0x2F, 0))
+        val xmi = chunk("FORM", "XMID".encodeToByteArray() + first + second)
+        val smf0 = xmiToSmf(xmi, 0)!!
+        val smf1 = xmiToSmf(xmi, 1)!!
+        assertContentEquals(byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0x00), smf0.copyOfRange(smf0.size - 4, smf0.size))
+        assertContentEquals(byteArrayOf(0x14, 0xFF.toByte(), 0x2F, 0x00), smf1.copyOfRange(smf1.size - 4, smf1.size))
+    }
+
     @Test fun `toSmf of an empty sequence emits tempo then end of track`() {
         val smf = XmiSequence(emptyList(), 0).toSmf()
         assertEquals(33, smf.size)
