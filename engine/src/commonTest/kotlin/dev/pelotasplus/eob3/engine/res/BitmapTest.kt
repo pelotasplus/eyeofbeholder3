@@ -101,6 +101,12 @@ class BitmapTest {
         assertFailsWith<ResFormatException> { decodeFrames(fourByTwo(width = 65535, height = 65535)) }
     }
 
+    @Test fun `a bitmap with a truncated offset table fails loudly`() {
+        val bytes = Le().u32(6).u16(1).toByteArray()
+        val err = assertFailsWith<ResFormatException> { decodeFrames(bytes) }
+        assertEquals("bitmap: needs 4 bytes at 6, has 6", err.message)
+    }
+
     @Test fun `a frame that starts inside the offset table fails loudly`() {
         assertFailsWith<ResFormatException> { decodeFrames(fourByTwo(frameAt = 6)) }
     }
