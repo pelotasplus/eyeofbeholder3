@@ -909,6 +909,14 @@ class HostNativesTest {
         assertEquals("load_string: res 52 is not a string resource", err.message)
     }
 
+    @Test fun `load_string with a missing resource faults`() = runTest {
+        val res = gameWith(emptyList(), listOf("load_string"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("load_string", listOf(0x100, 99), Vm.STACK_SIZE) }
+        assertEquals("res 99 does not exist", err.message)
+    }
+
     @Test fun `string_compare orders a prefix before a longer string`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
