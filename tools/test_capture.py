@@ -31,6 +31,13 @@ class SaveDiffTest(unittest.TestCase):
         self.assertEqual([[1, 2], [7, 1]], d["ranges"])
         self.assertEqual(3, d["changed_bytes"])
 
+    def test_a_shorter_file_changes_from_where_the_new_file_ends(self):
+        d = capture.save_diff(b"abcd", b"ab")
+        self.assertEqual([[2, 2]], d["ranges"])
+        self.assertEqual(4, d["seed_size"])
+        self.assertEqual(2, d["size"])
+        self.assertEqual(2, d["changed_bytes"])
+
     def test_a_longer_file_changes_from_where_the_seed_ends(self):
         d = capture.save_diff(b"abc", b"abcde")
         self.assertEqual([[3, 2]], d["ranges"])
