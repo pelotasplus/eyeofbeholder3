@@ -45,6 +45,10 @@ class DacTest {
         assertFailsWith<IllegalArgumentException> { dac.set(256, 0, 0, 0) }
         assertFailsWith<IllegalArgumentException> { dac.set(-1, 0, 0, 0) }
         assertFailsWith<IllegalArgumentException> { dac.set(0, -1, 0, 0) }
+        assertFailsWith<IllegalArgumentException> { dac.set(0, 0, -1, 0) }
+        assertFailsWith<IllegalArgumentException> { dac.set(0, 0, 64, 0) }
+        assertFailsWith<IllegalArgumentException> { dac.set(0, 0, 0, -1) }
+        assertFailsWith<IllegalArgumentException> { dac.set(0, 0, 0, 64) }
         assertFailsWith<IllegalArgumentException> { dac.argb(-1) }
         assertFailsWith<IllegalArgumentException> { dac.argb(256) }
     }

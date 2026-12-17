@@ -93,6 +93,7 @@ class EventQueueTest {
         assertFalse(matchParameter(EventType.TIMER, 4, 5))
         assertTrue(matchParameter(EventType.TIMER, 1, -1))
         assertTrue(matchParameter(EventType.TIMER, 0, 0))
+        assertTrue(matchParameter(EventType.TIMER, 3, 0))
         assertFalse(matchParameter(EventType.FREE, 5, -1))
     }
 
