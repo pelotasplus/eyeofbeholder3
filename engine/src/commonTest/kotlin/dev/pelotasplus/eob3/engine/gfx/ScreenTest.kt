@@ -142,6 +142,18 @@ class ScreenTest {
         assertEquals(9, screen.page1.pixels.count { it == 9.toByte() })
     }
 
+    @Test fun `reset releases windows and clears both pages`() {
+        val w = screen.assignWindow(owner, 0, 0, 9, 9)
+        screen.pane(WindowId.PAGE1).put(1, 1, 5)
+        screen.pane(WindowId.PAGE2).put(2, 2, 6)
+        screen.reset()
+
+        assertFailsWith<VmFault> { screen.pane(w) }
+        assertEquals(0, screen.page1[1, 1])
+        assertEquals(0, screen.pane(WindowId.PAGE2).buffer[2, 2])
+        assertEquals(WindowId(4), screen.assignWindow(owner, 0, 0, 1, 1))
+    }
+
     @Test fun `wipe of a subwindow outside its parent buffer fills only the clipped part`() {
         val w = screen.assignWindow(owner, 100, 50, 109, 59)
         val sub = screen.assignSubwindow(owner, w, 105, 55, 120, 70)
