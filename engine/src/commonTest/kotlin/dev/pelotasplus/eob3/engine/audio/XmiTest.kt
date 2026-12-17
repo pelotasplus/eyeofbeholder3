@@ -82,6 +82,7 @@ class XmiTest {
 
     @Test fun `returns empty list for non-XMI bytes`() {
         assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
+        assertTrue(parseXmi("FORM".encodeToByteArray() + byteArrayOf(1, 2, 3)).isEmpty())
     }
 
     @Test fun `truncated events are dropped without reading past the end`() {
