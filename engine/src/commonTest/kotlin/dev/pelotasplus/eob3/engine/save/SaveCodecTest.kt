@@ -120,10 +120,10 @@ class SaveCodecTest {
                 }
             },
         )
-        val first = vm.createInstance(ObjectIndex(0), ResourceId(10))
-        vm.memory.setU16(first.memory + 4, 0x1111)
-        val second = vm.createInstance(ObjectIndex(1), ResourceId(10))
-        vm.memory.setU16(second.memory + 4, 0x2222)
+        val later = vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.memory.setU16(later.memory + 4, 0x2222)
+        val earlier = vm.createInstance(ObjectIndex(0), ResourceId(10))
+        vm.memory.setU16(earlier.memory + 4, 0x1111)
         saveRange(vm, store, "SNAP.BIN", 0, 1)
         vm.destroyInstance(ObjectIndex(0))
         vm.destroyInstance(ObjectIndex(1))
