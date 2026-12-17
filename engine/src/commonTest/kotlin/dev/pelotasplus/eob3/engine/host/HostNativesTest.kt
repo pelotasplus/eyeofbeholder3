@@ -224,6 +224,23 @@ class HostNativesTest {
         assertEquals(15, host.screen.page1[0, 0])
     }
 
+    @Test fun `sprint percent a reads a cString from VM memory`() = runTest {
+        val res = gameWith(emptyList(), listOf("sprint"))
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 0, 0)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), '%'.code)
+        vm.memory.setU8(VmPointer(0x101), 'a'.code)
+        vm.memory.setU8(VmPointer(0x102), 0)
+        vm.memory.setU8(VmPointer(0x200), 'A'.code)
+        vm.memory.setU8(VmPointer(0x201), 0)
+
+        vm.callNative("sprint", listOf(0, 0x100, 0x200), Vm.STACK_SIZE)
+        assertEquals(3, host.text.textX(TextWindowId(0)))
+        assertEquals(15, host.screen.page1[0, 0])
+    }
+
     @Test fun `dprint prints in yellow into text window 0`() = runTest {
         val script = Asm().run {
             val create = handler(2)
