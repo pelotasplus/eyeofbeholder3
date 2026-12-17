@@ -90,6 +90,13 @@ class McpServerTest {
             )
             val badCall = call(server, 5, "tools/call", "null")
             assertEquals(-32602, badCall["error"]!!.jsonObject["code"]!!.jsonPrimitive.int)
+            val arrayCall = call(server, 6, "tools/call", "[]")
+            assertEquals(-32602, arrayCall["error"]!!.jsonObject["code"]!!.jsonPrimitive.int)
+            val arrayInit = call(server, 7, "initialize", "[]")
+            assertEquals(
+                "2024-11-05",
+                arrayInit["result"]!!.jsonObject["protocolVersion"]!!.jsonPrimitive.content,
+            )
         }
     }
 

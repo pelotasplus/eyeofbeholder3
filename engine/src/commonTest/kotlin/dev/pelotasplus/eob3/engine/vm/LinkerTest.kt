@@ -3,7 +3,6 @@ package dev.pelotasplus.eob3.engine.vm
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 class LinkerTest {
     private val root = ObjectSpec(
