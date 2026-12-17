@@ -55,6 +55,12 @@ class PointerTest {
         assertEquals(3, page[0, 0])
     }
 
+    @Test fun `hiding before a frame is set keeps the pointer hidden`() {
+        val pointer = Pointer(pointerRes())
+        pointer.hide()
+        assertFalse(pointer.visible)
+    }
+
     @Test fun `hidden twice needs two shows`() {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
