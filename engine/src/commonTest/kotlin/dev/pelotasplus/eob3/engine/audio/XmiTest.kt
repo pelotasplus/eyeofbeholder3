@@ -66,6 +66,14 @@ class XmiTest {
         assertEquals(0, events[2].data2)
     }
 
+    @Test fun `a LIST XMID chunk is walked like a FORM`() {
+        val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
+        val xmi = chunk("LIST", "XMID".encodeToByteArray() + chunk("EVNT", evnt))
+        val seqs = parseXmi(xmi)
+        assertEquals(1, seqs.size)
+        assertEquals(10, seqs[0].durationTicks)
+    }
+
     @Test fun `returns empty list for non-XMI bytes`() {
         assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
     }
