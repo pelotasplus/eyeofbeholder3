@@ -34,7 +34,7 @@ class Vm(
     internal fun codeRegion(program: Program): RegionId =
         code.getOrPut(program.code) { memory.load(RegionKind.CODE, program.bytes).region }
 
-    fun createInstance(index: ObjectIndex, code: ResourceId): Instance {
+    internal fun createInstance(index: ObjectIndex, code: ResourceId): Instance {
         if (index.value !in objects.indices) throw VmFault("$index is outside the object list")
         if (objects[index.value] != null) throw VmFault("$index is already taken")
         val cls = classOf(code)
@@ -94,7 +94,7 @@ class Vm(
 
     private fun firstFree(range: IntRange): ObjectIndex? = range.firstOrNull { objects[it] == null }?.let(::ObjectIndex)
 
-    fun destroyInstance(index: ObjectIndex) {
+    internal fun destroyInstance(index: ObjectIndex) {
         val instance = objects.getOrNull(index.value) ?: throw VmFault("$index is not there to destroy")
         memory.free(instance.memory.region)
         objects[index.value] = null
