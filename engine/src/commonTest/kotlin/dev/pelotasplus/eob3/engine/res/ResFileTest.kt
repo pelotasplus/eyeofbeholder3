@@ -62,6 +62,14 @@ class ResFileTest {
         assertFailsWith<ResFormatException> { ResFile(bytes) }
     }
 
+    @Test fun `bytesOf can return an empty resource`() {
+        val r = ResFile(SyntheticRes.build(mapOf(
+            ResFile.ROED to dictionary(listOf("Empty" to "5")),
+            5 to ByteArray(0),
+        )))
+        assertEquals(0, r.bytesOf("Empty").size)
+    }
+
     @Test fun `an empty resource file has no entries`() {
         val r = ResFile(SyntheticRes.build(emptyMap()))
         assertTrue(r.entries().isEmpty())
