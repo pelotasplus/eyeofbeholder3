@@ -89,6 +89,13 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(9, 9, 9), store.read("LVL01.TMP"))
     }
 
+    @Test fun `read returns a defensive copy`() {
+        val store = SaveStore(mapOf("A.BIN" to byteArrayOf(1, 2, 3)))
+        val out = store.read("A.BIN")!!
+        out[0] = 9
+        assertContentEquals(byteArrayOf(1, 2, 3), store.read("A.BIN"))
+    }
+
     @Test fun `exists is case-insensitive and strips path prefixes`() {
         val store = SaveStore(mapOf("SAVEGAME/items_00.bin" to byteArrayOf(1)))
         assertTrue(store.exists("ITEMS_00.BIN"))
