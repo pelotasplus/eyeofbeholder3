@@ -248,6 +248,15 @@ class HostNativesTest {
         assertEquals(5, vm.callNative("font_height", listOf(0), Vm.STACK_SIZE))
     }
 
+    @Test fun `getkey consumes an already queued keydown without idling`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, { error("getkey should not idle with a queued keydown") })
+        host.queue.add(EventType.KEYDOWN, 0x61, -1)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("getkey", emptyList(), Vm.STACK_SIZE))
+        assertFalse(host.queue.hasPending())
+    }
+
     @Test fun `getkey waits on idle until a keydown arrives and consumes it`() = runTest {
         val res = syntheticGame(emptyList())
         lateinit var host: Host
