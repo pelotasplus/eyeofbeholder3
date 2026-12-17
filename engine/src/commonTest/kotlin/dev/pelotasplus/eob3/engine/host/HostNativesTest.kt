@@ -1513,6 +1513,24 @@ class HostNativesTest {
         assertEquals("res 99 does not exist", err3.message)
     }
 
+    @Test fun `restore and resume natives fault when their files are missing`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(
+            "context file ITEMS_00.BIN is missing",
+            assertFailsWith<VmFault> { vm.callNative("restore_items", listOf(0), Vm.STACK_SIZE) }.message,
+        )
+        assertEquals(
+            "context file ITEMS.TMP is missing",
+            assertFailsWith<VmFault> { vm.callNative("resume_items", listOf(0, 1, 0), Vm.STACK_SIZE) }.message,
+        )
+        assertEquals(
+            "context file LVL01.TMP is missing",
+            assertFailsWith<VmFault> { vm.callNative("resume_level", listOf(1), Vm.STACK_SIZE) }.message,
+        )
+    }
+
     @Test fun `restore_items and resume_items load item ranges from their files`() = runTest {
         val item = ObjectSpec(10, "item", staticSize = 4)
         val res = syntheticGame(listOf(item))
