@@ -8,6 +8,11 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class MemoryTest {
+    @Test fun `kindOf reports the kind of an allocated region`() {
+        val memory = Memory()
+        assertEquals(RegionKind.STACK, memory.kindOf(memory.allocate(RegionKind.STACK, 4)))
+    }
+
     @Test fun `u16 on a one-byte region faults`() {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 1)
