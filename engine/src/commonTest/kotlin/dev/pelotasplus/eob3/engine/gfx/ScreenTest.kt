@@ -205,6 +205,15 @@ class ScreenTest {
         assertEquals(WindowId(4), screen.assignWindow(owner, 0, 0, 1, 1))
     }
 
+    @Test fun `reset bumps both page versions`() {
+        val page2 = screen.pane(WindowId.PAGE2).buffer
+        val v1 = screen.page1.version
+        val v2 = page2.version
+        screen.reset()
+        assertTrue(screen.page1.version > v1)
+        assertTrue(page2.version > v2)
+    }
+
     @Test fun `wipe of a subwindow outside its parent buffer fills only the clipped part`() {
         val w = screen.assignWindow(owner, 100, 50, 109, 59)
         val sub = screen.assignSubwindow(owner, w, 105, 55, 120, 70)
