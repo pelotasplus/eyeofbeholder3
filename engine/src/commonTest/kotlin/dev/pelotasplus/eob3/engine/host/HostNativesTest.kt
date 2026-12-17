@@ -368,6 +368,29 @@ class HostNativesTest {
         assertFalse(host.queue.hasPending())
     }
 
+    @Test fun `rectangle, hash, magic field and bar graph natives draw on their pages`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("draw_rectangle", listOf(0, 1, 1, 3, 3, 5), Vm.STACK_SIZE)
+        assertEquals(5, host.screen.page1[1, 1])
+        assertEquals(0, host.screen.page1[2, 2])
+        assertEquals(5, host.screen.page1[3, 3])
+        vm.callNative("fill_rectangle", listOf(0, 5, 5, 6, 6, 6), Vm.STACK_SIZE)
+        assertEquals(6, host.screen.page1[5, 5])
+        assertEquals(6, host.screen.page1[6, 6])
+        vm.callNative("hash_rectangle", listOf(0, 10, 10, 12, 12, 7), Vm.STACK_SIZE)
+        assertEquals(7, host.screen.page1[10, 10])
+        assertEquals(0, host.screen.page1[11, 10])
+        assertEquals(7, host.screen.page1[12, 12])
+        vm.callNative("magic_field", listOf(0, 1, 0, -1), Vm.STACK_SIZE)
+        val page2 = host.screen.pane(WindowId.PAGE2).buffer
+        assertEquals(0x23, page2[184, 2])
+        vm.callNative("solid_bar_graph", listOf(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 150, 0, 20, 200), Vm.STACK_SIZE)
+        assertEquals(4, page2[11, 11])
+        assertEquals(3, page2[29, 11])
+    }
+
     @Test fun `do_dots and do_ice read colors and hide the pointer while waiting`() = runTest {
         val res = gameWith(emptyList(), listOf("do_dots", "do_ice"))
         val waits = mutableListOf<Int>()
