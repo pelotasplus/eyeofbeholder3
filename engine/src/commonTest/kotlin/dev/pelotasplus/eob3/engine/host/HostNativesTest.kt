@@ -434,6 +434,18 @@ class HostNativesTest {
         assertFalse(host.pointer.visible)
     }
 
+    @Test fun `set_wait_pointer returns zero and leaves the visible pointer alone`() = runTest {
+        val res = gameWith(emptyList(), listOf("set_mouse_pointer", "show_mouse", "set_wait_pointer"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("set_mouse_pointer", listOf(54, 0, 0, 0), Vm.STACK_SIZE)
+        vm.callNative("show_mouse", emptyList(), Vm.STACK_SIZE)
+        assertEquals(0, vm.callNative("set_wait_pointer", listOf(0, 1, 2), Vm.STACK_SIZE))
+        assertTrue(host.pointer.visible)
+        assertEquals(0, vm.callNative("set_wait_pointer", listOf(-1, 0, 0), Vm.STACK_SIZE))
+        assertTrue(host.pointer.visible)
+    }
+
     @Test fun `set_mouse_pointer with a missing resource faults`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
