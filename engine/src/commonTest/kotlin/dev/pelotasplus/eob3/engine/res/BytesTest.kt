@@ -50,6 +50,10 @@ class BytesTest {
         assertEquals(0, Bytes(byteArrayOf(1), "test").slice(1, 0).size)
     }
 
+    @Test fun `u16 rejects one-byte remainder`() {
+        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").u16(0) }
+    }
+
     @Test fun `u16 reads little-endian across an offset`() {
         assertEquals(0x0302, Bytes(byteArrayOf(1, 2, 3), "test").u16(1))
     }
