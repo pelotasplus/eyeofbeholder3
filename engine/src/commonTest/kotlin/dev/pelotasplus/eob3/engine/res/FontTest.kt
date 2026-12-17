@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.res
 
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -75,9 +76,10 @@ class FontTest {
 
     @Test fun `the font table is a copy of the source bytes`() {
         val bytes = twoGlyphs()
+        val snapshot = bytes.copyOfRange(8, 264)
         val font = decodeFont(bytes)
-        bytes[8] = 99
-        assertEquals(0, font.table[0].toInt())
+        for (i in 8 until 264) bytes[i] = 99
+        assertContentEquals(snapshot, font.table)
     }
 
     @Test fun `a zeroed font fails loudly`() {

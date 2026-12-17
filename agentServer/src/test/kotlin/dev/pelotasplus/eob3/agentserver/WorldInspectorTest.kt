@@ -481,6 +481,7 @@ class WorldInspectorTest {
             ),
             fields.fields,
         )
+        assertEquals("  ", inspector.readObjectFields(vm, 0)!!.name)
         assertEquals("", inspector.readObjectFields(vm, 2047)!!.name)
         assertEquals(null, inspector.readObjectFields(vm, -1))
         assertEquals(null, inspector.readObjectFields(vm, 2048))

@@ -154,7 +154,7 @@ class SaveStoreTest {
         assertContentEquals(expected.encodeToByteArray(), store.read(SaveStore.SAVEDIR_NAME))
     }
 
-    @Test fun `copy onto itself keeps the data`() {
+    @Test fun `case-insensitive self copy keeps the data`() {
         val store = SaveStore(mapOf("A.BIN" to byteArrayOf(1, 2)))
         assertTrue(store.copy("a.bin", "A.BIN"))
         assertContentEquals(byteArrayOf(1, 2), store.read("A.BIN"))
