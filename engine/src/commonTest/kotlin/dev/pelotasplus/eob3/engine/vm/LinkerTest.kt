@@ -95,6 +95,12 @@ class LinkerTest {
         assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
     }
 
+    @Test fun `an extern definition without a comma fails loudly`() {
+        val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0"))
+        val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
+        assertEquals("res 12: extern W:missing has \"0\", not offset,source", err.message)
+    }
+
     @Test fun `a malformed import tag fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("C" to "0"))
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken), natives = listOf("beep")), ResourceId(12)) }
