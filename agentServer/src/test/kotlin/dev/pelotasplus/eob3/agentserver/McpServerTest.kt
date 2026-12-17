@@ -178,6 +178,23 @@ class McpServerTest {
         }
     }
 
+    @Test fun `step accepts every direction alias before start`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val aliases = listOf(
+                "forward", "f", "up", "back", "backward", "b", "down",
+                "left", "strafe_left", "l", "right", "strafe_right", "r",
+                "turn_left", "tl", "turn_right", "tr",
+            )
+            for ((i, direction) in aliases.withIndex()) {
+                val result = toolCall(server, i + 1, "step", """{"direction":"$direction"}""")
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean(), direction)
+                val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                assertEquals("game not started; call start first", text, direction)
+            }
+        }
+    }
+
     @Test fun `driver rejects invalid save slots and step directions`() {
         GameDriver(gameDir).use { driver ->
             val low = assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
