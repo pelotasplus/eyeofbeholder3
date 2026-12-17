@@ -80,6 +80,10 @@ class EventQueueTest {
         assertFalse(matchParameter(EventType.FREE, 5, -1))
     }
 
+    @Test fun `scanRange on an empty queue returns null`() {
+        assertNull(EventQueue().scanRange(EventType.FIRST_APP_EVENT, EventType.LAST_APP_EVENT))
+    }
+
     @Test fun `keydown parameters match exactly or by wildcard`() {
         assertTrue(matchParameter(EventType.KEYDOWN, 65, -1))
         assertTrue(matchParameter(EventType.KEYDOWN, 65, 65))
