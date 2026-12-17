@@ -31,6 +31,15 @@ class KeysTest {
         for ((key, code) in expected) assertEquals(code, biosKey(key, null), key.toString())
     }
 
+    @Test fun `every digit falls back to its ASCII BIOS code`() {
+        val expected = mapOf(
+            Key.Zero to 0x0B30, Key.One to 0x0231, Key.Two to 0x0332, Key.Three to 0x0433,
+            Key.Four to 0x0534, Key.Five to 0x0635, Key.Six to 0x0736, Key.Seven to 0x0837,
+            Key.Eight to 0x0938, Key.Nine to 0x0A39,
+        )
+        for ((key, code) in expected) assertEquals(code, biosKey(key, null), key.toString())
+    }
+
     @Test fun `Enter is 0x1C0D whatever character comes with it`() {
         assertEquals(0x1C0D, biosKey(Key.Enter, '\n'))
         assertEquals(0x1C0D, biosKey(Key.Enter, '\r'))
