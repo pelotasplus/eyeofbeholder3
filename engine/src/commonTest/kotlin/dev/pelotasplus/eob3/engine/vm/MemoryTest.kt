@@ -142,6 +142,12 @@ class MemoryTest {
         assertEquals("c", Memory(low).cString(VmPointer(0x103)))
     }
 
+    @Test fun `low memory cString stops at the end of the region`() {
+        val low = ByteArray(65536)
+        low[65535] = 'Z'.code.toByte()
+        assertEquals("Z", Memory(low).cString(VmPointer(65535)))
+    }
+
     @Test fun `two memories on one low-memory array share it`() {
         val low = ByteArray(65536)
         Memory(low).setU32(VmPointer(0x4F0), 0x7F)
