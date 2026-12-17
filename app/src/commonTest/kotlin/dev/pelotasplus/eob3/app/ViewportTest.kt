@@ -46,6 +46,8 @@ class ViewportTest {
         assertEquals(0, vp.rect.left.roundToInt())
         assertEquals(170, vp.rect.top.roundToInt())
         assertEquals(IntOffset(160, 100), vp.toGame(200f, 320f))
+        assertEquals(IntOffset(0, 0), vp.toGame(0f, 0f))
+        assertEquals(IntOffset(319, 199), vp.toGame(400f, 640f))
     }
 
     @Test fun `integer scale maps the centre and edges through its rect`() {
