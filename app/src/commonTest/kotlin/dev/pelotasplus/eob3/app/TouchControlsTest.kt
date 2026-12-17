@@ -15,6 +15,14 @@ class TouchControlsTest {
         assertEquals(biosKey(Key.DirectionRight, null), byLabel[">"])
     }
 
+    @Test fun `touch layout has six movement buttons and two utility buttons with unique labels`() {
+        val movement = TouchKeyLayout.movementRows.flatten()
+        assertEquals(6, movement.size)
+        assertEquals(2, TouchKeyLayout.utilityRow.size)
+        val labels = movement.map { it.label } + TouchKeyLayout.utilityRow.map { it.label }
+        assertEquals(labels.size, labels.toSet().size)
+    }
+
     @Test fun `touch utility layout matches Camp and Escape BIOS codes`() {
         val byLabel = TouchKeyLayout.utilityRow.associate { it.label to it.biosKey }
         assertEquals(biosKey(Key.C, 'c'), byLabel["Camp"])
