@@ -168,8 +168,12 @@ class EventQueueTest {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, 1)
         queue.add(EventType.KEYDOWN, 65, 2)
+        queue.add(EventType.KEYDOWN, 66, 1)
+        queue.add(EventType.CLICK, 65, 1)
         queue.remove(EventType.KEYDOWN, 65, -1)
-        assertFalse(queue.hasPending())
+        assertNull(queue.find(EventType.KEYDOWN, 65))
+        assertNotNull(queue.find(EventType.KEYDOWN, 66))
+        assertNotNull(queue.find(EventType.CLICK, 65))
     }
 
     @Test fun `remove on an empty queue is a no-op`() {
