@@ -67,6 +67,7 @@ class ShapesTest {
         assertEquals(7, screen.page1[12, 12])
         assertEquals(0, screen.page1[9, 10])
         assertEquals(0, screen.page1[13, 10])
+        assertEquals(9, screen.page1.pixels.count { it != 0.toByte() })
     }
 
     @Test fun `drawLine draws a diagonal in either direction without overshooting`() {

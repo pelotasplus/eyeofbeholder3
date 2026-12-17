@@ -37,7 +37,7 @@ class BytesTest {
         assertFailsWith<ResFormatException> { b.u8(-1) }
     }
 
-    @Test fun `slice with negative offset fails`() {
+    @Test fun `slice outside the data fails`() {
         assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").slice(-1, 1) }
         assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").slice(0, 2) }
     }
