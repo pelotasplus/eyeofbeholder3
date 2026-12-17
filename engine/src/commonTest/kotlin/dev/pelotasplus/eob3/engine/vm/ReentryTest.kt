@@ -182,4 +182,24 @@ class ReentryTest {
         assertEquals(0, vm.live)
         assertEquals(2, vm.poke())
     }
+
+    @Test fun `cancelling a coroutine paused at a step unwinds live count and leaves VM open`() = runTest {
+        val paused = CompletableDeferred<Unit>()
+        val never = CompletableDeferred<Unit>()
+        var steps = 0
+        val vm = vm(callsWait = 0, budget = StepBudget {
+            if (++steps == 3) {
+                paused.complete(Unit)
+                never.await()
+            }
+        })
+        val job = async { vm.create() }
+        paused.await()
+        assertEquals(1, vm.live)
+        job.cancel()
+        job.join()
+
+        assertEquals(0, vm.live)
+        assertEquals(2, vm.poke())
+    }
 }
