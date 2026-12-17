@@ -17,6 +17,8 @@ class MemoryTest {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 1)
         assertFailsWith<VmFault> { memory.u16(p) }
+        val q = memory.allocate(RegionKind.BUFFER, 3)
+        assertFailsWith<VmFault> { memory.u32(q) }
     }
 
     @Test fun `a byte at the end of a region is addressable`() {
