@@ -110,6 +110,8 @@ class PointerTest {
         assertEquals("res 99 does not exist", err.message)
         val frameErr = assertFailsWith<VmFault> { pointer.set(ResourceId(10), 1, 0, 0) }
         assertEquals("pointer frame 1 out of bounds for res 10", frameErr.message)
+        val negativeErr = assertFailsWith<VmFault> { pointer.set(ResourceId(10), -1, 0, 0) }
+        assertEquals("pointer frame -1 out of bounds for res 10", negativeErr.message)
     }
 
     @Test fun `the pointer is clipped at the screen edges`() {
