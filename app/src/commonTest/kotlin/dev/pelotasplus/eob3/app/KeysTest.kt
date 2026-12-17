@@ -30,6 +30,7 @@ class KeysTest {
 
     @Test fun `Backspace maps to its BIOS code without a character`() {
         assertEquals(0x0E08, biosKey(Key.Backspace, null))
+        assertEquals(0x0E08, biosKey(Key.Backspace, 'x'))
     }
 
     @Test fun `Tab maps to its BIOS code without a character`() {
