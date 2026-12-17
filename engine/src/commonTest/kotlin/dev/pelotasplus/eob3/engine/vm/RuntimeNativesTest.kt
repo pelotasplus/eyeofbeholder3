@@ -72,6 +72,13 @@ class RuntimeNativesTest {
         assertNull(vm.objects[0])
     }
 
+    @Test fun `destroy_object on an empty slot faults`() = runTest {
+        val (vm, _) = vm()
+        val err = assertFailsWith<VmFault> { vm.native("destroy_object", 7) }
+        assertEquals("#7 is not there to destroy", err.message)
+        assertNull(vm.objects[7])
+    }
+
     @Test fun `pokemem then peekmem at 0x4F0 round-trips through low memory`() = runTest {
         val low = ByteArray(Memory.REGION_LIMIT)
         val vm = Vm(syntheticGame(listOf(prog)), RuntimeNatives(RecordingNatives()), lowMemory = low)
