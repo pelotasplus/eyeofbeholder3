@@ -80,6 +80,11 @@ class EventQueueTest {
         assertFalse(matchParameter(EventType.FREE, 5, -1))
     }
 
+    @Test fun `fetch on an empty queue returns null`() {
+        assertNull(EventQueue().fetch())
+        assertNull(EventQueue().peek())
+    }
+
     @Test fun `add defaults the owner to -1`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65)
