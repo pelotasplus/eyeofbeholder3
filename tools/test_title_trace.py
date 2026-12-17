@@ -1,6 +1,8 @@
 """Offline tests for tools/title_trace.py."""
 
+import contextlib
 import hashlib
+import io
 import os
 import struct
 import sys
@@ -249,6 +251,24 @@ class TitleTraceTest(unittest.TestCase):
         with self.assertRaisesRegex(eob3.Abend, "abend at cycle 60000120"):
             title_trace.trace_actions(emu, run, {1: "dispatch_event", 2: "refresh_window"},
                                       [{"do": "hover", "x": 1, "y": 2}], poll=0.0)
+
+    def test_verbose_trace_prints_an_action_summary(self):
+        load = 0x017E
+        wait_seg, wait_off = load + capture.WAIT_SITE[0], capture.WAIT_SITE[1]
+        start = 60_000_000
+        stops = [
+            {"CS": wait_seg, "IP": wait_off, "Cycles": start + 5, "SP": 0x1000},
+            {"CS": wait_seg, "IP": wait_off, "Cycles": start + 105, "SP": 0x1000},
+            {"CS": wait_seg, "IP": wait_off, "Cycles": start + 110, "SP": 0x1000},
+        ]
+        emu = FakeTraceEmulator(load, stops, {1: (0x4000, 0x10)})
+        run = eob3.Run(emu, load=load)
+        out = io.StringIO()
+        with contextlib.redirect_stdout(out):
+            title_trace.trace_actions(emu, run, {1: "dispatch_event"},
+                                      [{"do": "hover", "x": 1, "y": 2}],
+                                      poll=0.0, action_limit=100, verbose=True)
+        self.assertIn("action 0 hover   saw_work=False", out.getvalue())
 
     def test_a_click_that_never_works_stops_at_the_click_limit(self):
         load = 0x017E
