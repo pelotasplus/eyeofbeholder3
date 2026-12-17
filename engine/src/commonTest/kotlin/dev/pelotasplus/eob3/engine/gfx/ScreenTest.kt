@@ -214,6 +214,10 @@ class ScreenTest {
         assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(5, 0) }
     }
 
+    @Test fun `releasing an out-of-range window id fails`() {
+        assertFailsWith<VmFault> { screen.release(WindowId(256)) }
+    }
+
     @Test fun `releasing a free window is a no-op`() {
         screen.release(WindowId(4))
         assertNull(screen.paneOrNull(WindowId(4)))
