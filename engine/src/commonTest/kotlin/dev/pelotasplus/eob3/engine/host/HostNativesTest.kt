@@ -906,6 +906,18 @@ class HostNativesTest {
         assertFailsWith<VmFault> { vm.callNative("get_x1", listOf(9), Vm.STACK_SIZE) }
     }
 
+    @Test fun `every pane edge getter and setter faults on a free window`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for (name in listOf("get_x1", "get_x2", "get_y1", "get_y2")) {
+            assertFailsWith<VmFault> { vm.callNative(name, listOf(9), Vm.STACK_SIZE) }
+        }
+        for (name in listOf("set_x1", "set_x2", "set_y1", "set_y2")) {
+            assertFailsWith<VmFault> { vm.callNative(name, listOf(9, 0), Vm.STACK_SIZE) }
+        }
+    }
+
     @Test fun `light_fade fills every DAC entry with the chosen colour`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
