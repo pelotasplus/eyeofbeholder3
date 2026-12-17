@@ -39,7 +39,9 @@ class PaletteTest {
     }
 
     @Test fun `a colours offset past the end fails loudly`() {
-        assertFailsWith<ResFormatException> { decodePalette(twoColours(coloursAt = 500)) }
+        val bytes = twoColours(coloursAt = 500)
+        val err = assertFailsWith<ResFormatException> { decodePalette(bytes) }
+        assertEquals("palette: needs 1 bytes at 500, has ${bytes.size}", err.message)
     }
 
     @Test fun `a palette of no colours fails loudly`() {
