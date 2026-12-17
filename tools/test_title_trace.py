@@ -268,7 +268,7 @@ class TitleTraceTest(unittest.TestCase):
             title_trace.trace_actions(emu, run, {1: "dispatch_event"},
                                       [{"do": "hover", "x": 1, "y": 2}],
                                       poll=0.0, action_limit=100, verbose=True)
-        self.assertIn("action 0 hover   saw_work=False", out.getvalue())
+        self.assertIn("action 0 hover saw_work=False", out.getvalue())
 
     def test_a_click_that_never_works_stops_at_the_click_limit(self):
         load = 0x017E
