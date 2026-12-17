@@ -223,6 +223,27 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `string natives lower, upper, compare, measure, copy and parse numbers`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "AbC".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x103), 0)
+        for ((i, c) in "  -42 ".withIndex()) vm.memory.setU8(VmPointer(0x110 + i), c.code)
+        vm.memory.setU8(VmPointer(0x116), 0)
+
+        vm.callNative("string_force_lower", listOf(0x100), Vm.STACK_SIZE)
+        assertEquals("abc", vm.memory.cString(VmPointer(0x100)))
+        vm.callNative("string_force_upper", listOf(0x100), Vm.STACK_SIZE)
+        assertEquals("ABC", vm.memory.cString(VmPointer(0x100)))
+        vm.callNative("copy_string", listOf(0x100, 0x200), Vm.STACK_SIZE)
+        assertEquals("ABC", vm.memory.cString(VmPointer(0x200)))
+        assertEquals(3, vm.callNative("string_len", listOf(0x200), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x200), Vm.STACK_SIZE))
+        assertEquals(-42, vm.callNative("strval", listOf(0x110), Vm.STACK_SIZE))
+        assertEquals(-1, vm.callNative("strval", listOf(0), Vm.STACK_SIZE))
+    }
+
     @Test fun `get_bitmap_height and visible_bitmap_rect answer from the frame`() = runTest {
         val res = gameWith(emptyList(), listOf("get_bitmap_height", "visible_bitmap_rect"))
         val host = Host(res, Clock {}, {})
