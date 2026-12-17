@@ -31,6 +31,14 @@ class ShapesTest {
         screen.drawDot(WindowId.PAGE1, -1, 0, 7)
         screen.drawDot(WindowId.PAGE1, 0, 200, 7)
         assertTrue(screen.page1.pixels.all { it == 0.toByte() })
+
+        val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 10, 10, 19, 19)
+        screen.drawDot(sub, 10, 10, 6)
+        assertEquals(6, screen.page1[10, 10])
+        screen.drawDot(sub, 9, 10, 7)
+        screen.drawDot(sub, 20, 10, 7)
+        assertEquals(0, screen.page1[9, 10])
+        assertEquals(0, screen.page1[20, 10])
     }
 
     @Test fun `drawLine draws a diagonal in either direction without overshooting`() {

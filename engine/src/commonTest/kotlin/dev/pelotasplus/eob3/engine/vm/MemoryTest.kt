@@ -110,7 +110,7 @@ class MemoryTest {
         assertEquals(0x3344, memory.u16(p))
         memory.setU16(p + 1, 0xABCD)
         assertEquals(0xABCD, memory.u16(p + 1))
-        assertEquals(0xABCD, memory.u8(p + 1) or (memory.u8(p + 2) shl 8))
+        assertEquals(listOf(0x44, 0xCD, 0xAB, 0x11), (0 until 4).map { memory.u8(p + it) })
     }
 
     @Test fun `cString stops at a NUL or the region end and reads empty at a leading NUL`() {
