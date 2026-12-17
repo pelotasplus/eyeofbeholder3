@@ -118,6 +118,19 @@ class McpServerTest {
         driver.close()
     }
 
+    @Test fun `state tool reports the idle pointer and screen version before start`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val text = toolCall(server, 1, "state")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            val body = json.parseToJsonElement(text).jsonObject
+            assertEquals("idle", body["status"]!!.jsonPrimitive.content)
+            assertEquals("call start first", body["detail"]!!.jsonPrimitive.content)
+            assertEquals("false", body["pointer"]!!.jsonObject["visible"]!!.jsonPrimitive.content)
+            assertEquals("0", body["screenVersion"]!!.jsonPrimitive.content)
+            assertFalse("party" in body)
+        }
+    }
+
     @Test fun `driver rejects invalid save slots and step directions`() {
         GameDriver(gameDir).use { driver ->
             val low = assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
