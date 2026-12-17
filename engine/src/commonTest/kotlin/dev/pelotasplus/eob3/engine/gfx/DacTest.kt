@@ -48,6 +48,14 @@ class DacTest {
         assertTrue(dac.rgb.all { it == 0.toByte() })
     }
 
+    @Test fun `light_fade accepts the last DAC colour`() {
+        val dac = Dac()
+        dac.set(255, 10, 20, 30)
+        dac.lightFade(255)
+        assertEquals(listOf<Byte>(10, 20, 30), dac.rgb.slice(0..2))
+        assertEquals(listOf<Byte>(10, 20, 30), dac.rgb.slice(765..767))
+    }
+
     @Test fun `untouched DAC colours are opaque black`() {
         val dac = Dac()
         for (i in 0 until Dac.COLOURS) assertEquals(0xFF000000.toInt(), dac.argb(i), "colour $i")
