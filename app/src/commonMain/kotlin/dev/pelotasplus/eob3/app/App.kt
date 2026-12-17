@@ -28,7 +28,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 
 @OptIn(ExperimentalResourceApi::class)
 @Composable
-fun App(onToggleFullscreen: () -> Unit = {}) {
+fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {}) {
     var loadError by remember { mutableStateOf<String?>(null) }
     var session by remember { mutableStateOf<Session?>(null) }
     var end by remember { mutableStateOf<SessionEnd?>(null) }
@@ -103,6 +103,11 @@ fun App(onToggleFullscreen: () -> Unit = {}) {
         currentSession.frame().toImageBitmap(currentSession.palette())
     }
 
+    val toggleMute = {
+        val next = !muted
+        muted = next
+        currentSession.setMuted(next)
+    }
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
         if (end is SessionEnd.Quit) {
             OverlayMessage("Session ended.")
@@ -110,13 +115,17 @@ fun App(onToggleFullscreen: () -> Unit = {}) {
             GameCanvas(
                 image = image,
                 session = currentSession,
-                onToggleMute = {
-                    val next = !muted
-                    muted = next
-                    currentSession.setMuted(next)
-                },
+                onToggleMute = toggleMute,
                 onToggleFullscreen = onToggleFullscreen,
             )
+            if (showTouchControls) {
+                TouchControls(
+                    session = currentSession,
+                    muted = muted,
+                    onToggleMute = toggleMute,
+                    modifier = Modifier.align(Alignment.BottomCenter),
+                )
+            }
             if (muted) {
                 Box(
                     modifier = Modifier

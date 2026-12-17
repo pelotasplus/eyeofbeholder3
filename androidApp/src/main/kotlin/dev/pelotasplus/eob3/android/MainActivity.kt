@@ -11,7 +11,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         SavePersistence.init(filesDir)
         setContent {
-            App()
+            App(showTouchControls = true)
         }
     }
 }
