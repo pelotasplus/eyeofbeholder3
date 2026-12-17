@@ -35,6 +35,7 @@ class ShapesTest {
         screen.drawDot(sub, 12, 23, 8)
         assertEquals(8, screen.readDot(sub, 12, 23))
         assertEquals(8, screen.page1[12, 23])
+        assertEquals(0, screen.readDot(sub, 20, 23))
     }
 
     @Test fun `drawDot on page 2 leaves page 1 version unchanged`() {
