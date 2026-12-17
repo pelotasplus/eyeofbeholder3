@@ -141,6 +141,16 @@ class ResFileTest {
         assertFailsWith<ResFormatException> { ResFile.parseDictionary(byteArrayOf(0, 1), "test") }
     }
 
+    @Test fun `a dictionary with entries in two chained buckets reads both`() {
+        val data = Le().u16(2).u32(6).u32(0)
+            .u16(2).latin1("a").u8(0).u16(2).latin1("1").u8(0)
+            .u16(0)
+            .u16(2).latin1("b").u8(0).u16(2).latin1("2").u8(0)
+            .u16(0).u16(0)
+            .toByteArray()
+        assertEquals(listOf("a" to "1", "b" to "2"), ResFile.parseDictionary(data, "test"))
+    }
+
     @Test fun `a dictionary with two hash chains reads its entries`() {
         val pairs = listOf("alpha" to "1", "beta" to "2")
         assertEquals(pairs, ResFile.parseDictionary(dictionary(pairs, modulus = 2), "test"))
