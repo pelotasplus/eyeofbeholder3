@@ -63,5 +63,7 @@ class ViewportTest {
 
         val zero = Viewport(0f, 0f)
         assertEquals(IntOffset.Zero, zero.toGame(50f, 50f))
+        assertEquals(0f, zero.rect.width)
+        assertEquals(0f, zero.rect.height)
     }
 }
