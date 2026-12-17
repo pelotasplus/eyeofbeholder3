@@ -483,6 +483,14 @@ class HostNativesTest {
         assertEquals(9, vm.callNative("maxv", listOf(2, 9), Vm.STACK_SIZE))
     }
 
+    @Test fun `load_resource copies raw resource bytes into VM memory`() = runTest {
+        val res = gameWith(emptyList(), listOf("load_resource"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("load_resource", listOf(0x100, 51), Vm.STACK_SIZE)
+        assertEquals(listOf('S'.code, ':'.code, 'A'.code, 0), (0 until 4).map { vm.memory.u8(VmPointer(0x100 + it)) })
+    }
+
     @Test fun `load_string copies a string resource and faults on a non-string one`() = runTest {
         val res = gameWith(emptyList(), listOf("load_string"))
         val host = Host(res, Clock {}, {})
