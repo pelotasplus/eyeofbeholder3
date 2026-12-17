@@ -303,6 +303,7 @@ class TextTest {
     @Test fun `charWidth and fontHeight measure the styled font`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals(3, text.charWidth(tw, 'A'.code))
+        assertEquals(2, text.charWidth(tw, ' '.code))
         assertEquals(0, text.charWidth(tw, 999))
         assertEquals(5, text.fontHeight(tw))
     }
