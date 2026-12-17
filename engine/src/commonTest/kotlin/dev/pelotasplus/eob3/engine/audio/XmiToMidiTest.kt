@@ -73,6 +73,18 @@ class XmiToMidiTest {
         assertEquals(5, smf[track + 10].toInt() and 0xFF)
     }
 
+    @Test fun `toSmf preserves non-tempo meta event payloads`() {
+        val seq = XmiSequence(
+            events = listOf(MidiEvent(tick = 0, status = 0xFF, metaType = 0x01, data = "hi".encodeToByteArray())),
+            durationTicks = 1,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(0, 0xFF.toByte(), 0x01, 0x02, 'h'.code.toByte(), 'i'.code.toByte()),
+            smf.copyOfRange(29, 35),
+        )
+    }
+
     @Test fun `toSmf strips embedded XMI tempo meta events and preserves channel and sysex events`() {
         val seq = XmiSequence(
             events = listOf(
