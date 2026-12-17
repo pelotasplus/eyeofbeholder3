@@ -348,6 +348,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         host.queue.add(EventType.KEYDOWN, 65, -1)
+        host.queue.add(EventType.TIMER, 1, -1)
         host.queue.add(EventType.FIRST_APP_EVENT, 99, -1)
         vm.callNative("flush_input_events", emptyList(), Vm.STACK_SIZE)
         val remaining = mutableListOf<EventType>()
@@ -355,7 +356,7 @@ class HostNativesTest {
             val ev = host.queue.fetch() ?: break
             if (ev.type != EventType.FREE) remaining += ev.type
         }
-        assertEquals(listOf(EventType.FIRST_APP_EVENT), remaining)
+        assertEquals(listOf(EventType.TIMER, EventType.FIRST_APP_EVENT), remaining)
     }
 
     @Test fun `send_event dispatches a queued event to a notified object`() = runTest {
@@ -608,6 +609,7 @@ class HostNativesTest {
         assertEquals(listOf<Byte>(10, 20, 30), host.dac.rgb.slice(0..2))
         assertEquals(listOf<Byte>(10, 20, 30), host.dac.rgb.slice(255 * 3..255 * 3 + 2))
         assertFailsWith<VmFault> { vm.callNative("light_fade", listOf(0, 256), Vm.STACK_SIZE) }
+        assertFailsWith<VmFault> { vm.callNative("light_fade", listOf(0, -1), Vm.STACK_SIZE) }
     }
 
     @Test fun `write_palette and read_palette round-trip six-bit channels`() = runTest {
