@@ -37,6 +37,10 @@ class BytesTest {
         assertFailsWith<ResFormatException> { b.u8(-1) }
     }
 
+    @Test fun `slice with negative offset fails`() {
+        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").slice(-1, 1) }
+    }
+
     @Test fun `slice returns a copy of the requested bytes`() {
         val source = byteArrayOf(1, 2, 3)
         val b = Bytes(source, "test")
