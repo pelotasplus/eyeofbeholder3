@@ -167,6 +167,25 @@ class XmiToMidiTest {
         )
     }
 
+    @Test fun `toSmf masks channel event data bytes to seven bits`() {
+        val seq = XmiSequence(
+            events = listOf(
+                MidiEvent(tick = 0, status = 0x90, data1 = 0xE1, data2 = 0x1FF),
+                MidiEvent(tick = 0, status = 0xC0, data1 = 0x1C5),
+            ),
+            durationTicks = 0,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(
+                0, 0x90.toByte(), 0x61, 0x7F,
+                0, 0xC0.toByte(), 0x45,
+                0, 0xFF.toByte(), 0x2F, 0,
+            ),
+            smf.copyOfRange(29, smf.size),
+        )
+    }
+
     @Test fun `toSmf writes empty payloads for meta and sysex events with no data`() {
         val seq = XmiSequence(
             events = listOf(
