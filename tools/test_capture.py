@@ -142,15 +142,28 @@ class ScheduleTest(unittest.TestCase):
         client = Client()
         takes = []
         saved = []
-        actions = capture.schedule(client, takes.append, lambda: saved.append(True))
+        current = None
+
+        def take(name):
+            takes.append((current, name))
+
+        def save():
+            saved.append(current)
+
+        actions = capture.schedule(client, take, save)
         cycles = [at for at, _ in actions]
-        self.assertEqual(sorted(cycles), cycles)
         self.assertEqual(42, len(actions))
         self.assertEqual((30_000_000, 357_000_000), (cycles[0], cycles[-1]))
-        for _, act in actions:
+        for at, act in actions:
+            current = at
             act()
-        self.assertEqual(["title", "restore-menu", "quick-start-loaded", "one-step"], takes)
-        self.assertEqual([True], saved)
+        self.assertEqual([
+            (60_000_000, "title"),
+            (100_000_000, "restore-menu"),
+            (215_000_000, "quick-start-loaded"),
+            (235_000_000, "one-step"),
+        ], takes)
+        self.assertEqual([330_000_000], saved)
         self.assertEqual(("key", "Escape"), client.calls[0])
         self.assertEqual(18, sum(1 for call in client.calls if call[0] == "button"))
 
@@ -167,7 +180,7 @@ class DegradedTest(unittest.TestCase):
             self.assertEqual({"source": "degraded", "fixtures": []},
                              capture.read_json(os.path.join(d, "fixture-manifest.json")))
             self.assertEqual({}, capture.read_json(os.path.join(d, "save-diff.json")))
-            self.assertTrue(os.path.exists(os.path.join(d, "CHECKSUMS")))
+            self.assertEqual(b"\n", capture.read_bytes(os.path.join(d, "CHECKSUMS")))
 
 
 class WriteCompareTest(unittest.TestCase):

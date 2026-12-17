@@ -214,6 +214,9 @@ class ShapesTest {
         screen.wipe(WindowId.PAGE2, 0)
         screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 67, 0, 20, 200)
         assertEquals(4, p2[11, 11])
+        screen.wipe(WindowId.PAGE2, 0)
+        screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 110, 100, 100, 200)
+        assertEquals(4, p2[11, 11])
     }
 
     @Test fun `solidBarGraph treats the critical value as red and the next value as yellow`() {

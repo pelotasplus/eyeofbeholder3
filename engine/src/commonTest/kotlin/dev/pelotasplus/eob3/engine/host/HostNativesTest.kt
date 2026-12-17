@@ -1171,13 +1171,14 @@ class HostNativesTest {
         assertEquals(9, host.screen.page1[0, 0])
     }
 
-    @Test fun `savegame_title truncates to 26 bytes and terminates them`() = runTest {
+    @Test fun `savegame_title writes a 26 character title and its terminator`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         host.saves.setTitle(SaveSlot(0), "X".repeat(40))
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val ptr = vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
         assertEquals("X".repeat(26), vm.memory.cString(VmPointer(ptr)))
+        assertEquals('X'.code, vm.memory.u8(VmPointer(ptr + 25)))
         assertEquals(0, vm.memory.u8(VmPointer(ptr + 26)))
     }
 
