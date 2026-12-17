@@ -58,6 +58,14 @@ class FontTest {
         assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }
     }
 
+    @Test fun `a glyph whose pixel count overflows fails loudly`() {
+        val le = Le().u16(1).u16(65535).u32(0)
+        repeat(256) { le.u8(it) }
+        le.u16(266).u16(65535)
+        val err = assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }
+        assertTrue(err.message!!.contains("needs"), err.message)
+    }
+
     @Test fun `a font with no glyphs fails loudly`() {
         val le = Le().u16(0).u16(2).u32(0)
         repeat(256) { le.u8(it) }
