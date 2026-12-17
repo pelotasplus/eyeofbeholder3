@@ -218,13 +218,15 @@ class InputTest {
         assertNull(queue.peek())
     }
 
-    @Test fun `a right press inside a window posts right click and region clicks`() {
+    @Test fun `right press and release inside a window post click and region events`() {
         val queue = EventQueue()
         val notes = Notifications()
         val screen = Screen()
         val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
         notes.add(ObjectIndex(1), MessageNumber(5), EventType.RIGHT_CLICK_REGION, wnd.value)
         notes.add(ObjectIndex(1), MessageNumber(6), EventType.CLICK_REGION, wnd.value)
+        notes.add(ObjectIndex(1), MessageNumber(7), EventType.RIGHT_RELEASE_REGION, wnd.value)
+        notes.add(ObjectIndex(1), MessageNumber(8), EventType.RELEASE_REGION, wnd.value)
         val input = Input(queue, notes, screen).apply { enabled = true }
         input.move(15, 15)
         drain(queue)
@@ -236,6 +238,16 @@ class InputTest {
                 EventType.RIGHT_CLICK to 0,
                 EventType.RIGHT_CLICK_REGION to wnd.value,
                 EventType.CLICK_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+        input.button(left = false, right = false)
+        assertEquals(
+            listOf(
+                EventType.RELEASE to 0,
+                EventType.RIGHT_RELEASE to 0,
+                EventType.RIGHT_RELEASE_REGION to wnd.value,
+                EventType.RELEASE_REGION to wnd.value,
             ),
             drain(queue),
         )
@@ -277,6 +289,10 @@ class InputTest {
         input.move(9, 10)
         assertFalse(input.mouseInWindow(wnd))
         input.move(10, 9)
+        assertFalse(input.mouseInWindow(wnd))
+        input.move(21, 20)
+        assertFalse(input.mouseInWindow(wnd))
+        input.move(20, 21)
         assertFalse(input.mouseInWindow(wnd))
     }
 

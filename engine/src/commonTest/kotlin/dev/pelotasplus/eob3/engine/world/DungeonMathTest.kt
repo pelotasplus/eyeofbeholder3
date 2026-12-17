@@ -5,8 +5,8 @@ import kotlin.test.assertEquals
 
 class DungeonMathTest {
     @Test fun `zero distance and non-turning step keep inputs`() {
-        assertEquals(7, stepX(7, fdir = 1, mtype = 2, distance = 0))
-        assertEquals(7, stepY(7, fdir = 1, mtype = 2, distance = 0))
+        assertEquals(7, stepX(7, fdir = 1, mtype = 8, distance = 0))
+        assertEquals(7, stepY(7, fdir = 0, mtype = 8, distance = 0))
         assertEquals(2, stepFdir(2, mtype = 2))
     }
 
@@ -22,6 +22,8 @@ class DungeonMathTest {
         assertEquals(5, distance(0, 0, 3, 4))
         assertEquals(2, distance(0, 0, 1, 1))
         assertEquals(29, distance(0, 0, 20, 20))
+        assertEquals(30, distance(0, 0, 18, 24))
+        assertEquals(31, distance(0, 0, 1, 30))
         assertEquals(31, distance(0, 0, 31, 31))
         assertEquals(-1, seekDirection(5, 5, 5, 5))
         assertEquals(0, seekDirection(5, 5, 5, 2))
