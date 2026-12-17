@@ -54,6 +54,11 @@ class ValueOpcodesTest {
         assertEquals(-8, binary(-2, EXP, 3))
     }
 
+    @Test fun `EXP uses only the low half of the exponent`() = runTest {
+        assertEquals(1, binary(5, EXP, 0x10000))
+        assertEquals(5, binary(5, EXP, 0x10001))
+    }
+
     @Test fun `bitwise and logical operators`() = runTest {
         assertEquals(0b1000, binary(0b1100, BAND, 0b1010))
         assertEquals(0b1110, binary(0b1100, BOR, 0b1010))
