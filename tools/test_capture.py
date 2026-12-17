@@ -112,6 +112,16 @@ class DifferencesTest(unittest.TestCase):
         self.assertNotEqual([], capture.differences(self.manifest(), self.manifest(), {}, {"A.BIN": {}}))
 
 
+class Mode13hTest(unittest.TestCase):
+    def test_mode_13h_needs_an_integer_mode_value_equal_to_0x13(self):
+        self.assertTrue(capture.mode_13h({"video_mode": 0x13}))
+        self.assertTrue(capture.mode_13h({"mode": 0x03, "VIDEO_MODE": 0x13}))
+        self.assertFalse(capture.mode_13h({"video_mode": 0x03}))
+        self.assertFalse(capture.mode_13h({"video_mode": "13"}))
+        self.assertFalse(capture.mode_13h({"other": 0x13}))
+        self.assertFalse(capture.mode_13h({}))
+
+
 class ReadHelpersTest(unittest.TestCase):
     def test_read_json_and_bytes_helpers(self):
         with tempfile.TemporaryDirectory() as d:
