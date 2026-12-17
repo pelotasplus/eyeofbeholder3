@@ -220,6 +220,16 @@ class EventQueueTest {
         assertNull(queue.peek())
     }
 
+    @Test fun `add after reset queues a fresh event`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, 1)
+        queue.reset()
+        queue.add(EventType.CLICK, 0, 2)
+        val ev = queue.fetch()
+        assertEquals(EventType.CLICK, ev?.type)
+        assertEquals(2, ev?.owner)
+    }
+
     @Test fun `reset clears queued events and the current event type`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
