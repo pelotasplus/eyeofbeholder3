@@ -35,6 +35,16 @@ class ShapesTest {
         assertEquals(0, screen.page1[1, 2])
     }
 
+    @Test fun `hashRect draws a checkerboard`() {
+        val screen = Screen()
+        screen.hashRect(WindowId.PAGE1, 0, 0, 2, 2, 5)
+        assertEquals(5, screen.page1[0, 0])
+        assertEquals(0, screen.page1[1, 0])
+        assertEquals(5, screen.page1[1, 1])
+        assertEquals(5, screen.page1[2, 0])
+        assertEquals(0, screen.page1[2, 1])
+    }
+
     @Test fun `solidBarGraph draws border, fill and background on PAGE2`() {
         val screen = Screen()
         screen.solidBarGraph(
