@@ -180,6 +180,12 @@ class ScreenTest {
         assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(5, 0) }
     }
 
+    @Test fun `releasing a free window is a no-op`() {
+        screen.release(WindowId(4))
+        assertNull(screen.paneOrNull(WindowId(4)))
+        assertEquals(WindowId(4), screen.assignWindow(owner, 0, 0, 1, 1))
+    }
+
     @Test fun `a released or never assigned window is a fault`() {
         assertFailsWith<VmFault> { screen.pane(WindowId(4)) }
         assertFailsWith<VmFault> { screen.pane(WindowId(2)) }
