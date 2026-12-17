@@ -165,6 +165,18 @@ class HostNativesTest {
         assertEquals(11, host.screen.page1[4, 5])
     }
 
+    @Test fun `text_window sends printing to the chosen page`() = runTest {
+        val res = gameWith(emptyList(), listOf("text_window", "text_style", "text_xy", "print"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("text_window", listOf(0, 1), Vm.STACK_SIZE)
+        vm.callNative("text_style", listOf(0, 50, 0), Vm.STACK_SIZE)
+        vm.callNative("text_xy", listOf(0, 0, 0), Vm.STACK_SIZE)
+        vm.callNative("print", listOf(0, 51), Vm.STACK_SIZE)
+        assertEquals(15, host.screen.pane(WindowId.PAGE2).buffer[0, 0])
+        assertTrue(host.screen.page1.pixels.all { it == 0.toByte() })
+    }
+
     @Test fun `home wipes the pane and moves the cursor to its origin`() = runTest {
         val res = gameWith(emptyList(), listOf("home"))
         val host = Host(res, Clock {}, {})
