@@ -177,6 +177,18 @@ class NotificationsTest {
         assertEquals(1, idled)
     }
 
+    @Test fun `a FREE event is dropped without calling idle`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        var idled = 0
+        val vm = setup({ _, _, _ -> }) { call ->
+            dispatch(call, queue, notes) { idled++ }
+        }
+        queue.add(EventType.FREE, 1, -1)
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+        assertEquals(0, idled)
+    }
+
     @Test fun `notification capacity is 768 and cancelling frees a slot`() {
         val notes = Notifications()
         repeat(768) { notes.add(ObjectIndex(1), MessageNumber(5), EventType.KEYDOWN, it) }
