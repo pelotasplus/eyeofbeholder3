@@ -909,6 +909,14 @@ class HostNativesTest {
         assertEquals("load_string: res 52 is not a string resource", err.message)
     }
 
+    @Test fun `load_string copies a multi-character string and its terminator`() = runTest {
+        val res = gameWith(emptyList(), listOf("load_string"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("load_string", listOf(0x100, 56), Vm.STACK_SIZE))
+        assertEquals(listOf('%'.code, 'c'.code, 0), (0 until 3).map { vm.memory.u8(VmPointer(0x100 + it)) })
+    }
+
     @Test fun `string natives lower, upper, compare, measure, copy and parse numbers`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
