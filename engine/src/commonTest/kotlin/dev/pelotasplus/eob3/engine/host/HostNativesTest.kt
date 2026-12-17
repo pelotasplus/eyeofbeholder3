@@ -223,6 +223,21 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `dungeon math natives dispatch to their helpers`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(8, vm.callNative("step_X", listOf(5, 1, 2, 3), Vm.STACK_SIZE))
+        assertEquals(5, vm.callNative("step_Y", listOf(5, 1, 2, 3), Vm.STACK_SIZE))
+        assertEquals(3, vm.callNative("step_FDIR", listOf(0, 1), Vm.STACK_SIZE))
+        assertEquals(1, vm.callNative("step_FDIR", listOf(0, 3), Vm.STACK_SIZE))
+        assertEquals(6, vm.callNative("step_square_X", listOf(5, 1, 1), Vm.STACK_SIZE))
+        assertEquals(4, vm.callNative("step_square_Y", listOf(5, 0, 0), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("step_region", listOf(2, 0), Vm.STACK_SIZE))
+        assertEquals(5, vm.callNative("distance", listOf(0, 0, 3, 4), Vm.STACK_SIZE))
+        assertEquals(1, vm.callNative("seek_direction", listOf(0, 0, 1, -1), Vm.STACK_SIZE))
+    }
+
     @Test fun `spell_request checks unmet spells and spell_list expands counts up to the limit`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
