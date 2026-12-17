@@ -38,6 +38,11 @@ class DungeonMathTest {
         assertEquals(0, stepY(31, fdir = 2, mtype = 2, distance = 1))
     }
 
+    @Test fun `stepFdir turns one quarter without wrapping`() {
+        assertEquals(1, stepFdir(2, mtype = 1))
+        assertEquals(2, stepFdir(1, mtype = 3))
+    }
+
     @Test fun `zero distance and non-turning step keep inputs`() {
         assertEquals(7, stepX(7, fdir = 1, mtype = 8, distance = 0))
         assertEquals(7, stepY(7, fdir = 0, mtype = 8, distance = 0))
