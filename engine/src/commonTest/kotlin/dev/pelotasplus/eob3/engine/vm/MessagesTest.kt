@@ -73,6 +73,11 @@ class MessagesTest {
         assertEquals(-1, value { shtc(3).send(0, 99) })
     }
 
+    @Test fun `a send to a child runs its parent's handler`() = runTest {
+        val (vm, _, _) = play { shtc(0) }
+        assertEquals(245, vm.send(ObjectIndex(2), MessageNumber(5), listOf(4, 5)))
+    }
+
     @Test fun `a send from the host lays out arguments as a send from a handler does`() = runTest {
         val (vm, _, _) = play { shtc(0) }
         assertEquals(345, vm.send(ObjectIndex(3), MessageNumber(5), listOf(4, 5)))
