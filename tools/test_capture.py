@@ -144,6 +144,7 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual("title", e["name"])
         self.assertEqual(60_000_000, e["cycle"])
         self.assertEqual("run-058/fixtures/title.idx", e["frame"]["path"])
+        self.assertEqual("run-058/fixtures/title.rgb", e["palette"]["path"])
         self.assertEqual(sha(frame), e["frame"]["sha256"])
         self.assertEqual((320, 200, 1), (e["frame"]["width"], e["frame"]["height"], e["frame"]["frames"]))
         self.assertEqual("run-058/fixtures/title.rgb", e["palette"]["path"])
