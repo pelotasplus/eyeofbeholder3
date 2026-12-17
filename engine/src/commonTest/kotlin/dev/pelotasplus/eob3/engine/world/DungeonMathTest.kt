@@ -4,6 +4,12 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class DungeonMathTest {
+    @Test fun `zero distance and non-turning step keep inputs`() {
+        assertEquals(7, stepX(7, fdir = 1, mtype = 2, distance = 0))
+        assertEquals(7, stepY(7, fdir = 1, mtype = 2, distance = 0))
+        assertEquals(2, stepFdir(2, mtype = 2))
+    }
+
     @Test fun `stepX, stepY and stepFdir move and turn on the 32x32 wrapping grid`() {
         assertEquals(0, stepX(31, fdir = 1, mtype = 2, distance = 1))
         assertEquals(31, stepY(0, fdir = 0, mtype = 2, distance = 1))
