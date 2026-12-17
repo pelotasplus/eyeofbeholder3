@@ -227,6 +227,15 @@ class EventQueueTest {
         assertNull(queue.fetch())
     }
 
+    @Test fun `peek returns the first event without consuming it`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, 1)
+        assertEquals(65, queue.peek()?.parameter)
+        assertEquals(65, queue.peek()?.parameter)
+        assertEquals(65, queue.fetch()?.parameter)
+        assertNull(queue.peek())
+    }
+
     @Test fun `fetch and peek on an empty queue return null`() {
         assertNull(EventQueue().fetch())
         assertNull(EventQueue().peek())
