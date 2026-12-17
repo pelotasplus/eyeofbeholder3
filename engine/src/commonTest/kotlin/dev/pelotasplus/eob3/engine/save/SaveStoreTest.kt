@@ -145,6 +145,12 @@ class SaveStoreTest {
         assertEquals(listOf("A.BIN"), written)
     }
 
+    @Test fun `onWrite mutating its bytes does not change the store`() {
+        val store = SaveStore(onWrite = { _, bytes -> bytes[0] = 99 })
+        store.write("A.BIN", byteArrayOf(1, 2))
+        assertContentEquals(byteArrayOf(1, 2), store.read("A.BIN"))
+    }
+
     @Test fun `exists becomes true after writing a file`() {
         val store = SaveStore()
         assertFalse(store.exists("A.BIN"))
