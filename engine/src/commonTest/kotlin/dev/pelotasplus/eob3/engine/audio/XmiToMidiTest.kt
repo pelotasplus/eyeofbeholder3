@@ -60,6 +60,19 @@ class XmiToMidiTest {
         assertEquals("MThd", smf.copyOfRange(0, 4).decodeToString())
     }
 
+    @Test fun `toSmf encodes multi-byte tick deltas`() {
+        val seq = XmiSequence(
+            events = listOf(MidiEvent(tick = 128, status = 0xC0, data1 = 5)),
+            durationTicks = 128,
+        )
+        val smf = seq.toSmf()
+        val track = 22
+        assertEquals(0x81, smf[track + 7].toInt() and 0xFF)
+        assertEquals(0x00, smf[track + 8].toInt() and 0xFF)
+        assertEquals(0xC0, smf[track + 9].toInt() and 0xFF)
+        assertEquals(5, smf[track + 10].toInt() and 0xFF)
+    }
+
     @Test fun `toSmf strips embedded XMI tempo meta events and preserves channel and sysex events`() {
         val seq = XmiSequence(
             events = listOf(
