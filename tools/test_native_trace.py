@@ -65,6 +65,7 @@ class FilterTest(unittest.TestCase):
             {"name": "dispatch_event", "depth": 2},
             {"name": "draw_bitmap", "depth": 1},
             {"name": "peekmem", "depth": 0},
+            {"name": "dispatch_event", "depth": 0},
         ]
         kept = trace.filter_noop_dispatches(entries)
         self.assertEqual([e["name"] for e in kept], [
@@ -123,11 +124,11 @@ class StopTest(unittest.TestCase):
                 return self.far_bytes
 
         st = {"CS": 0x100, "IP": 0x0E43, "Cycles": 7, "SS": 0x2000, "SP": 0x0FF0, "ES": 0x3000, "DI": 0x0100}
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "17 arguments"):
             trace.record_call_stop(
                 Reader(17, struct.pack("<HH", 0, 0)), st, 0x100, 0x1E43, 0x1E46, {}, trace.Calls({}),
             )
-        with self.assertRaises(RuntimeError):
+        with self.assertRaisesRegex(RuntimeError, "in no slot"):
             trace.record_call_stop(
                 Reader(0, struct.pack("<HH", 0x0008, 0x0CBA)), st, 0x100, 0x1E43, 0x1E46, {}, trace.Calls({}),
             )

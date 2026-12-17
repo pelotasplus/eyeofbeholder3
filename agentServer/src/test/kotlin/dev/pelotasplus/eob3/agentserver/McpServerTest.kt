@@ -179,6 +179,7 @@ class McpServerTest {
         assertEquals(0x5100, GameDriver.parseBiosKey("PgDn"))
         assertEquals(0x4400, GameDriver.parseBiosKey("f10"))
         assertEquals('A'.code, GameDriver.parseBiosKey("A"))
+        assertEquals('a'.code, GameDriver.parseBiosKey("a"))
         assertEquals(null, GameDriver.parseBiosKey(""))
     }
 

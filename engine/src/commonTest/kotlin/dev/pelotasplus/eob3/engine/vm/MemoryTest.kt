@@ -28,7 +28,7 @@ class MemoryTest {
         assertFailsWith<VmFault> { memory.u16(p) }
     }
 
-    @Test fun `setU8 past the end of a region faults and the last byte writes`() {
+    @Test fun `setU8 writes the last byte and faults past the end`() {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 2)
         memory.setU8(p + 1, 0x7F)
