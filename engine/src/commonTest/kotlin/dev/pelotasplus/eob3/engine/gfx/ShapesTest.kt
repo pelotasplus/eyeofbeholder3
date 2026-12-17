@@ -89,6 +89,7 @@ class ShapesTest {
         assertNull(screen.visibleBitmapRect(10, 20, NO_MIRROR, empty))
         val clipped = Frame(4, 4, ByteArray(16) { 1 })
         assertContentEquals(intArrayOf(0, 0, 1, 1), screen.visibleBitmapRect(-2, -2, NO_MIRROR, clipped))
+        assertContentEquals(intArrayOf(318, 198, 319, 199), screen.visibleBitmapRect(318, 198, NO_MIRROR, clipped))
     }
 
     @Test fun `magicField draws red, yellow and combined borders on PAGE2`() {
