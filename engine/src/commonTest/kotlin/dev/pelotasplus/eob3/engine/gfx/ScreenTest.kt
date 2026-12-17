@@ -110,6 +110,18 @@ class ScreenTest {
         assertEquals((200..202).flatMap { x -> (100..101).map { y -> x to y } }.sortedBy { it.first }, written)
     }
 
+    @Test fun `refresh between overlapping subwindows copies the original pixels`() {
+        val w = screen.assignWindow(owner, 0, 0, 9, 9)
+        val buffer = screen.pane(w).buffer
+        val before = Array(10) { y -> Array(10) { x -> x * 10 + y } }
+        for (y in 0 until 10) for (x in 0 until 10) buffer[x, y] = before[y][x]
+        val src = screen.assignSubwindow(owner, w, 0, 0, 5, 5)
+        val dst = screen.assignSubwindow(owner, w, 2, 2, 7, 7)
+        screen.refresh(src, dst)
+        for (py in 0..5) for (px in 0..5) assertEquals(before[py][px], buffer[2 + px, 2 + py])
+        assertEquals(before[0][0], buffer[0, 0])
+    }
+
     @Test fun `a write or wipe on page 1 bumps the version, one on page 2 does not`() {
         val v0 = screen.version
         screen.pane(WindowId.PAGE2).put(1, 1, 3)
