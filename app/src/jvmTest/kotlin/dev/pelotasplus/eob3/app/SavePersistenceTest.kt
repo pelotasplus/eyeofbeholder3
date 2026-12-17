@@ -48,14 +48,17 @@ class SavePersistenceTest {
             assertEquals(setOf("LVL02_01.BIN"), loaded.keys)
             assertContentEquals(byteArrayOf(7, 8), loaded.getValue("LVL02_01.BIN"))
             assertEquals(emptyMap(), loadSaveOverlay(File(dir, "missing")))
-            val empty = Files.createTempDirectory("eob3-empty").toFile()
-            try {
-                assertEquals(emptyMap(), loadSaveOverlay(empty))
-            } finally {
-                empty.deleteRecursively()
-            }
         } finally {
             dir.deleteRecursively()
+        }
+    }
+
+    @Test fun `loadSaveOverlay returns empty for an empty directory`() {
+        val empty = Files.createTempDirectory("eob3-empty").toFile()
+        try {
+            assertEquals(emptyMap(), loadSaveOverlay(empty))
+        } finally {
+            empty.deleteRecursively()
         }
     }
 }

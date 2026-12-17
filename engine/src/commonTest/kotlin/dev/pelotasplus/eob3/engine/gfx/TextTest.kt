@@ -225,7 +225,7 @@ class TextTest {
         assertEquals(13, text.textX(tw))
     }
 
-    @Test fun `sprint with an empty format leaves the cursor unchanged`() {
+    @Test fun `left-justified sprint with an empty format leaves the cursor unchanged`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, 5, 6)
         text.sprint(tw, "", emptyList())

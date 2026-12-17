@@ -82,6 +82,9 @@ class XmiTest {
 
     @Test fun `returns empty list for non-XMI bytes`() {
         assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
+    }
+
+    @Test fun `a truncated chunk header returns no sequences`() {
         assertTrue(parseXmi("FORM".encodeToByteArray() + byteArrayOf(1, 2, 3)).isEmpty())
     }
 

@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.gfx
 
 import dev.pelotasplus.eob3.engine.res.Frame
+import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -35,14 +36,20 @@ class ShapesTest {
         assertEquals(0, screen.page1[1, 2])
     }
 
-    @Test fun `hashRect draws a checkerboard`() {
+    @Test fun `hashRect draws a checkerboard relative to the pane`() {
         val screen = Screen()
-        screen.hashRect(WindowId.PAGE1, 0, 0, 2, 2, 5)
-        assertEquals(5, screen.page1[0, 0])
-        assertEquals(0, screen.page1[1, 0])
-        assertEquals(5, screen.page1[1, 1])
-        assertEquals(5, screen.page1[2, 0])
-        assertEquals(0, screen.page1[2, 1])
+        val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 1, 2, 6, 7)
+        screen.hashRect(sub, 2, 3, 5, 6, 5)
+        for (py in 1..4) {
+            for (px in 1..4) {
+                val expected = if (((px + py) and 1) == 0) 5 else 0
+                assertEquals(expected, screen.page1[1 + px, 2 + py], "$px,$py")
+            }
+        }
+        assertEquals(8, screen.page1.pixels.count { it != 0.toByte() })
+        for (x in 0..7) for (y in 0..7) {
+            if (x !in 2..5 || y !in 3..6) assertEquals(0, screen.page1[x, y], "$x,$y")
+        }
     }
 
     @Test fun `solidBarGraph draws border, fill and background on PAGE2`() {
