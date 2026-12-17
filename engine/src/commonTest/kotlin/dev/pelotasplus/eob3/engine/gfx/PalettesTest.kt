@@ -88,6 +88,12 @@ class PalettesTest {
         assertNull(fades.lookaside(4, 0))
     }
 
+    @Test fun `region 4 accepts a palette without fade tables`() {
+        dac.setPalette(4, Palette(listOf(0x010203), emptyList()), fades)
+        assertEquals(listOf(1, 2, 3), rgb(0xB0))
+        assertEquals(listOf(0, 0, 0), rgb(0xAF))
+    }
+
     @Test fun `a palette bigger than its region or a region past 4 is a fault`() {
         assertFailsWith<VmFault> { dac.setPalette(1, palette(17), fades) }
         assertFailsWith<VmFault> { dac.setPalette(5, palette(1), fades) }
