@@ -58,6 +58,10 @@ class ResponseTest(unittest.TestCase):
         out = s.parse_response("state", raw)
         self.assertEqual({"_content": [{"type": "text", "text": "ok"}]}, out)
 
+    def test_a_missing_result_is_an_empty_response(self):
+        raw = b'{"jsonrpc":"2.0","id":1}'
+        self.assertEqual({"_content": []}, s.parse_response("ping", raw))
+
     def test_rpc_error_raises(self):
         raw = b'{"jsonrpc":"2.0","id":1,"error":{"code":-32602,"message":"bad args"}}'
         with self.assertRaisesRegex(s.McpError, "bad args"):
