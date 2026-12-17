@@ -81,6 +81,10 @@ class XmiTest {
         assertEquals(listOf(10, 20), parseXmi(xmi).map { it.durationTicks })
     }
 
+    @Test fun `a FORM shorter than a subtype has no sequences`() {
+        assertTrue(parseXmi(chunk("FORM", ByteArray(0))).isEmpty())
+    }
+
     @Test fun `an empty XDIR form has no sequences`() {
         assertTrue(parseXmi(form("XDIR")).isEmpty())
     }
