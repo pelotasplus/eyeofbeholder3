@@ -758,6 +758,19 @@ class HostNativesTest {
         assertEquals(1, vm.callNative("seek_direction", listOf(0, 0, 1, -1), Vm.STACK_SIZE))
     }
 
+    @Test fun `spell_list with a zero limit writes nothing`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val cnt = 0x200
+        val list = 0x300
+        vm.memory.setU8(VmPointer(cnt + 10), 2)
+        vm.memory.setU8(VmPointer(list), 0xAA)
+        vm.memory.setU8(VmPointer(list + 1), 0xAA)
+        assertEquals(0, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 0), Vm.STACK_SIZE))
+        assertEquals(listOf(0xAA, 0xAA), (0 until 2).map { vm.memory.u8(VmPointer(list + it)) })
+    }
+
     @Test fun `spell_list skips negative counts and respects the output limit`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
