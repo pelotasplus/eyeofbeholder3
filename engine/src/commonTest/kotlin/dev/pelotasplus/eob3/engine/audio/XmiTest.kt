@@ -218,6 +218,17 @@ class XmiTest {
         assertEquals(listOf(0x40, 0x41), events.map { it.data2 })
     }
 
+    @Test fun `note events are sorted by tick around their note off`() {
+        val evnt = byteArrayOf(
+            0x90.toByte(), 60, 100, 0x81.toByte(), 0x48.toByte(),
+            0x0A, 0xC0.toByte(), 5,
+            0xFF.toByte(), 0x2F, 0,
+        )
+        val events = parseXmi(form("XMID", chunk("EVNT", evnt))).single().events
+        assertEquals(listOf(0, 10, 200), events.map { it.tick })
+        assertEquals(listOf(0x90, 0xC0, 0x80), events.map { it.status })
+    }
+
     @Test fun `parses control change, pitch bend, channel pressure, sysex and multiple sequences`() {
         val evnt1 = byteArrayOf(
             0xB1.toByte(), 0x07, 0x64, // CC7 vol=100 ch1
