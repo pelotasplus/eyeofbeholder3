@@ -195,6 +195,25 @@ class WorldInspectorTest {
         assertEquals(listOf(1001, 1002, 1003), inspector.readNearbyEntities(vm, party, 1).map { it.index })
     }
 
+    @Test fun `readNearbyEntities sorts equal distances by index`() = runTest {
+        val res = ResFile(buildRes(entityResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        suspend fun entity(index: Int, x: Int, y: Int) {
+            vm.createProgram(ObjectIndex(index), ResourceId(20))
+            val inst = vm.objects[index]!!
+            vm.memory.setU8(inst.memory + 4, x)
+            vm.memory.setU8(inst.memory + 4 + 1, y)
+            vm.memory.setU8(inst.memory + 4 + 2, 0)
+        }
+        entity(1005, 6, 5)
+        entity(1001, 4, 5)
+        entity(1003, 5, 6)
+        assertEquals(
+            listOf(1001, 1003, 1005),
+            WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), 1).map { it.index },
+        )
+    }
+
     @Test fun `readNearbyEntities filters by distance and renderAsciiMap draws them`() = runTest {
         val res = ResFile(buildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
