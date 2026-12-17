@@ -333,6 +333,18 @@ class HostNativesTest {
         assertEquals(15, host.screen.page1[0, 0])
     }
 
+    @Test fun `sprint with an empty format leaves the cursor unchanged`() = runTest {
+        val res = gameWith(emptyList(), listOf("sprint"))
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 5, 6)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0)
+        assertEquals(0, vm.callNative("sprint", listOf(0, 0x100), Vm.STACK_SIZE))
+        assertEquals(5, host.text.textX(TextWindowId(0)))
+        assertEquals(6, host.text.textY(TextWindowId(0)))
+    }
+
     @Test fun `dprint substitutes its format arguments`() = runTest {
         val res = gameWith(emptyList(), listOf("dprint"))
         val host = Host(res, Clock {}, {})
