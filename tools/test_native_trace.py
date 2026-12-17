@@ -46,6 +46,15 @@ class CallsTest(unittest.TestCase):
         self.assertNotIn("ret", launch)
         self.assertEqual(0, peek["depth"])
 
+    def test_a_call_at_the_same_stack_marks_the_open_call_unwound_first(self):
+        calls = trace.Calls({0: "a", 1: "b"})
+        calls.call(0, [], 1, stack=0x9000)
+        calls.call(1, [2], 2, stack=0x9000)
+        outer, inner = calls.entries
+        self.assertTrue(outer["unwound"])
+        self.assertNotIn("ret", outer)
+        self.assertEqual((0, [2]), (inner["depth"], inner["args"]))
+
     def test_a_return_with_no_call_open_fails(self):
         with self.assertRaises(RuntimeError):
             trace.Calls({}).ret(0)
