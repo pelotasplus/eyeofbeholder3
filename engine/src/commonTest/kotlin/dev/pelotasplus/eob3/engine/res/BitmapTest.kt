@@ -27,6 +27,18 @@ class BitmapTest {
         assertEquals(listOf(7, 7, 8, 9, 0, 5, 5, 0), f.pixels.map { it.toInt() })
     }
 
+    @Test fun `a colour-0 pixel inside a run is present`() {
+        val frame = Le().u16(2).u16(1)
+            .u8(0).u16(0x8000).u8(2).u8(2).bytes(0x03, 0)
+            .u8(0xFF)
+            .toByteArray()
+        val bytes = Le().u32(0).u16(1).u32(10).bytes(frame).toByteArray()
+        bytes.putU32(0, bytes.size.toLong())
+        val f = decodeFrames(bytes).single()
+        assertEquals(listOf(0, 0), f.pixels.map { it.toInt() })
+        assertEquals(listOf(true, true), f.present.toList())
+    }
+
     @Test fun `a pixel no run covers is not present`() {
         val f = decodeFrames(fourByTwo()).single()
         assertEquals(listOf(true, true, true, true, false, true, true, false), f.present.toList())
