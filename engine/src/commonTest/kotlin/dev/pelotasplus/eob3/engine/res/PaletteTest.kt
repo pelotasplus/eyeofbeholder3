@@ -51,7 +51,8 @@ class PaletteTest {
         assertEquals(listOf(0x010203), p.colours)
         assertEquals(listOf<Byte>(3), p.fades[3].toList())
 
-        assertFailsWith<ResFormatException> { decodePalette(Le().u16(257).toByteArray()) }
+        val err = assertFailsWith<ResFormatException> { decodePalette(twoColours(count = 257)) }
+        assertEquals("palette: has 257 colours", err.message)
     }
 
     @Test fun `a fade offset past the end fails loudly`() {
