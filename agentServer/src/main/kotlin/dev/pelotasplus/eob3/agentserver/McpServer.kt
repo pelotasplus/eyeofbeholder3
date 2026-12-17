@@ -331,6 +331,9 @@ class McpServer(private val driver: GameDriver) {
                         putJsonObject(k) {
                             put("type", v.first)
                             put("description", v.second)
+                            if (v.first == "array") {
+                                putJsonObject("items") { put("type", "string") }
+                            }
                         }
                     }
                 }

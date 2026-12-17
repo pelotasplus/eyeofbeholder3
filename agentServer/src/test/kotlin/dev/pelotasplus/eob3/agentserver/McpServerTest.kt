@@ -46,6 +46,10 @@ class McpServerTest {
                     "audio_log", "load_save", "inspect_object", "list_objects",
                 ).all { it in names },
             )
+            val keysSchema = list.single { it.jsonObject["name"]!!.jsonPrimitive.content == "keys" }
+                .jsonObject["inputSchema"]!!.jsonObject["properties"]!!.jsonObject["keys"]!!.jsonObject
+            assertEquals("array", keysSchema["type"]!!.jsonPrimitive.content)
+            assertEquals("string", keysSchema["items"]!!.jsonObject["type"]!!.jsonPrimitive.content)
         }
     }
 
