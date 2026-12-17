@@ -17,6 +17,7 @@ import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.syntheticGame
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
@@ -44,6 +45,20 @@ class SaveCodecTest {
         op(RCRS).u16(0).op(CALL).u8(0)
         end()
         ObjectSpec(11, "driver", exports = listOf("M:0" to "$create"), imports = listOf("C:go" to "0"), body = build())
+    }
+
+    @Test fun `saveRange writes the magic and empty slot descriptors`() = runTest {
+        val vm = Vm(syntheticGame(emptyList()), Natives { _, _, _ -> 0 })
+        val store = SaveStore()
+        saveRange(vm, store, "EMPTY.BIN", 0, 1)
+        assertContentEquals(
+            byteArrayOf(
+                26,
+                0, 0, -1, -1, -1, -1, 0, 0,
+                1, 0, -1, -1, -1, -1, 0, 0,
+            ),
+            store.read("EMPTY.BIN"),
+        )
     }
 
     @Test fun `save file names zero-pad level and slot`() {
