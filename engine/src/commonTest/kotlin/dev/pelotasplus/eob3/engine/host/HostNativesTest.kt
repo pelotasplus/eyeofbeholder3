@@ -148,6 +148,20 @@ class HostNativesTest {
         assertEquals(0, host.screen.page1[3, 4])
     }
 
+    @Test fun `sprint formats its VM arguments into the text window`() = runTest {
+        val res = gameWith(emptyList(), listOf("sprint"))
+        val host = Host(res, Clock {}, {})
+        host.text.window(TextWindowId(0), WindowId.PAGE1)
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 0, 0)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "A%dB%s".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x106), 0)
+        vm.callNative("sprint", listOf(0, 0x100, 42, 51), Vm.STACK_SIZE)
+        assertEquals(6, host.text.textX(TextWindowId(0)))
+        assertEquals(15, host.screen.page1[0, 0])
+    }
+
     @Test fun `dprint prints in yellow into text window 0`() = runTest {
         val script = Asm().run {
             val create = handler(2)
