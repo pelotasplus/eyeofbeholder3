@@ -131,11 +131,12 @@ class WorldInspectorTest {
             vm.memory.setU8(inst.memory + 4 + 2, 15)
         }
         entity(1002, 6, 5)
+        entity(1003, 5, 6)
         entity(1001, 5, 5)
         val party = PartyState(3, 5, 5, 1)
         val inspector = WorldInspector()
         assertEquals(listOf(1001), inspector.readNearbyEntities(vm, party, 0).map { it.index })
-        assertEquals(listOf(1001, 1002), inspector.readNearbyEntities(vm, party, 1).map { it.index })
+        assertEquals(listOf(1001, 1002, 1003), inspector.readNearbyEntities(vm, party, 1).map { it.index })
     }
 
     @Test fun `readNearbyEntities filters by distance and renderAsciiMap draws them`() = runTest {
