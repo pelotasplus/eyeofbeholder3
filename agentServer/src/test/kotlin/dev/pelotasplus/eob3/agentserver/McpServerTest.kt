@@ -282,10 +282,8 @@ class McpServerTest {
 
     @Test fun `audioLog clear returns recorded events and then empties`() {
         GameDriver(gameDir).use { driver ->
-            val record = GameDriver::class.java.getDeclaredMethod("recordAudio", AudioEvent::class.java)
-            record.isAccessible = true
-            record.invoke(driver, AudioEvent("sample", 3, 11025))
-            record.invoke(driver, AudioEvent("sequence", 5))
+            driver.recordAudio(AudioEvent("sample", 3, 11025))
+            driver.recordAudio(AudioEvent("sequence", 5))
             assertEquals(
                 listOf(AudioEvent("sample", 3, 11025), AudioEvent("sequence", 5)),
                 driver.audioLog(clear = true),
@@ -296,9 +294,7 @@ class McpServerTest {
 
     @Test fun `audioLog keeps only the newest 64 events`() {
         GameDriver(gameDir).use { driver ->
-            val record = GameDriver::class.java.getDeclaredMethod("recordAudio", AudioEvent::class.java)
-            record.isAccessible = true
-            for (i in 0 until 66) record.invoke(driver, AudioEvent("sample", i))
+            for (i in 0 until 66) driver.recordAudio(AudioEvent("sample", i))
             val log = driver.audioLog()
             assertEquals(64, log.size)
             assertEquals(2, log.first().bytes)

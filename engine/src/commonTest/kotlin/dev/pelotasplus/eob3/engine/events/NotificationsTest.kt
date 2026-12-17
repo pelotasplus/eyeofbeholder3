@@ -16,6 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 
 class NotificationsTest {
     private val driver = Asm().run {
@@ -187,6 +188,7 @@ class NotificationsTest {
         queue.add(EventType.FREE, 1, -1)
         vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
         assertEquals(0, idled)
+        assertNull(queue.peek())
     }
 
     @Test fun `notification capacity is 768 and cancelling frees a slot`() {

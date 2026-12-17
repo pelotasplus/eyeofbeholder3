@@ -412,7 +412,7 @@ class TextTest {
     @Test fun `charWidth masks its character index to a byte`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals(3, text.charWidth(tw, 0x100 + 'A'.code))
-        assertEquals(0, text.charWidth(tw, -1))
+        assertEquals(3, text.charWidth(tw, -256 + 'A'.code))
     }
 
     @Test fun `text drawn to page 2 does not touch page 1`() {

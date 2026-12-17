@@ -3,6 +3,7 @@
 import json
 import os
 import shutil
+import socket
 import subprocess
 import sys
 import tempfile
@@ -63,9 +64,15 @@ class ResponseTest(unittest.TestCase):
 
 
 class PortTest(unittest.TestCase):
-    def test_free_port_returns_a_port_in_the_requested_range(self):
+    def test_free_port_skips_a_bound_port(self):
         port = s.free_port(45000)
+        with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as held:
+            held.bind(("127.0.0.1", port))
+            held.listen()
+            second = s.free_port(45000)
         self.assertTrue(45000 <= port < 45100, port)
+        self.assertGreater(second, port)
+        self.assertLess(second, 45100)
 
 
 class BuildChoiceTest(unittest.TestCase):

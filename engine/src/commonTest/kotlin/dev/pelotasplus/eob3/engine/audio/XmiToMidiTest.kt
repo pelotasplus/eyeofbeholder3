@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.audio
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -75,6 +76,7 @@ class XmiToMidiTest {
         val second = chunk("EVNT", byteArrayOf(0x14, 0xFF.toByte(), 0x2F, 0))
         val xmi = form("XMID", first, second)
         assertContentEquals(xmiToSmf(xmi, 0)!!, xmiToSmf(xmi)!!)
+        assertFalse(xmiToSmf(xmi, 0)!!.contentEquals(xmiToSmf(xmi, 1)!!))
     }
 
     @Test fun `toSmf of an empty sequence emits tempo then end of track`() {

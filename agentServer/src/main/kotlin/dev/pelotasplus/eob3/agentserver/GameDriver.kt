@@ -88,7 +88,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
     private val audioEventsLock = Any()
     private val audioEvents = ArrayDeque<AudioEvent>()
 
-    private fun recordAudio(ev: AudioEvent) {
+    internal fun recordAudio(ev: AudioEvent) {
         synchronized(audioEventsLock) {
             if (audioEvents.size >= 64) audioEvents.removeFirst()
             audioEvents.addLast(ev)
