@@ -295,6 +295,18 @@ class WorldInspectorTest {
         assertEquals(emptyList(), inspector.readInventory(vm, 5))
     }
 
+    @Test fun `readObjectFields sign-extends word exports`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        vm.memory.setU16(pc.memory + 4 + 72, 0xFFFF)
+        vm.memory.setU16(pc.memory + 4 + 70, 0x8000)
+        val fields = WorldInspector().readObjectFields(vm, 32)!!.fields
+        assertEquals(-1, fields["hpts"])
+        assertEquals(-32768, fields["arrows"])
+    }
+
     @Test fun `readObjectFields and listObjects expose exported values and names`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
