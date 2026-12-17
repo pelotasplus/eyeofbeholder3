@@ -47,6 +47,15 @@ class McpServerTest {
         }
     }
 
+    @Test fun `driver state before start is idle and closing twice is safe`() {
+        val driver = GameDriver(gameDir)
+        val before = driver.state()
+        assertEquals("idle", before.status)
+        assertEquals("call start first", before.detail)
+        driver.close()
+        driver.close()
+    }
+
     @Test fun `protocol errors, notifications and unknown tools are handled`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
