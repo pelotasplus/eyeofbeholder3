@@ -343,6 +343,21 @@ class HostNativesTest {
         )
     }
 
+    @Test fun `flush_input_events removes input events and leaves app events`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        host.queue.add(EventType.KEYDOWN, 65, -1)
+        host.queue.add(EventType.FIRST_APP_EVENT, 99, -1)
+        vm.callNative("flush_input_events", emptyList(), Vm.STACK_SIZE)
+        val remaining = mutableListOf<EventType>()
+        while (true) {
+            val ev = host.queue.fetch() ?: break
+            if (ev.type != EventType.FREE) remaining += ev.type
+        }
+        assertEquals(listOf(EventType.FIRST_APP_EVENT), remaining)
+    }
+
     @Test fun `send_event dispatches a queued event to a notified object`() = runTest {
         val target = Asm().run {
             val onKey = handler(2)
