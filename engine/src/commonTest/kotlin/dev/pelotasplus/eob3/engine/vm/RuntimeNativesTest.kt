@@ -43,7 +43,7 @@ class RuntimeNativesTest {
         return Vm(syntheticGame(listOf(prog, boot), listOf("beep", "launch")), RuntimeNatives(recording)) to recording
     }
 
-    private suspend fun Vm.native(name: String, vararg args: Int) = callNative(name, args.toList())
+    private suspend fun Vm.native(name: String, vararg args: Int) = callNative(name, args.toList(), Vm.STACK_SIZE)
 
     @Test fun `create_program with -1 takes slot 2001 when 2000 is the bootstrap`() = runTest {
         val (vm, _) = vm()

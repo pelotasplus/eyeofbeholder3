@@ -101,7 +101,7 @@ class Vm(
     }
 
     /** Calls native [name]; what it sends back lays frames from [base] down. */
-    internal suspend fun callNative(name: String, args: List<Int>, base: Int = STACK_SIZE): Int {
+    internal suspend fun callNative(name: String, args: List<Int>, base: Int): Int {
         val id = ++lastCallId
         openCalls += OpenCall(id, live)
         try {
