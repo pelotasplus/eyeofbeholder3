@@ -167,6 +167,17 @@ class XmiTest {
         assertTrue(parseXmi(bytes).isEmpty())
     }
 
+    @Test fun `a multi-byte VLQ meta length reads its whole payload`() {
+        val payload = ByteArray(128) { (it and 0x7F).toByte() }
+        val evnt = byteArrayOf(0xFF.toByte(), 0x01, 0x81.toByte(), 0x00) + payload +
+            byteArrayOf(0xFF.toByte(), 0x2F, 0x00)
+        val seq = parseXmi(form("XMID", chunk("EVNT", evnt))).single()
+        val meta = seq.events.single()
+        assertEquals(0x01, meta.metaType)
+        assertEquals(128, meta.data!!.size)
+        assertEquals(payload.toList(), meta.data!!.toList())
+    }
+
     @Test fun `a sysex length larger than the remaining bytes is clamped`() {
         val evnt = byteArrayOf(
             0xF0.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0x7F, 0x01, 0x02,
