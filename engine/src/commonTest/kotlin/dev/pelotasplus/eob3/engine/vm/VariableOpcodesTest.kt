@@ -60,6 +60,11 @@ class VariableOpcodesTest {
         assertEquals(-3, value { shtc(4).push().lngc(-3).at(SADA, 12).shtc(4).at(LADA, 12) })
     }
 
+    @Test fun `SAWA stores a word at an indexed auto offset and leaves the value`() = runTest {
+        assertEquals(0x4142, value { shtc(2).push().intc(0x4142).at(SAWA, 8) })
+        assertEquals(0x4142, value { shtc(2).push().intc(0x4142).at(SAWA, 8).shtc(0).at(LAW, 6) })
+    }
+
     @Test fun `a frame too big for the stack is a fault, not a wrap onto live frames`() = runTest {
         assertFailsWith<VmFault> { value(autoSize = 0xFFF0) { shtc(1) } }
         assertFailsWith<VmFault> { value { at(LEAA, 0x8000) } }
