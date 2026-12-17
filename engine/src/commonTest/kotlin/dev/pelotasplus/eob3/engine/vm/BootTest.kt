@@ -4,6 +4,7 @@ import dev.pelotasplus.eob3.engine.vm.Opcode.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /**
@@ -58,6 +59,12 @@ class BootTest {
             listOf("peekmem", "pokemem", "launch", "peekmem", "pokemem", "create_program", "beep"),
             seen,
         )
+    }
+
+    @Test fun `a game without a start program fails loudly`() = runTest {
+        val noStart = syntheticGame(listOf(menu), listOf("beep"))
+        val err = assertFailsWith<VmFault> { boot(noStart, RecordingNatives()) }
+        assertEquals("the game has no program named start", err.message)
     }
 
     @Test fun `the bootstrap is gone when the last pass ends`() = runTest {
