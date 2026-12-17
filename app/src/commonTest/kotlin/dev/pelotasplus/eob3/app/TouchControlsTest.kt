@@ -23,6 +23,12 @@ class TouchControlsTest {
         assertEquals(labels.size, labels.toSet().size)
     }
 
+    @Test fun `touch buttons all map to distinct BIOS codes`() {
+        val codes = TouchKeyLayout.movementRows.flatten().map { it.biosKey } +
+            TouchKeyLayout.utilityRow.map { it.biosKey }
+        assertEquals(codes.size, codes.toSet().size)
+    }
+
     @Test fun `movement rows each contain three buttons`() {
         assertEquals(listOf(3, 3), TouchKeyLayout.movementRows.map { it.size })
     }
