@@ -13,11 +13,11 @@ import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class PointerTest {
-    private fun singleFrameShape(): ByteArray {
-        // 2x2 frame: colour 7 at (0,0), colour 9 at (1,1), uncovered elsewhere
+    private fun singleFrameShape(colour: Int = 7): ByteArray {
+        // 2x2 frame: colour at (0,0), colour 9 at (1,1), uncovered elsewhere
         val frame = Le()
             .u16(2).u16(2)
-            .u8(0).u16(0 or 0x8000).u8(1).u8(2).u8(0).u8(7)
+            .u8(0).u16(0 or 0x8000).u8(1).u8(2).u8(0).u8(colour)
             .u8(1).u16(1 or 0x8000).u8(1).u8(2).u8(0).u8(9)
             .u8(0xFF)
             .toByteArray()
@@ -88,7 +88,7 @@ class PointerTest {
     }
 
     @Test fun `setting a different pointer table reloads its frames`() {
-        val res = ResFile(SyntheticRes.build(mapOf(10 to singleFrameShape(), 11 to singleFrameShape())))
+        val res = ResFile(SyntheticRes.build(mapOf(10 to singleFrameShape(), 11 to singleFrameShape(5))))
         val page = Bitmap8(10, 10)
         page.fill(1)
         val pointer = Pointer(res)
@@ -96,7 +96,7 @@ class PointerTest {
         pointer.show()
         pointer.set(ResourceId(11), 0, 1, 1)
         val out = pointer.composite(page, 5, 5)
-        assertEquals(7, out[4, 4])
+        assertEquals(5, out[4, 4])
         assertEquals(1, out[5, 4])
     }
 

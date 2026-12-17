@@ -189,13 +189,14 @@ class StrayAbendTest(unittest.TestCase):
         self.assertEqual(200, st["Cycles"])
         self.assertEqual(2, emu.resumes)
 
-
     def test_only_the_abend_segment_is_a_stray_abend(self):
         load = 0x17E
         run = eob3.Run(object(), load=load)
         real = {"CS": load + 0x7FA, "IP": 0x2AB}
         stray = {"CS": load, "IP": run.at.abend - load * 16}
+        other_in_segment = {"CS": load + 0x7FA, "IP": 0}
         self.assertFalse(run.is_stray_abend(real))
+        self.assertFalse(run.is_stray_abend(other_in_segment))
         self.assertTrue(run.is_stray_abend(stray))
 
 

@@ -237,6 +237,9 @@ class WorldInspectorTest {
         val res = ResFile(buildRes(resources))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        vm.memory.setU16(pc.memory + 4 + 70, 12)
+        for (s in 0 until 26) vm.memory.setU16(pc.memory + 4 + 17 + s * 2, s + 1)
         assertEquals(
             listOf(PcInfo(32, 0, "", 0, 0, 0, 0, 0, 0)),
             WorldInspector().readPartyMembers(vm),
