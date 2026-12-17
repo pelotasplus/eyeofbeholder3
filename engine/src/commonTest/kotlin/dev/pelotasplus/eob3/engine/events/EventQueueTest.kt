@@ -48,6 +48,13 @@ class EventQueueTest {
         assertEquals(128, last)
     }
 
+    @Test fun `find returns the first matching event in queue order`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, -1)
+        queue.add(EventType.KEYDOWN, 66, -1)
+        assertEquals(65, queue.find(EventType.KEYDOWN, -1)?.parameter)
+    }
+
     @Test fun `find returns null for a missing type or parameter`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
