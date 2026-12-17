@@ -65,6 +65,16 @@ class SavePersistenceTest {
         }
     }
 
+    @Test fun `loadSaveOverlay returns empty for a regular file path`() {
+        val dir = Files.createTempDirectory("eob3-saves").toFile()
+        try {
+            val file = File(dir, "A.BIN").apply { writeBytes(byteArrayOf(1)) }
+            assertEquals(emptyMap(), loadSaveOverlay(file))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun `loadSaveOverlay returns empty for an empty directory`() {
         val empty = Files.createTempDirectory("eob3-empty").toFile()
         try {
