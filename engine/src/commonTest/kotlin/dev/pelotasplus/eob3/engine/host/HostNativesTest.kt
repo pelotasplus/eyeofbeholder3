@@ -774,6 +774,20 @@ class HostNativesTest {
         assertTrue(host.pointer.visible)
     }
 
+    @Test fun `do_ice shows the pointer again when the colour read faults`() = runTest {
+        val res = gameWith(emptyList(), listOf("do_ice"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        host.pointer.set(ResourceId(54), 0, 0, 0)
+        host.pointer.show()
+        assertTrue(host.pointer.visible)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("do_ice", listOf(0, 1, 1, 20, 4, 1, 0x7FFF0000), Vm.STACK_SIZE)
+        }
+        assertTrue(err.message!!.contains("not allocated"), err.message)
+        assertTrue(host.pointer.visible)
+    }
+
     @Test fun `dungeon math natives dispatch to their helpers`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
