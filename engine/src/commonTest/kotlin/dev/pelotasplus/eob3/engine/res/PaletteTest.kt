@@ -42,6 +42,18 @@ class PaletteTest {
         assertFailsWith<ResFormatException> { decodePalette(ByteArray(3610)) }
     }
 
+    @Test fun `a one-colour palette is valid and 257 colours are refused`() {
+        val le = Le().u16(1).u16(26)
+        repeat(11) { f -> le.u16(29 + f) }
+        le.bytes(1, 2, 3)
+        repeat(11) { f -> le.bytes(f) }
+        val p = decodePalette(le.toByteArray())
+        assertEquals(listOf(0x010203), p.colours)
+        assertEquals(listOf<Byte>(3), p.fades[3].toList())
+
+        assertFailsWith<ResFormatException> { decodePalette(Le().u16(257).toByteArray()) }
+    }
+
     @Test fun `a fade offset past the end fails loudly`() {
         val bytes = twoColours()
         bytes.putU16(4, 100)
