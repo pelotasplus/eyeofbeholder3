@@ -26,6 +26,15 @@ class SaveStoreTest {
         assertEquals("Empty", store.title(SaveSlot(11)))
     }
 
+    @Test fun `readDirectory accepts LF lines and pads missing slots with blank titles`() {
+        val store = SaveStore(mapOf("SAVEGAME.DIR" to "First\nSecond".encodeToByteArray()))
+        store.readDirectory()
+        assertEquals("First", store.title(SaveSlot(0)))
+        assertEquals("Second", store.title(SaveSlot(1)))
+        assertEquals("", store.title(SaveSlot(2)))
+        assertEquals("", store.title(SaveSlot(11)))
+    }
+
     @Test fun `setTitle and writeDirectory round-trip through SaveStore`() {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "Quick Start Party")
