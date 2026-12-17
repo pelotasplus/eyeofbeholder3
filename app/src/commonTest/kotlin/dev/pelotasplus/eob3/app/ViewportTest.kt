@@ -26,7 +26,6 @@ class ViewportTest {
         assertEquals(533, vp.rect.width.roundToInt())
         assertEquals(400, vp.rect.height.roundToInt())
         assertEquals(53, vp.rect.left.roundToInt())
-        assertEquals(0, vp.rect.top.roundToInt())
         assertEquals(0f, vp.rect.top)
     }
 

@@ -62,12 +62,14 @@ class MemoryTest {
         assertFailsWith<VmFault> { Memory().kindOf(VmPointer.of(RegionId(7), 0)) }
     }
 
-    @Test fun `default low memory is zeroed`() {
+    @Test fun `default low memory at 0x100 is zeroed`() {
         assertEquals(0, Memory().u32(VmPointer(0x100)))
     }
 
     @Test fun `the last low memory byte is readable`() {
-        assertEquals(0, Memory().u8(VmPointer(65535)))
+        val low = ByteArray(65536)
+        low[65535] = 0xA5.toByte()
+        assertEquals(0xA5, Memory(low).u8(VmPointer(65535)))
     }
 
     @Test fun `a literal 0x4F0 reads the low-memory word written there`() {

@@ -11,17 +11,21 @@ class ResFileTest {
     }
 
     @Test fun `a built file reads back by name`() {
-        val r = ResFile(SyntheticRes.build(mapOf(
+        val file = SyntheticRes.build(mapOf(
             ResFile.ROED to dictionary(listOf("Thing" to "5")),
             5 to byteArrayOf(1, 2, 3),
-        )))
+        ))
+        val at = ResFile(file).entries().single { it.id == 5 }.offset
+        file.putU32(at, 0x11223344L)
+        file.putU32(at + 4, 0x55667788L)
+        val r = ResFile(file)
         assertEquals(listOf<Byte>(1, 2, 3), r.bytesOf("Thing").toList())
         assertEquals(listOf(0, 5), r.entries().map { it.id })
         assertEquals(1, r.directoryBlockCount)
         assertEquals("AESOP/16 V1.00", r.signature)
         assertEquals(3, r.entries().single { it.id == 5 }.size)
-        assertEquals(0L, r.entries().single { it.id == 5 }.timestamp)
-        assertEquals(0L, r.entries().single { it.id == 5 }.attributes)
+        assertEquals(0x11223344L, r.entries().single { it.id == 5 }.timestamp)
+        assertEquals(0x55667788L, r.entries().single { it.id == 5 }.attributes)
         val bytes = r.bytesOf("Thing")
         bytes[0] = 9
         assertEquals(1, r.bytesOf("Thing")[0].toInt())
