@@ -146,6 +146,8 @@ class MemoryTest {
         val low = ByteArray(65536)
         low[65535] = 'Z'.code.toByte()
         assertEquals("Z", Memory(low).cString(VmPointer(65535)))
+        low[65535] = 0
+        assertEquals("", Memory(low).cString(VmPointer(65535)))
     }
 
     @Test fun `two memories on one low-memory array share it`() {

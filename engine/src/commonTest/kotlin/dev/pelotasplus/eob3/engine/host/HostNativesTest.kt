@@ -926,8 +926,10 @@ class HostNativesTest {
         val res = gameWith(emptyList(), listOf("load_string"))
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x103), 0x5A)
         assertEquals(0, vm.callNative("load_string", listOf(0x100, 56), Vm.STACK_SIZE))
         assertEquals(listOf('%'.code, 'c'.code, 0), (0 until 3).map { vm.memory.u8(VmPointer(0x100 + it)) })
+        assertEquals(0x5A, vm.memory.u8(VmPointer(0x103)))
     }
 
     @Test fun `string natives lower, upper, compare, measure, copy and parse numbers`() = runTest {

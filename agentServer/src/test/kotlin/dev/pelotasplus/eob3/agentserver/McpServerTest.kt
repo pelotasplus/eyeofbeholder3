@@ -15,6 +15,7 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class McpServerTest {
@@ -221,6 +222,9 @@ class McpServerTest {
         for (i in 0 until 10) {
             assertEquals(0x3B00 + (i shl 8), GameDriver.parseBiosKey("f${i + 1}"), "f${i + 1}")
         }
+        assertEquals(0x3B00, GameDriver.parseBiosKey("F1"))
+        assertNull(GameDriver.parseBiosKey("f11"))
+        assertNull(GameDriver.parseBiosKey("f12"))
     }
 
     @Test fun `agent can boot, take a PNG screenshot, load Quick Start Party, read party state and walk forward`() {
