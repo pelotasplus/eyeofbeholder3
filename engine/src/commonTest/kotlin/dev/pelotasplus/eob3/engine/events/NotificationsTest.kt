@@ -234,6 +234,15 @@ class NotificationsTest {
         assertEquals(1, notes.requests(EventType.CLICK).size)
     }
 
+    @Test fun `cancel of a timer request matches by threshold`() {
+        val notes = Notifications()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.TIMER, 7)
+        notes.cancel(ObjectIndex(2), null, EventType.TIMER, 8)
+        assertEquals(1, notes.requests(EventType.TIMER).size)
+        notes.cancel(ObjectIndex(2), null, EventType.TIMER, 7)
+        assertEquals(0, notes.requests(EventType.TIMER).size)
+    }
+
     @Test fun `cancel with an out-of-range event type is a no-op`() {
         val notes = Notifications()
         notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
