@@ -109,18 +109,13 @@ class SendActionTest(unittest.TestCase):
             def key(self, name):
                 self.keys.append(name)
 
-        self.assertEqual(
-            {0x5000: "Down", 0x4800: "Up", 0x4B00: "Left", 0x4D00: "Right",
-             0x1C0D: "Return", 0x011B: "Escape"},
-            title_trace.BIOS_KEY_NAMES,
-        )
         client = Client()
-        for code in title_trace.BIOS_KEY_NAMES:
+        for code, expected in {
+            0x5000: "Down", 0x4800: "Up", 0x4B00: "Left", 0x4D00: "Right",
+            0x1C0D: "Return", 0x011B: "Escape",
+        }.items():
             title_trace._send_action(client, {"do": "key", "key": code})
-        self.assertEqual(
-            ["Down", "Up", "Left", "Right", "Return", "Escape"],
-            client.keys,
-        )
+            self.assertEqual(expected, client.keys[-1])
         with self.assertRaises(ValueError):
             title_trace._send_action(client, {"do": "jump"})
 

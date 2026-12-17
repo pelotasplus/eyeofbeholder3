@@ -47,17 +47,22 @@ class VariableOpcodesTest {
         assertEquals(0x12345678, value { shtc(4).push().lngc(0x12345678).at(SSDA, 0).shtc(0).at(LSD, 4) })
     }
 
+    @Test fun `static array stores treat the index as unsigned`() = runTest {
+        assertFailsWith<VmFault> { value { shtc(0xFFFF).push().shtc(0x41).at(SSBA, 0) } }
+        assertFailsWith<VmFault> { value { shtc(0xFFFF).push().lngc(0x12345678).at(SSDA, 0) } }
+    }
+
     @Test fun `SSBA stores a byte at a static array index and leaves the value`() = runTest {
         assertEquals(0x41, value { shtc(2).push().shtc(0x41).at(SSBA, 0) })
         assertEquals(0x41, value { shtc(2).push().shtc(0x41).at(SSBA, 0).shtc(0).at(LSB, 2) })
     }
 
     @Test fun `LSDA loads a dword through the static array base`() = runTest {
-        assertEquals(0x12345678, value { lngc(0x12345678).at(SSD, 0).shtc(0).at(LSDA, 0) })
+        assertEquals(0x12345678, value { lngc(0x12345678).at(SSD, 4).shtc(4).at(LSDA, 0) })
     }
 
     @Test fun `LAWA loads a sign-extended word from an auto array offset`() = runTest {
-        assertEquals(-1, value { intc(0xFFFF).at(SAW, 8).shtc(0).at(LAWA, 8) })
+        assertEquals(-1, value { intc(0xFFFF).at(SAW, 6).shtc(2).at(LAWA, 8) })
     }
 
     @Test fun `an auto array index is signed, a static one unsigned`() = runTest {
