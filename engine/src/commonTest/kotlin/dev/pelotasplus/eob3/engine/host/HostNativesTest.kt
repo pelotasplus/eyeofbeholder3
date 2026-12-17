@@ -787,6 +787,23 @@ class HostNativesTest {
         assertEquals(0x7777, vm2.memory.u16(vm2.objects[5]!!.memory + 4))
     }
 
+    @Test fun `savegame_title reuses one buffer per slot and reflects a changed title`() = runTest {
+        val dir = ("First\r\nSecond\r\n" + "\r\n".repeat(10)).encodeToByteArray()
+        val saves = SaveStore(mapOf("SAVEGAME.DIR" to dir))
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE)
+        val ptr0 = vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
+        assertEquals("First", vm.memory.cString(VmPointer(ptr0)))
+        assertEquals(ptr0, vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE))
+        host.saves.setTitle(SaveSlot(1), "Third")
+        val ptr1 = vm.callNative("savegame_title", listOf(1), Vm.STACK_SIZE)
+        assertEquals("Third", vm.memory.cString(VmPointer(ptr1)))
+        assertTrue(ptr0 != ptr1)
+        assertEquals("First", vm.memory.cString(VmPointer(ptr0)))
+    }
+
     @Test fun `set_savegame_title and write_save_directory persist a title`() = runTest {
         val script = Asm().run {
             val create = handler(2)
