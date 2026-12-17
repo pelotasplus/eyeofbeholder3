@@ -54,6 +54,7 @@ class TextTest {
                 11 to string("A%dB%s"),
                 12 to string("A"),
                 13 to Le().latin1("X:AB").u8(0).toByteArray(),
+                14 to Le().latin1("S:A").u8(0).latin1("B").u8(0).toByteArray(),
             ),
         ),
     )
@@ -78,6 +79,14 @@ class TextTest {
         assertEquals(3, text.textX(tw))
         text.print(tw, ResourceId(12), emptyList())
         assertEquals(6, text.textX(tw))
+    }
+
+    @Test fun `a string resource ends at its first NUL`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.print(tw, ResourceId(14), emptyList())
+        assertEquals(glyphA, rows(0, 0, 2, 4))
+        assertEquals(0, page1[3, 0])
+        assertEquals(3, text.textX(tw))
     }
 
     @Test fun `print draws glyphs left to right from htab and advances htab`() {
