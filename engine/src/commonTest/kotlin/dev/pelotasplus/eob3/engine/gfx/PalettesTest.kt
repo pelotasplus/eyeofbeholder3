@@ -89,5 +89,7 @@ class PalettesTest {
         dac.set(200, 1, 2, 3)
         dac.lightFade(7)
         for (i in 0 until 256) assertEquals(listOf(10, 20, 30), rgb(i), "colour $i")
+        assertFailsWith<VmFault> { dac.lightFade(-1) }
+        assertFailsWith<VmFault> { dac.lightFade(256) }
     }
 }
