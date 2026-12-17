@@ -6,6 +6,7 @@ import dev.pelotasplus.eob3.engine.res.SyntheticRes
 import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
@@ -42,12 +43,13 @@ class PointerTest {
         assertEquals(1, page[5, 5])
     }
 
-    @Test fun `a hidden pointer composites an independent copy of the page`() {
+    @Test fun `a hidden pointer with a sprite composites an independent copy of the page`() {
         val page = Bitmap8(2, 2)
         page.fill(3)
         val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
         val out = pointer.composite(page, 0, 0)
-        assertEquals(3, out[0, 0])
+        assertContentEquals(page.pixels, out.pixels)
         out[0, 0] = 7
         assertEquals(3, page[0, 0])
     }
