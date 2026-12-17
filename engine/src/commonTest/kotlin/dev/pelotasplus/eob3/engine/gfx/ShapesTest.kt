@@ -86,6 +86,18 @@ class ShapesTest {
         assertEquals(0x39, p2[256, 2])
     }
 
+    @Test fun `doDots and doIce return early without waiting for zero dots, life or gravity`() = runTest {
+        val screen = Screen()
+        var waits = 0
+        val rnd: (Int, Int) -> Int = { lo, _ -> lo }
+        val none: (Int) -> Int = { 0 }
+        screen.doDots(WindowId.PAGE2, WindowId.PAGE1, 0, 0, 0, 10, 0, 4, 4, none, rnd) { waits += it }
+        screen.doDots(WindowId.PAGE2, WindowId.PAGE1, 0, 0, 0, 10, 5, 0, 4, none, rnd) { waits += it }
+        screen.doIce(WindowId.PAGE2, WindowId.PAGE1, 0, 10, 1, 4, none, rnd) { waits += it }
+        screen.doIce(WindowId.PAGE2, WindowId.PAGE1, 5, 10, 0, 4, none, rnd) { waits += it }
+        assertEquals(0, waits)
+    }
+
     @Test fun `magicField draws combined red and yellow borders and readDot reads them`() {
         val screen = Screen()
         screen.magicField(p = 0, redfield = 1, yelfield = 1, sparkle = 0)
