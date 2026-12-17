@@ -63,7 +63,9 @@ class ResFileTest {
     }
 
     @Test fun `an empty resource file has no entries`() {
-        assertTrue(ResFile(SyntheticRes.build(emptyMap())).entries().isEmpty())
+        val r = ResFile(SyntheticRes.build(emptyMap()))
+        assertTrue(r.entries().isEmpty())
+        assertEquals(1, r.directoryBlockCount)
     }
 
     @Test fun `nameToId maps every name in the resource table`() {
