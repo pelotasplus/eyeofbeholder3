@@ -51,6 +51,15 @@ class TickerTest {
         assertEquals(1, ticker.advance(85 * ms))
     }
 
+    @Test fun `a backwards timestamp becomes the new baseline`() {
+        val ticker = Ticker()
+        val ms = 1_000_000L
+        assertEquals(0, ticker.advance(0L))
+        assertEquals(3, ticker.advance(50 * ms))
+        assertEquals(0, ticker.advance(40 * ms))
+        assertEquals(1, ticker.advance(60 * ms))
+    }
+
     @Test fun `large frame gaps clamp to MAX_TICKS_PER_FRAME and backwards timestamps yield zero`() {
         val ticker = Ticker()
         assertEquals(0, ticker.advance(1_000_000_000L))
