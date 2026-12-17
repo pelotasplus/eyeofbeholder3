@@ -423,6 +423,7 @@ class WorldInspectorTest {
         assertEquals(listOf(mageInv), inspector.readInventory(vm, 1))
         assertEquals(listOf(hero, mageInv), inspector.readInventory(vm, null))
         assertEquals(emptyList(), inspector.readInventory(vm, 5))
+        assertEquals(emptyList(), inspector.readInventory(vm, -1))
     }
 
     @Test fun `a name export past the instance reads as null`() = runTest {
