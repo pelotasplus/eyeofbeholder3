@@ -909,6 +909,19 @@ class HostNativesTest {
         assertEquals("load_string: res 52 is not a string resource", err.message)
     }
 
+    @Test fun `string_force_lower leaves bytes after the terminator untouched`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 'A'.code)
+        vm.memory.setU8(VmPointer(0x101), 'b'.code)
+        vm.memory.setU8(VmPointer(0x102), 0)
+        vm.memory.setU8(VmPointer(0x103), 'Z'.code)
+        vm.callNative("string_force_lower", listOf(0x100), Vm.STACK_SIZE)
+        assertEquals("ab", vm.memory.cString(VmPointer(0x100)))
+        assertEquals('Z'.code, vm.memory.u8(VmPointer(0x103)))
+    }
+
     @Test fun `load_string copies a multi-character string and its terminator`() = runTest {
         val res = gameWith(emptyList(), listOf("load_string"))
         val host = Host(res, Clock {}, {})
