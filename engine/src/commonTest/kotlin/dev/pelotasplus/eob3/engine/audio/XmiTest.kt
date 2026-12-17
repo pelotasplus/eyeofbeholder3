@@ -85,6 +85,10 @@ class XmiTest {
         assertEquals(listOf(10), parseXmi(xmi).map { it.durationTicks })
     }
 
+    @Test fun `empty bytes produce no sequences`() {
+        assertTrue(parseXmi(ByteArray(0)).isEmpty())
+    }
+
     @Test fun `returns empty list for non-XMI bytes`() {
         assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
     }
