@@ -70,6 +70,13 @@ class XmiToMidiTest {
         assertContentEquals(byteArrayOf(0x14, 0xFF.toByte(), 0x2F, 0x00), smf1.copyOfRange(smf1.size - 4, smf1.size))
     }
 
+    @Test fun `xmiToSmf defaults to the first sequence`() {
+        val first = chunk("EVNT", byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0))
+        val second = chunk("EVNT", byteArrayOf(0x14, 0xFF.toByte(), 0x2F, 0))
+        val xmi = form("XMID", first, second)
+        assertContentEquals(xmiToSmf(xmi, 0)!!, xmiToSmf(xmi)!!)
+    }
+
     @Test fun `toSmf of an empty sequence emits tempo then end of track`() {
         val smf = XmiSequence(emptyList(), 0).toSmf()
         assertEquals(33, smf.size)
