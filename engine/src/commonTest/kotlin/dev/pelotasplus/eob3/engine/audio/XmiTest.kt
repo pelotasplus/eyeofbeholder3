@@ -81,6 +81,13 @@ class XmiTest {
         assertEquals(listOf(10, 20), parseXmi(xmi).map { it.durationTicks })
     }
 
+    @Test fun `an EVNT chunk with only end of track has no events`() {
+        val seqs = parseXmi(form("XMID", chunk("EVNT", byteArrayOf(0xFF.toByte(), 0x2F, 0))))
+        assertEquals(1, seqs.size)
+        assertTrue(seqs[0].events.isEmpty())
+        assertEquals(0, seqs[0].durationTicks)
+    }
+
     @Test fun `a LIST of another subtype is ignored`() {
         val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
         val list = chunk("LIST", "INFO".encodeToByteArray() + chunk("EVNT", evnt))
