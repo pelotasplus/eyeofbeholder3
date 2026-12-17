@@ -160,6 +160,8 @@ class ShapesTest {
 
         screen.magicField(p = 1, redfield = 0, yelfield = 1, sparkle = 2)
         assertEquals(0x39, p2[256, 2])
+        screen.magicField(p = 2, redfield = 1, yelfield = 0, sparkle = 0)
+        assertEquals(0x23, p2[184, 54])
     }
 
     @Test fun `doDots and doIce return early without waiting for zero dots, life or gravity`() = runTest {
