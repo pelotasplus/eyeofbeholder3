@@ -439,6 +439,21 @@ class HostNativesTest {
         assertEquals(1, vm.callNative("seek_direction", listOf(0, 0, 1, -1), Vm.STACK_SIZE))
     }
 
+    @Test fun `spell_list skips negative counts and respects the output limit`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val cnt = 0x200
+        val list = 0x300
+        vm.memory.setU8(VmPointer(cnt + 10), 0xFF)
+        vm.memory.setU8(VmPointer(cnt + 11), 2)
+        for (i in 12..19) vm.memory.setU8(VmPointer(cnt + i), 0)
+        assertEquals(2, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 10), Vm.STACK_SIZE))
+        assertEquals(listOf(1, 1), (0 until 2).map { vm.memory.u8(VmPointer(list + it)) })
+        assertEquals(1, vm.callNative("spell_list", listOf(cnt, 0, 1, list, 1), Vm.STACK_SIZE))
+        assertEquals(1, vm.memory.u8(VmPointer(list)))
+    }
+
     @Test fun `spell_request checks unmet spells and spell_list expands counts up to the limit`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
