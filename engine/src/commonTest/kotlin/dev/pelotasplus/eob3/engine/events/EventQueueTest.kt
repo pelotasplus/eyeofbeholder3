@@ -77,6 +77,9 @@ class EventQueueTest {
         assertTrue(matchParameter(EventType.TIMER, 5, 5))
         assertFalse(matchParameter(EventType.TIMER, 4, 5))
         assertTrue(matchParameter(EventType.TIMER, 1, -1))
+        assertTrue(matchParameter(EventType.KEYDOWN, 65, -1))
+        assertTrue(matchParameter(EventType.KEYDOWN, 65, 65))
+        assertFalse(matchParameter(EventType.KEYDOWN, 65, 66))
         assertFalse(matchParameter(EventType.FREE, 5, -1))
     }
 
