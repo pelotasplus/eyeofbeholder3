@@ -13,6 +13,13 @@ class ScreenTest {
     private val owner = ObjectIndex(5)
     private val screen = Screen()
 
+    @Test fun `both pages are 320 by 200`() {
+        assertEquals(320, screen.page1.width)
+        assertEquals(200, screen.page1.height)
+        assertEquals(320, screen.pane(WindowId.PAGE2).buffer.width)
+        assertEquals(200, screen.pane(WindowId.PAGE2).buffer.height)
+    }
+
     @Test fun `Bitmap8 get and set reject out-of-bounds coordinates`() {
         val bmp = Bitmap8(4, 3)
         assertFailsWith<IllegalArgumentException> { bmp[-1, 0] }
