@@ -561,6 +561,31 @@ class HostNativesTest {
         assertEquals(0x2222, vm2.memory.u16(vm2.objects[1005]!!.memory + 4))
     }
 
+    @Test fun `write_initial_tempfiles copies slot 0 levels and read_initial_items loads slot 0 items`() = runTest {
+        val obj = ObjectSpec(10, "obj", staticSize = 4)
+        val res = syntheticGame(listOf(obj))
+        val empty = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        val store = SaveStore()
+        saveRange(empty, store, "ITEMS_00.BIN", FIRST_ITEM, LAST_ITEM)
+        for (lvl in 1..NUM_LEVELS) saveRange(empty, store, lvlBinName(lvl, 0), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+        val setup = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        val saved = setup.createInstance(ObjectIndex(5), ResourceId(10))
+        setup.memory.setU16(saved.memory + 4, 0x7777)
+        saveRange(setup, store, "ITEMS_00.BIN", FIRST_ITEM, LAST_ITEM)
+
+        val host = Host(res, Clock {}, {}, saves = store)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("write_initial_tempfiles", emptyList(), Vm.STACK_SIZE)
+        for (lvl in 1..NUM_LEVELS) {
+            assertContentEquals(host.saves.read(lvlBinName(lvl, 0)), host.saves.read(lvlTmpName(lvl)))
+        }
+
+        val host2 = Host(res, Clock {}, {}, saves = store)
+        val vm2 = Vm(res, RuntimeNatives(HostNatives(host2)), onDestroyed = host2::objectDestroyed)
+        vm2.callNative("read_initial_items", emptyList(), Vm.STACK_SIZE)
+        assertEquals(0x7777, vm2.memory.u16(vm2.objects[5]!!.memory + 4))
+    }
+
     @Test fun `set_savegame_title and write_save_directory persist a title`() = runTest {
         val script = Asm().run {
             val create = handler(2)
