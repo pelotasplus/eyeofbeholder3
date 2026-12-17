@@ -99,6 +99,17 @@ class BuildChoiceTest(unittest.TestCase):
         self.age("Debug", 0)
         self.assertEqual(os.path.realpath(self.dlls["Debug"]), s.spice86_dll(self.root))
 
+    def test_the_environment_override_wins_over_builds(self):
+        old = os.environ.get("SPICE86_DLL")
+        os.environ["SPICE86_DLL"] = "/custom/Spice86.dll"
+        try:
+            self.assertEqual("/custom/Spice86.dll", s.spice86_dll(self.root))
+        finally:
+            if old is None:
+                del os.environ["SPICE86_DLL"]
+            else:
+                os.environ["SPICE86_DLL"] = old
+
     def test_a_missing_build_fails_loudly(self):
         empty = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, empty)
