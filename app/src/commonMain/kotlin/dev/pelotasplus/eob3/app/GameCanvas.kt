@@ -43,7 +43,10 @@ fun GameCanvas(
     onToggleFullscreen: () -> Unit = {},
 ) {
     val focusRequester = remember { FocusRequester() }
-    var viewport by remember { mutableStateOf(Viewport(0f, 0f, integerScale)) }
+    var canvasSize by remember { mutableStateOf(IntSize.Zero) }
+    val viewport = remember(canvasSize, integerScale) {
+        Viewport(canvasSize.width.toFloat(), canvasSize.height.toFloat(), integerScale)
+    }
 
     LaunchedEffect(Unit) {
         focusRequester.requestFocus()
@@ -57,9 +60,7 @@ fun GameCanvas(
             .focusRequester(focusRequester)
             .onFocusChanged { if (!it.isFocused) session.button(left = false, right = false) }
             .focusable()
-            .onSizeChanged { size ->
-                viewport = Viewport(size.width.toFloat(), size.height.toFloat(), integerScale)
-            }
+            .onSizeChanged { canvasSize = it }
             .onKeyEvent { event ->
                 if (event.type != KeyEventType.KeyDown) return@onKeyEvent false
                 if (event.key == Key.F11) {
@@ -75,7 +76,7 @@ fun GameCanvas(
                 session.key(code)
                 true
             }
-            .pointerInput(session) {
+            .pointerInput(session, viewport) {
                 awaitPointerEventScope {
                     while (true) {
                         val event = awaitPointerEvent()
