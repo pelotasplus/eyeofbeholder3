@@ -152,6 +152,25 @@ class XmiToMidiTest {
         )
     }
 
+    @Test fun `toSmf writes empty payloads for meta and sysex events with no data`() {
+        val seq = XmiSequence(
+            events = listOf(
+                MidiEvent(tick = 0, status = 0xFF, metaType = 0x01, data = null),
+                MidiEvent(tick = 0, status = 0xF0, data = null),
+            ),
+            durationTicks = 0,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(
+                0, 0xFF.toByte(), 0x01, 0,
+                0, 0xF0.toByte(), 0,
+                0, 0xFF.toByte(), 0x2F, 0,
+            ),
+            smf.copyOfRange(29, smf.size),
+        )
+    }
+
     @Test fun `toSmf clamps out-of-order ticks and duration shorter than the last event`() {
         val seq = XmiSequence(
             events = listOf(
