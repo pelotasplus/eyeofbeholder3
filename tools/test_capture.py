@@ -72,6 +72,10 @@ class SaveChangesTest(unittest.TestCase):
         self.assertFalse(changes["NEW.BIN"]["seed_exists"])
         self.assertTrue(changes["NEW.BIN"]["exists"])
 
+    def test_changed_files_are_listed_in_name_order(self):
+        changes = capture.save_changes(*self.folders({"B.BIN": b"x"}, {"A.BIN": b"y", "B.BIN": b"z"}))
+        self.assertEqual(["A.BIN", "B.BIN"], list(changes))
+
 
 class DifferencesTest(unittest.TestCase):
     """--check says SAME only when nothing it recorded differs."""
