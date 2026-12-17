@@ -48,7 +48,14 @@ class BytesTest {
 
     @Test fun `u16 reads little-endian across an offset`() {
         assertEquals(0x0302, Bytes(byteArrayOf(1, 2, 3), "test").u16(1))
-        assertEquals(0x05040302, Bytes(byteArrayOf(1, 2, 3, 4, 5), "test").u32(1).toInt())
+    }
+
+    @Test fun `u32 reads little-endian across an offset`() {
+        assertEquals(0x05040302L, Bytes(byteArrayOf(1, 2, 3, 4, 5), "test").u32(1))
+        assertEquals(
+            0xFFFFFFFFL,
+            Bytes(byteArrayOf(0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte()), "test").u32(0),
+        )
     }
 
     @Test fun `cString stops at the first NUL inside its declared length`() {

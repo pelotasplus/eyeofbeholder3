@@ -23,7 +23,6 @@ class FontTest {
         assertEquals(listOf(1, 2), f.glyphs.map { it.width })
         assertEquals(listOf<Byte>(1, 2), f.glyphs[0].pixels.toList())
         assertEquals(listOf<Byte>(0, 3, 4, 0), f.glyphs[1].pixels.toList())
-        assertEquals(2, f.glyphs.size)
         assertEquals(256, f.table.size)
         assertEquals(0, f.table[0].toInt())
         assertEquals(255, f.table[255].toInt() and 0xFF)

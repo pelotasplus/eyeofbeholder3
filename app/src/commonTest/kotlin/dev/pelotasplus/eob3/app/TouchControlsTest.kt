@@ -29,8 +29,9 @@ class TouchControlsTest {
         assertEquals(codes.size, codes.toSet().size)
     }
 
-    @Test fun `movement top row is turn-left, forward, turn-right`() {
+    @Test fun `movement rows have expected left-to-right order`() {
         assertEquals(listOf("TL", "^", "TR"), TouchKeyLayout.movementRows[0].map { it.label })
+        assertEquals(listOf("<", "v", ">"), TouchKeyLayout.movementRows[1].map { it.label })
     }
 
     @Test fun `movement rows each contain three buttons`() {

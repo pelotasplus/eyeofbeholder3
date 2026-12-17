@@ -84,6 +84,7 @@ class EventQueueTest {
         val queue = EventQueue()
         queue.remove(EventType.KEYDOWN, -1, -1)
         assertFalse(queue.hasPending())
+        assertNull(queue.fetch())
     }
 
     @Test fun `fetch and peek on an empty queue return null`() {
