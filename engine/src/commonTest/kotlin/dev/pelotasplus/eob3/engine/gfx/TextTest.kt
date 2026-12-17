@@ -370,6 +370,12 @@ class TextTest {
         assertEquals(15, page1[0, 0])
     }
 
+    @Test fun `text_xy accepts negative coordinates`() {
+        text.xy(tw, -1, -2)
+        assertEquals(-1, text.textX(tw))
+        assertEquals(-2, text.textY(tw))
+    }
+
     @Test fun `text window numbers run 0 until 32`() {
         TextWindowId(0)
         TextWindowId(31)
