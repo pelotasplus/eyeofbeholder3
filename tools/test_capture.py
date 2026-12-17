@@ -73,8 +73,9 @@ class SaveChangesTest(unittest.TestCase):
         self.assertTrue(changes["NEW.BIN"]["exists"])
 
     def test_changed_files_are_listed_in_name_order(self):
-        changes = capture.save_changes(*self.folders({"B.BIN": b"x"}, {"A.BIN": b"y", "B.BIN": b"z"}))
-        self.assertEqual(["A.BIN", "B.BIN"], list(changes))
+        names = [f"{c}.BIN" for c in "HGFEDCBA"]
+        changes = capture.save_changes(*self.folders({}, {n: b"x" for n in names}))
+        self.assertEqual(sorted(names), list(changes))
 
 
 class DifferencesTest(unittest.TestCase):

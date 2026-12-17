@@ -215,7 +215,10 @@ class ScreenTest {
     }
 
     @Test fun `releasing an out-of-range window id fails`() {
-        assertFailsWith<VmFault> { screen.release(WindowId(256)) }
+        val high = assertFailsWith<VmFault> { screen.release(WindowId(256)) }
+        assertTrue(high.message!!.contains("out of range"), high.message)
+        val low = assertFailsWith<VmFault> { screen.release(WindowId(-1)) }
+        assertTrue(low.message!!.contains("out of range"), low.message)
     }
 
     @Test fun `releasing a free window is a no-op`() {

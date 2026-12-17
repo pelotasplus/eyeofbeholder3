@@ -88,6 +88,8 @@ class MemoryTest {
 
     @Test fun `low memory must be exactly one region long`() {
         assertFailsWith<IllegalArgumentException> { Memory(ByteArray(10)) }
+        assertFailsWith<IllegalArgumentException> { Memory(ByteArray(Memory.REGION_LIMIT - 1)) }
+        assertFailsWith<IllegalArgumentException> { Memory(ByteArray(Memory.REGION_LIMIT + 1)) }
     }
 
     @Test fun `a literal 0x4F0 reads the low-memory word written there`() {

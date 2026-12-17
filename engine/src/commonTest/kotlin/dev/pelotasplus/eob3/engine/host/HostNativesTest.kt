@@ -585,9 +585,6 @@ class HostNativesTest {
             val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
             return vm.callNative("dice", listOf(3, 6, 10), Vm.STACK_SIZE)
         }
-        val zeroSidesHost = Host(res, Clock {}, {}, seed = 1)
-        val zeroSidesVm = Vm(res, RuntimeNatives(HostNatives(zeroSidesHost)), onDestroyed = zeroSidesHost::objectDestroyed)
-        assertEquals(7, zeroSidesVm.callNative("dice", listOf(5, 0, 7), Vm.STACK_SIZE))
         val first = roll(42)
         assertTrue(first in 13..28, "3d6+10 = $first")
         assertEquals(first, roll(42))
@@ -599,6 +596,14 @@ class HostNativesTest {
         assertEquals(3, vm.callNative("absv", listOf(-3), Vm.STACK_SIZE))
         assertEquals(2, vm.callNative("minv", listOf(2, 9), Vm.STACK_SIZE))
         assertEquals(9, vm.callNative("maxv", listOf(2, 9), Vm.STACK_SIZE))
+    }
+
+    @Test fun `dice with no sides returns the modifier`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {}, seed = 1)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(7, vm.callNative("dice", listOf(5, 0, 7), Vm.STACK_SIZE))
+        assertEquals(8, vm.callNative("dice", listOf(5, -1, 8), Vm.STACK_SIZE))
     }
 
     @Test fun `load_resource copies raw resource bytes into VM memory`() = runTest {
