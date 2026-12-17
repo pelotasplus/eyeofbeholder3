@@ -177,6 +177,15 @@ class NotificationsTest {
         assertEquals(1, idled)
     }
 
+    @Test fun `notification capacity is 768 and cancelling frees a slot`() {
+        val notes = Notifications()
+        repeat(768) { notes.add(ObjectIndex(1), MessageNumber(5), EventType.KEYDOWN, it) }
+        assertFailsWith<VmFault> { notes.add(ObjectIndex(1), MessageNumber(5), EventType.KEYDOWN, 999) }
+        notes.cancel(ObjectIndex(1), null, null, 0)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.KEYDOWN, 999)
+        assertEquals(768, notes.requests(EventType.KEYDOWN).size)
+    }
+
     @Test fun `reset deactivates requests, frees capacity, and bad event types fault`() {
         val notes = Notifications()
         val req = notes.requests(EventType.KEYDOWN).firstOrNull()
