@@ -322,6 +322,28 @@ class McpServerTest {
         }
     }
 
+    @Test fun `tools with missing arguments report the missing argument`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val cases = listOf(
+                Triple("move", """{"y":2}""", "missing integer x"),
+                Triple("move", """{"x":1}""", "missing integer y"),
+                Triple("key", "{}", "missing string key"),
+                Triple("keys", "{}", "missing string array keys"),
+                Triple("step", "{}", "missing string direction"),
+                Triple("walk_path", "{}", "missing string array steps"),
+                Triple("inspect_object", "{}", "missing integer index"),
+            )
+            for ((i, case) in cases.withIndex()) {
+                val (name, args, expected) = case
+                val result = toolCall(server, i + 1, name, args)
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean(), name)
+                val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                assertEquals(expected, text, name)
+            }
+        }
+    }
+
     @Test fun `parseBiosKey maps named keys, ASCII characters and rejects unknown names`() {
         assertEquals(0x1C0D, GameDriver.parseBiosKey("Enter"))
         assertEquals(0x5000, GameDriver.parseBiosKey("Down"))
