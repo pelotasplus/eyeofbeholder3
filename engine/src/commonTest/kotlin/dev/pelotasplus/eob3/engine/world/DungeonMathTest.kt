@@ -15,6 +15,7 @@ class DungeonMathTest {
         assertEquals(0, distance(5, 5, 5, 5))
         assertEquals(5, distance(0, 0, 3, 4))
         assertEquals(2, distance(0, 0, 1, 1))
+        assertEquals(29, distance(0, 0, 20, 20))
         assertEquals(31, distance(0, 0, 31, 31))
         assertEquals(-1, seekDirection(5, 5, 5, 5))
         assertEquals(0, seekDirection(5, 5, 5, 2))
