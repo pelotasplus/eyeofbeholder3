@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.res
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class BitmapTest {
     /**
@@ -45,13 +46,15 @@ class BitmapTest {
     }
 
     @Test fun `a token overfilling its run or a run wider than the frame fails loudly`() {
-        val over = Le().u16(4).u16(1).u8(0).u16(0x8000).u8(2).u8(1).u8(0x05).u8(7).u8(0xFF).toByteArray()
+        val over = Le().u16(4).u16(1).u8(0).u16(0x8000).u8(2).u8(2).u8(0x05).u8(7).u8(0xFF).toByteArray()
         val overBytes = Le().u32((10 + over.size).toLong()).u16(1).u32(10).bytes(over).toByteArray()
-        assertFailsWith<ResFormatException> { decodeFrames(overBytes) }
+        val overErr = assertFailsWith<ResFormatException> { decodeFrames(overBytes) }
+        assertTrue(overErr.message!!.contains("token overfills"), overErr.message)
 
-        val wide = Le().u16(2).u16(1).u8(0).u16(0x8000).u8(3).u8(2).u8(0x03).u8(7).u8(0xFF).toByteArray()
+        val wide = Le().u16(2).u16(1).u8(0).u16(0x8000).u8(3).u8(2).u8(0x05).u8(7).u8(0xFF).toByteArray()
         val wideBytes = Le().u32((10 + wide.size).toLong()).u16(1).u32(10).bytes(wide).toByteArray()
-        assertFailsWith<ResFormatException> { decodeFrames(wideBytes) }
+        val wideErr = assertFailsWith<ResFormatException> { decodeFrames(wideBytes) }
+        assertTrue(wideErr.message!!.contains("wider than"), wideErr.message)
     }
 
     @Test fun `tokens that run past the end fail loudly`() {
