@@ -232,6 +232,14 @@ class NotificationsTest {
         assertEquals(1, notes.requests(EventType.KEYDOWN).size)
     }
 
+    @Test fun `cancel with another message or client leaves the request`() {
+        val notes = Notifications()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, 65)
+        notes.cancel(ObjectIndex(3), MessageNumber(5), EventType.KEYDOWN, 65)
+        notes.cancel(ObjectIndex(2), MessageNumber(6), EventType.KEYDOWN, 65)
+        assertEquals(1, notes.requests(EventType.KEYDOWN).size)
+    }
+
     @Test fun `cancelAll removes every request of that client and no other`() {
         val notes = Notifications()
         notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
