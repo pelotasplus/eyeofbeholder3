@@ -26,6 +26,7 @@ import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.RuntimeNatives
 import dev.pelotasplus.eob3.engine.vm.Vm
 import dev.pelotasplus.eob3.engine.vm.VmFault
+import dev.pelotasplus.eob3.engine.vm.VmPointer
 import dev.pelotasplus.eob3.engine.vm.syntheticGame
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -220,6 +221,17 @@ class HostNativesTest {
         vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
 
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
+    }
+
+    @Test fun `get_bitmap_height and visible_bitmap_rect answer from the frame`() = runTest {
+        val res = gameWith(emptyList(), listOf("get_bitmap_height", "visible_bitmap_rect"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(1, vm.callNative("get_bitmap_height", listOf(54, 0), Vm.STACK_SIZE))
+        val found = vm.callNative("visible_bitmap_rect", listOf(10, 20, 0, 54, 0, 0x100), Vm.STACK_SIZE)
+        assertEquals(1, found)
+        assertEquals(listOf(10, 20, 10, 20), (0 until 4).map { vm.memory.u16(VmPointer(0x100 + it * 2)) })
+        assertEquals(0, vm.callNative("visible_bitmap_rect", listOf(-5, 20, 0, 54, 0, 0x100), Vm.STACK_SIZE))
     }
 
     @Test fun `pane edge setters and getters agree, and a free window is a fault`() = runTest {
