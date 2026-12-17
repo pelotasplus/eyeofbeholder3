@@ -131,6 +131,10 @@ class ScratchTest(unittest.TestCase):
         with self.assertRaises(s.NotScratch):
             s.assert_scratch(self.root, work=self.work, game=self.game)
 
+    def test_the_work_root_itself_is_not_a_run_folder(self):
+        with self.assertRaises(s.NotScratch):
+            s.assert_scratch(self.work, work=self.work, game=self.game)
+
     def test_a_sibling_with_a_shared_name_prefix_is_outside_the_work_area(self):
         inside = os.path.join(self.work + "2", "x")
         os.makedirs(inside)
