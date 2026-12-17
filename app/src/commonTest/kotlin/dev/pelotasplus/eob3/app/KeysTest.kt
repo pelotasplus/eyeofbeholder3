@@ -81,6 +81,7 @@ class KeysTest {
         assertEquals(0x4B00, biosKey(Key.DirectionLeft, null))
         assertEquals(0x4D00, biosKey(Key.DirectionRight, null))
         assertEquals(0x4700, biosKey(Key.MoveHome, null))
+        assertEquals(0x4F00, biosKey(Key.MoveEnd, null))
         assertEquals(0x4900, biosKey(Key.PageUp, null))
         assertEquals(0x3B00, biosKey(Key.F1, null))
         assertEquals(0x4400, biosKey(Key.F10, null))
