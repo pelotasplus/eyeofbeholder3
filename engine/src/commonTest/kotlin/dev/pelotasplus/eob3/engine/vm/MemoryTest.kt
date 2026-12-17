@@ -8,6 +8,11 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class MemoryTest {
+    @Test fun `two zero-length allocations get different regions`() {
+        val memory = Memory()
+        assertTrue(memory.allocate(RegionKind.BUFFER, 0).region != memory.allocate(RegionKind.BUFFER, 0).region)
+    }
+
     @Test fun `kindOf reports low memory at region zero`() {
         assertEquals(RegionKind.LOW_MEMORY, Memory().kindOf(VmPointer(0)))
     }
