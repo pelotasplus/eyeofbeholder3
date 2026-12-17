@@ -45,6 +45,7 @@ class LinkerTest {
     @Test fun `a root class has one slot at the header base`() {
         val cls = link(game(), ResourceId(10))
         assertEquals(listOf(ResourceId(10) to 4), cls.slots.map { it.code to it.staticBase })
+        assertEquals(null, cls.slots.single().program.parent)
     }
 
     @Test fun `statics are laid out root first after a 4-byte header`() {
