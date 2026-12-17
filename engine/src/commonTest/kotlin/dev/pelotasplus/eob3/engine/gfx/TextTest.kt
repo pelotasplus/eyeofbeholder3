@@ -386,6 +386,16 @@ class TextTest {
         assertEquals(0, page1[2, 0])
     }
 
+    @Test fun `text windows keep independent cursor positions`() {
+        val other = TextWindowId(4)
+        text.xy(tw, 1, 2)
+        text.xy(other, 3, 4)
+        assertEquals(1, text.textX(tw))
+        assertEquals(3, text.textX(other))
+        assertEquals(2, text.textY(tw))
+        assertEquals(4, text.textY(other))
+    }
+
     @Test fun `text window numbers run 0 until 32`() {
         TextWindowId(0)
         TextWindowId(31)
