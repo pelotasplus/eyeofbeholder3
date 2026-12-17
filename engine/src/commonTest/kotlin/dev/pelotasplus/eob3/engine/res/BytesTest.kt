@@ -38,6 +38,10 @@ class BytesTest {
         assertEquals(listOf<Byte>(2, 3), sliced.toList())
     }
 
+    @Test fun `u16 reads little-endian across an offset`() {
+        assertEquals(0x0302, Bytes(byteArrayOf(1, 2, 3), "test").u16(1))
+    }
+
     @Test fun `cString stops at the first NUL inside its declared length`() {
         val b = Bytes(byteArrayOf('h'.code.toByte(), 0, 'x'.code.toByte()), "test")
         assertEquals("h", b.cString(0, 3))
