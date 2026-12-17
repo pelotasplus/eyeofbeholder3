@@ -223,6 +223,22 @@ class HostNativesTest {
         assertEquals(74, vm.memory.u32(dev.pelotasplus.eob3.engine.vm.VmPointer(0x100)))
     }
 
+    @Test fun `getkey waits on idle until a keydown arrives and consumes it`() = runTest {
+        val res = syntheticGame(emptyList())
+        lateinit var host: Host
+        var idled = 0
+        host = Host(res, Clock {}, {
+            idled++
+            host.input.key(0x1E61)
+        })
+        host.input.enabled = true
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("getkey", emptyList(), Vm.STACK_SIZE))
+        assertEquals(1, idled)
+        assertTrue(host.queue.find(EventType.KEYDOWN, -1) == null)
+        assertFalse(host.queue.hasPending())
+    }
+
     @Test fun `event queue natives post, peek, flush, send and drain`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
