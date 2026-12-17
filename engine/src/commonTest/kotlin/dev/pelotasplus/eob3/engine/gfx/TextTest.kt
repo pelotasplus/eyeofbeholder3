@@ -446,6 +446,18 @@ class TextTest {
         assertTrue(page1.pixels.all { it == 0.toByte() })
     }
 
+    @Test fun `home on page 2 wipes only page 2`() {
+        screen.wipe(WindowId.PAGE1, 9)
+        screen.wipe(WindowId.PAGE2, 8)
+        text.window(tw, WindowId.PAGE2)
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.home(tw)
+        assertTrue(screen.page1.pixels.all { it == 9.toByte() })
+        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
+        assertEquals(0, text.textX(tw))
+        assertEquals(0, text.textY(tw))
+    }
+
     @Test fun `a refresh target that is not an assigned window is a fault`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, 0, 0)
