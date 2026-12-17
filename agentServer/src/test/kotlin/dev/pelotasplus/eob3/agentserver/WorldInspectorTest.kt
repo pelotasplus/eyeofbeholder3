@@ -110,8 +110,14 @@ class WorldInspectorTest {
             assertEquals("Level 1 party=(5,5) facing=$glyph radius=1", text.lines()[0])
             assertEquals(" 5 .${glyph}.", text.lines()[2])
         }
-        assertEquals("radius=1", inspector.renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), -3).lines()[0].substringAfter("facing=^ "))
-        assertEquals("radius=16", inspector.renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), 99).lines()[0].substringAfter("facing=^ "))
+        val small = inspector.renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), -3).lines()
+        val large = inspector.renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), 99).lines()
+        assertEquals("radius=1", small[0].substringAfter("facing=^ "))
+        assertEquals("radius=16", large[0].substringAfter("facing=^ "))
+        assertEquals(1 + 3, small.filter { it.isNotEmpty() }.size)
+        assertEquals(1 + 33, large.filter { it.isNotEmpty() }.size)
+        assertEquals(6, small.single { it.startsWith(" 5 ") }.length)
+        assertEquals(36, large.single { it.startsWith(" 5 ") }.length)
     }
 
     @Test fun `readNearbyEntities filters by distance and renderAsciiMap draws them`() = runTest {
