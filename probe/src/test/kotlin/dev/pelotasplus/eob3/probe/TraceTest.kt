@@ -51,6 +51,17 @@ class TraceTest {
         assertTrue(inside.map { it.name }.containsAll(listOf("hide_mouse", "shutdown_graphics")), inside.toString())
     }
 
+    @Test fun `no-op dispatch_event calls are filtered out and dispatching calls are kept`() {
+        val entries = listOf(
+            TraceEntry(call = 1, name = "dispatch_event", cycle = 0, depth = 0, args = emptyList()),
+            TraceEntry(call = 2, name = "dispatch_event", cycle = 0, depth = 0, args = emptyList()),
+            TraceEntry(call = 3, name = "notify", cycle = 0, depth = 1, args = emptyList()),
+            TraceEntry(call = 4, name = "dispatch_event", cycle = 0, depth = 0, args = emptyList()),
+            TraceEntry(call = 5, name = "print", cycle = 0, depth = 0, args = emptyList()),
+        )
+        assertEquals(listOf("dispatch_event", "notify", "print"), entries.filterNoOpDispatches().map { it.name })
+    }
+
     @Test fun `every call is one the scripts import, named as the table numbers it`() {
         val res = GameData.res
         assumeTrue(res != null, "game data not staged")
