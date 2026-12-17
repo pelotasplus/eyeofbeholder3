@@ -51,7 +51,7 @@ class WorldInspectorTest {
     }
 
     private fun pcResources(): Map<Int, ByteArray> {
-        val staticSize = 78
+        val staticSize = 82
         val exports = dictionary(
             listOf(
                 "N:OBJECT" to "pc",
@@ -63,6 +63,7 @@ class WorldInspectorTest {
                 "W:hpts" to "72",
                 "W:hmax" to "74",
                 "W:food" to "76",
+                "L:gold" to "78",
             ),
         )
         val program = Le().u16(staticSize).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
@@ -207,6 +208,7 @@ class WorldInspectorTest {
         vm.memory.setU8(pc.memory + 4 + 4, 0)
         vm.memory.setU8(pc.memory + 4 + 16, 1)
         vm.memory.setU16(pc.memory + 4 + 17, 0x1234)
+        vm.memory.setU32(pc.memory + 4 + 78, 0x12345678)
 
         val inspector = WorldInspector()
         val fields = inspector.readObjectFields(vm, 32)!!
@@ -222,9 +224,12 @@ class WorldInspectorTest {
                 "hpts" to 0,
                 "hmax" to 0,
                 "food" to 0,
+                "gold" to 0x12345678,
             ),
             fields.fields,
         )
+        assertEquals(null, inspector.readObjectFields(vm, 999))
+        assertEquals(null, inspector.readObjectFields(vm, 2046))
 
         val listed = inspector.listObjects(vm, -5, 99999)
         assertEquals(listOf(0, 32, 2047), listed.map { it.index })
