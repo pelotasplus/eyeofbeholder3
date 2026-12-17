@@ -139,6 +139,12 @@ class KeysTest {
         assertEquals(0x011B, biosKey(Key.Escape, 'x'))
     }
 
+    @Test fun `named keys win over control characters`() {
+        assertEquals(0x1C0D, biosKey(Key.Enter, '\u0001'))
+        assertEquals(0x3920, biosKey(Key.Spacebar, '\t'))
+        assertEquals(0x011B, biosKey(Key.Escape, '\u0000'))
+    }
+
     @Test fun `a key with no BIOS code is null`() {
         assertNull(biosKey(Key.F11, null))
         assertNull(biosKey(Key.F12, null))
