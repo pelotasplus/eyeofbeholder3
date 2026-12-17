@@ -1161,6 +1161,18 @@ class HostNativesTest {
         assertEquals(9, host.screen.page1[0, 0])
     }
 
+    @Test fun `set_savegame_title rejects an out-of-range slot`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 'H'.code)
+        vm.memory.setU8(VmPointer(0x101), 0)
+        val high = assertFailsWith<VmFault> { vm.callNative("set_savegame_title", listOf(0x100, 12), Vm.STACK_SIZE) }
+        assertEquals("save slot 12 is out of range", high.message)
+        val low = assertFailsWith<VmFault> { vm.callNative("set_savegame_title", listOf(0x100, -1), Vm.STACK_SIZE) }
+        assertEquals("save slot -1 is out of range", low.message)
+    }
+
     @Test fun `savegame_title rejects an out-of-range slot`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
