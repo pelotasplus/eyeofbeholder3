@@ -28,6 +28,7 @@ class BytesTest {
         b.need(2, 0)
         assertFailsWith<ResFormatException> { b.need(0, -1) }
         assertFailsWith<ResFormatException> { b.need(-1, 0) }
+        assertFailsWith<ResFormatException> { b.need(3, 0) }
     }
 
     @Test fun `u8 rejects reads outside the data`() {
