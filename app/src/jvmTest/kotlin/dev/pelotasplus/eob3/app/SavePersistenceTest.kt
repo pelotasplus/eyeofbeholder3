@@ -24,4 +24,18 @@ class SavePersistenceTest {
             dir.deleteRecursively()
         }
     }
+
+    @Test fun `loadSaveOverlay normalizes names and ignores temp files`() {
+        val dir = Files.createTempDirectory("eob3-saves").toFile()
+        try {
+            File(dir, "lvl02_01.bin").writeBytes(byteArrayOf(7, 8))
+            File(dir, "LVL01.TMP").writeBytes(byteArrayOf(9))
+            val loaded = loadSaveOverlay(dir)
+            assertEquals(setOf("LVL02_01.BIN"), loaded.keys)
+            assertContentEquals(byteArrayOf(7, 8), loaded.getValue("LVL02_01.BIN"))
+            assertEquals(emptyMap(), loadSaveOverlay(File(dir, "missing")))
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
 }
