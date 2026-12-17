@@ -63,6 +63,13 @@ class BitmapTest {
         assertFailsWith<ResFormatException> { decodeFrames(bytes) }
     }
 
+    @Test fun `a total size that disagrees with the data fails loudly`() {
+        val bytes = fourByTwo()
+        bytes.putU32(0, bytes.size + 1L)
+        val err = assertFailsWith<ResFormatException> { decodeFrames(bytes) }
+        assertTrue(err.message!!.contains("says"), err.message)
+    }
+
     @Test fun `a scanline outside the frame height fails loudly`() {
         val frame = Le().u16(2).u16(1)
             .u8(1).u16(0x8000).u8(2).u8(2).bytes(0x03, 7)
