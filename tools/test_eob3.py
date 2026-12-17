@@ -190,6 +190,15 @@ class StrayAbendTest(unittest.TestCase):
         self.assertEqual(2, emu.resumes)
 
 
+    def test_only_the_abend_segment_is_a_stray_abend(self):
+        load = 0x17E
+        run = eob3.Run(object(), load=load)
+        real = {"CS": load + 0x7FA, "IP": 0x2AB}
+        stray = {"CS": load, "IP": run.at.abend - load * 16}
+        self.assertFalse(run.is_stray_abend(real))
+        self.assertTrue(run.is_stray_abend(stray))
+
+
 class ArmTest(unittest.TestCase):
     """The emulator's DOS refuses a chdir to a file, so only abend needs a breakpoint."""
 
