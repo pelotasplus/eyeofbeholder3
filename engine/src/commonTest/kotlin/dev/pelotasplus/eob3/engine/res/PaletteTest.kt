@@ -74,6 +74,20 @@ class PaletteTest {
         assertEquals("palette: has 257 colours", err.message)
     }
 
+    @Test fun `a full 256 colour palette decodes`() {
+        val le = Le().u16(256).u16(26)
+        repeat(11) { f -> le.u16(26 + 256 * 3 + f * 256) }
+        repeat(256) { i -> le.bytes(i and 63, (i * 2) and 63, 63 - (i and 63)) }
+        repeat(11) { f -> repeat(256) { i -> le.u8((i + f) and 0xFF) } }
+        val p = decodePalette(le.toByteArray())
+        assertEquals(256, p.colours.size)
+        assertEquals(0x00003F, p.colours[0])
+        assertEquals(0x3F3E00, p.colours[255])
+        assertEquals(256, p.fades[0].size)
+        assertEquals(0, p.fades[0][0].toInt() and 0xFF)
+        assertEquals(10, p.fades[10][0].toInt() and 0xFF)
+    }
+
     @Test fun `a colours offset inside the header fails loudly`() {
         val err = assertFailsWith<ResFormatException> { decodePalette(twoColours(coloursAt = 25)) }
         assertEquals("palette: colours at 25 are inside the header", err.message)
