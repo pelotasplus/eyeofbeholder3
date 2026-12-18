@@ -606,6 +606,9 @@ class McpServerTest {
                 Triple("move", """{"x":"ten","y":2}""", "missing integer x"),
                 Triple("move", """{"x":1,"y":true}""", "missing integer y"),
                 Triple("click", """{"x":null,"y":2}""", "missing integer x"),
+                Triple("move", """{"x":{},"y":2}""", "missing integer x"),
+                Triple("click", """{"x":1,"y":[]}""", "missing integer y"),
+                Triple("inspect_object", """{"index":{}}""", "missing integer index"),
             )
             for ((i, case) in cases.withIndex()) {
                 val (name, args, expected) = case

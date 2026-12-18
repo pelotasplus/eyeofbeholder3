@@ -82,13 +82,13 @@ class McpServer(private val driver: GameDriver) {
             }
             "frame_hash" -> textResult(buildJsonObject { put("sha256", driver.frameHash()) }.toString())
             "move" -> {
-                val x = args["x"]?.jsonPrimitive?.intOrNull ?: error("missing integer x")
-                val y = args["y"]?.jsonPrimitive?.intOrNull ?: error("missing integer y")
+                val x = args.requiredInt("x")
+                val y = args.requiredInt("y")
                 textResult(formatState(driver.move(x, y)))
             }
             "click" -> {
-                val x = args["x"]?.jsonPrimitive?.intOrNull ?: error("missing integer x")
-                val y = args["y"]?.jsonPrimitive?.intOrNull ?: error("missing integer y")
+                val x = args.requiredInt("x")
+                val y = args.requiredInt("y")
                 val right = args["button"]?.jsonPrimitive?.content?.equals("right", ignoreCase = true) == true
                 textResult(formatState(driver.click(x, y, right)))
             }
@@ -190,7 +190,7 @@ class McpServer(private val driver: GameDriver) {
                 textResult(formatState(driver.loadSave(slot)))
             }
             "inspect_object" -> {
-                val index = args["index"]?.jsonPrimitive?.intOrNull ?: error("missing integer index")
+                val index = args.requiredInt("index")
                 val obj = driver.inspectObject(index) ?: error("no live object at index $index")
                 val body = buildJsonObject {
                     put("index", obj.index)
@@ -222,6 +222,9 @@ class McpServer(private val driver: GameDriver) {
     } catch (t: Throwable) {
         errorResult(t.message ?: t::class.simpleName ?: "error")
     }
+
+    private fun JsonObject.requiredInt(name: String): Int =
+        (this[name] as? JsonPrimitive)?.intOrNull ?: error("missing integer $name")
 
     private fun JsonObject.stringList(name: String): List<String> {
         val array = this[name] as? JsonArray ?: error("missing string array $name")
