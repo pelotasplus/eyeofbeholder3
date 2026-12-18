@@ -132,6 +132,15 @@ class WorldInspectorTest {
         assertEquals(" 5 .^A", map.lines()[2])
     }
 
+    @Test fun `renderAsciiMap draws the party glyph over an entity on its square`() {
+        val map = WorldInspector().renderAsciiMap(
+            PartyState(1, 5, 5, 1),
+            listOf(EntityInfo(1001, "goblin", 5, 5, 0, 0)),
+            1,
+        )
+        assertEquals(" 5 .>.", map.lines()[2])
+    }
+
     @Test fun `renderAsciiMap falls back to E for an entity with a blank name`() {
         val map = WorldInspector().renderAsciiMap(
             PartyState(1, 5, 5, 0),
