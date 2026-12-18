@@ -45,14 +45,14 @@ class SessionTest {
         return syntheticGame(listOf(start))
     }
 
-    private fun waitAndCallUnknownGame(): ResFile {
-        // start registers KEYDOWN -> M:5, then loops dispatch_event() until M:5 calls load_level()
+    private fun waitAndCallUnknownGame(eventType: Int = 17): ResFile {
+        // start registers KEYDOWN/CLICK -> M:5, then loops dispatch_event() until M:5 calls load_level()
         val start = Asm().run {
             val create = handler(2)
             // init_interface()
             op(RCRS).u16(0).op(CALL).u8(0)
-            // notify(2000, 5, 17, -1)
-            op(RCRS).u16(1).push().intc(2000).push().shtc(5).push().shtc(17).push().op(LNGC).u32(-1).op(CALL).u8(4)
+            // notify(2000, 5, eventType, -1)
+            op(RCRS).u16(1).push().intc(2000).push().shtc(5).push().shtc(eventType).push().op(LNGC).u32(-1).op(CALL).u8(4)
             // loop: dispatch_event(); jmp loop
             val loop = here
             op(RCRS).u16(2).op(CALL).u8(0)
@@ -103,6 +103,16 @@ class SessionTest {
         session.key(0x1E61)
         val end = result.await()
         val stopped = assertIs<SessionEnd.Stopped>(end)
+        assertEquals("load_level", stopped.reason.name)
+    }
+
+    @Test fun `button input wakes the parked session and runs its click handler`() = runTest {
+        val session = Session(waitAndCallUnknownGame(eventType = 9), Clock {}, pause = { yield() })
+        val result = async { session.run() }
+        repeat(5) { yield() }
+
+        session.button(left = true, right = false)
+        val stopped = assertIs<SessionEnd.Stopped>(result.await())
         assertEquals("load_level", stopped.reason.name)
     }
 
