@@ -498,6 +498,12 @@ class TextTest {
         assertEquals("%s in \"x%s\" has no argument", err.message)
     }
 
+    @Test fun `a missing percent a argument names its specifier`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        val err = assertFailsWith<VmFault> { text.format(tw, "%a", emptyList()) }
+        assertEquals("%a in \"%a\" has no argument", err.message)
+    }
+
     @Test fun `a missing argument is a fault`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         val err = assertFailsWith<VmFault> { text.format(tw, "%d %d", listOf(1)) }
