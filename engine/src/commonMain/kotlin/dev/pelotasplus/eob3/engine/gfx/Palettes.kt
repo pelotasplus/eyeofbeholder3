@@ -52,6 +52,7 @@ fun Dac.setPalette(region: Int, palette: Palette, fades: FadeTables) {
     FadeTables.checkRegion(region)
     val first = FadeTables.FIRST_COLOUR[region]
     val count = palette.colours.size
+    if (count == 0) throw VmFault("a palette has 0 colours")
     if (count > FadeTables.NUM_COLOURS[region]) {
         throw VmFault("a palette of $count colours does not fit region $region")
     }
