@@ -5,7 +5,6 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 class BitmapTest {
     private val res = GameData.res
@@ -28,7 +27,7 @@ class BitmapTest {
     @Test fun `the reward screen is not blank`() {
         assumeTrue(res != null, "game data not staged")
         val pixels = decodeFrames(res!!.bytesOf(189))[0].pixels
-        assertTrue(pixels.toSet().size > 16, "a full-screen picture uses more than 16 colours")
+        assertEquals(66, pixels.toSet().size)
     }
 
     @Test fun `a bitmap cut short fails loudly`() {
