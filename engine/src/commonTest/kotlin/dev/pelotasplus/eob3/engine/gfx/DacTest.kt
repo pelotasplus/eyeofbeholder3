@@ -177,4 +177,8 @@ class DacTest {
         assertEquals(0xFF000000.toInt(), dac.argb(0))
         assertEquals(version + 1, dac.version)
     }
+
+    @Test fun `a fresh DAC starts at version zero`() {
+        assertEquals(0L, Dac().version)
+    }
 }
