@@ -141,4 +141,8 @@ class BytesTest {
         assertEquals("", latin1(ByteArray(0)))
         assertEquals("", latin1(byteArrayOf(1, 2, 3), 0))
     }
+
+    @Test fun `u32 reads little endian at zero`() {
+        assertEquals(0x04030201, Bytes(byteArrayOf(1, 2, 3, 4), "x").u32(0).toInt())
+    }
 }
