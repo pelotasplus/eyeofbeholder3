@@ -8,6 +8,8 @@ class AudioSinkTest {
         sink.playSample(ByteArray(0))
         sink.playSequence(ByteArray(0))
         sink.playSequence(byteArrayOf(1, 2, 3))
+        sink.stopSequence()
+        sink.stopSequence()
         sink.stopAll()
         sink.stopAll()
     }

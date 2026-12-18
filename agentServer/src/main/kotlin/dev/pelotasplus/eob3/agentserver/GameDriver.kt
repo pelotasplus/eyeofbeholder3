@@ -141,6 +141,10 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
                 recordAudio(AudioEvent("sequence", xmi.size))
             }
 
+            override fun stopSequence() {
+                recordAudio(AudioEvent("stop_sequence", 0))
+            }
+
             override fun stopAll() {
                 recordAudio(AudioEvent("stop", 0))
             }
