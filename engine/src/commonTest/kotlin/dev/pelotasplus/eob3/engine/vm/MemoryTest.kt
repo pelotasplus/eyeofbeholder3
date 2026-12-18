@@ -388,4 +388,8 @@ class MemoryTest {
     @Test fun `fresh low memory string at zero is empty`() {
         assertEquals("", Memory().cString(VmPointer(0)))
     }
+
+    @Test fun `memory region limit is 64K`() {
+        assertEquals(65536, Memory.REGION_LIMIT)
+    }
 }
