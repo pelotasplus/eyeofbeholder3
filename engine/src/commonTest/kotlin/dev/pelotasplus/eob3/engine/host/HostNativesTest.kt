@@ -3248,7 +3248,7 @@ class HostNativesTest {
         val err = assertFailsWith<VmFault> {
             vm.callNative("change_level", listOf(1, 2), Vm.STACK_SIZE)
         }
-        assertTrue(err.message!!.contains("LVL02.TMP is missing"), err.message)
+        assertEquals("context file LVL02.TMP is missing", err.message)
         // The source temp is written before the destination restore faults; the fault is fatal.
         assertTrue(host.saves.exists("LVL01.TMP"))
     }
