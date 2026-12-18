@@ -338,6 +338,14 @@ class ShapesTest {
         assertContentEquals(intArrayOf(318, 198, 319, 199), screen.visibleBitmapRect(318, 198, NO_MIRROR, clipped))
     }
 
+    @Test fun `visibleBitmapRect treats an extreme offset as offscreen instead of wrapping`() {
+        val screen = Screen()
+        val frame = Frame(2, 2, ByteArray(4) { 1 })
+        assertNull(screen.visibleBitmapRect(Int.MAX_VALUE, 0, NO_MIRROR, frame))
+        assertNull(screen.visibleBitmapRect(Int.MAX_VALUE, 0, X_MIRROR, frame))
+        assertNull(screen.visibleBitmapRect(0, Int.MAX_VALUE, NO_MIRROR, frame))
+    }
+
     @Test fun `magicField with both fields zero leaves the page untouched`() {
         val screen = Screen()
         screen.wipe(WindowId.PAGE2, 9)
