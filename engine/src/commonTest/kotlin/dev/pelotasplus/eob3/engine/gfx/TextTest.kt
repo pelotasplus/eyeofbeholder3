@@ -778,4 +778,12 @@ class TextTest {
         const val WIDE_NEWLINE_FONT = 6
         const val NARROW_SPACE_FONT = 7
     }
+
+    @Test fun `sprint empty format with left justify leaves cursor`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.xy(tw, 4, 5)
+        text.sprint(tw, "", emptyList())
+        assertEquals(4, text.textX(tw))
+        assertEquals(5, text.textY(tw))
+    }
 }
