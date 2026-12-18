@@ -55,7 +55,8 @@ class FontTest {
     }
 
     @Test fun `a font of zero height fails loudly`() {
-        assertFailsWith<ResFormatException> { decodeFont(twoGlyphs(height = 0)) }
+        val err = assertFailsWith<ResFormatException> { decodeFont(twoGlyphs(height = 0)) }
+        assertEquals("font: has 2 glyphs of height 0", err.message)
     }
 
     @Test fun `a glyph whose pixels run past the file fails loudly`() {
