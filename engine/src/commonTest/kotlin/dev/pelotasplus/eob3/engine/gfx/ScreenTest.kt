@@ -601,6 +601,24 @@ class ScreenTest {
         assertEquals(version + 1, screen.pane(parent).buffer.version)
     }
 
+    @Test fun `visible ranges handle Int extreme pane edges without overflow`() {
+        val w = screen.assignWindow(owner, Int.MIN_VALUE, Int.MIN_VALUE, Int.MIN_VALUE + 9, Int.MIN_VALUE + 9)
+        val pane = screen.pane(w)
+        pane.x1 = Int.MAX_VALUE
+        pane.y1 = Int.MAX_VALUE
+        assertEquals(0..9, pane.visibleXRange())
+        assertEquals(0..9, pane.visibleYRange())
+        screen.wipe(w, 7)
+        assertTrue(pane.buffer.pixels.all { it == 7.toByte() })
+
+        val edge = screen.assignWindow(owner, Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE)
+        val edgePane = screen.pane(edge)
+        edgePane.x0 = -1
+        edgePane.y0 = -1
+        assertNull(edgePane.visibleXRange())
+        assertNull(edgePane.visibleYRange())
+    }
+
     @Test fun `refresh with an offscreen subwindow does not write either pane`() {
         val page = screen.page1
         page.fill(5)
