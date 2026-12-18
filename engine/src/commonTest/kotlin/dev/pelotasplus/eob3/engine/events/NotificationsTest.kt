@@ -16,6 +16,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlin.test.assertNull
 
 class NotificationsTest {
@@ -276,10 +277,9 @@ class NotificationsTest {
 
     @Test fun `reset deactivates requests, frees capacity, and bad event types fault`() {
         val notes = Notifications()
-        val req = notes.requests(EventType.KEYDOWN).firstOrNull()
         notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
         val added = notes.requests(EventType.KEYDOWN).single()
-        assertFalse(added === req)
+        assertTrue(added.active)
         notes.reset()
         assertFalse(added.active)
         assertEquals(0, notes.requests(EventType.KEYDOWN).size)
