@@ -2,10 +2,10 @@ package dev.pelotasplus.eob3.engine.gfx
 
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
-import kotlin.test.assertTrue
 
 class DacTest {
     @Test fun `a set colour reads back six-bit and expands to 8 bits as (v shl 2) or (v shr 4)`() {
@@ -68,7 +68,7 @@ class DacTest {
     @Test fun `the DAC has a 768 byte RGB buffer`() {
         val dac = Dac()
         assertEquals(768, dac.rgb.size)
-        assertTrue(dac.rgb.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Dac.COLOURS * 3), dac.rgb)
     }
 
     @Test fun `light_fade accepts the last DAC colour`() {
