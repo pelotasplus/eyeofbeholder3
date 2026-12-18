@@ -39,6 +39,14 @@ class PaletteTest {
     @Test fun `a channel over 63 fails loudly`() {
         val err = assertFailsWith<ResFormatException> { decodePalette(twoColours(red = 64)) }
         assertEquals("palette: colour 0 is (64,2,3), past 6 bits", err.message)
+
+        val green = twoColours().also { it[27] = 64 }
+        val greenErr = assertFailsWith<ResFormatException> { decodePalette(green) }
+        assertEquals("palette: colour 0 is (1,64,3), past 6 bits", greenErr.message)
+
+        val blue = twoColours().also { it[28] = 64 }
+        val blueErr = assertFailsWith<ResFormatException> { decodePalette(blue) }
+        assertEquals("palette: colour 0 is (1,2,64), past 6 bits", blueErr.message)
     }
 
     @Test fun `colours inside the header fail loudly`() {
