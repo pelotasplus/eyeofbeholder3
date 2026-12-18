@@ -434,4 +434,18 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running driver screenshot and frame hash answer while running`() {
+        withPartyGame(running = true) { driver ->
+            assertEquals("running", driver.start().status)
+            val png = driver.screenshotPng()
+            val image = ImageIO.read(png.inputStream())
+            assertEquals(320, image.width)
+            assertEquals(200, image.height)
+            val hash = driver.frameHash()
+            assertEquals(64, hash.length)
+            assertEquals(hash, driver.frameHash())
+            assertEquals("running", driver.state().status)
+        }
+    }
+
 }
