@@ -553,6 +553,18 @@ class HostNativesTest {
         assertTrue(host.pointer.visible)
     }
 
+    @Test fun `set_wait_pointer stores the frame and hot spot`() = runTest {
+        val res = gameWith(emptyList(), listOf("set_wait_pointer"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("set_wait_pointer", listOf(3, 10, 20), Vm.STACK_SIZE))
+        assertEquals(3, host.pointer.waitNumber)
+        assertEquals(10, host.pointer.waitHotX)
+        assertEquals(20, host.pointer.waitHotY)
+        assertEquals(0, vm.callNative("set_wait_pointer", listOf(-1, 1, 2), Vm.STACK_SIZE))
+        assertEquals(-1, host.pointer.waitNumber)
+    }
+
     @Test fun `set_mouse_pointer with a missing resource faults`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
