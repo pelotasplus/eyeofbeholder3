@@ -561,6 +561,19 @@ class ScratchTest(unittest.TestCase):
         with self.assertRaisesRegex(s.McpError, "no run is up"):
             s.current_client(work=self.work)
 
+    def test_call_prints_the_response_without_content_metadata(self):
+        with open(os.path.join(self.work, "current.json"), "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+        client = mock.Mock()
+        client.call.return_value = {"CS": 4096, "_content": [{"type": "text", "text": "ok"}]}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}), \
+                mock.patch.object(s, "Client", return_value=client), \
+                contextlib.redirect_stdout(out):
+            s.cmd_call(["read_cpu_state", """{"segment":0}"""])
+        self.assertEqual({"CS": 4096}, json.loads(out.getvalue()))
+        client.call.assert_called_once_with("read_cpu_state", {"segment": 0})
+
     def test_call_without_a_run_exits_with_an_error(self):
         env = dict(os.environ, EOB3_WORK=self.work)
         proc = subprocess.run(
