@@ -43,7 +43,7 @@ class BitmapTest {
 
     @Test fun `a bitmap with zero frames decodes to an empty list`() {
         val bytes = Le().u32(6).u16(0).toByteArray()
-        assertTrue(decodeFrames(bytes).isEmpty())
+        assertEquals(emptyList(), decodeFrames(bytes))
     }
 
     @Test fun `two frames decode from their offset table entries in order`() {
@@ -69,8 +69,8 @@ class BitmapTest {
         assertEquals(2, f.width)
         assertEquals(2, f.height)
         assertEquals(4, f.pixels.size)
-        assertTrue(f.pixels.all { it == 0.toByte() })
-        assertTrue(f.present.none { it })
+        assertContentEquals(ByteArray(4), f.pixels)
+        assertContentEquals(BooleanArray(4), f.present)
     }
 
     @Test fun `a colour-0 pixel inside a run is present`() {
