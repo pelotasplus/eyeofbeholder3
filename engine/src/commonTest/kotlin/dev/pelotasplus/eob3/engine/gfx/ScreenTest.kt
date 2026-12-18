@@ -7,6 +7,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -453,6 +454,21 @@ class ScreenTest {
         val sub = screen.assignWindow(owner, 10, 20, 19, 29)
         val err = assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(10, 0) }
         assertEquals("(10,0) is outside the pane", err.message)
+    }
+
+    @Test fun `visible ranges of a reversed pane are null`() {
+        val screen = Screen()
+        val pane = screen.pane(WindowId.PAGE1)
+        pane.x0 = 20
+        pane.x1 = 10
+        assertNull(pane.visibleXRange())
+        assertNotNull(pane.visibleYRange())
+        pane.x0 = 0
+        pane.x1 = Screen.WIDTH - 1
+        pane.y0 = 20
+        pane.y1 = 10
+        assertNotNull(pane.visibleXRange())
+        assertNull(pane.visibleYRange())
     }
 
     @Test fun `Pane read outside its parent buffer is rejected`() {
