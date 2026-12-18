@@ -89,17 +89,19 @@ class ResponseTest(unittest.TestCase):
             s.parse_response("step", raw)
 
 
+class Recording(s.Client):
+    def __init__(self, response=None):
+        super().__init__(0)
+        self.calls = []
+        self.response = {} if response is None else response
+
+    def call(self, tool, args=None, timeout=None):
+        self.calls.append((tool, args))
+        return self.response
+
+
 class ClientTest(unittest.TestCase):
     def test_key_sends_press_then_release(self):
-        class Recording(s.Client):
-            def __init__(self):
-                super().__init__(0)
-                self.calls = []
-
-            def call(self, tool, args=None, timeout=None):
-                self.calls.append((tool, args))
-                return {}
-
         client = Recording()
         client.key("Escape")
         self.assertEqual([
@@ -108,15 +110,6 @@ class ClientTest(unittest.TestCase):
         ], client.calls)
 
     def test_mouse_move_and_button_wrap_coordinates_and_state(self):
-        class Recording(s.Client):
-            def __init__(self):
-                super().__init__(0)
-                self.calls = []
-
-            def call(self, tool, args=None, timeout=None):
-                self.calls.append((tool, args))
-                return {}
-
         client = Recording()
         client.mouse_move(160, 100)
         client.mouse_move(64, 40, width=320, height=200)
@@ -130,16 +123,7 @@ class ClientTest(unittest.TestCase):
         ], client.calls)
 
     def test_write_sends_hex_bytes_and_breakpoints_use_id(self):
-        class Recording(s.Client):
-            def __init__(self):
-                super().__init__(0)
-                self.calls = []
-
-            def call(self, tool, args=None, timeout=None):
-                self.calls.append((tool, args))
-                return {"Id": 7}
-
-        client = Recording()
+        client = Recording({"Id": 7})
         client.write(0xA000, 0x10, b"\x01\xAB")
         bp = client.bp_add(0x1234, kind="CPU_CYCLES", condition="AX == 1")
         client.bp_remove(bp)

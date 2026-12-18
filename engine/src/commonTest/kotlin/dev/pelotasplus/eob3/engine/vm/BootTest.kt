@@ -5,7 +5,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotEquals
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 
 /**
@@ -62,7 +62,7 @@ class BootTest {
             }
         })
         assertEquals(2, vms.size)
-        assertNotEquals(vms[0], vms[1])
+        assertNotSame(vms[0], vms[1])
     }
 
     @Test fun `the wrapper sees every call the scripts make, the VM's own included`() = runTest {

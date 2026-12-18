@@ -180,6 +180,8 @@ class ResFileTest {
         assertFailsWith<ResFormatException> { ResFile.parseDictionary(byteArrayOf(0, 1), "test") }
         val truncated = Le().u16(1).u32(6).u16(2).latin1("a").toByteArray()
         assertFailsWith<ResFormatException> { ResFile.parseDictionary(truncated, "test") }
+        val shortValue = Le().u16(1).u32(6).u16(2).latin1("a").u8(0).u16(3).latin1("1").u8(0).toByteArray()
+        assertFailsWith<ResFormatException> { ResFile.parseDictionary(shortValue, "test") }
     }
 
     @Test fun `an empty dictionary parses to no entries`() {

@@ -99,10 +99,14 @@ class RuntimeNativesTest {
         assertEquals(0x78, low[0x4F0].toInt())
     }
 
-    @Test fun `peekmem and pokemem fault past the end of low memory`() = runTest {
+    @Test fun `peekmem and pokemem use the last u32 and fault past the end of low memory`() = runTest {
         val (vm, _) = vm()
-        assertFailsWith<VmFault> { vm.native("peekmem", 0xFFFF) }
-        assertFailsWith<VmFault> { vm.native("pokemem", 0xFFFF, 1) }
+        assertEquals(0, vm.native("pokemem", 0xFFFC, 0x11223344))
+        assertEquals(0x11223344, vm.native("peekmem", 0xFFFC))
+        assertFailsWith<VmFault> { vm.native("peekmem", 0xFFFD) }
+        assertFailsWith<VmFault> { vm.native("pokemem", 0xFFFD, 0x01020304) }
+        assertEquals(0x11223344, vm.native("peekmem", 0xFFFC))
+        assertEquals(0x11, vm.memory.u8(VmPointer(0xFFFF)))
     }
 
     @Test fun `launch reads a NULL argument as an empty string`() = runTest {
