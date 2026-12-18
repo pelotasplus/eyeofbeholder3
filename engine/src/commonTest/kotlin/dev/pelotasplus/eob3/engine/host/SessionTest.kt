@@ -330,6 +330,58 @@ class SessionTest {
         job.stop()
     }
 
+    @Test fun `moving a locked pointer renders and bumps frameVersion on unlock`() = runTest {
+        val start = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0) // init_interface
+            op(RCRS).u16(1).push().shtc(54).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).push().shtc(0).op(CALL).u8(7)
+            op(RCRS).u16(2).op(CALL).u8(0) // show_mouse
+            op(RCRS).u16(3).op(CALL).u8(0) // lock_mouse
+            op(RCRS).u16(4).push().intc(2000).push().shtc(5).push().shtc(17).push().op(LNGC).u32(-1).op(CALL).u8(4) // notify KEYDOWN
+            val loop = here
+            op(RCRS).u16(5).op(CALL).u8(0) // dispatch_event
+            op(BRA).u16(loop)
+            end()
+            val unlock = handler(2)
+            op(RCRS).u16(6).op(CALL).u8(0) // unlock_mouse
+            end()
+            ObjectSpec(
+                10,
+                "start",
+                exports = listOf("M:0" to "$create", "M:5" to "$unlock"),
+                imports = listOf(
+                    "C:init_interface" to "0",
+                    "C:set_mouse_pointer" to "1",
+                    "C:show_mouse" to "2",
+                    "C:lock_mouse" to "3",
+                    "C:notify" to "4",
+                    "C:dispatch_event" to "5",
+                    "C:unlock_mouse" to "6",
+                ),
+                body = build(),
+            )
+        }
+        val res = syntheticGame(
+            listOf(start),
+            listOf("init_interface", "set_mouse_pointer", "show_mouse", "lock_mouse", "notify", "dispatch_event", "unlock_mouse"),
+            extra = mapOf(54 to pointerShape()),
+        )
+        val session = Session(res, Clock {}, pause = { yield() })
+        val job = async { session.run() }
+        repeat(5) { yield() }
+        val lockedVersion = session.frameVersion.value
+        session.move(10, 10)
+        repeat(5) { yield() }
+        assertEquals(lockedVersion, session.frameVersion.value)
+        assertEquals(0, session.frame()[10, 10])
+
+        session.key(0x1C0D)
+        repeat(5) { yield() }
+        assertTrue(session.frameVersion.value > lockedVersion)
+        assertEquals(7, session.frame()[10, 10])
+        job.stop()
+    }
+
     @Test fun `frame returns an independent copy`() = runTest {
         val session = Session(simpleQuitGame(), Clock {}, pause = { yield() })
         val frame = session.frame()

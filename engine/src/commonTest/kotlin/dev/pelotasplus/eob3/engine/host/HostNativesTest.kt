@@ -553,7 +553,6 @@ class HostNativesTest {
         host.input.move(40, 50)
         assertEquals((30 shl 16) or 20, vm.callNative("mouse_XY", emptyList(), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("unlock_mouse", emptyList(), Vm.STACK_SIZE))
-        host.input.move(40, 50)
         assertEquals((50 shl 16) or 40, vm.callNative("mouse_XY", emptyList(), Vm.STACK_SIZE))
     }
 
@@ -3818,8 +3817,8 @@ class HostNativesTest {
         bytes[0x16 + 1] = 'd'.code.toByte()
         bytes[0x16 + 2] = 'a'.code.toByte()
         bytes[0x22] = 11
-        bytes[0xF1] = (434 and 0xFF).toByte()
-        bytes[0xF2] = (434 ushr 8).toByte()
+        bytes[0xF5] = (434 and 0xFF).toByte() // game slot 0 maps to CS slot 2
+        bytes[0xF6] = (434 ushr 8).toByte()
         bytes[record + 2] = 3
         bytes[record + 4] = 22
         bytes[record + 13] = (-2).toByte()
@@ -3836,13 +3835,14 @@ class HostNativesTest {
         assertEquals(bytes.size, vm.callNative("open_transfer_file", listOf(0x200), Vm.STACK_SIZE))
         assertEquals('A'.code, vm.callNative("player_attrib", listOf(0, 2, 1), Vm.STACK_SIZE))
         assertEquals(11, vm.callNative("player_attrib", listOf(0, 14, 1), Vm.STACK_SIZE))
-        assertEquals(3, vm.callNative("item_attrib", listOf(0, 14, 0), Vm.STACK_SIZE))
-        assertEquals(22, vm.callNative("item_attrib", listOf(0, 14, 1), Vm.STACK_SIZE))
-        assertEquals(-2, vm.callNative("item_attrib", listOf(0, 14, 2), Vm.STACK_SIZE))
+        assertEquals(3, vm.callNative("item_attrib", listOf(0, 0, 0), Vm.STACK_SIZE))
+        assertEquals(22, vm.callNative("item_attrib", listOf(0, 0, 1), Vm.STACK_SIZE))
+        assertEquals(-2, vm.callNative("item_attrib", listOf(0, 0, 2), Vm.STACK_SIZE))
+        assertEquals(-1, vm.callNative("item_attrib", listOf(0, 1, 0), Vm.STACK_SIZE))
         assertEquals(1, vm.callNative("arrow_count", listOf(0), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("close_transfer_file", emptyList(), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("arrow_count", listOf(0), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("player_attrib", listOf(0, 2, 1), Vm.STACK_SIZE))
-        assertEquals(-1, vm.callNative("item_attrib", listOf(0, 14, 1), Vm.STACK_SIZE))
+        assertEquals(-1, vm.callNative("item_attrib", listOf(0, 0, 1), Vm.STACK_SIZE))
     }
 }

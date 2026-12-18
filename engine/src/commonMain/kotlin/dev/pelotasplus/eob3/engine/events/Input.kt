@@ -41,7 +41,14 @@ class Input(
     fun unlockMouse() {
         if (locks == 0) return
         locks--
-        if (locks > 0 || !enabled) return
+        if (locks > 0) return
+        if (!enabled) {
+            pendingX = x
+            pendingY = y
+            pendingLeft = left
+            pendingRight = right
+            return
+        }
         applyButtons(pendingLeft, pendingRight)
         applyMove(pendingX, pendingY)
     }

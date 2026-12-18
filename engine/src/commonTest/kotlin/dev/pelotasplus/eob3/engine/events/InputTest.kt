@@ -577,6 +577,56 @@ class InputTest {
         assertEquals(listOf(EventType.CLICK, EventType.LEFT_CLICK), drain(queue).map { it.first })
     }
 
+    @Test fun `a press and release fully inside a lock emit nothing on unlock`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(10, 10)
+        drain(queue)
+
+        input.lockMouse()
+        input.button(left = true, right = false)
+        input.button(left = false, right = false)
+        input.unlockMouse()
+        assertNull(queue.peek())
+        input.button(left = true, right = false)
+        assertEquals(listOf(EventType.CLICK, EventType.LEFT_CLICK), drain(queue).map { it.first })
+    }
+
+    @Test fun `region notifications fire on the move reconciled by unlock`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.ENTER_REGION, wnd.value)
+        notes.add(ObjectIndex(1), MessageNumber(6), EventType.LEAVE_REGION, wnd.value)
+        val input = Input(queue, notes, screen).apply { enabled = true }
+        input.move(5, 5)
+        drain(queue)
+
+        input.lockMouse()
+        input.move(15, 15)
+        assertNull(queue.peek())
+        input.unlockMouse()
+        assertEquals(
+            listOf(
+                EventType.MOUSEMOVE to ((15 shl 16) or 15),
+                EventType.ENTER_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+
+        input.lockMouse()
+        input.move(25, 25)
+        input.unlockMouse()
+        assertEquals(
+            listOf(
+                EventType.MOUSEMOVE to ((25 shl 16) or 25),
+                EventType.LEAVE_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+    }
+
     @Test fun `mouseInWindow accepts points on page 2`() {
         val screen = Screen()
         val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
