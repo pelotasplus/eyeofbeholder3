@@ -802,6 +802,19 @@ class WorldInspectorTest {
         assertEquals(emptyList(), inspector.listObjects(vm, -5, -1))
     }
 
+    @Test fun `listObjects with extreme bounds returns live objects`() = runTest {
+        val res = ResFile(testBuildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(0), ResourceId(10))
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val inspector = WorldInspector()
+        assertEquals(
+            listOf(0, 32),
+            inspector.listObjects(vm, Int.MIN_VALUE, Int.MAX_VALUE).map { it.index },
+        )
+        assertEquals(emptyList(), inspector.listObjects(vm, Int.MAX_VALUE, Int.MIN_VALUE))
+    }
+
     @Test fun `listObjects without objects returns empty`() = runTest {
         val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
