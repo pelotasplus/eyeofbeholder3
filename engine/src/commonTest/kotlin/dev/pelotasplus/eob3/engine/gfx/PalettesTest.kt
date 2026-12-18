@@ -97,6 +97,15 @@ class PalettesTest {
         assertNull(fades[0][0])
     }
 
+    @Test fun `lookaside maps region 1 and 3 from their first colours`() {
+        dac.setPalette(1, palette(16, fade = { l, j -> (j + l) % 16 }), fades)
+        dac.setPalette(3, palette(32, fade = { l, j -> (j + l) % 32 }), fades)
+        assertEquals(0xB1, fades.lookaside(1, 1)!![0xB0].toInt() and 0xFF)
+        assertEquals(0xC0, fades.lookaside(1, 1)!![0xC0].toInt() and 0xFF)
+        assertEquals(0xE1, fades.lookaside(3, 1)!![0xE0].toInt() and 0xFF)
+        assertEquals(0xDF, fades.lookaside(3, 1)!![0xDF].toInt() and 0xFF)
+    }
+
     @Test fun `region 0 one-colour palette writes only colour 0 and its fade`() {
         dac.set(1, 1, 2, 3)
         dac.setPalette(0, palette(1, { 0x3F0000 }, { _, _ -> 5 }), fades)
