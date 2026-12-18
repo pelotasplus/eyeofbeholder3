@@ -394,4 +394,14 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running walkPath reports a blocked turn`() {
+        withPartyGame(running = true) { driver ->
+            val started = driver.start()
+            val turn = driver.walkPath(listOf("turn_left", "tl"))
+            assertEquals(0, turn.completed)
+            assertTrue(turn.blocked)
+            assertEquals(started.party, turn.state.party)
+        }
+    }
+
 }
