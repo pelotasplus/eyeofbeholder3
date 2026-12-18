@@ -313,9 +313,9 @@ class LiveFailureTest(unittest.TestCase):
 
             client = Client()
             with mock.patch.object(capture.s, "current_client", return_value=client), \
-                    mock.patch.object(capture.eob3, "Run", Run), \
-                    mock.patch.object(capture, "default_work", return_value=work), \
-                    mock.patch.object(capture, "default_game", return_value=game):
+                    mock.patch.object(capture.s, "default_work", return_value=work), \
+                    mock.patch.object(capture.s, "default_game", return_value=game), \
+                    mock.patch.object(capture.eob3, "Run", Run):
                 with self.assertRaisesRegex(SystemExit, "title: not mode 13h"):
                     capture.live(check=False)
             self.assertEqual(["Escape"], client.keys)
