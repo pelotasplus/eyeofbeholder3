@@ -62,7 +62,7 @@ class ResFileTest {
         val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1, 2)))
         bytes[SyntheticRes.BLOCK_AT + 4 + 5] = 2
         val r = ResFile(bytes)
-        assertTrue(r.entries().none { it.id == 5 })
+        assertEquals(emptyList(), r.entries())
         assertFalse(5 in r)
     }
 
@@ -70,7 +70,7 @@ class ResFileTest {
         val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1, 2)))
         bytes[SyntheticRes.BLOCK_AT + 4 + 5] = 3
         val r = ResFile(bytes)
-        assertTrue(r.entries().none { it.id == 5 })
+        assertEquals(emptyList(), r.entries())
         assertFalse(5 in r)
     }
 
@@ -120,7 +120,7 @@ class ResFileTest {
 
     @Test fun `an empty resource file has no entries`() {
         val r = ResFile(SyntheticRes.build(emptyMap()))
-        assertTrue(r.entries().isEmpty())
+        assertEquals(emptyList(), r.entries())
         assertEquals(1, r.directoryBlockCount)
         assertTrue(0 !in r)
     }
