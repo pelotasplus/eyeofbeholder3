@@ -133,7 +133,7 @@ class BitmapTest {
         val bytes = Le().u32(0).u16(1).u32(10).bytes(frame).toByteArray()
         bytes.putU32(0, bytes.size.toLong())
         val err = assertFailsWith<ResFormatException> { decodeFrames(bytes) }
-        assertTrue(err.message!!.contains("outside a height of 1"), err.message)
+        assertEquals("bitmap: frame 0: line 1 is outside a height of 1", err.message)
     }
 
     @Test fun `a frame too large to hold fails loudly`() {
