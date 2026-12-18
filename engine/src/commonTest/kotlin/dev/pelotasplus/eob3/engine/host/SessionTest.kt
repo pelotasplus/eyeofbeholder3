@@ -155,7 +155,7 @@ class SessionTest {
         assertEquals(7, session.frame()[0, 0])
 
         job.cancel()
-        job.join()
+        withTimeout(5_000) { job.join() }
     }
 
     @Test fun `cancelling the job while parked or mid-script ends without a fault`() = runTest {
@@ -163,7 +163,7 @@ class SessionTest {
         val job = async { session.run() }
         repeat(5) { yield() }
         job.cancel()
-        job.join()
+        withTimeout(5_000) { job.join() }
         assertTrue(job.isCancelled)
     }
 
@@ -184,7 +184,7 @@ class SessionTest {
         repeat(5) { yield() }
         assertTrue(pauses > first)
         job.cancel()
-        job.join()
+        withTimeout(5_000) { job.join() }
         assertTrue(job.isCancelled)
     }
 
@@ -247,7 +247,7 @@ class SessionTest {
         assertEquals(7, session.frame()[10, 10])
 
         job.cancel()
-        job.join()
+        withTimeout(5_000) { job.join() }
     }
 
     @Test fun `stopAudio asks the sound sink to stop every time`() {
@@ -296,7 +296,7 @@ class SessionTest {
         assertEquals(v1, session.frameVersion.value)
         assertEquals(0, session.frame()[10, 10])
         job.cancel()
-        job.join()
+        withTimeout(5_000) { job.join() }
     }
 
     @Test fun `session stops audio on exit, cancellation, and mute`() = runTest {
