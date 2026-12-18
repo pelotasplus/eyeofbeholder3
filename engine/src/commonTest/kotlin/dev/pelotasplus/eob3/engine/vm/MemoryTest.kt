@@ -329,8 +329,14 @@ class MemoryTest {
     @Test fun `a refused allocation does not consume the next region`() {
         val memory = Memory()
         val first = memory.allocate(RegionKind.BUFFER, 1)
-        assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, -1) }
-        assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, 65537) }
+        assertEquals(
+            "cannot allocate -1 bytes in one region",
+            assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, -1) }.message,
+        )
+        assertEquals(
+            "cannot allocate 65537 bytes in one region",
+            assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, 65537) }.message,
+        )
         val second = memory.allocate(RegionKind.BUFFER, 1)
         assertEquals(first.region.value + 1, second.region.value)
     }
