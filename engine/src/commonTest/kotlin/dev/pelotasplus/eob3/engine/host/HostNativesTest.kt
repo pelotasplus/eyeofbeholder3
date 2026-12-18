@@ -3052,6 +3052,22 @@ class HostNativesTest {
         assertEquals("cannot copy LVL01_00.BIN to LVL01.TMP", err.message)
     }
 
+    @Test fun `line_to clips to the window selected by draw_line`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val sub = host.screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 19, 19)
+        vm.callNative("draw_line", listOf(sub.value, 5, 12, 5, 12, 7), Vm.STACK_SIZE)
+        vm.callNative("line_to", listOf(25, 12, 8), Vm.STACK_SIZE)
+        val page = host.screen.page1
+        for (x in 10..19) assertEquals(8, page[x, 12], "x=$x")
+        assertEquals(0, page[9, 12])
+        assertEquals(0, page[20, 12])
+        assertEquals(25, host.lastGfxX)
+        assertEquals(12, host.lastGfxY)
+        assertEquals(10, page.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `rectangle natives clip to the assigned subwindow`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
