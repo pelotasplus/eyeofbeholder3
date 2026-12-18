@@ -48,6 +48,10 @@ class LoadTest(unittest.TestCase):
         run = eob3.Run(StoppingEmulator(0x12F1, [], cycles=500), load=0x17E)
         self.assertEqual(0x17E, run.at.load)
 
+    def test_a_run_at_the_first_pause_takes_its_load_from_cs(self):
+        run = eob3.Run(StoppingEmulator(0x12F1, [], cycles=0))
+        self.assertEqual(0x12F1, run.at.load)
+
 
 class RunToTest(unittest.TestCase):
     def test_runs_to_the_cycle_through_a_cycle_breakpoint(self):
@@ -60,6 +64,14 @@ class RunToTest(unittest.TestCase):
         emu = StoppingEmulator(0x17E, [], cycles=0)
         run = eob3.Run(emu)
         emu.state["Cycles"] = 300
+        with self.assertRaises(RuntimeError):
+            run.run_to(200)
+        self.assertEqual(0, emu.resumes)
+
+    def test_a_target_equal_to_the_current_cycle_is_refused(self):
+        emu = StoppingEmulator(0x17E, [], cycles=0)
+        run = eob3.Run(emu)
+        emu.state["Cycles"] = 200
         with self.assertRaises(RuntimeError):
             run.run_to(200)
         self.assertEqual(0, emu.resumes)
