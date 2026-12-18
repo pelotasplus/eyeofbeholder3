@@ -468,4 +468,8 @@ class EventQueueTest {
     @Test fun `a new queue starts with the FREE current event type`() {
         assertEquals(EventType.FREE, EventQueue().currentEventType)
     }
+
+    @Test fun `event type table has 256 entries`() {
+        assertEquals(256, EventType.NUM_EVTYPES)
+    }
 }
