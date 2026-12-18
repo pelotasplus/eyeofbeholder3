@@ -230,6 +230,21 @@ class TitleTraceTest(unittest.TestCase):
         )
         self.assertEqual([], emu.breakpoints)
 
+    def test_an_abend_during_a_click_releases_the_button(self):
+        load = 0x017E
+        stops = [{"CS": load + 0x07FA, "IP": 0x02AB, "Cycles": 60_000_100,
+                  "SS": 0x2000, "SP": 0x1000}]
+        emu = FakeTraceEmulator(load, stops, {1: (0x4000, 0x10)})
+        run = eob3.Run(emu, load=load)
+        with self.assertRaisesRegex(eob3.Abend, "abend at cycle 60000100"):
+            title_trace.trace_actions(emu, run, {1: "dispatch_event"},
+                                      [{"do": "click", "x": 1, "y": 2}], poll=0.0)
+        self.assertEqual(
+            [("button", True), ("button", False)],
+            [(e[0], e[1]) for e in emu.events],
+        )
+        self.assertEqual([], emu.breakpoints)
+
     def test_an_abend_during_an_action_is_raised(self):
         load = 0x017E
         stops = [{"CS": load + 0x07FA, "IP": 0x02AB, "Cycles": 60_000_100,
