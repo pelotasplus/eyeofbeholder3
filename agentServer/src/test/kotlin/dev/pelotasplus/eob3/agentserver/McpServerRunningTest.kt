@@ -347,4 +347,14 @@ class McpServerRunningTest {
             assertEquals(map("16"), map("999"))
         }
     }
+    @Test fun `mcp tick tool defaults to two timer steps`() {
+        withGame(eventGame()) { driver ->
+            val before = driver.start().screenVersion
+            val body = testJson.parseToJsonElement(
+                mcpText(mcpCall(McpServer(driver), "tick", "{}")),
+            ).jsonObject
+            assertEquals(before + 2L * 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
+        }
+    }
+
 }
