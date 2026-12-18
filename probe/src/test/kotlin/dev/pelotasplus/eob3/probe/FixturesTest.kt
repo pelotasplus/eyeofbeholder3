@@ -68,10 +68,12 @@ class FixturesTest {
     @Test fun `a palette path that leaves the work area is refused`() {
         val work = work()
         val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", "0"), FileEntry("../outside.rgb", "0"))
-        val err = assertFailsWith<ResFormatException> {
-            loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
-        }
-        assertTrue(err.message!!.contains("outside the work area"), err.message)
+        assertEquals(
+            "../outside.rgb is outside the work area",
+            assertFailsWith<ResFormatException> {
+                loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+            }.message,
+        )
     }
 
     @Test fun `a symlink inside the work area that points outside is refused`() {
