@@ -75,7 +75,7 @@ class ResFileTest {
         val badSignature = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         badSignature[0] = 'X'.code.toByte()
         val sigErr = assertFailsWith<ResFormatException> { ResFile(badSignature) }
-        assertTrue(sigErr.message!!.contains("not AESOP"), sigErr.message)
+        assertEquals("EYE.RES: signature is \"XESOP/16 V1.00\", not AESOP", sigErr.message)
 
         val badSize = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         badSize.putU32(16, 999L)
