@@ -100,6 +100,19 @@ class ScreenTest {
         assertEquals(0, page2[30, 20])
     }
 
+    @Test fun `a window with a negative origin maps screen points into its buffer`() {
+        val window = screen.assignWindow(ObjectIndex(1), -5, -5, 5, 5)
+        assertEquals(11, screen.pane(window).width)
+        screen.drawDot(window, -5, -5, 3)
+        screen.drawDot(window, 5, 5, 4)
+        screen.drawDot(window, 6, 6, 9)
+        val buffer = screen.pane(window).buffer
+        assertEquals(3, buffer[0, 0])
+        assertEquals(4, buffer[10, 10])
+        assertEquals(4, screen.readDot(window, 5, 5))
+        assertEquals(0, screen.readDot(window, 6, 6))
+    }
+
     @Test fun `a window assigned at 100,50 stores its top-left pixel at 0,0 of its buffer`() {
         val w = screen.assignWindow(owner, 100, 50, 149, 79)
         val pane = screen.pane(w)
