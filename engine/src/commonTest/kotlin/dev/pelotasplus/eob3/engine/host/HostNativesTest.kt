@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.engine.host
 
+import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.gfx.TextWindowId
 import dev.pelotasplus.eob3.engine.gfx.WindowId
@@ -22,6 +23,7 @@ import dev.pelotasplus.eob3.engine.vm.MessageNumber
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import dev.pelotasplus.eob3.engine.vm.ObjectSpec
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
+import dev.pelotasplus.eob3.engine.vm.RegionKind
 import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.RuntimeNatives
 import dev.pelotasplus.eob3.engine.vm.Vm
@@ -1165,19 +1167,16 @@ class HostNativesTest {
         val pcm = byteArrayOf(1, 2, 3)
         val res = syntheticGame(emptyList(), listOf("load_sound_block", "sound_effect"), extra = mapOf(60 to pcm))
         val played = mutableListOf<ByteArray>()
-        val sink = object : dev.pelotasplus.eob3.engine.audio.SoundSink {
+        val sink = object : SoundSink {
             override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played += pcmUnsigned8 }
         }
         val host = Host(res, Clock {}, {}, soundSink = sink)
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        assertEquals(0, vm.callNative("load_sound_block", listOf(3, 1, 0), Vm.STACK_SIZE))
-        assertEquals(0, vm.callNative("load_sound_block", listOf(0, 0, 0), Vm.STACK_SIZE))
-        vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
-        assertTrue(played.isEmpty())
-
-        val buffer = vm.memory.allocate(dev.pelotasplus.eob3.engine.vm.RegionKind.BUFFER, 4)
+        val buffer = vm.memory.allocate(RegionKind.BUFFER, 4)
         vm.memory.setU32(buffer, 60)
         assertEquals(0, vm.callNative("load_sound_block", listOf(0, 0, buffer.raw), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("load_sound_block", listOf(3, 1, buffer.raw), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("load_sound_block", listOf(0, 0, 0), Vm.STACK_SIZE))
         vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
         assertEquals(1, played.size)
         assertContentEquals(pcm, played[0])

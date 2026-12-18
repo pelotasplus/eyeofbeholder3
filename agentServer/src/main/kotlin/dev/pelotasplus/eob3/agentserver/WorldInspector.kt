@@ -51,6 +51,9 @@ data class ObjectSummary(
     val name: String?,
 )
 
+internal val ENTITY_ORDER: Comparator<EntityInfo> =
+    compareBy<EntityInfo> { it.distance }.thenBy { it.index }
+
 class WorldInspector {
     private val exportCache = mutableMapOf<ObjectClass, Map<String, Int>>()
 
@@ -128,7 +131,7 @@ class WorldInspector {
             val inst = vm.objects[idx] ?: continue
             entityIfNearby(vm, inst, party, radius)?.let { out += it }
         }
-        return out.sortedWith(compareBy<EntityInfo> { it.distance }.thenBy { it.index })
+        return out.sortedWith(ENTITY_ORDER)
     }
 
     private fun entityIfNearby(vm: Vm, inst: Instance, party: PartyState, radius: Int): EntityInfo? {
