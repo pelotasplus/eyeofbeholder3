@@ -154,7 +154,10 @@ class MessagesTest {
     }
 
     @Test fun `BRK raises VmFault`() = runTest {
-        assertFailsWith<VmFault> { value { op(BRK) } }
+        assertEquals(
+            "BRK at res 12 offset 16 in caller",
+            assertFailsWith<VmFault> { value { op(BRK) } }.message,
+        )
     }
 
     @Test fun `a native that sends back into the VM nests, and the outer handler resumes after it`() = runTest {
