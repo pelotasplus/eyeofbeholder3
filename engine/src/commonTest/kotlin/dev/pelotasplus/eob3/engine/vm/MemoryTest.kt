@@ -34,13 +34,19 @@ class MemoryTest {
         val p = memory.allocate(RegionKind.BUFFER, 2)
         memory.setU8(p + 1, 0x7F)
         assertEquals(0x7F, memory.u8(p + 1))
-        assertFailsWith<VmFault> { memory.setU8(p + 2, 1) }
+        assertEquals(
+            "1000:2: 1 bytes past the end of a 2-byte region",
+            assertFailsWith<VmFault> { memory.setU8(p + 2, 1) }.message,
+        )
     }
 
     @Test fun `setU16 that does not fit a one-byte region faults`() {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 1)
-        assertFailsWith<VmFault> { memory.setU16(p, 0x1234) }
+        assertEquals(
+            "1000:0: 2 bytes past the end of a 1-byte region",
+            assertFailsWith<VmFault> { memory.setU16(p, 0x1234) }.message,
+        )
         assertEquals(0, memory.u8(p))
     }
 
@@ -50,12 +56,18 @@ class MemoryTest {
         memory.setU8(p, 1)
         memory.setU8(p + 1, 2)
         memory.setU8(p + 2, 3)
-        assertFailsWith<VmFault> { memory.setU32(p, 0x11223344) }
+        assertEquals(
+            "1000:0: 4 bytes past the end of a 3-byte region",
+            assertFailsWith<VmFault> { memory.setU32(p, 0x11223344) }.message,
+        )
         assertEquals(listOf(1, 2, 3), (0..2).map { memory.u8(p + it) })
 
         val q = memory.allocate(RegionKind.BUFFER, 4)
         for (i in 0..3) memory.setU8(q + i, i + 1)
-        assertFailsWith<VmFault> { memory.setU32(q + 1, 0x11223344) }
+        assertEquals(
+            "1001:1: 4 bytes past the end of a 4-byte region",
+            assertFailsWith<VmFault> { memory.setU32(q + 1, 0x11223344) }.message,
+        )
         assertEquals(listOf(1, 2, 3, 4), (0..3).map { memory.u8(q + it) })
     }
 
@@ -71,7 +83,10 @@ class MemoryTest {
         val p = memory.allocate(RegionKind.BUFFER, 1)
         memory.setU8(p, 0x77)
         assertEquals(0x77, memory.u8(p))
-        assertFailsWith<VmFault> { memory.setU8(p + 1, 0) }
+        assertEquals(
+            "1000:1: 1 bytes past the end of a 1-byte region",
+            assertFailsWith<VmFault> { memory.setU8(p + 1, 0) }.message,
+        )
     }
 
     @Test fun `a freed full region is allocated again zeroed`() {
@@ -89,7 +104,10 @@ class MemoryTest {
         val p = memory.allocate(RegionKind.BUFFER, 65536)
         memory.setU8(p + 65535, 0x5A)
         assertEquals(0x5A, memory.u8(p + 65535))
-        assertFailsWith<VmFault> { memory.setU16(p + 65535, 0) }
+        assertEquals(
+            "1000:ffff: 2 bytes past the end of a 65536-byte region",
+            assertFailsWith<VmFault> { memory.setU16(p + 65535, 0) }.message,
+        )
     }
 
     @Test fun `two zero-length allocations get different regions`() {
