@@ -382,6 +382,14 @@ class BuildChoiceTest(unittest.TestCase):
             s.spice86_dll(empty)
         self.assertIn(empty, str(raised.exception))
 
+    def test_a_missing_release_build_uses_debug(self):
+        shutil.rmtree(os.path.dirname(os.path.dirname(self.dlls["Release"])))
+        self.assertEqual(os.path.realpath(self.dlls["Debug"]), s.spice86_dll(self.root))
+
+    def test_a_missing_debug_build_uses_release(self):
+        shutil.rmtree(os.path.dirname(os.path.dirname(self.dlls["Debug"])))
+        self.assertEqual(os.path.realpath(self.dlls["Release"]), s.spice86_dll(self.root))
+
     def test_a_newer_release_build_beats_an_older_debug(self):
         self.age("Release", 0)
         self.age("Debug", 1000)
