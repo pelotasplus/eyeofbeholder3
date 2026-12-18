@@ -199,7 +199,7 @@ class ScreenTest {
         screen.refresh(WindowId.PAGE2, WindowId.PAGE1)
         assertEquals(1, screen.page1[0, 0])
         assertEquals(2, screen.page1[319, 199])
-        assertTrue(screen.version > before)
+        assertEquals(before + Screen.WIDTH * Screen.HEIGHT, screen.version)
     }
 
     @Test fun `refresh is pane relative and clipped to both panes`() {
