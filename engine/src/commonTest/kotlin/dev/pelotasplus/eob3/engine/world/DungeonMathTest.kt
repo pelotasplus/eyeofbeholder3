@@ -113,6 +113,18 @@ class DungeonMathTest {
         assertEquals(7, seekDirection(5, 5, 2, 2))
     }
 
+    @Test fun `stepRegion toggles the matching quadrant bit for every region and direction`() {
+        val expected = arrayOf(
+            intArrayOf(2, 1, 2, 1),
+            intArrayOf(3, 0, 3, 0),
+            intArrayOf(0, 3, 0, 3),
+            intArrayOf(1, 2, 1, 2),
+        )
+        for (r in 0..3) {
+            for (dir in 0..3) assertEquals(expected[r][dir], stepRegion(r, dir), "r=$r dir=$dir")
+        }
+    }
+
     @Test fun `distance caps extreme coordinates at 31 instead of overflowing`() {
         assertEquals(31, distance(0, 0, 31, 0))
         assertEquals(31, distance(0, 0, 31, 31))
