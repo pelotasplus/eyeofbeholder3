@@ -2779,11 +2779,15 @@ class HostNativesTest {
             "load_string", "load_resource", "string_len", "string_compare", "string_force_lower",
             "string_force_upper", "copy_string", "strval", "savegame_title", "set_savegame_title",
             "restore_items", "restore_level_objects", "resume_items", "resume_level", "save_game",
-            "suspend_game", "change_level",
+            "suspend_game", "change_level", "wipe_window", "draw_rectangle", "fill_rectangle",
+            "hash_rectangle", "color_fade", "pixel_fade", "read_palette", "magic_field", "dice",
+            "rnd", "absv", "minv", "maxv", "dprint",
         )
+        val firstMissing = mapOf("rnd" to 1)
         for (name in names) {
+            val index = firstMissing[name] ?: 0
             val err = assertFailsWith<VmFault> { vm.callNative(name, emptyList(), Vm.STACK_SIZE) }
-            assertEquals("$name: missing argument 0", err.message, name)
+            assertEquals("$name: missing argument $index", err.message, name)
             assertTrue(err.cause is IndexOutOfBoundsException, name)
         }
     }
