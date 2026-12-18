@@ -208,6 +208,9 @@ class StrayAbendTest(unittest.TestCase):
         real = {"CS": load + 0x7FA, "IP": 0x2AB}
         stray = {"CS": load, "IP": run.at.abend - load * 16}
         other_in_segment = {"CS": load + 0x7FA, "IP": 0}
+        self.assertTrue(run.is_abend(real))
+        self.assertFalse(run.is_abend(other_in_segment))
+        self.assertFalse(run.is_abend(stray))
         self.assertFalse(run.is_stray_abend(real))
         self.assertFalse(run.is_stray_abend(other_in_segment))
         self.assertTrue(run.is_stray_abend(stray))
