@@ -258,4 +258,14 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp click missing a coordinate reports an error without clicking`() {
+        withGame(eventGame(EventType.LEFT_CLICK.value)) { driver ->
+            val started = driver.start()
+            val reply = mcpCall(McpServer(driver), "click", """{"x":10}""")
+            assertEquals("true", reply["isError"]!!.jsonPrimitive.content)
+            assertEquals("missing integer y", mcpText(reply))
+            assertEquals(started.screenVersion, driver.state().screenVersion)
+        }
+    }
+
 }
