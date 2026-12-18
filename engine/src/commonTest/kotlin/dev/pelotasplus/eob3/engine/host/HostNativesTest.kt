@@ -3367,4 +3367,12 @@ class HostNativesTest {
             assertEquals("event type $type out of range", err.message)
         }
     }
+
+    @Test fun `load_resource with a missing resource faults`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("load_resource", listOf(0x100, 99), Vm.STACK_SIZE) }
+        assertEquals("res 99 does not exist", err.message)
+    }
 }
