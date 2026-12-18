@@ -73,6 +73,13 @@ class ValueOpcodesTest {
         assertEquals(4, eval { lngc(5).op(DEC) })
     }
 
+    @Test fun `unary arithmetic wraps at 32 bits`() = runTest {
+        assertEquals(Int.MIN_VALUE, eval { lngc(Int.MAX_VALUE).op(INC) })
+        assertEquals(Int.MAX_VALUE, eval { lngc(Int.MIN_VALUE).op(DEC) })
+        assertEquals(Int.MIN_VALUE, eval { lngc(Int.MIN_VALUE).op(NEG) })
+        assertEquals(Int.MIN_VALUE, eval { lngc(Int.MAX_VALUE).op(BNOT) })
+    }
+
     @Test fun `SHTC and INTC zero-extend, LNGC loads 32 bits, each overwriting the top slot`() = runTest {
         assertEquals(0xFF, eval { shtc(0xFF) })
         assertEquals(0xFFFF, eval { intc(0xFFFF) })
