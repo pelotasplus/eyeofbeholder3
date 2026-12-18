@@ -4,6 +4,7 @@ import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.save.SaveSlot
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class GameDriverRunningTest {
@@ -58,7 +59,16 @@ class GameDriverRunningTest {
                 val walk = driver.walkPath(listOf(direction))
                 assertEquals(0, walk.completed, direction)
                 assertEquals(true, walk.blocked, direction)
-                assertEquals(started, walk.state, direction)
+                assertEquals(started, walk.state, direc
+    @Test fun `running loadSave rejects an invalid slot without clicking`() {
+        withGame(eventGame(EventType.CLICK.value)) { driver ->
+            val started = driver.start()
+            val err = assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
+            assertEquals("slot must be in 1..12", err.message)
+            assertEquals(started.screenVersion, driver.state().screenVersion)
+        }
+    }
+tion)
             }
         }
     }
