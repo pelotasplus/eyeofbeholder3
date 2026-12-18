@@ -446,7 +446,7 @@ class GameDriverEndedTest {
             assertEquals(21, first.pointerY)
             val last = driver.loadSave(SaveSlot.NUM_SAVEGAMES)
             assertEquals(70, last.pointerX)
-            assertEquals(175, last.pointerY)
+            assertEquals(98, last.pointerY)
         }
     }
 

@@ -104,7 +104,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
     fun loadSave(slot: Int = 1): DriverState {
         require(slot in 1..SaveSlot.NUM_SAVEGAMES) { "slot must be in 1..${SaveSlot.NUM_SAVEGAMES}" }
         click(159, 121)
-        val rowY = 21 + (slot - 1) * 14
+        val rowY = 21 + (slot - 1) * 7
         return click(70, rowY)
     }
 
