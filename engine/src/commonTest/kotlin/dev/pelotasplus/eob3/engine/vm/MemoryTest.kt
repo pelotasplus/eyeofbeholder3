@@ -380,4 +380,8 @@ class MemoryTest {
         assertEquals(9, memory.u8(p))
         assertNotEquals(RegionId(0), p.region)
     }
+    @Test fun `VmPointer toString prints region and offset as hex`() {
+        assertEquals("3:1f", VmPointer.of(RegionId(3), 31).toString())
+    }
+
 }
