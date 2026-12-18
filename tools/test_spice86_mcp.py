@@ -1,5 +1,7 @@
 """Offline tests for the Spice86 harness: no emulator is started."""
 
+import contextlib
+import io
 import json
 import os
 import shutil
@@ -452,6 +454,25 @@ class ScratchTest(unittest.TestCase):
         for command in ("status", "stop"):
             out = subprocess.run([script, command], env=env, capture_output=True, text=True, check=True).stdout
             self.assertEqual("no run", out.strip(), command)
+
+    def test_status_reports_a_live_run_and_its_csip(self):
+        with open(os.path.join(self.work, "current.json"), "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+        client = mock.Mock()
+        client.alive.return_value = True
+        client.cpu.return_value = {"CS": 0x12F1, "IP": 0x0012, "Cycles": 42}
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}), \
+                mock.patch.object(s, "_pid_alive", return_value=True), \
+                mock.patch.object(s, "Client", return_value=client), \
+                contextlib.redirect_stdout(out):
+            s.cmd_status([])
+        self.assertEqual(
+            "RUN_DIR=run-001\nMCP_PORT=8370\nPID=99999 up\nCSIP=12f1:0012 cycles=42\n",
+            out.getvalue(),
+        )
+        self.assertEqual(1, client.alive.call_count)
+        self.assertEqual(1, client.cpu.call_count)
 
     def test_start_refuses_while_recorded_run_is_alive(self):
         with open(os.path.join(self.work, "current.json"), "w") as f:
