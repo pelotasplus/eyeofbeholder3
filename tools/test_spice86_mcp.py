@@ -287,7 +287,7 @@ class ScratchTest(unittest.TestCase):
             env=env, capture_output=True, text=True,
         )
         self.assertNotEqual(0, proc.returncode)
-        self.assertIn("no run", proc.stderr)
+        self.assertEqual("no run", proc.stderr.strip())
 
     def test_dry_run_start_prints_an_existing_run_and_a_port(self):
         env = dict(os.environ, EOB3_WORK=self.work, EOB3_GAME=self.game, SPICE86_DLL="/builds/Spice86.dll")

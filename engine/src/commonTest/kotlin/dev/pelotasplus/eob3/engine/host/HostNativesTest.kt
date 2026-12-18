@@ -734,9 +734,11 @@ class HostNativesTest {
     @Test fun `send_event drains events queued before it too`() = runTest {
         val target = Asm().run {
             val onKey = handler(2)
-            op(LSW).u16(0).op(INC).op(SSW).u16(0)
+            // static word 0 is the byte offset into a word array at static offset 2 of each parameter
+            op(LSW).u16(0).op(DUP).op(INC).op(INC).op(SSW).u16(0)
+            op(DEC).op(DEC).push().op(LAD).u16(0).op(SSWA).u16(2)
             end()
-            ObjectSpec(11, "target", staticSize = 4, exports = listOf("M:5" to "$onKey"), body = build())
+            ObjectSpec(11, "target", staticSize = 8, exports = listOf("M:5" to "$onKey"), body = build())
         }
         val res = syntheticGame(listOf(target), listOf("notify", "send_event"))
         val host = Host(res, Clock {}, {})
@@ -745,7 +747,9 @@ class HostNativesTest {
         vm.callNative("notify", listOf(2, 5, 17, -1), Vm.STACK_SIZE)
         host.queue.add(EventType.KEYDOWN, 10, 5)
         vm.callNative("send_event", listOf(9, 17, 65), Vm.STACK_SIZE)
-        assertEquals(2, vm.memory.u16(vm.objects[2]!!.memory + 4))
+        val statics = vm.objects[2]!!.memory + 4
+        assertEquals(4, vm.memory.u16(statics))
+        assertEquals(listOf(10, 65), listOf(2, 4).map { vm.memory.u16(statics + it) })
         assertFalse(host.queue.hasPending())
     }
 

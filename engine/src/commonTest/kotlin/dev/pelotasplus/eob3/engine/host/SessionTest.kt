@@ -9,6 +9,7 @@ import dev.pelotasplus.eob3.engine.vm.Opcode.*
 import dev.pelotasplus.eob3.engine.vm.syntheticGame
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.yield
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -101,7 +102,7 @@ class SessionTest {
         repeat(5) { yield() }
 
         session.key(0x1E61)
-        val end = result.await()
+        val end = withTimeout(5_000) { result.await() }
         val stopped = assertIs<SessionEnd.Stopped>(end)
         assertEquals("load_level", stopped.reason.name)
     }
@@ -112,7 +113,7 @@ class SessionTest {
         repeat(5) { yield() }
 
         session.button(left = true, right = false)
-        val stopped = assertIs<SessionEnd.Stopped>(result.await())
+        val stopped = withTimeout(5_000) { assertIs<SessionEnd.Stopped>(result.await()) }
         assertEquals("load_level", stopped.reason.name)
     }
 
