@@ -2003,6 +2003,11 @@ class HostNativesTest {
         vm.callNative("write_palette", listOf(261, packed), Vm.STACK_SIZE)
         assertEquals(packed, vm.callNative("read_palette", listOf(261), Vm.STACK_SIZE))
         assertEquals(listOf<Byte>(16, 32, 5), host.dac.rgb.slice(15..17))
+        val zero = (1 shl 12) or (2 shl 6) or 3
+        vm.callNative("write_palette", listOf(256, zero), Vm.STACK_SIZE)
+        assertEquals(zero, vm.callNative("read_palette", listOf(0), Vm.STACK_SIZE))
+        assertEquals(zero, vm.callNative("read_palette", listOf(256), Vm.STACK_SIZE))
+        assertEquals(listOf<Byte>(1, 2, 3), host.dac.rgb.slice(0..2))
     }
 
     @Test fun `read_palette masks indexes past 255 to their low byte`() = runTest {
