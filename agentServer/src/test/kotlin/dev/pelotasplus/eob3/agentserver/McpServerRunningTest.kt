@@ -121,4 +121,15 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp click defaults to the left button`() {
+        withGame(eventGame(EventType.CLICK.value)) { driver ->
+            val before = driver.start().screenVersion
+            val server = McpServer(driver)
+            fun version(args: String): Long =
+                json.parseToJsonElement(text(call(server, "click", args))).jsonObject["screenVersion"]!!.jsonPrimitive.long
+            assertEquals(before + 64_000L, version("""{"x":10,"y":10}"""))
+            assertEquals(before + 2L * 64_000L, version("""{"x":11,"y":10,"button":"left"}"""))
+        }
+    }
+
 }
