@@ -39,6 +39,14 @@ class PngTest {
         assertEquals(0x010203, img.getRGB(0, 0) and 0xFFFFFF)
     }
 
+    @Test fun `encodePng ignores palette alpha`() {
+        val frame = Bitmap8(1, 1, byteArrayOf(1))
+        val palette = IntArray(256) { 0xFF000000.toInt() }
+        palette[1] = 0x00123456
+        val img = ImageIO.read(ByteArrayInputStream(encodePng(frame, palette)))
+        assertEquals(0x123456, img.getRGB(0, 0) and 0xFFFFFF)
+    }
+
     @Test fun `encodePng writes the bitmap colours through the palette`() {
         val frame = Bitmap8(2, 2, byteArrayOf(0, 1, 128.toByte(), 0xFF.toByte()))
         val palette = IntArray(256) { 0xFF000000.toInt() }
