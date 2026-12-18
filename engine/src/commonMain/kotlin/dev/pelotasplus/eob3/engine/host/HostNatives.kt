@@ -25,6 +25,7 @@ import dev.pelotasplus.eob3.engine.world.stepSquareX
 import dev.pelotasplus.eob3.engine.world.stepSquareY
 import dev.pelotasplus.eob3.engine.world.stepX
 import dev.pelotasplus.eob3.engine.world.stepY
+import dev.pelotasplus.eob3.engine.res.ResFormatException
 import dev.pelotasplus.eob3.engine.res.decodePalette
 import dev.pelotasplus.eob3.engine.save.FIRST_ITEM
 import dev.pelotasplus.eob3.engine.save.FIRST_LVL_OBJ
@@ -53,7 +54,8 @@ private fun rollInclusive(host: Host, lo: Int, hi: Int): Int {
 }
 
 class HostNatives(private val host: Host) : Natives {
-    override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int = when (name) {
+    override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int = try {
+        when (name) {
         "init_graphics" -> {
             host.screen.reset()
             host.text.reset()
@@ -648,5 +650,8 @@ class HostNatives(private val host: Host) : Natives {
         }
 
         else -> throw UnimplementedNative(name)
+        }
+    } catch (e: ResFormatException) {
+        throw VmFault(e.message ?: "$name: malformed resource", e)
     }
 }

@@ -6,6 +6,7 @@ import dev.pelotasplus.eob3.engine.gfx.TextWindowId
 import dev.pelotasplus.eob3.engine.gfx.WindowId
 import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.ResFormatException
 import dev.pelotasplus.eob3.engine.res.SyntheticRes
 import dev.pelotasplus.eob3.engine.save.FIRST_ITEM
 import dev.pelotasplus.eob3.engine.save.FIRST_LVL_OBJ
@@ -2144,6 +2145,27 @@ class HostNativesTest {
 
         val ptr = vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
         assertEquals("Quick Start Party", vm.memory.cString(dev.pelotasplus.eob3.engine.vm.VmPointer(ptr)))
+    }
+
+    @Test fun `malformed resource data is wrapped in VmFault at the native boundary`() = runTest {
+        val res = syntheticGame(
+            emptyList(),
+            listOf("set_palette", "set_mouse_pointer", "get_bitmap_height", "text_style"),
+            extra = mapOf(60 to ByteArray(0)),
+        )
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val cases = listOf(
+            Triple("set_palette", listOf(0, 60), "palette: needs 2 bytes at 0, has 0"),
+            Triple("set_mouse_pointer", listOf(60, 0, 0, 0), "bitmap: needs 4 bytes at 0, has 0"),
+            Triple("get_bitmap_height", listOf(60, 0), "bitmap: needs 4 bytes at 0, has 0"),
+            Triple("text_style", listOf(0, 60, 0), "font: needs 2 bytes at 0, has 0"),
+        )
+        for ((name, args, message) in cases) {
+            val err = assertFailsWith<VmFault> { vm.callNative(name, args, Vm.STACK_SIZE) }
+            assertEquals(message, err.message, name)
+            assertTrue(err.cause is ResFormatException, name)
+        }
     }
 
     @Test fun `missing resources are VM faults, not illegal arguments`() = runTest {
