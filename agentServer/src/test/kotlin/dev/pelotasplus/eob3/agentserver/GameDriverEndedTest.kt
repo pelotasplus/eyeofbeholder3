@@ -50,6 +50,8 @@ class GameDriverEndedTest {
 
     private fun withStoppingGame(block: (GameDriver) -> Unit) = withGame(stoppingGame(), block)
 
+    private fun withPartyGame(running: Boolean, block: (GameDriver) -> Unit) = withGame(partyGame(running), block)
+
     private fun program(staticSize: Int, imports: Int, exports: Int, body: ByteArray): ByteArray =
         TestLe().u16(staticSize).u32(imports.toLong()).u32(exports.toLong()).u32(0xFFFFFFFFL).bytes(body).toByteArray()
 
@@ -62,7 +64,7 @@ class GameDriverEndedTest {
         return le.u8(Opcode.END.ordinal).toByteArray()
     }
 
-    private fun partyStoppingGame(): ByteArray {
+    private fun partyGame(running: Boolean = false): ByteArray {
         val create = TestLe().u16(2)
         for ((index, code) in listOf(0 to 20, 1000 to 23, 1001 to 26, 1002 to 29)) {
             create
@@ -71,7 +73,15 @@ class GameDriverEndedTest {
                 .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(code.toLong())
                 .u8(Opcode.CALL.ordinal).u8(2)
         }
-        create.u8(Opcode.RCRS.ordinal).u16(4).u8(Opcode.CALL.ordinal).u8(0).u8(Opcode.END.ordinal)
+        if (running) {
+            create.u8(Opcode.RCRS.ordinal).u16(4).u8(Opcode.CALL.ordinal).u8(0)
+            val loopAt = 14 + create.toByteArray().size
+            create
+                .u8(Opcode.RCRS.ordinal).u16(8).u8(Opcode.CALL.ordinal).u8(0)
+                .u8(Opcode.BRA.ordinal).u16(loopAt)
+        } else {
+            create.u8(Opcode.RCRS.ordinal).u16(4).u8(Opcode.CALL.ordinal).u8(0).u8(Opcode.END.ordinal)
+        }
 
         val start = program(0, 11, 12, create.toByteArray())
         val kernel = program(
@@ -90,9 +100,21 @@ class GameDriverEndedTest {
                 ResFile.ROED to testDictionary(
                     listOf("start" to "10", "kernel" to "20", "grave" to "23", "grave0" to "26", "near" to "29"),
                 ),
-                NATIVE_NAMES_ID to testDictionary(listOf("create_program" to "0", "load_level" to "4")),
+                NATIVE_NAMES_ID to testDictionary(
+                    if (running) {
+                        listOf("create_program" to "0", "flush_input_events" to "4", "dispatch_event" to "8")
+                    } else {
+                        listOf("create_program" to "0", "load_level" to "4")
+                    },
+                ),
                 10 to start,
-                11 to testDictionary(listOf("C:create_program" to "0", "C:load_level" to "4")),
+                11 to testDictionary(
+                    if (running) {
+                        listOf("C:create_program" to "0", "C:flush_input_events" to "4", "C:dispatch_event" to "8")
+                    } else {
+                        listOf("C:create_program" to "0", "C:load_level" to "4")
+                    },
+                ),
                 12 to testDictionary(listOf("N:OBJECT" to "start", "M:0" to "14")),
                 20 to kernel,
                 21 to testDictionary(emptyList()),
@@ -178,8 +200,20 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running driver reports a blocked walk when the party cannot move`() {
+        withPartyGame(running = true) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val walk = driver.walkPath(listOf("forward"))
+            assertEquals(0, walk.completed)
+            assertTrue(walk.blocked)
+            assertEquals(started.party, walk.state.party)
+            assertEquals("running", driver.state().status)
+        }
+    }
+
     @Test fun `ended entities and ascii map clamp radius like a live game`() {
-        withGame(partyStoppingGame()) { driver ->
+        withPartyGame(running = false) { driver ->
             val started = driver.start()
             assertEquals("stopped", started.status)
             assertEquals("load_level", started.detail)
