@@ -751,4 +751,8 @@ class TextTest {
         const val WIDE_NEWLINE_FONT = 6
         const val NARROW_SPACE_FONT = 7
     }
+
+    @Test fun `text window count is 32`() {
+        assertEquals(32, TextWindowId.COUNT)
+    }
 }
