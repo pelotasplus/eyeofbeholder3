@@ -107,6 +107,13 @@ class ViewportTest {
         }
     }
 
+    @Test fun `non-finite pointer coordinates clamp instead of throwing`() {
+        val vp = Viewport(640f, 400f)
+        assertEquals(IntOffset(0, 0), vp.toGame(Float.NaN, Float.NaN))
+        assertEquals(IntOffset(319, 0), vp.toGame(Float.POSITIVE_INFINITY, Float.NEGATIVE_INFINITY))
+        assertEquals(IntOffset(0, 199), vp.toGame(Float.NEGATIVE_INFINITY, Float.POSITIVE_INFINITY))
+    }
+
     @Test fun `a huge finite canvas is refused instead of overflowing`() {
         val huge = Viewport(Float.MAX_VALUE, Float.MAX_VALUE, integerScale = true)
         assertEquals(Rect.Zero, huge.rect)
