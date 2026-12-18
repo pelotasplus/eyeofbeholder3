@@ -325,6 +325,16 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `ended driver loadSave rejects an invalid slot`() {
+        withStoppingGame { driver ->
+            driver.start()
+            for (slot in listOf(0, SaveSlot.NUM_SAVEGAMES + 1)) {
+                val err = assertFailsWith<IllegalArgumentException> { driver.loadSave(slot) }
+                assertEquals("slot must be in 1..12", err.message)
+            }
+        }
+    }
+
     @Test fun `ended driver saveTitles tolerates a malformed save directory`() {
         val files = mapOf("SAVEGAME/SAVEGAME.DIR" to "Bad\u0000Title".encodeToByteArray())
         withGame(stoppingGame(), files) { driver ->
