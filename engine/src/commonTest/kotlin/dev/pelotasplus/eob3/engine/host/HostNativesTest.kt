@@ -1403,6 +1403,17 @@ class HostNativesTest {
         assertEquals(-1, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
     }
 
+    @Test fun `strval rejects a lone sign`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for (text in listOf("+", "-", " + ", " - ")) {
+            for ((i, c) in text.withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+            vm.memory.setU8(VmPointer(0x100 + text.length), 0)
+            assertEquals(-1, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE), text)
+        }
+    }
+
     @Test fun `strval accepts leading zeros`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
