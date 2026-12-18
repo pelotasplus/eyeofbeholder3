@@ -2327,6 +2327,19 @@ class HostNativesTest {
         assertTrue(waits.isEmpty())
     }
 
+    @Test fun `set_palette with a channel past six bits is wrapped and waits nothing`() = runTest {
+        val bad = palette(1, 11).also { it[26] = 64 }
+        val waits = mutableListOf<Int>()
+        val res = syntheticGame(emptyList(), listOf("set_palette"), extra = mapOf(60 to bad))
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(0, 60), Vm.STACK_SIZE) }
+        assertEquals("set_palette: palette: colour 0 is (64,0,0), past 6 bits", err.message)
+        assertTrue(err.cause is ResFormatException)
+        assertTrue(waits.isEmpty())
+        assertTrue(host.dac.rgb.all { it == 0.toByte() })
+    }
+
     @Test fun `set_palette with an out-of-range region faults`() = runTest {
         val res = gameWith(emptyList(), listOf("set_palette"))
         val waits = mutableListOf<Int>()
