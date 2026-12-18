@@ -525,6 +525,19 @@ class WorldInspectorTest {
         assertEquals(listOf(ObjectSummary(32, "pc", null)), WorldInspector().listObjects(vm, 32, 32))
     }
 
+    @Test fun `a name export at the instance size reads as null`() = runTest {
+        val resources = pcResources().toMutableMap()
+        resources[12] = dictionary(listOf(
+            "N:OBJECT" to "pc",
+            "B:name" to "82", "B:PC_num" to "16",
+        ))
+        val res = ResFile(buildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        assertNull(WorldInspector().readObjectFields(vm, 32)!!.name)
+        assertEquals(listOf(ObjectSummary(32, "pc", null)), WorldInspector().listObjects(vm, 32, 32))
+    }
+
     @Test fun `readObjectFields skips exports past the instance and non-numeric offsets`() = runTest {
         val resources = pcResources().toMutableMap()
         resources[12] = dictionary(listOf(
