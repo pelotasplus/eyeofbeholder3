@@ -539,4 +539,18 @@ class GameDriverEndedTest {
             assertEquals(64_000L, driver.state().screenVersion - started.screenVersion)
         }
     }
+    @Test fun `running world tools handle a game without a kernel`() {
+        withGame(eventGame()) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            assertEquals(null, started.party)
+            assertEquals(emptyList(), driver.party())
+            assertEquals(emptyList(), driver.entities())
+            assertEquals(emptyList(), driver.inventory())
+            assertEquals("no active party", driver.asciiMap())
+            assertNull(driver.inspectObject(0))
+            assertEquals(emptyList(), driver.listObjects())
+        }
+    }
+
 }
