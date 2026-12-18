@@ -137,7 +137,10 @@ class BitmapTest {
     }
 
     @Test fun `a frame too large to hold fails loudly`() {
-        assertFailsWith<ResFormatException> { decodeFrames(fourByTwo(width = 65535, height = 65535)) }
+        assertEquals(
+            "bitmap: frame 0 is 65535x65535",
+            assertFailsWith<ResFormatException> { decodeFrames(fourByTwo(width = 65535, height = 65535)) }.message,
+        )
     }
 
     @Test fun `a bitmap with a truncated offset table fails loudly`() {
