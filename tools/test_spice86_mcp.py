@@ -248,6 +248,19 @@ class ScratchTest(unittest.TestCase):
         self.assertIn("--ReproducibleRun", command)
         self.assertEqual(os.path.join(self.work, "cdrive"), command[command.index("--CDrive") + 1])
 
+    def test_command_defaults_are_not_repeated_when_supplied(self):
+        command = s.spice86_command(
+            self.work, 8370,
+            ["--ReproducibleRun", "100", "--HeadlessMode", "Full", "--AudioEngine", "SDL"],
+        )
+        for flag, value in (("--ReproducibleRun", "100"), ("--HeadlessMode", "Full"), ("--AudioEngine", "SDL")):
+            self.assertEqual(1, command.count(flag), flag)
+            self.assertEqual(value, command[command.index(flag) + 1], flag)
+
+    def test_a_dotdot_path_outside_the_work_area_is_refused(self):
+        with self.assertRaises(s.NotScratch):
+            s.assert_scratch(os.path.join(self.work, "..", "escape"), work=self.work, game=self.game)
+
     def test_staging_copies_the_seed_saves(self):
         run = s.stage_run(work=self.work, game=self.game)
         with open(os.path.join(run, "cdrive", "SAVEGAME", "ITEMS.TMP"), "rb") as f:
