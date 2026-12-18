@@ -3,11 +3,13 @@
 import contextlib
 import hashlib
 import io
+import json
 import os
 import shutil
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -273,6 +275,50 @@ class WriteMissingDirectoryTest(unittest.TestCase):
             self.assertTrue(os.path.isfile(os.path.join(target, "fixture-manifest.json")))
             self.assertTrue(os.path.isfile(os.path.join(target, "save-diff.json")))
             self.assertTrue(os.path.isfile(os.path.join(target, "CHECKSUMS")))
+
+
+class LiveFailureTest(unittest.TestCase):
+    def test_live_refuses_a_screen_not_in_mode_13h(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "work")
+            game = os.path.join(d, "game")
+            run_dir = os.path.join(work, "run-001")
+            os.makedirs(work)
+            os.makedirs(game)
+            with open(os.path.join(work, "current.json"), "w") as f:
+                json.dump({"run": run_dir, "pid": 1, "port": 8370}, f)
+
+            class Client:
+                def __init__(self):
+                    self.keys = []
+
+                def key(self, name):
+                    self.keys.append(name)
+
+                def video_state(self):
+                    return {"videoMode": 12}
+
+            class Run:
+                def __init__(self, client):
+                    self.at = type("At", (), {"load": 0x17E})()
+
+                def arm(self):
+                    pass
+
+                def run_to(self, at):
+                    pass
+
+                def run_to_site(self, segment, offset):
+                    return {"Cycles": 60_000_000}
+
+            client = Client()
+            with mock.patch.object(capture.s, "current_client", return_value=client), \
+                    mock.patch.object(capture.eob3, "Run", Run), \
+                    mock.patch.object(capture, "default_work", return_value=work), \
+                    mock.patch.object(capture, "default_game", return_value=game):
+                with self.assertRaisesRegex(SystemExit, "title: not mode 13h"):
+                    capture.live(check=False)
+            self.assertEqual(["Escape"], client.keys)
 
 
 class ReadHelpersTest(unittest.TestCase):
