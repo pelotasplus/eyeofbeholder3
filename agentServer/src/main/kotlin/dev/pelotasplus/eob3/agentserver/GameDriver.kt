@@ -436,11 +436,12 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
             if (current.status != "running") return WalkResult(completed, blocked = true, state = current)
             val prevParty = current.party
             val next = step(dir)
+            val nextParty = next.party
             val isTurn = dir.lowercase() in setOf("turn_left", "tl", "turn_right", "tr")
-            val moved = if (isTurn) {
-                prevParty == null || next.party?.facing != prevParty.facing
+            val moved = prevParty != null && nextParty != null && if (isTurn) {
+                nextParty.facing != prevParty.facing
             } else {
-                prevParty == null || next.party?.x != prevParty.x || next.party?.y != prevParty.y || next.party?.level != prevParty.level
+                nextParty.x != prevParty.x || nextParty.y != prevParty.y || nextParty.level != prevParty.level
             }
             current = next
             if (!moved) return WalkResult(completed, blocked = true, state = current)
