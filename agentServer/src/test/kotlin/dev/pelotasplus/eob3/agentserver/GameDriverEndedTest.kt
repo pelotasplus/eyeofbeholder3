@@ -344,4 +344,25 @@ class GameDriverEndedTest {
             assertEquals(emptyList(), driver.listObjects())
         }
     }
+    @Test fun `saveTitles reads the save directory while running`() {
+        val dir = Files.createTempDirectory("eob3-running-saves").toFile()
+        try {
+            File(dir, "EYE.RES").writeBytes(partyGame(running = true))
+            val saves = File(dir, "SAVEGAME").apply { mkdir() }
+            File(saves, "SAVEGAME.DIR").writeBytes(
+                ("Running One\r\nRunning Two\r\n" + "\r\n".repeat(10)).encodeToByteArray(),
+            )
+            GameDriver(dir).use { driver ->
+                assertEquals("running", driver.start().status)
+                val titles = driver.saveTitles()
+                assertEquals(SaveSlot.NUM_SAVEGAMES, titles.size)
+                assertEquals("Running One", titles[0])
+                assertEquals("Running Two", titles[1])
+                assertTrue(titles.drop(2).all { it.isEmpty() })
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
 }
