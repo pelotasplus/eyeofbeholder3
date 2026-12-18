@@ -164,4 +164,8 @@ class DacTest {
         dac.set(0, 0, 0, 0)
         assertEquals(0L, dac.version)
     }
+
+    @Test fun `DAC has 256 colours`() {
+        assertEquals(256, Dac.COLOURS)
+    }
 }
