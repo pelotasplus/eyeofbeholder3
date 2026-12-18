@@ -3357,4 +3357,14 @@ class HostNativesTest {
         assertEquals(4, host.lastGfxX)
         assertEquals(5, host.lastGfxY)
     }
+
+    @Test fun `notify rejects event types outside the table`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for (type in listOf(0, 256)) {
+            val err = assertFailsWith<VmFault> { vm.callNative("notify", listOf(2, 5, type, -1), Vm.STACK_SIZE) }
+            assertEquals("event type $type out of range", err.message)
+        }
+    }
 }
