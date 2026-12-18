@@ -123,4 +123,8 @@ class BytesTest {
         assertEquals(0x7F, b.u8(0))
         assertFailsWith<ResFormatException> { b.u8(1) }
     }
+
+    @Test fun `cString of zero length is empty`() {
+        assertEquals("", Bytes(ByteArray(0), "x").cString(0, 0))
+    }
 }
