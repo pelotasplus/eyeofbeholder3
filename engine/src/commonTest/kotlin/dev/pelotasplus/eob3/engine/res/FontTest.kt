@@ -63,7 +63,10 @@ class FontTest {
         val le = Le().u16(1).u16(2).u32(0)
         repeat(256) { le.u8(it) }
         le.u16(266).u16(10).bytes(1, 2)
-        assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }
+        assertEquals(
+            "font: needs 20 bytes at 268, has 270",
+            assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }.message,
+        )
     }
 
     @Test fun `a glyph whose pixel count overflows fails loudly`() {
