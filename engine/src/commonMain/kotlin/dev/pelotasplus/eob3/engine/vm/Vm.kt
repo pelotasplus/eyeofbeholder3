@@ -32,7 +32,7 @@ class Vm(
     fun classOf(code: ResourceId): ObjectClass = classes.getOrPut(code) {
         try {
             link(res, code)
-        } catch (e: LinkException) {
+        } catch (e: RuntimeException) {
             throw VmFault(e.message ?: "cannot link $code")
         }
     }

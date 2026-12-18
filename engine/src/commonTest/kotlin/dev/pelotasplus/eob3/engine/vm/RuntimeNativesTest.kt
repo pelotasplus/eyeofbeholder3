@@ -1,5 +1,9 @@
 package dev.pelotasplus.eob3.engine.vm
 
+import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
+import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.SyntheticRes
+import dev.pelotasplus.eob3.engine.res.dictionary
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -61,6 +65,16 @@ class RuntimeNativesTest {
         vm.createInstance(ObjectIndex.BOOTSTRAP, ResourceId(10))
         assertEquals(2001, vm.native("create_program", -1, 10))
         assertNotNull(vm.objects[2001])
+    }
+
+    @Test fun `a malformed program resource faults through the VM as VmFault`() = runTest {
+        val res = ResFile(SyntheticRes.build(mapOf(
+            NATIVE_NAMES_ID to dictionary(emptyList()),
+            10 to ByteArray(13),
+        )))
+        val vm = Vm(res, RuntimeNatives(RecordingNatives()))
+        val err = assertFailsWith<VmFault> { vm.classOf(ResourceId(10)) }
+        assertTrue(err.message!!.contains("program 10"), err.message)
     }
 
     @Test fun `create_program with a missing resource faults`() = runTest {
