@@ -153,4 +153,9 @@ class BytesTest {
     @Test fun `latin1 keeps embedded NUL bytes`() {
         assertEquals("A\u0000B", latin1(byteArrayOf(65, 0, 66)))
     }
+
+    @Test fun `u32 reads an unaligned offset near the end`() {
+        assertEquals(0x05040302, Bytes(byteArrayOf(0, 1, 2, 3, 4, 5), "x").u32(2).toInt())
+    }
+
 }
