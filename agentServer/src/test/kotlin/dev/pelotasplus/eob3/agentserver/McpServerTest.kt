@@ -261,6 +261,24 @@ class McpServerTest {
         }
     }
 
+    @Test fun `start returns a faulted state for a malformed start program`() {
+        val bad = Files.createTempDirectory("eob3-bad-start").toFile()
+        try {
+            File(bad, "EYE.RES").writeBytes(testBuildRes(mapOf(
+                ResFile.ROED to testDictionary(listOf("start" to "10")),
+                NATIVE_NAMES_ID to testDictionary(emptyList()),
+                10 to ByteArray(3),
+            )))
+            GameDriver(bad).use { driver ->
+                val state = assertTimeoutPreemptively(Duration.ofSeconds(5)) { driver.start() }
+                assertEquals("faulted", state.status)
+                assertTrue(state.detail!!.contains("program 10"), state.detail)
+            }
+        } finally {
+            bad.deleteRecursively()
+        }
+    }
+
     @Test fun `start returns a faulted state when the game name table is missing`() {
         val bad = Files.createTempDirectory("eob3-no-names").toFile()
         try {
