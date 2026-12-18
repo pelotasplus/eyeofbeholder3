@@ -623,6 +623,26 @@ class ScratchTest(unittest.TestCase):
         self.assertIn("MCP_PORT=8370", out.getvalue())
         self.assertTrue(client.alive.called)
 
+    def test_start_times_out_when_mcp_never_comes_up(self):
+        proc = mock.Mock(pid=99999)
+        proc.poll.return_value = None
+        client = mock.Mock()
+        client.alive.return_value = False
+        out = io.StringIO()
+        env = {"EOB3_WORK": self.work, "EOB3_GAME": self.game}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(s, "spice86_dll", return_value="/builds/Spice86.dll"), \
+                mock.patch.object(s, "free_port", side_effect=[8370, 10370, 12370]), \
+                mock.patch.object(s.subprocess, "Popen", return_value=proc), \
+                mock.patch.object(s, "Client", return_value=client), \
+                mock.patch.object(s.time, "sleep") as sleep, \
+                contextlib.redirect_stdout(out):
+            with self.assertRaisesRegex(SystemExit, "MCP never came up"):
+                s.cmd_start([])
+        self.assertEqual(900, sleep.call_count)
+        self.assertEqual(900, client.alive.call_count)
+        self.assertIn("MCP_PORT=8370", out.getvalue())
+
     def test_stop_removes_a_stale_run_record(self):
         finished = subprocess.Popen([sys.executable, "-c", "pass"])
         finished.wait()
