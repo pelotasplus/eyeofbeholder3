@@ -129,7 +129,8 @@ class SessionTest {
         )))
         val ended = assertIs<SessionEnd.Faulted>(Session(bad, Clock {}, pause = { yield() }).run())
         assertEquals("program 10: needs 4 bytes at 10, has 13", ended.fault.message)
-        assertIs<ResFormatException>(ended.fault.cause)
+        val cause = assertIs<ResFormatException>(ended.fault.cause)
+        assertEquals("program 10: needs 4 bytes at 10, has 13", cause.message)
     }
 
     @Test fun `input wakes the parked session and a menu handler reaching an unknown native ends Stopped with its name`() = runTest {
