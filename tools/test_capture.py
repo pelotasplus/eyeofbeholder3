@@ -287,6 +287,7 @@ class WithoutPathsTest(unittest.TestCase):
         self.assertEqual("r/x.idx", entry["frame"]["path"])
         self.assertEqual("r/x.rgb", entry["palette"]["path"])
         self.assertEqual(5, stripped["cycle"])
+        self.assertEqual("x", stripped["name"])
 
 
 class ManifestTest(unittest.TestCase):
