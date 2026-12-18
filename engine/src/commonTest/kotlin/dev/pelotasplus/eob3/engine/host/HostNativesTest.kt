@@ -2478,6 +2478,7 @@ class HostNativesTest {
             val err = assertFailsWith<VmFault> { vm.callNative(name, emptyList(), Vm.STACK_SIZE) }
             assertEquals("$name: invalid arguments", err.message, name)
         }
+        assertEquals(0x100000, vm.callNative("heapfree", emptyList(), Vm.STACK_SIZE))
     }
 
     @Test fun `malformed resource data is wrapped in VmFault at the native boundary`() = runTest {
