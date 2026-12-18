@@ -1496,6 +1496,32 @@ class HostNativesTest {
         assertContentEquals(pcm, played[0])
     }
 
+    @Test fun `set_sound_status treats any non-zero value as enabled`() = runTest {
+        val pcm = byteArrayOf(1, 2, 3)
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_sound_block", "sound_effect", "set_sound_status"),
+            extra = mapOf(60 to pcm),
+        )
+        var played = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played++ }
+        }
+        val host = Host(res, Clock {}, {}, soundSink = sink)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val buffer = vm.memory.allocate(RegionKind.BUFFER, 4)
+        vm.memory.setU32(buffer, 60)
+        vm.callNative("load_sound_block", listOf(0, 0, buffer.raw), Vm.STACK_SIZE)
+        vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
+        assertEquals(1, played)
+        assertEquals(0, vm.callNative("set_sound_status", listOf(0), Vm.STACK_SIZE))
+        vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
+        assertEquals(1, played)
+        assertEquals(0, vm.callNative("set_sound_status", listOf(-1), Vm.STACK_SIZE))
+        vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
+        assertEquals(2, played)
+    }
+
     @Test fun `get_bitmap_height and visible_bitmap_rect answer from the frame`() = runTest {
         val res = gameWith(emptyList(), listOf("get_bitmap_height", "visible_bitmap_rect"))
         val host = Host(res, Clock {}, {})
