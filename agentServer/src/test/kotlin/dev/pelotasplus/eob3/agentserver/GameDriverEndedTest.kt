@@ -466,4 +466,14 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running driver key delivers a key down to its handler`() {
+        withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val keyed = driver.key("Up")
+            assertEquals("running", keyed.status)
+            assertEquals(64_000L, keyed.screenVersion - started.screenVersion)
+        }
+    }
+
 }
