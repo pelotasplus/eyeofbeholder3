@@ -1449,6 +1449,10 @@ class HostNativesTest {
             vm.callNative("draw_bitmap", listOf(0, 55, 2, 0, 0, 0, 0, 0, 0), Vm.STACK_SIZE)
         }
         assertEquals("bitmap frame 2 out of bounds for res 55", err.message)
+        val negErr = assertFailsWith<VmFault> {
+            vm.callNative("draw_bitmap", listOf(0, 55, -1, 0, 0, 0, 0, 0, 0), Vm.STACK_SIZE)
+        }
+        assertEquals("bitmap frame -1 out of bounds for res 55", negErr.message)
     }
 
     @Test fun `draw_bitmap promotes an unscaled tinted draw through the fade table`() = runTest {
