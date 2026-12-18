@@ -127,4 +127,8 @@ class BytesTest {
     @Test fun `cString of zero length is empty`() {
         assertEquals("", Bytes(ByteArray(0), "x").cString(0, 0))
     }
+
+    @Test fun `latin1 decodes a high byte`() {
+        assertEquals("\u00E9", latin1(byteArrayOf(0xE9.toByte())))
+    }
 }
