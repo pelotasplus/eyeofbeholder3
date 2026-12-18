@@ -440,6 +440,13 @@ class TextTest {
         assertEquals("-2147483648 80000000", text.format(tw, "%d %x", listOf(Int.MIN_VALUE, Int.MIN_VALUE)))
     }
 
+    @Test fun `multiple percent a specifiers consume one argument each`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("BABA", text.format(tw, "%a%a", listOf(0x1234, 0x1234)))
+        val err = assertFailsWith<VmFault> { text.format(tw, "%a%a", listOf(0x1234)) }
+        assertEquals("%a in \"%a%a\" has no argument", err.message)
+    }
+
     @Test fun `format percent a with an empty cString appends nothing`() {
         val empty = TextWindows(screen, res) { "" }
         empty.style(tw, ResourceId(FONT), J_LEFT)
