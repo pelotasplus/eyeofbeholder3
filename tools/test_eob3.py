@@ -84,6 +84,15 @@ class RunToTest(unittest.TestCase):
             eob3.Run(emu).run_to(200)
         self.assertEqual([], emu.breakpoints)
 
+    def test_a_stray_abend_on_the_way_is_run_past(self):
+        load = 0x17E
+        at = eob3.Addresses(load)
+        stray = {"CS": 0x7BA, "IP": at.abend - 0x7BA * 16, "Cycles": 100}
+        emu = StoppingEmulator(load, [stray, {"CS": 0x1000, "IP": 5, "Cycles": 200}])
+        st = eob3.Run(emu).run_to(200)
+        self.assertEqual(200, st["Cycles"])
+        self.assertEqual([], emu.breakpoints)
+
 
 class PollTest(unittest.TestCase):
     """Thousands of breakpoint stops are only affordable when the wait between looks is short."""
