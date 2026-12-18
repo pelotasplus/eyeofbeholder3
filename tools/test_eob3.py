@@ -167,6 +167,24 @@ class DacTest(unittest.TestCase):
         self.assertEqual(bytes(v & 0x3F for v in range(768)), dac)
         self.assertEqual([(0x3C7, 0), (0x3C8, 0x42)], writes)
 
+    def test_the_write_index_is_put_back_when_a_read_fails(self):
+        writes = []
+
+        class Failing:
+            def io_read(self, port):
+                if port == 0x3C8:
+                    return 0x42
+                if port == 0x3C9:
+                    raise RuntimeError("boom")
+                raise AssertionError(port)
+
+            def io_write(self, port, value):
+                writes.append((port, value))
+
+        with self.assertRaisesRegex(RuntimeError, "boom"):
+            eob3.dac(Failing())
+        self.assertEqual([(0x3C7, 0), (0x3C8, 0x42)], writes)
+
 
 class RunToSiteTest(unittest.TestCase):
     """A screen is taken only where the game waits, never at whatever else stopped the run."""

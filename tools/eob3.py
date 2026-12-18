@@ -61,9 +61,10 @@ def dac(client):
     moves the DAC's index, so the write index the game set is put back afterwards."""
     write_index = client.io_read(0x3C8)
     client.io_write(0x3C7, 0)
-    values = bytes(client.io_read(0x3C9) for _ in range(768))
-    client.io_write(0x3C8, write_index)
-    return values
+    try:
+        return bytes(client.io_read(0x3C9) for _ in range(768))
+    finally:
+        client.io_write(0x3C8, write_index)
 
 
 def click_at(client, cycle, x, y):
