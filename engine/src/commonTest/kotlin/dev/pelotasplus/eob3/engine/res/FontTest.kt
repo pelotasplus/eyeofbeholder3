@@ -34,6 +34,11 @@ class FontTest {
         assertFailsWith<ResFormatException> { decodeFont(twoGlyphs(firstGlyphAt = 4)) }
     }
 
+    @Test fun `a glyph one byte inside the offset table fails loudly`() {
+        val err = assertFailsWith<ResFormatException> { decodeFont(twoGlyphs(firstGlyphAt = 267)) }
+        assertTrue("glyph 0 at 267 is inside the header" in err.message!!, err.message)
+    }
+
     @Test fun `a zero-width glyph decodes with no pixels`() {
         val le = Le().u16(1).u16(2).u32(0)
         repeat(256) { le.u8(it) }
