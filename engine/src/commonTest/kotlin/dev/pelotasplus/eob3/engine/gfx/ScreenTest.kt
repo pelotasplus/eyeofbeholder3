@@ -40,6 +40,13 @@ class ScreenTest {
         assertEquals(2L, bmp.version)
     }
 
+    @Test fun `Bitmap8 fill stores the low byte of the colour`() {
+        val bmp = Bitmap8(2, 2)
+        bmp.fill(0x1FF)
+        assertEquals(0xFF, bmp[0, 0])
+        assertEquals(1L, bmp.version)
+    }
+
     @Test fun `Bitmap8 rejects zero dimensions and mismatched pixels`() {
         assertFailsWith<IllegalArgumentException> { Bitmap8(0, 2) }
         assertFailsWith<IllegalArgumentException> { Bitmap8(2, 0) }
