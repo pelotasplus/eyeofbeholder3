@@ -574,8 +574,14 @@ class ScreenTest {
     }
 
     @Test fun `Bitmap8 rejects negative dimensions`() {
-        assertEquals("-1x2 over 0 bytes", assertFailsWith<IllegalArgumentException> { Bitmap8(-1, 2, ByteArray(0)) }.message)
-        assertEquals("2x-1 over 0 bytes", assertFailsWith<IllegalArgumentException> { Bitmap8(2, -1, ByteArray(0)) }.message)
+        assertEquals(
+            "-1x2 over 0 bytes",
+            assertFailsWith<IllegalArgumentException> { Bitmap8(-1, 2, ByteArray(0)) }.message,
+        )
+        assertEquals(
+            "2x-1 over 0 bytes",
+            assertFailsWith<IllegalArgumentException> { Bitmap8(2, -1, ByteArray(0)) }.message,
+        )
     }
 
     @Test fun `a new screen starts at version zero`() {
