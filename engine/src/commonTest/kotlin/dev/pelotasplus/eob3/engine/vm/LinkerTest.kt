@@ -114,6 +114,17 @@ class LinkerTest {
         assertEquals(mapOf(4 to 6, 6 to 11), cls.slots.last().externFixups)
     }
 
+    @Test fun `an extern found on a middle class includes the root statics`() {
+        val grand = ObjectSpec(13, "grand", staticSize = 2, exports = listOf("W:g" to "0"))
+        val mid = ObjectSpec(12, "mid", parent = 13, staticSize = 3, exports = listOf("W:m" to "1"))
+        val leaf = ObjectSpec(
+            14, "leaf", parent = 12, staticSize = 1,
+            imports = listOf("W:m" to "0,12", "W:g" to "2,13"),
+        )
+        val cls = link(syntheticGame(listOf(grand, mid, leaf)), ResourceId(14))
+        assertEquals(mapOf(0 to 7, 2 to 4), cls.slots.last().externFixups)
+    }
+
     @Test fun `an extern whose source program is missing fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0,99"))
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
