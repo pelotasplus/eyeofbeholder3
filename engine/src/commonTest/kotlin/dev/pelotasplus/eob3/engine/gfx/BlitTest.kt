@@ -45,6 +45,36 @@ class BlitTest {
         assertTrue(page2.pixels.all { it == 0.toByte() })
     }
 
+    @Test fun `a scaled draw clips at the top-left edges`() {
+        val f = frame(2, 2, 1, 2, 3, 4)
+        screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 512, 0, null)
+        assertEquals(
+            listOf(
+                listOf(1, 2, 2, 0),
+                listOf(3, 4, 4, 0),
+                listOf(3, 4, 4, 0),
+                listOf(0, 0, 0, 0),
+            ),
+            rect(0, 0, 3, 3),
+        )
+        assertEquals(9, page2.pixels.count { it != 0.toByte() })
+    }
+
+    @Test fun `a draw at scale 256 writes at the origin without centring`() {
+        val f = frame(2, 2, 1, 2, 3, 4)
+        screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 256, 0, null)
+        assertEquals(
+            listOf(
+                listOf(0, 0, 0, 0),
+                listOf(0, 1, 2, 0),
+                listOf(0, 3, 4, 0),
+                listOf(0, 0, 0, 0),
+            ),
+            rect(9, 9, 12, 12),
+        )
+        assertEquals(4, page2.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `a scaled draw clips at the right and bottom edges`() {
         val f = frame(1, 1, 7)
         screen.drawBitmap(WindowId.PAGE2, f, 320, 200, 512, 0, null)
