@@ -312,4 +312,8 @@ class SaveStoreTest {
         assertEquals(12, SaveSlot.NUM_SAVEGAMES)
         assertEquals(26, SaveSlot.MAX_TITLE_LEN)
     }
+
+    @Test fun `save directory file name is fixed`() {
+        assertEquals("SAVEGAME.DIR", SaveStore.SAVEDIR_NAME)
+    }
 }
