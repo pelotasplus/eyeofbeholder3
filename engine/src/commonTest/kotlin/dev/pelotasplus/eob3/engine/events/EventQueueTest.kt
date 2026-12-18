@@ -507,4 +507,13 @@ class EventQueueTest {
         assertTrue(queue.hasPending())
         assertEquals(1, queue.fetch()?.parameter)
     }
+
+    @Test fun `remove with wildcard owner keeps other owners`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 1, 7)
+        queue.add(EventType.KEYDOWN, 1, 8)
+        queue.remove(EventType.KEYDOWN, -1, 7)
+        assertEquals(8, queue.fetch()?.let { queue.fetch() }?.owner)
+    }
+
 }
