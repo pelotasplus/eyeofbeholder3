@@ -120,6 +120,24 @@ class SoundBankTest {
         assertSame(sequences[0], sequences[1])
     }
 
+    @Test fun `two slots loading the same resource share its cached bytes`() {
+        val bytes = SyntheticRes.build(mapOf(10 to pcm))
+        val bankRes = ResFile(bytes)
+        val played = mutableListOf<ByteArray>()
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played += pcmUnsigned8 }
+        }
+        val bank = SoundBank(bankRes, sink)
+        bank.loadBlock(0, listOf(10))
+        bank.loadBlock(1, listOf(10))
+        bank.playEffect(0)
+        bytes[bankRes.entries().single { it.id == 10 }.offset + 12] = 0
+        bank.playEffect(1)
+        assertEquals(2, played.size)
+        assertContentEquals(pcm, played[1])
+        assertSame(played[0], played[1])
+    }
+
     @Test fun `loadBlock clears a slot when its resource id is missing`() {
         var samples = 0
         val sink = object : SoundSink {
