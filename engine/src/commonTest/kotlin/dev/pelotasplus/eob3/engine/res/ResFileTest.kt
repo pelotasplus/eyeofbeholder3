@@ -224,7 +224,10 @@ class ResFileTest {
         val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         val entryAt = SyntheticRes.BLOCK_AT + ResFile.BLOCK_SIZE
         bytes.putU32(entryAt + 8, 999_999L)
-        assertFailsWith<ResFormatException> { ResFile(bytes) }
+        assertEquals(
+            "EYE.RES: resource 5 runs past the end",
+            assertFailsWith<ResFormatException> { ResFile(bytes) }.message,
+        )
     }
 
     @Test fun `a truncated dictionary fails loudly`() {
