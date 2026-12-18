@@ -273,6 +273,18 @@ class PointerTest {
         }
     }
 
+    @Test fun `a hidden composite keeps the page size and starts a fresh version`() {
+        val page = Bitmap8(10, 7)
+        page.fill(2)
+        val pointer = Pointer(pointerRes())
+        pointer.show()
+        val out = pointer.composite(page, 3, 4)
+        assertEquals(10, out.width)
+        assertEquals(7, out.height)
+        assertEquals(0, out.version)
+        assertEquals(2, out[9, 6])
+    }
+
     @Test fun `setWait leaves visibility version and frame unchanged`() {
         val page = Bitmap8(4, 4)
         page.fill(1)
