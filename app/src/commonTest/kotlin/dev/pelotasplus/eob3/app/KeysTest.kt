@@ -134,6 +134,12 @@ class KeysTest {
         assertEquals(0x5100, biosKey(Key.PageDown, 'x'))
     }
 
+    @Test fun `printable ASCII ends at tilde and DEL is not mapped`() {
+        assertEquals(0x297E, biosKey(Key.Unknown, '~'))
+        assertEquals(0x3920, biosKey(Key.Unknown, ' '))
+        assertNull(biosKey(Key.Unknown, '\u007F'))
+    }
+
     @Test fun `Escape maps to its BIOS code`() {
         assertEquals(0x011B, biosKey(Key.Escape, null))
         assertEquals(0x011B, biosKey(Key.Escape, 'x'))
