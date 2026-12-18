@@ -458,8 +458,15 @@ class InputTest {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
         input.button(left = true, right = true)
-        assertTrue(queue.hasPending())
-        drain(queue)
+        assertEquals(
+            listOf(
+                EventType.CLICK to 0,
+                EventType.LEFT_CLICK to 0,
+                EventType.CLICK to 0,
+                EventType.RIGHT_CLICK to 0,
+            ),
+            drain(queue),
+        )
 
         input.button(left = true, right = true)
         assertNull(queue.peek())
