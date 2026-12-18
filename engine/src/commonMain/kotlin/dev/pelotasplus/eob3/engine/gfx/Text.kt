@@ -220,7 +220,7 @@ class TextWindows(private val screen: Screen, private val res: ResFile, private 
         }
 
         private fun centre(lineBeg: Int, lineEnd: Int, wWin: Int, wLin: Int) {
-            if (wWin.toUInt() > wLin.toUInt() && buf[lineBeg] != 0) t.htab += (wWin - wLin + 1) ushr 1
+            if (wWin > wLin && buf[lineBeg] != 0) t.htab += (wWin - wLin + 1) ushr 1
             out(lineBeg, lineEnd)
         }
 

@@ -801,6 +801,18 @@ class TextTest {
         assertTrue(page1.pixels.all { it == 0.toByte() })
     }
 
+    @Test fun `centre justify past the right edge does not overflow the cursor`() {
+        val w = subwindow(100, 50, 120, 69)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_CENTER)
+        text.xy(tw, 130, 50)
+        assertTrue(page1.pixels.all { it == 0.toByte() })
+        val version = page1.version
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(133, text.textX(tw))
+        assertEquals(version, page1.version)
+    }
+
     private companion object {
         const val FONT = 5
         const val WIDE_NEWLINE_FONT = 6
