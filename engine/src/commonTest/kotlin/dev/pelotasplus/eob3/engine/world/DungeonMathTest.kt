@@ -113,6 +113,17 @@ class DungeonMathTest {
         assertEquals(7, seekDirection(5, 5, 2, 2))
     }
 
+    @Test fun `distance matches the ceiling square root across the grid`() {
+        for (dx in 0..31) {
+            for (dy in 0..31) {
+                val num = dx * dx + dy * dy
+                var root = 0
+                while (root < 31 && root * root < num) root++
+                assertEquals(root, distance(0, 0, dx, dy), "$dx,$dy")
+            }
+        }
+    }
+
     @Test fun `stepSquareX moves only for the east and west directions`() {
         val east = intArrayOf(10, 11, 10, 11)
         val west = intArrayOf(9, 10, 9, 10)
