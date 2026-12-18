@@ -684,3 +684,8 @@ class ScratchTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class WithinMissingFolderTest(unittest.TestCase):
+    def test_a_missing_folder_contains_nothing(self):
+        self.assertFalse(s._within("/tmp", "/definitely/missing/eob3-folder"))
+
