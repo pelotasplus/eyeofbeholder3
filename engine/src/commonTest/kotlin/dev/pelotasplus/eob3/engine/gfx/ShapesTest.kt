@@ -510,6 +510,19 @@ class ShapesTest {
         }
     }
 
+    @Test fun `doIce honors a nonzero start delay`() = runTest {
+        val screen = Screen()
+        val waits = mutableListOf<Int>()
+        val rnd: (Int, Int) -> Int = { lo, hi -> if (lo == 0 && hi == 2) 2 else lo }
+        screen.doIce(
+            view = WindowId.PAGE2, scrn = WindowId.PAGE1,
+            dotCount = 1, mag = 20, grav = 4, life = 8,
+            colorAt = { idx -> if (idx < 4) 1 else 0 }, rnd = rnd,
+            waitVblanks = { waits += it },
+        )
+        assertEquals(List(10) { 1 }, waits)
+    }
+
     @Test fun `doDots caps the particle count at 150`() = runTest {
         val screen = Screen()
         var rndCalls = 0
