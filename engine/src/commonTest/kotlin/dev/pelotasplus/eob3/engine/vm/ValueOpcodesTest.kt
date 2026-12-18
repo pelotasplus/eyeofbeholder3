@@ -151,7 +151,7 @@ class ValueOpcodesTest {
     @Test fun `reading past the end of the code faults`() = runTest {
         val vm = Vm(oneHandler { handler(2); u8(SHTC.ordinal) }, RecordingNatives())
         val err = assertFailsWith<VmFault> { vm.runCreate() }
-        assertTrue(err.message!!.contains("code read past the end"), err.message)
+        assertEquals("code read past the end at res 10 offset 17 in thing", err.message)
     }
 
     @Test fun `CASE with a truncated entry or missing default faults`() = runTest {
