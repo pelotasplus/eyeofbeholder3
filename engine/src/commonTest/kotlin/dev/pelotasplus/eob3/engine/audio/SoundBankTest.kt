@@ -164,6 +164,22 @@ class SoundBankTest {
         assertEquals(1, samples)
     }
 
+    @Test fun `loadBlock clears only the missing slot and keeps its neighbour`() {
+        val other = byteArrayOf(1, 2)
+        val res = ResFile(SyntheticRes.build(mapOf(10 to pcm, 11 to other)))
+        val played = mutableListOf<ByteArray>()
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played += pcmUnsigned8 }
+        }
+        val bank = SoundBank(res, sink)
+        bank.loadBlock(0, listOf(10, 11))
+        bank.loadBlock(0, listOf(-1, 11))
+        bank.playEffect(0)
+        bank.playEffect(1)
+        assertEquals(1, played.size)
+        assertContentEquals(other, played[0])
+    }
+
     @Test fun `loadBlock starts filling slots at its first index`() {
         var samples = 0
         val sink = object : SoundSink {
