@@ -1,10 +1,14 @@
 """Offline tests for how native_trace.py pairs native calls with their returns."""
 
+import contextlib
+import io
+import json
 import os
 import struct
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
@@ -229,65 +233,79 @@ class EmptyDispatchFilterTest(unittest.TestCase):
         self.assertEqual([], trace.filter_noop_dispatches([]))
 
 
+def slot_table():
+    return b"".join(struct.pack("<HH", i * 16, 0) for i in range(trace.SLOTS))
+
+
+class FakeTraceClient:
+    def __init__(self, table=None):
+        self.table = table
+        self.bps = []
+        self.keys = []
+
+    def read(self, segment, offset, length):
+        if self.table is not None and length == 4 * trace.SLOTS:
+            return self.table
+        if length in (2 + 4 * trace.MAX_ARGS, 4):
+            return bytes(length)
+        raise AssertionError((segment, offset, length))
+
+    def bp_add(self, address, kind="CPU_EXECUTION_ADDRESS", condition=None):
+        self.bps.append((address, kind))
+        return address
+
+    def key(self, name):
+        self.keys.append(name)
+
+
+class FakeTraceRun:
+    def __init__(self, load, stops, abend=False):
+        self.at = type("At", (), {"load": load})()
+        self.stops = list(stops)
+        self.abend = abend
+
+    def arm(self):
+        pass
+
+    def is_abend(self, st):
+        return self.abend
+
+    def abend_message(self, st):
+        return "fatal"
+
+    def resume_until_stop(self, seconds=None, poll=0.02):
+        return self.stops.pop(0)
+
+
+@contextlib.contextmanager
+def patched_main(d, client, run, out):
+    with mock.patch.dict(os.environ, {"EOB3_WORK": d}), \
+            mock.patch.object(trace.s, "current_client", return_value=client), \
+            mock.patch.object(trace.eob3, "Run", return_value=run), \
+            mock.patch.object(trace, "OUT", out), \
+            contextlib.redirect_stdout(io.StringIO()):
+        yield
+
+
 class MainStrayTest(unittest.TestCase):
     def test_main_counts_foreign_segment_call_site_hits(self):
-        import contextlib
-        import io
-        import json
-        from unittest import mock
-
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "natives.json"), "w") as f:
                 json.dump({"0": trace.TITLE_READY}, f)
             load = 0x17E
             code = load + trace.INTERPRETER
-            table = b"".join(struct.pack("<HH", i * 16, 0) for i in range(trace.SLOTS))
             wait_seg = load + capture.WAIT_SITE[0]
             wait_off = capture.WAIT_SITE[1]
-
-            class Client:
-                def __init__(self):
-                    self.bps = []
-
-                def read(self, segment, offset, length):
-                    if length == 4 * trace.SLOTS:
-                        return table
-                    if length == 2 + 4 * trace.MAX_ARGS:
-                        return bytes(length)
-                    if length == 4:
-                        return bytes(4)
-                    raise AssertionError((segment, offset, length))
-
-                def bp_add(self, address, kind="CPU_EXECUTION_ADDRESS", condition=None):
-                    self.bps.append((address, kind))
-                    return address
-
-            class Run:
-                def __init__(self, client):
-                    self.at = type("At", (), {"load": load})()
-                    stray_cs = 0xA00
-                    stray_ip = code * 16 + trace.CALL_SITE - stray_cs * 16
-                    self.stops = [
-                        {"CS": stray_cs, "IP": stray_ip, "Cycles": 50},
-                        {"CS": code, "IP": trace.CALL_SITE, "Cycles": 100, "SS": 0, "SP": 0x1000, "ES": 0, "DI": 0},
-                        {"CS": wait_seg, "IP": wait_off, "Cycles": 200},
-                    ]
-
-                def arm(self):
-                    pass
-
-                def is_abend(self, st):
-                    return False
-
-                def resume_until_stop(self, seconds=None, poll=0.02):
-                    return self.stops.pop(0)
-
+            stray_cs = 0xA00
+            stray_ip = code * 16 + trace.CALL_SITE - stray_cs * 16
+            client = FakeTraceClient(slot_table())
+            run = FakeTraceRun(load, [
+                {"CS": stray_cs, "IP": stray_ip, "Cycles": 50},
+                {"CS": code, "IP": trace.CALL_SITE, "Cycles": 100, "SS": 0, "SP": 0x1000, "ES": 0, "DI": 0},
+                {"CS": wait_seg, "IP": wait_off, "Cycles": 200},
+            ])
             out = os.path.join(d, "trace.json")
-            with mock.patch.dict(os.environ, {"EOB3_WORK": d}), \
-                    mock.patch.object(trace.s, "current_client", return_value=Client()), \
-                    mock.patch.object(trace.eob3, "Run", Run), \
-                    mock.patch.object(trace, "OUT", out), \
-                    contextlib.redirect_stdout(io.StringIO()):
+            with patched_main(d, client, run, out):
                 trace.main()
             with open(out) as f:
                 doc = json.load(f)
@@ -297,113 +315,33 @@ class MainStrayTest(unittest.TestCase):
 
 class MainAbendTest(unittest.TestCase):
     def test_main_reports_an_abend(self):
-        import contextlib
-        import io
-        import json
-        from unittest import mock
-
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "natives.json"), "w") as f:
                 json.dump({}, f)
-            table = b"".join(struct.pack("<HH", i * 16, 0) for i in range(trace.SLOTS))
-
-            class Client:
-                def read(self, segment, offset, length):
-                    if length == 4 * trace.SLOTS:
-                        return table
-                    return bytes(length)
-
-                def bp_add(self, address, kind="CPU_EXECUTION_ADDRESS", condition=None):
-                    return address
-
-            class Run:
-                def __init__(self, client):
-                    self.at = type("At", (), {"load": 0x17E})()
-
-                def arm(self):
-                    pass
-
-                def is_abend(self, st):
-                    return True
-
-                def abend_message(self, st):
-                    return "fatal"
-
-                def resume_until_stop(self, seconds=None, poll=0.02):
-                    return {"CS": 0x1000, "IP": 0, "Cycles": 42}
-
-            with mock.patch.dict(os.environ, {"EOB3_WORK": d}), \
-                    mock.patch.object(trace.s, "current_client", return_value=Client()), \
-                    mock.patch.object(trace.eob3, "Run", Run), \
-                    mock.patch.object(trace, "OUT", os.path.join(d, "trace.json")), \
-                    contextlib.redirect_stdout(io.StringIO()):
+            client = FakeTraceClient(slot_table())
+            run = FakeTraceRun(0x17E, [{"CS": 0x1000, "IP": 0, "Cycles": 42}], abend=True)
+            with patched_main(d, client, run, os.path.join(d, "trace.json")):
                 with self.assertRaisesRegex(trace.eob3.Abend, "abend at cycle 42"):
                     trace.main()
 
 
 class MainTest(unittest.TestCase):
     def test_main_records_calls_until_the_title_waits(self):
-        import contextlib
-        import io
-        import json
-        from unittest import mock
-
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "natives.json"), "w") as f:
                 json.dump({"0": trace.TITLE_READY}, f)
-            table = b"".join(struct.pack("<HH", i * 16, 0) for i in range(trace.SLOTS))
             load = 0x17E
             code = load + trace.INTERPRETER
-            call_site = code * 16 + trace.CALL_SITE
             wait_seg = load + capture.WAIT_SITE[0]
             wait_off = capture.WAIT_SITE[1]
-
-            class Client:
-                def __init__(self):
-                    self.bps = []
-                    self.keys = []
-
-                def read(self, segment, offset, length):
-                    if length == 4 * trace.SLOTS:
-                        return table
-                    if length == 2 + 4 * trace.MAX_ARGS:
-                        return bytes(length)
-                    if length == 4:
-                        return bytes(4)
-                    raise AssertionError((segment, offset, length))
-
-                def bp_add(self, address, kind="CPU_EXECUTION_ADDRESS", condition=None):
-                    self.bps.append((address, kind))
-                    return address
-
-                def key(self, name):
-                    self.keys.append(name)
-
-            class Run:
-                def __init__(self, client):
-                    self.at = type("At", (), {"load": load})()
-                    self.stops = [
-                        {"CS": 0, "IP": 0, "Cycles": trace.SKIP_INTRO},
-                        {"CS": code, "IP": trace.CALL_SITE, "Cycles": 100, "SS": 0, "SP": 0x1000, "ES": 0, "DI": 0},
-                        {"CS": wait_seg, "IP": wait_off, "Cycles": 200},
-                    ]
-
-                def arm(self):
-                    pass
-
-                def is_abend(self, st):
-                    return False
-
-                def resume_until_stop(self, seconds=None, poll=0.02):
-                    return self.stops.pop(0)
-
-            client = Client()
+            client = FakeTraceClient(slot_table())
+            run = FakeTraceRun(load, [
+                {"CS": 0, "IP": 0, "Cycles": trace.SKIP_INTRO},
+                {"CS": code, "IP": trace.CALL_SITE, "Cycles": 100, "SS": 0, "SP": 0x1000, "ES": 0, "DI": 0},
+                {"CS": wait_seg, "IP": wait_off, "Cycles": 200},
+            ])
             out = os.path.join(d, "trace.json")
-            with mock.patch.dict(os.environ, {"EOB3_WORK": d}), \
-                    mock.patch.object(trace.s, "current_client", return_value=client), \
-                    mock.patch.object(trace.eob3, "Run", Run), \
-                    mock.patch.object(trace, "OUT", out), \
-                    contextlib.redirect_stdout(io.StringIO()):
+            with patched_main(d, client, run, out):
                 trace.main()
             with open(out) as f:
                 doc = json.load(f)

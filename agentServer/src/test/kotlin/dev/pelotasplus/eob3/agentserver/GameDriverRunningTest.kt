@@ -51,13 +51,15 @@ class GameDriverRunningTest {
         }
     }
 
-    @Test fun `running walkPath blocks when the party state is unavailable`() {
-        withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
+    @Test fun `running walkPath blocks without sending keys when the party state is unavailable`() {
+        withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
             val started = driver.start()
-            val walk = driver.walkPath(listOf("forward"))
-            assertEquals(0, walk.completed)
-            assertEquals(true, walk.blocked)
-            assertEquals(started, walk.state)
+            for (direction in listOf("forward", "turn_left")) {
+                val walk = driver.walkPath(listOf(direction))
+                assertEquals(0, walk.completed, direction)
+                assertEquals(true, walk.blocked, direction)
+                assertEquals(started, walk.state, direction)
+            }
         }
     }
 }
