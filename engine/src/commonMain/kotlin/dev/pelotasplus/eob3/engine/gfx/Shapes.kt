@@ -106,15 +106,15 @@ fun Screen.solidBarGraph(
     val brgt = x1 - 1
     val width = brgt - blft
     val clamped = value.coerceIn(min, max)
-    val range = max - min
-    val point = clamped - min
-    var grayx = if (range == 0) blft else blft + (point * width / range)
+    val range = max.toLong() - min.toLong()
+    val point = clamped.toLong() - min.toLong()
+    var grayx = if (range == 0L) blft else blft + (point * width / range).toInt()
 
     if (grayx != brgt) fillRect(WindowId.PAGE2, grayx, btop, brgt, bbtm, bkgnd)
 
     val colour = when {
         clamped <= crit -> red
-        clamped * 3 >= max -> grn
+        clamped.toLong() * 3L >= max.toLong() -> grn
         else -> yel
     }
     if (clamped != min && grayx == blft) grayx = blft + 1

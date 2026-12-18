@@ -275,6 +275,23 @@ class ShapesTest {
         assertEquals(5, p2[11, 11])
     }
 
+    @Test fun `solidBarGraph spans an extreme full-int range without overflowing`() {
+        val screen = Screen()
+        val p2 = screen.pane(WindowId.PAGE2).buffer
+        screen.solidBarGraph(10, 10, 50, 14, 1, 2, 3, 4, 5, 6, 0, Int.MIN_VALUE, 0, Int.MAX_VALUE)
+        assertEquals(6, p2[11, 12])
+        assertEquals(6, p2[30, 12])
+        assertEquals(3, p2[31, 12])
+        assertEquals(3, p2[49, 12])
+    }
+
+    @Test fun `solidBarGraph compares three times the value as a long`() {
+        val screen = Screen()
+        val p2 = screen.pane(WindowId.PAGE2).buffer
+        screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, Int.MAX_VALUE, 0, 0, Int.MAX_VALUE)
+        assertEquals(4, p2[11, 12])
+    }
+
     @Test fun `solidBarGraph rejects a minimum past its maximum without drawing`() {
         val screen = Screen()
         val err = assertFailsWith<VmFault> {
