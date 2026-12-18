@@ -228,6 +228,7 @@ class EventQueueTest {
         assertEquals(EventType.KEYDOWN, kept?.type)
         assertEquals(65, kept?.parameter)
         assertEquals(1, kept?.owner)
+        assertNull(queue.fetch())
     }
 
     @Test fun `remove with another parameter leaves events`() {
@@ -238,6 +239,7 @@ class EventQueueTest {
         assertEquals(EventType.KEYDOWN, kept?.type)
         assertEquals(65, kept?.parameter)
         assertEquals(1, kept?.owner)
+        assertNull(queue.fetch())
     }
 
     @Test fun `remove with another owner leaves events`() {
@@ -248,6 +250,7 @@ class EventQueueTest {
         assertEquals(EventType.KEYDOWN, kept?.type)
         assertEquals(65, kept?.parameter)
         assertEquals(1, kept?.owner)
+        assertNull(queue.fetch())
     }
 
     @Test fun `remove with null type wildcard owner and parameter removes all matches`() {
@@ -426,6 +429,7 @@ class EventQueueTest {
         val kept = queue.fetch()
         assertEquals(EventType.KEYDOWN, kept?.type)
         assertEquals(66, kept?.parameter)
+        assertNull(queue.fetch())
     }
 
     @Test fun `remove can match by owner and with type or parameter wildcards`() {
