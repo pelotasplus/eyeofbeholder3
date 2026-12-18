@@ -92,7 +92,7 @@ def fixture_entry(name, cycle, folder, frame, palette):
     """The manifest's record of one screen: work-area paths relative to the work area itself."""
     if len(frame) != WIDTH * HEIGHT:
         raise ValueError(f"{name}: a mode 13h screen is {WIDTH * HEIGHT} bytes, not {len(frame)}")
-    if len(palette) != 768 or max(palette) > 63:
+    if len(palette) != 768 or any(v < 0 or v > 63 for v in palette):
         raise ValueError(f"{name}: a VGA palette is 768 six-bit values")
     return {"name": name, "cycle": cycle,
             "frame": {"path": f"{folder}/{name}.idx", "sha256": sha256(frame),
