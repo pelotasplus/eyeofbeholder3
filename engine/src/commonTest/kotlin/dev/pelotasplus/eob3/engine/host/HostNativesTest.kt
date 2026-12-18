@@ -2075,7 +2075,10 @@ class HostNativesTest {
         val host = Host(res, Clock { waits.add(it) }, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         assertEquals(0, vm.callNative("set_palette", listOf(0, 60), Vm.STACK_SIZE))
+        assertEquals(1, host.fades.lookaside(0, 0)!![0].toInt())
+        assertEquals(1, host.fades.lookaside(0, 0)!![1].toInt())
         assertEquals(0, vm.callNative("set_palette", listOf(0, 61), Vm.STACK_SIZE))
+        assertEquals(listOf(16, 16, 16), host.dac.rgb.slice(16 * 3..16 * 3 + 2).map { it.toInt() })
         assertEquals(listOf(1, 2), waits)
     }
 
@@ -2410,6 +2413,15 @@ class HostNativesTest {
         assertEquals("save slot 12 is out of range", high.message)
         val low = assertFailsWith<VmFault> { vm.callNative("savegame_title", listOf(-1), Vm.STACK_SIZE) }
         assertEquals("save slot -1 is out of range", low.message)
+    }
+
+    @Test fun `read_save_directory preserves high byte titles`() = runTest {
+        val raw = byteArrayOf('C'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte(), '\r'.code.toByte(), '\n'.code.toByte())
+        val res = syntheticGame(emptyList(), listOf("read_save_directory"))
+        val host = Host(res, Clock {}, {}, saves = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to raw)))
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE)
+        assertEquals("Caf\u00E9", host.saves.title(SaveSlot(0)))
     }
 
     @Test fun `read_save_directory clears titles from an empty directory file`() = runTest {
