@@ -350,5 +350,64 @@ class TitleTraceTest(unittest.TestCase):
         self.assertEqual(start + 160, emu.cpu()["Cycles"])
 
 
+class MainTest(unittest.TestCase):
+    def test_main_traces_the_default_actions_to_the_output(self):
+        import json
+        import tempfile
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "natives.json"), "w") as f:
+                json.dump({"0": "work"}, f)
+            load = 0x17E
+            class Client:
+                def __init__(self):
+                    self.keys = []
+
+                def key(self, name):
+                    self.keys.append(name)
+
+            class Run:
+                def __init__(self, client):
+                    self.calls = []
+                    self.at = type("At", (), {"load": load})()
+
+                def arm(self):
+                    self.calls.append(("arm",))
+
+                def run_to(self, cycle):
+                    self.calls.append(("run_to", cycle))
+
+                def run_to_site(self, segment, offset):
+                    self.calls.append(("run_to_site", segment, offset))
+                    return {"Cycles": 0}
+
+            client = Client()
+            run = Run(client)
+            doc = {"source": "reference", "actions": [], "calls": [], "frames": []}
+            out = os.path.join(d, "trace.json")
+            with mock.patch.dict(os.environ, {"EOB3_WORK": d}), \
+                    mock.patch.object(title_trace.s, "current_client", return_value=client), \
+                    mock.patch.object(title_trace.eob3, "Run", return_value=run), \
+                    mock.patch.object(title_trace, "trace_actions", return_value=doc) as traced, \
+                    mock.patch.object(title_trace, "OUT", out), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                title_trace.main()
+            self.assertEqual(
+                [("arm",), ("run_to", native_trace.SKIP_INTRO), ("run_to", title_trace.TITLE_READY_CYCLE),
+                 ("run_to_site", load + capture.WAIT_SITE[0], capture.WAIT_SITE[1])],
+                run.calls,
+            )
+            self.assertEqual(["Escape"], client.keys)
+            args = traced.call_args.args
+            self.assertIs(client, args[0])
+            self.assertIs(run, args[1])
+            self.assertEqual({0: "work"}, args[2])
+            self.assertEqual(title_trace.DEFAULT_ACTIONS, args[3])
+            self.assertTrue(traced.call_args.kwargs["verbose"])
+            with open(out) as f:
+                self.assertEqual(doc, json.load(f))
+
+
 if __name__ == "__main__":
     unittest.main()
