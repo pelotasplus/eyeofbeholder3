@@ -254,4 +254,9 @@ class PalettesTest {
     @Test fun `lookaside level zero is null before loading`() {
         assertNull(FadeTables().lookaside(0, 0))
     }
+
+    @Test fun `region first colours and sizes are five entries`() {
+        assertEquals(5, FadeTables.FIRST_COLOUR.size)
+        assertEquals(5, FadeTables.NUM_COLOURS.size)
+    }
 }
