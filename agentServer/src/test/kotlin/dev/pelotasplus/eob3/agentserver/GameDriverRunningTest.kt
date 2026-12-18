@@ -72,4 +72,13 @@ tion)
             }
         }
     }
+    @Test fun `running step rejects an invalid direction without a key event`() {
+        withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
+            val started = driver.start()
+            val err = assertFailsWith<IllegalArgumentException> { driver.step("diagonal") }
+            assertEquals("unknown direction: diagonal", err.message)
+            assertEquals(started.screenVersion, driver.state().screenVersion)
+        }
+    }
+
 }
