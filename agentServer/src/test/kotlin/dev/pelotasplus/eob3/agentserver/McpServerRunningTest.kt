@@ -178,6 +178,7 @@ class McpServerRunningTest {
             assertEquals("no active party", text(call(server, "ascii_map", "{}")))
         }
     }
+
     @Test fun `mcp save_list lists blank slots without a save directory`() {
         withGame(eventGame()) { driver ->
             driver.start()
@@ -200,5 +201,4 @@ class McpServerRunningTest {
             assertEquals(" 0 .^N", map[2])
         }
     }
-
 }

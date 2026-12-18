@@ -206,6 +206,14 @@ class SaveStoreTest {
         assertEquals("save title contains a line break", crErr.message)
     }
 
+    @Test fun `readDirectory ignores invalid extra lines beyond twelve slots`() {
+        val text = (0 until 12).joinToString("\r\n") { "Slot$it" } + "\r\nBad\u0000Line\r\n"
+        val store = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to text.encodeToByteArray()))
+        store.readDirectory()
+        assertEquals("Slot0", store.title(SaveSlot(0)))
+        assertEquals("Slot11", store.title(SaveSlot(11)))
+    }
+
     @Test fun `readDirectory leaves earlier titles unchanged when a later line is invalid`() {
         val store = SaveStore(mapOf(
             SaveStore.SAVEDIR_NAME to ("First\r\nSecond\r\n" + "\r\n".repeat(10)).encodeToByteArray(),
