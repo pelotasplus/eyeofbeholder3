@@ -236,7 +236,10 @@ class RuntimeNativesTest {
             ),
         )
         vm.createInstance(ObjectIndex(2), ResourceId(11))
-        assertFailsWith<VmFault> { vm.native("peekmem") }
+        assertEquals(
+            "peekmem: missing argument 0",
+            assertFailsWith<VmFault> { vm.native("peekmem") }.message,
+        )
         assertEquals(42, vm.native("send", 0))
     }
 
