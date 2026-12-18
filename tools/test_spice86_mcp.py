@@ -494,6 +494,20 @@ class ScratchTest(unittest.TestCase):
             s.cmd_status([])
         self.assertEqual("RUN_DIR=run-001\nMCP_PORT=8370\nPID=99999 gone\n", out.getvalue())
 
+    def test_status_reports_a_live_pid_when_the_client_is_down(self):
+        with open(os.path.join(self.work, "current.json"), "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+        client = mock.Mock()
+        client.alive.return_value = False
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}), \
+                mock.patch.object(s, "_pid_alive", return_value=True), \
+                mock.patch.object(s, "Client", return_value=client), \
+                contextlib.redirect_stdout(out):
+            s.cmd_status([])
+        self.assertEqual("RUN_DIR=run-001\nMCP_PORT=8370\nPID=99999 up\n", out.getvalue())
+        client.cpu.assert_not_called()
+
     def test_start_refuses_while_recorded_run_is_alive(self):
         with open(os.path.join(self.work, "current.json"), "w") as f:
             json.dump({"run": "run-001", "pid": os.getpid(), "port": 8370}, f)
