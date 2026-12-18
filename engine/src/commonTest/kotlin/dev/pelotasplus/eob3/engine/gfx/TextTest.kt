@@ -473,6 +473,12 @@ class TextTest {
         assertEquals("\u00ff", text.format(tw, "%c", listOf(-1)))
     }
 
+    @Test fun `format percent c with a value above a byte keeps its low byte`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("A", text.format(tw, "%c", listOf(0x141)))
+        assertEquals("\u0080", text.format(tw, "%c", listOf(0x180)))
+    }
+
     @Test fun `a format that is not a string resource is a fault`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertFailsWith<VmFault> { text.print(tw, ResourceId(13), emptyList()) }
