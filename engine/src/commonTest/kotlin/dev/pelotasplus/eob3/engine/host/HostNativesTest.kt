@@ -1343,6 +1343,18 @@ class HostNativesTest {
         assertEquals("bitmap frame 2 out of bounds for res 55", err.message)
     }
 
+    @Test fun `draw_bitmap promotes an unscaled tinted draw through the fade table`() = runTest {
+        val res = gameWith(emptyList(), listOf("draw_bitmap"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        host.fades.load(0, 11, ByteArray(256) { c -> (c + 10).toByte() })
+        vm.callNative("draw_bitmap", listOf(0, 55, 0, 5, 9, 0, 0, 0, 11), Vm.STACK_SIZE)
+        assertEquals(11, host.screen.page1[5, 9])
+        assertEquals(12, host.screen.page1[6, 9])
+        assertEquals(13, host.screen.page1[5, 10])
+        assertEquals(14, host.screen.page1[6, 10])
+    }
+
     @Test fun `get_bitmap_height with a missing resource faults`() = runTest {
         val res = gameWith(emptyList(), listOf("get_bitmap_height"))
         val host = Host(res, Clock {}, {})
