@@ -456,6 +456,19 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `negative export offsets are ignored`() = runTest {
+        val resources = entityResources().toMutableMap()
+        resources[12] = testDictionary(
+            listOf("N:OBJECT" to "grave", "B:bad" to "-1", "B:y" to "1"),
+        )
+        val res = ResFile(testBuildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(1000), ResourceId(20))
+        val inst = vm.objects[1000]!!
+        vm.memory.setU8(inst.memory + 4 + 1, 8)
+        assertEquals(mapOf("y" to 8), WorldInspector().readObjectFields(vm, 1000)!!.fields)
+    }
+
     @Test fun `readObjectFields on a class with no exports returns empty fields`() = runTest {
         val program = TestLe().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
         val res = ResFile(testBuildRes(mapOf(

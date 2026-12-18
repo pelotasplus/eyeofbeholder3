@@ -67,6 +67,7 @@ class WorldInspector {
                     for ((tag, value) in vm.res.table(slot.program.exports.value)) {
                         if (tag.firstOrNull() in listOf('B', 'W', 'L')) {
                             val rel = value.substringBefore(',').toIntOrNull() ?: continue
+                            if (rel < 0) continue
                             put(tag, slot.staticBase + rel)
                         }
                     }
