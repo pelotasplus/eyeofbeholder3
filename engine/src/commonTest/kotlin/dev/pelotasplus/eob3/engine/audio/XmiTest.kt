@@ -199,6 +199,14 @@ class XmiTest {
         assertEquals(listOf<Byte>(1, 2), sequences[0].events[0].data!!.toList())
     }
 
+    @Test fun `a meta length larger than the remaining bytes is clamped`() {
+        val evnt = byteArrayOf(0xFF.toByte(), 0x01, 0x05, 0x41, 0x42)
+        val seq = parseXmi(form("XMID", chunk("EVNT", evnt))).single()
+        val meta = seq.events.single()
+        assertEquals(0x01, meta.metaType)
+        assertEquals(listOf<Byte>(0x41, 0x42), meta.data!!.toList())
+    }
+
     @Test fun `a wrapping VLQ length saturates instead of parsing payload as events`() {
         val vlq = byteArrayOf(0x90.toByte(), 0x80.toByte(), 0x80.toByte(), 0x80.toByte(), 0x01)
         val sysex = byteArrayOf(0xF0.toByte()) + vlq + byteArrayOf(0x01, 0x02)
