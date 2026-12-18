@@ -1184,6 +1184,19 @@ class HostNativesTest {
         assertEquals('A'.code, vm.memory.u8(VmPointer(0xFFFF)))
     }
 
+    @Test fun `load_string rejects short and malformed string resources`() = runTest {
+        for ((id, payload) in listOf(
+            60 to Le().latin1("S").toByteArray(),
+            61 to Le().latin1("SX").u8(0).toByteArray(),
+        )) {
+            val res = syntheticGame(emptyList(), listOf("load_string"), extra = mapOf(id to payload))
+            val host = Host(res, Clock {}, {})
+            val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+            val err = assertFailsWith<VmFault> { vm.callNative("load_string", listOf(0x100, id), Vm.STACK_SIZE) }
+            assertEquals("load_string: res $id is not a string resource", err.message)
+        }
+    }
+
     @Test fun `load_string with a missing resource faults`() = runTest {
         val res = gameWith(emptyList(), listOf("load_string"))
         val host = Host(res, Clock {}, {})
@@ -1217,6 +1230,15 @@ class HostNativesTest {
         for ((i, c) in "+42".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
         vm.memory.setU8(VmPointer(0x103), 0)
         assertEquals(42, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
+    }
+
+    @Test fun `strval rejects a number past int range`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "2147483648".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x10A), 0)
+        assertEquals(-1, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
     }
 
     @Test fun `strval trims trailing spaces`() = runTest {
