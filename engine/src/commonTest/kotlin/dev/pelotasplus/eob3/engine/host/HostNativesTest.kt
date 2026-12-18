@@ -2187,6 +2187,19 @@ class HostNativesTest {
         assertEquals(9, host.screen.page1[0, 0])
     }
 
+    @Test fun `savegame_title writes high title bytes as single bytes`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("savegame_title"))
+        val raw = byteArrayOf('C'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte(), '\r'.code.toByte(), '\n'.code.toByte())
+        val saves = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to raw)).also { it.readDirectory() }
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val ptr = vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
+        assertEquals(
+            listOf<Byte>('C'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte(), 0),
+            (0 until 5).map { vm.memory.u8(VmPointer(ptr + it)).toByte() },
+        )
+    }
+
     @Test fun `savegame_title writes a 26 character title and its terminator`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})

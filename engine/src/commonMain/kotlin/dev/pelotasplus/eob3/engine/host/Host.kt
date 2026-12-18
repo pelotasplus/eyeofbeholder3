@@ -87,9 +87,9 @@ class Host(
             }
         }
         val ptr = base + slot.value * TITLE_STRIDE
-        val bytes = saves.title(slot).encodeToByteArray()
-        val len = minOf(bytes.size, SaveSlot.MAX_TITLE_LEN)
-        for (i in 0 until len) memory.setU8(ptr + i, bytes[i].toInt() and 0xFF)
+        val title = saves.title(slot)
+        val len = minOf(title.length, SaveSlot.MAX_TITLE_LEN)
+        for (i in 0 until len) memory.setU8(ptr + i, title[i].code and 0xFF)
         memory.setU8(ptr + len, 0)
         return ptr
     }
