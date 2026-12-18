@@ -397,14 +397,18 @@ class WorldInspectorTest {
     }
 
     @Test fun `readPartyState ignores a party field crossing the static boundary`() = runTest {
-        val resources = kernelResources().toMutableMap()
-        resources[12] = testDictionary(
-            listOf("B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "4"),
-        )
-        val res = ResFile(testBuildRes(resources))
-        val vm = Vm(res, Natives { _, _, _ -> 0 })
-        vm.createProgram(ObjectIndex(0), ResourceId(14))
-        assertNull(WorldInspector().readPartyState(vm))
+        suspend fun stateWithFdir(offset: String): PartyState? {
+            val resources = kernelResources().toMutableMap()
+            resources[12] = testDictionary(
+                listOf("B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to offset),
+            )
+            val res = ResFile(testBuildRes(resources))
+            val vm = Vm(res, Natives { _, _, _ -> 0 })
+            vm.createProgram(ObjectIndex(0), ResourceId(14))
+            return WorldInspector().readPartyState(vm)
+        }
+        assertNull(stateWithFdir("4"))
+        assertEquals(PartyState(0, 0, 0, 0), stateWithFdir("3"))
     }
 
     @Test fun `readPartyState returns null when the kernel lacks a party field`() = runTest {
@@ -515,26 +519,37 @@ class WorldInspectorTest {
     }
 
     @Test fun `export fields ending exactly at the static boundary are kept`() = runTest {
-        val cases = listOf(
-            Triple("B:z", "81", 7),
-            Triple("W:endW", "80", 0x1234),
-            Triple("L:endL", "78", 0x12345678),
+        class Case(
+            val tag: String,
+            val value: String,
+            val extra: List<Pair<String, String>>,
+            val expected: Int,
+            val write: (Vm, dev.pelotasplus.eob3.engine.vm.Instance) -> Unit,
         )
-        for ((tag, value, expected) in cases) {
+        val cases = listOf(
+            Case("B:z", "81", listOf("B:pastB" to "82", "W:x" to "81", "L:y" to "79"), 7) { vm, pc ->
+                vm.memory.setU8(pc.memory + 4 + 81, 7)
+            },
+            Case("W:endW", "80", listOf("W:pastW" to "81"), 0x1234) { vm, pc ->
+                vm.memory.setU16(pc.memory + 4 + 80, 0x1234)
+            },
+            Case("L:endL", "78", listOf("L:pastL" to "79"), 0x12345678) { vm, pc ->
+                vm.memory.setU32(pc.memory + 4 + 78, 0x12345678)
+            },
+        )
+        for (case in cases) {
             val resources = pcResources().toMutableMap()
-            val entries = listOf("N:OBJECT" to "pc", tag to value) +
-                if (tag == "B:z") listOf("W:x" to "81", "L:y" to "79") else emptyList()
-            resources[12] = testDictionary(entries)
+            resources[12] = testDictionary(
+                listOf("N:OBJECT" to "pc", case.tag to case.value) + case.extra,
+            )
             val res = ResFile(testBuildRes(resources))
             val vm = Vm(res, Natives { _, _, _ -> 0 })
             vm.createProgram(ObjectIndex(32), ResourceId(10))
-            val pc = vm.objects[32]!!
-            when (tag) {
-                "B:z" -> vm.memory.setU8(pc.memory + 4 + 81, expected)
-                "W:endW" -> vm.memory.setU16(pc.memory + 4 + 80, expected)
-                else -> vm.memory.setU32(pc.memory + 4 + 78, expected)
-            }
-            assertEquals(mapOf(tag.substringAfter(":") to expected), WorldInspector().readObjectFields(vm, 32)!!.fields)
+            case.write(vm, vm.objects[32]!!)
+            assertEquals(
+                mapOf(case.tag.substringAfter(":") to case.expected),
+                WorldInspector().readObjectFields(vm, 32)!!.fields,
+            )
         }
     }
 

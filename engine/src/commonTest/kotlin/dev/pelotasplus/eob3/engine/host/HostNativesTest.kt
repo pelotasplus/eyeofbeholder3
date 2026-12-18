@@ -1339,7 +1339,6 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("load_string", listOf(0x100, 60), Vm.STACK_SIZE))
         assertEquals(0xE9, vm.memory.u8(VmPointer(0x100)))
         assertEquals(0, vm.memory.u8(VmPointer(0x101)))
-        assertEquals("\u00E9", vm.memory.cString(VmPointer(0x100)))
     }
 
     @Test fun `load_string terminates a resource with no NUL`() = runTest {

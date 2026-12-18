@@ -11,6 +11,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.nio.file.Files
+import java.util.Base64
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -167,9 +168,13 @@ class GameDriverEndedTest {
             )
             val shot = call(7, "screenshot")["content"]!!.jsonArray[0].jsonObject
             assertEquals("image/png", shot["mimeType"]!!.jsonPrimitive.content)
-            assertTrue(shot["data"]!!.jsonPrimitive.content.isNotEmpty())
+            val png = Base64.getDecoder().decode(shot["data"]!!.jsonPrimitive.content)
+            assertEquals(
+                listOf<Byte>(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte()),
+                png.take(4),
+            )
             val hash = json.parseToJsonElement(text(8, "frame_hash")).jsonObject["sha256"]!!.jsonPrimitive.content
-            assertEquals(64, hash.length)
+            assertTrue(Regex("[0-9a-f]{64}").matches(hash), hash)
         }
     }
 

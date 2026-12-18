@@ -341,7 +341,7 @@ class FramebufferTest(unittest.TestCase):
         with self.assertRaisesRegex(RuntimeError, "boom"):
             eob3.framebuffer(vga)
         self.assertEqual({"seq": 0x02, "gc": 0x05, "crtc": 0x11}, vga.index)
-        self.assertEqual(1, vga.regs["gc"][4])
+        self.assertEqual(0x0E, vga.regs["seq"][4])
 
     def test_a_chained_screen_is_read_linearly(self):
         vga = FakeVga(chained=True)
