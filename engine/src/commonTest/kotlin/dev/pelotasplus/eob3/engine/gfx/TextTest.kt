@@ -786,6 +786,20 @@ class TextTest {
         assertEquals(0, text.charWidth(tw, 200))
     }
 
+    @Test fun `printing into a window wholly offscreen leaves the page untouched`() {
+        val off = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 400, 50, 409, 69)
+        text.window(tw, off)
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        val version = page1.version
+        text.home(tw)
+        assertEquals(400, text.textX(tw))
+        assertEquals(50, text.textY(tw))
+        text.xy(tw, 400, 50)
+        text.sprint(tw, "A\nB\nC", emptyList())
+        assertEquals(version, page1.version)
+        assertTrue(page1.pixels.all { it == 0.toByte() })
+    }
+
     private companion object {
         const val FONT = 5
         const val WIDE_NEWLINE_FONT = 6
