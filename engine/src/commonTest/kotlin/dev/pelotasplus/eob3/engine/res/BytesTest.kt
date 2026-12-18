@@ -98,11 +98,17 @@ class BytesTest {
     }
 
     @Test fun `u16 rejects one-byte remainder`() {
-        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").u16(0) }
+        assertEquals(
+            "test: needs 2 bytes at 0, has 1",
+            assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").u16(0) }.message,
+        )
     }
 
     @Test fun `u16 with negative offset fails`() {
-        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1, 2), "test").u16(-1) }
+        assertEquals(
+            "test: needs 2 bytes at -1, has 2",
+            assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1, 2), "test").u16(-1) }.message,
+        )
     }
 
     @Test fun `u16 reads little-endian across an offset`() {
