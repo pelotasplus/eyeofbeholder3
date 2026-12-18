@@ -156,4 +156,15 @@ class McpServerRunningTest {
             assertTrue(Regex("[0-9a-f]{64}").matches(hash))
         }
     }
+
+    @Test fun `mcp world tools answer with no active party`() {
+        withGame(eventGame()) { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            assertEquals("[]", text(call(server, "party", "{}")))
+            assertEquals("[]", text(call(server, "entities", "{}")))
+            assertEquals("[]", text(call(server, "inventory", "{}")))
+            assertEquals("no active party", text(call(server, "ascii_map", "{}")))
+        }
+    }
 }

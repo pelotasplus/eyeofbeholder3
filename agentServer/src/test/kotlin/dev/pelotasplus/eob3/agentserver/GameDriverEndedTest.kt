@@ -539,6 +539,7 @@ class GameDriverEndedTest {
             assertEquals(64_000L, driver.state().screenVersion - started.screenVersion)
         }
     }
+
     @Test fun `running world tools handle a game without a kernel`() {
         withGame(eventGame()) { driver ->
             val started = driver.start()
@@ -559,5 +560,4 @@ class GameDriverEndedTest {
             assertEquals(List(12) { "" }, driver.saveTitles())
         }
     }
-
 }
