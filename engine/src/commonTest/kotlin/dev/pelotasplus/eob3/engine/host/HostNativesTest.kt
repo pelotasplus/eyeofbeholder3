@@ -2675,6 +2675,15 @@ class HostNativesTest {
         assertEquals("Caf\u00E9", host.saves.title(SaveSlot(0)))
     }
 
+    @Test fun `read_save_directory faults on a NUL title`() = runTest {
+        val bytes = "A\u0000B".encodeToByteArray()
+        val res = syntheticGame(emptyList(), listOf("read_save_directory"))
+        val host = Host(res, Clock {}, {}, saves = SaveStore(mapOf("SAVEGAME.DIR" to bytes)))
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE) }
+        assertEquals("save title contains a NUL", err.message)
+    }
+
     @Test fun `read_save_directory clears titles from an empty directory file`() = runTest {
         val saves = SaveStore(mapOf("SAVEGAME.DIR" to ByteArray(0)))
         saves.setTitle(SaveSlot(0), "Old")
