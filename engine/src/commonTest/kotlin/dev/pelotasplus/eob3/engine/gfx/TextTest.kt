@@ -743,6 +743,10 @@ class TextTest {
         assertEquals(0, text.textY(TextWindowId(1)))
     }
 
+    @Test fun `text window count is 32`() {
+        assertEquals(32, TextWindowId.COUNT)
+    }
+
     private fun ResFile.string(id: Int) = bytesOf(id).drop(2).takeWhile { it != 0.toByte() }
         .map { (it.toInt() and 0xFF).toChar() }.joinToString("")
 
@@ -750,9 +754,5 @@ class TextTest {
         const val FONT = 5
         const val WIDE_NEWLINE_FONT = 6
         const val NARROW_SPACE_FONT = 7
-    }
-
-    @Test fun `text window count is 32`() {
-        assertEquals(32, TextWindowId.COUNT)
     }
 }

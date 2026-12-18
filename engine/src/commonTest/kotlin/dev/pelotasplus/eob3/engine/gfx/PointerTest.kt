@@ -340,6 +340,7 @@ class PointerTest {
         page.fill(3)
         val out = Pointer(pointerRes()).composite(page, 0, 0)
         assertEquals(1, out.width)
+        assertEquals(1, out.height)
         assertEquals(3, out[0, 0])
     }
 }

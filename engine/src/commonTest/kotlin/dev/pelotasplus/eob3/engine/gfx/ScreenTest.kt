@@ -534,6 +534,6 @@ class ScreenTest {
     }
 
     @Test fun `WindowId toString names the window number`() {
-        assertEquals("window 256", WindowId(WindowId.LIMIT).toString())
+        assertEquals("window 5", WindowId(5).toString())
     }
 }
