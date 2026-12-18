@@ -4,6 +4,11 @@ import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.vm.Opcode
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
@@ -210,3 +215,18 @@ internal fun eventGame(notificationType: Int = EventType.TIMER.value): ByteArray
         ),
     )
 }
+
+internal val testJson = Json { ignoreUnknownKeys = true }
+
+internal fun mcpCall(server: McpServer, id: Int, name: String, args: String = "{}"): JsonObject =
+    testJson.parseToJsonElement(
+        server.handle(
+            """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$name","arguments":$args}}""",
+        )!!,
+    ).jsonObject["result"]!!.jsonObject
+
+internal fun mcpCall(server: McpServer, name: String, args: String = "{}"): JsonObject =
+    mcpCall(server, 1, name, args)
+
+internal fun mcpText(reply: JsonObject): String =
+    reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content

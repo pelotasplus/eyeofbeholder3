@@ -249,6 +249,7 @@ class MainTest(unittest.TestCase):
             class Client:
                 def __init__(self):
                     self.bps = []
+                    self.keys = []
 
                 def read(self, segment, offset, length):
                     if length == 4 * trace.SLOTS:
@@ -263,10 +264,14 @@ class MainTest(unittest.TestCase):
                     self.bps.append((address, kind))
                     return address
 
+                def key(self, name):
+                    self.keys.append(name)
+
             class Run:
                 def __init__(self, client):
                     self.at = type("At", (), {"load": load})()
                     self.stops = [
+                        {"CS": 0, "IP": 0, "Cycles": trace.SKIP_INTRO},
                         {"CS": code, "IP": trace.CALL_SITE, "Cycles": 100, "SS": 0, "SP": 0x1000, "ES": 0, "DI": 0},
                         {"CS": wait_seg, "IP": wait_off, "Cycles": 200},
                     ]
@@ -294,7 +299,12 @@ class MainTest(unittest.TestCase):
             self.assertEqual(0, doc["strayHits"])
             self.assertEqual(200, doc["stopsAt"]["cycle"])
             self.assertEqual([trace.TITLE_READY], [c["name"] for c in doc["calls"]])
-            self.assertIn(wait_seg * 16 + wait_off, [address for address, _ in client.bps])
+            self.assertEqual(["Escape"], client.keys)
+            addresses = [address for address, _ in client.bps]
+            self.assertIn(code * 16 + trace.CALL_SITE, addresses)
+            self.assertIn(code * 16 + trace.RETURN_SITE, addresses)
+            self.assertIn((trace.SKIP_INTRO, "CPU_CYCLES"), client.bps)
+            self.assertIn(wait_seg * 16 + wait_off, addresses)
 
 
 if __name__ == "__main__":

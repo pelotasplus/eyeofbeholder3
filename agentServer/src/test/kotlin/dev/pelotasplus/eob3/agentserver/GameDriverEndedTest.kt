@@ -257,24 +257,17 @@ class GameDriverEndedTest {
             assertEquals("pc", inspected.className)
             assertEquals(1, inspected.fields["PC_num"])
             val server = McpServer(driver)
-            val json = Json { ignoreUnknownKeys = true }
-            val call = { id: Int, name: String, args: String ->
-                val reply = json.parseToJsonElement(
-                    server.handle(
-                        """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$name","arguments":$args}}""",
-                    )!!,
-                ).jsonObject["result"]!!.jsonObject
-                reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-            }
-            val body = json.parseToJsonElement(call(1, "inspect_object", """{"index":32}""")).jsonObject
+            fun jsonCall(id: Int, name: String, args: String) =
+                testJson.parseToJsonElement(mcpText(mcpCall(server, id, name, args)))
+            val body = jsonCall(1, "inspect_object", """{"index":32}""").jsonObject
             assertEquals("A", body["name"]!!.jsonPrimitive.content)
-            val listed = json.parseToJsonElement(call(2, "list_objects", """{"from":32,"to":32}""")).jsonArray
+            val listed = jsonCall(2, "list_objects", """{"from":32,"to":32}""").jsonArray
             assertEquals("A", listed.single().jsonObject["name"]!!.jsonPrimitive.content)
-            val partyTool = json.parseToJsonElement(call(3, "party", "{}")).jsonArray
+            val partyTool = jsonCall(3, "party", "{}").jsonArray
             val member = partyTool.single().jsonObject
             assertEquals("A", member["name"]!!.jsonPrimitive.content)
             assertEquals(10, member["hp"]!!.jsonPrimitive.int)
-            val invTool = json.parseToJsonElement(call(4, "inventory", """{"slot":1}""")).jsonArray
+            val invTool = jsonCall(4, "inventory", """{"slot":1}""").jsonArray
             val pcBody = invTool.single().jsonObject
             assertEquals(1, pcBody["slot"]!!.jsonPrimitive.int)
             assertEquals(

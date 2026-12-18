@@ -64,8 +64,10 @@ class SaveStoreTest {
         val lines = (0 until 13).joinToString("\r\n") { "Slot$it" }
         val store = SaveStore(mapOf("SAVEGAME.DIR" to lines.encodeToByteArray()))
         store.readDirectory()
-        assertEquals("Slot0", store.title(SaveSlot(0)))
-        assertEquals("Slot11", store.title(SaveSlot(11)))
+        assertEquals(
+            (0 until SaveSlot.NUM_SAVEGAMES).map { "Slot$it" },
+            (0 until SaveSlot.NUM_SAVEGAMES).map { store.title(SaveSlot(it)) },
+        )
     }
 
     @Test fun `setTitle and writeDirectory round-trip through SaveStore`() {
@@ -210,8 +212,10 @@ class SaveStoreTest {
         val text = (0 until 12).joinToString("\r\n") { "Slot$it" } + "\r\nBad\u0000Line\r\n"
         val store = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to text.encodeToByteArray()))
         store.readDirectory()
-        assertEquals("Slot0", store.title(SaveSlot(0)))
-        assertEquals("Slot11", store.title(SaveSlot(11)))
+        assertEquals(
+            (0 until SaveSlot.NUM_SAVEGAMES).map { "Slot$it" },
+            (0 until SaveSlot.NUM_SAVEGAMES).map { store.title(SaveSlot(it)) },
+        )
     }
 
     @Test fun `readDirectory leaves earlier titles unchanged when a later line is invalid`() {
