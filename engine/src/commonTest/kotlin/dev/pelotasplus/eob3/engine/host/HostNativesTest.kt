@@ -1050,6 +1050,24 @@ class HostNativesTest {
         assertEquals(listOf(2), waits)
     }
 
+    @Test fun `do_dots and do_ice restore the pointer when the view window is missing`() = runTest {
+        val res = gameWith(emptyList(), listOf("do_dots", "do_ice"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for (i in 0 until 64) vm.memory.setU8(VmPointer(0x100 + i), 1)
+        host.pointer.set(ResourceId(54), 0, 0, 0)
+        host.pointer.show()
+        val calls = listOf(
+            "do_dots" to listOf(99, 1, 0, 0, 0, 10, 1, 4, 4, 0x100),
+            "do_ice" to listOf(99, 1, 1, 20, 4, 1, 0x100),
+        )
+        for ((name, args) in calls) {
+            val err = assertFailsWith<VmFault> { vm.callNative(name, args, Vm.STACK_SIZE) }
+            assertEquals("window 99 is not assigned", err.message, name)
+            assertTrue(host.pointer.visible, name)
+        }
+    }
+
     @Test fun `do_dots shows the pointer again when the colour read faults`() = runTest {
         val res = gameWith(emptyList(), listOf("do_dots"))
         val host = Host(res, Clock {}, {})
