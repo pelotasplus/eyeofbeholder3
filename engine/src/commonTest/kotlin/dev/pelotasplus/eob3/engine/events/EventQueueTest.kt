@@ -483,4 +483,12 @@ class EventQueueTest {
         assertEquals(EventType.FREE, queue.fetch()?.type)
         assertEquals(EventType.CLICK, queue.fetch()?.type)
     }
+
+    @Test fun `fetch returns a copy of the stored event`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 7, 2)
+        val ev = queue.fetch()!!
+        ev.parameter = 9
+        assertNull(queue.peek())
+    }
 }
