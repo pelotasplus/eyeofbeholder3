@@ -92,6 +92,21 @@ class NotificationsTest {
         assertEquals(listOf(Triple(1, 0x1E61, 42), Triple(2, 0x1E61, 42)), log)
     }
 
+    @Test fun `dispatch skips requests whose parameter does not match`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val log = mutableListOf<Int>()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, 66)
+        queue.add(EventType.KEYDOWN, 65, -1)
+
+        val vm = setup({ who, _, _ -> log.add(who) }) { call ->
+            dispatch(call, queue, notes) { error("should not idle") }
+        }
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(emptyList(), log)
+    }
+
     @Test fun `a removed event is skipped by dispatch`() = runTest {
         val queue = EventQueue()
         val notes = Notifications()
