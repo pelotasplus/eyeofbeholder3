@@ -3130,6 +3130,7 @@ class HostNativesTest {
             vm.callNative("change_level", listOf(1, 2), Vm.STACK_SIZE)
         }
         assertTrue(err.message!!.contains("LVL02.TMP is missing"), err.message)
+        // The source temp is written before the destination restore faults; the fault is fatal.
         assertTrue(host.saves.exists("LVL01.TMP"))
     }
 
@@ -3141,6 +3142,7 @@ class HostNativesTest {
             vm.callNative("resume_level", listOf(3), Vm.STACK_SIZE)
         }
         assertTrue(err.message!!.contains("LVL03.TMP is missing"), err.message)
+        assertFalse(host.saves.exists("LVL03.TMP"))
     }
 
     @Test fun `change_level saves the current level and resumes the destination, and resume_level loads its temp file`() = runTest {

@@ -446,6 +446,7 @@ class LiveSuccessTest(unittest.TestCase):
                 capture.FIXTURES = old
             self.assertEqual(1, raised.exception.code)
             self.assertIn("VERDICT DIFFERENT", differing.getvalue())
+            self.assertIn("DIFFERENT ended_at_cycle", differing.getvalue())
 
 
 class ReadHelpersTest(unittest.TestCase):

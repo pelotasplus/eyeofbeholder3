@@ -51,7 +51,7 @@ class McpServerRunningTest {
             val pointer = body["pointer"]!!.jsonObject
             assertEquals(160, pointer["x"]!!.jsonPrimitive.int)
             assertEquals(99, pointer["y"]!!.jsonPrimitive.int)
-            assertEquals("0", body["screenVersion"]!!.jsonPrimitive.content)
+            assertEquals(0L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
 
@@ -213,7 +213,7 @@ class McpServerRunningTest {
             val pointer = body["pointer"]!!.jsonObject
             assertEquals(160, pointer["x"]!!.jsonPrimitive.int)
             assertEquals(99, pointer["y"]!!.jsonPrimitive.int)
-            assertEquals("0", body["screenVersion"]!!.jsonPrimitive.content)
+            assertEquals(0L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
 
