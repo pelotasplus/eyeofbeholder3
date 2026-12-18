@@ -437,6 +437,16 @@ class McpServerTest {
         }
     }
 
+    @Test fun `tools call without params returns invalid params`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val response = json.parseToJsonElement(
+                server.handle("""{"jsonrpc":"2.0","id":1,"method":"tools/call"}""")!!,
+            ).jsonObject
+            assertEquals(-32602, response["error"]!!.jsonObject["code"]!!.jsonPrimitive.int)
+        }
+    }
+
     @Test fun `tools call without a tool name reports unknown tool`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
