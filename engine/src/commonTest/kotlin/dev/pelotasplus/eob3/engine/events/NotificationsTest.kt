@@ -284,8 +284,14 @@ class NotificationsTest {
         assertFalse(added.active)
         assertEquals(0, notes.requests(EventType.KEYDOWN).size)
         assertEquals(emptyList(), notes.requests(EventType(256)))
-        assertFailsWith<VmFault> { notes.add(ObjectIndex(1), MessageNumber(5), EventType.FREE, -1) }
-        assertFailsWith<VmFault> { notes.add(ObjectIndex(1), MessageNumber(5), EventType(256), -1) }
+        assertEquals(
+            "event type 0 out of range",
+            assertFailsWith<VmFault> { notes.add(ObjectIndex(1), MessageNumber(5), EventType.FREE, -1) }.message,
+        )
+        assertEquals(
+            "event type 256 out of range",
+            assertFailsWith<VmFault> { notes.add(ObjectIndex(1), MessageNumber(5), EventType(256), -1) }.message,
+        )
     }
 
     @Test fun `cancel with null type matches the message across types`() {
