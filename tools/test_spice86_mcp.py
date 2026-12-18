@@ -653,6 +653,24 @@ class ScratchTest(unittest.TestCase):
         killpg.assert_called_once_with(99999, s.signal.SIGTERM)
         self.assertFalse(os.path.exists(os.path.join(self.work, "current.json")))
 
+    def test_start_timeout_removes_the_record_even_when_killpg_is_denied(self):
+        proc = mock.Mock(pid=99999)
+        proc.poll.return_value = None
+        client = mock.Mock()
+        client.alive.return_value = False
+        env = {"EOB3_WORK": self.work, "EOB3_GAME": self.game}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(s, "spice86_dll", return_value="/builds/Spice86.dll"), \
+                mock.patch.object(s, "free_port", side_effect=[8370, 10370, 12370]), \
+                mock.patch.object(s.subprocess, "Popen", return_value=proc), \
+                mock.patch.object(s, "Client", return_value=client), \
+                mock.patch.object(s.os, "killpg", side_effect=PermissionError), \
+                mock.patch.object(s.time, "sleep"), \
+                contextlib.redirect_stdout(io.StringIO()):
+            with self.assertRaisesRegex(SystemExit, "MCP never came up"):
+                s.cmd_start([])
+        self.assertFalse(os.path.exists(os.path.join(self.work, "current.json")))
+
     def test_start_records_the_live_run_once_mcp_answers(self):
         proc = mock.Mock(pid=99999)
         proc.poll.return_value = None
