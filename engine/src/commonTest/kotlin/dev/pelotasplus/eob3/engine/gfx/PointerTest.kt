@@ -319,4 +319,12 @@ class PointerTest {
         pointer.show()
         assertTrue(pointer.visible)
     }
+    @Test fun `reset on a fresh pointer bumps version and stays hidden`() {
+        val pointer = Pointer(pointerRes())
+        val before = pointer.version
+        pointer.reset()
+        assertTrue(pointer.version > before)
+        assertFalse(pointer.visible)
+    }
+
 }
