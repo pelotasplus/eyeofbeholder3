@@ -304,6 +304,14 @@ class ScratchTest(unittest.TestCase):
         with self.assertRaises(s.NotScratch):
             s.assert_scratch(link, work=self.work, game=self.game)
 
+    def test_a_link_to_a_folder_outside_the_work_area_is_refused(self):
+        outside = os.path.join(self.root, "outside")
+        os.makedirs(outside)
+        link = os.path.join(self.work, "escape")
+        os.symlink(outside, link)
+        with self.assertRaises(s.NotScratch):
+            s.assert_scratch(link, work=self.work, game=self.game)
+
     def test_a_folder_outside_the_work_area_is_refused(self):
         with self.assertRaises(s.NotScratch):
             s.assert_scratch(self.root, work=self.work, game=self.game)
