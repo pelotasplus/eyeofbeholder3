@@ -212,7 +212,10 @@ class PointerTest {
         pointer.set(ResourceId(10), 0, 0, 0)
         pointer.show()
         val version = pointer.version
-        assertFailsWith<VmFault> { pointer.set(ResourceId(11), 5, 1, 1) }
+        assertEquals(
+            "pointer frame 5 out of bounds for res 11",
+            assertFailsWith<VmFault> { pointer.set(ResourceId(11), 5, 1, 1) }.message,
+        )
         assertEquals(version, pointer.version)
         assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
 
