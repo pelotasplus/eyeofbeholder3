@@ -10,7 +10,6 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class WorldInspectorTest {
     private fun pcResources(exclude: String? = null): Map<Int, ByteArray> {
@@ -71,8 +70,11 @@ class WorldInspectorTest {
             listOf(EntityInfo(1001, "goblin", 7, 5, 0, 2)),
             1,
         )
-        assertEquals(" 5 .^.", text.lines()[2])
-        assertTrue('G' !in text)
+        assertEquals(
+            listOf("Level 1 party=(5,5) facing=^ radius=1", " 4 ...", " 5 .^.", " 6 ..."),
+            text.lines().dropLast(1),
+        )
+        assertEquals("", text.lines().last())
     }
 
     @Test fun `renderAsciiMap uses facing glyphs and clamps radius`() {
