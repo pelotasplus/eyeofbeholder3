@@ -1080,6 +1080,7 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("load_resource", listOf(0xFFFF, 60), Vm.STACK_SIZE) }
         assertTrue(err.message!!.contains("leaves its region"), err.message)
+        assertEquals(1, vm.memory.u8(VmPointer(0xFFFF)))
     }
 
     @Test fun `string_compare ignores case and strval rejects non-numbers`() = runTest {
