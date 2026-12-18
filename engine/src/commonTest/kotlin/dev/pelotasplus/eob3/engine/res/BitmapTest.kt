@@ -81,12 +81,12 @@ class BitmapTest {
         bytes.putU32(0, bytes.size.toLong())
         val f = decodeFrames(bytes).single()
         assertEquals(listOf(0, 0), f.pixels.map { it.toInt() })
-        assertEquals(listOf(true, true), f.present.toList())
+        assertContentEquals(booleanArrayOf(true, true), f.present)
     }
 
     @Test fun `a pixel no run covers is not present`() {
         val f = decodeFrames(fourByTwo()).single()
-        assertEquals(listOf(true, true, true, true, false, true, true, false), f.present.toList())
+        assertContentEquals(booleanArrayOf(true, true, true, true, false, true, true, false), f.present)
     }
 
     @Test fun `a token overfilling its run or a run wider than the frame fails loudly`() {
