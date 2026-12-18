@@ -216,4 +216,14 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp click treats a non-string button as the left default`() {
+        withGame(eventGame(EventType.LEFT_CLICK.value)) { driver ->
+            val before = driver.start().screenVersion
+            val body = json.parseToJsonElement(
+                mcpText(mcpCall(McpServer(driver), "click", """{"x":10,"y":10,"button":{}}""")),
+            ).jsonObject
+            assertEquals(before + 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
+        }
+    }
+
 }
