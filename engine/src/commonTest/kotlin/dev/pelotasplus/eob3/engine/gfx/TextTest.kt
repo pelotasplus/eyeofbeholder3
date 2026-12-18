@@ -774,4 +774,9 @@ class TextTest {
         const val NARROW_SPACE_FONT = 7
     }
 
+
+    @Test fun `format percent c of zero appends NUL`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("\u0000", text.format(tw, "%c", listOf(0)))
+    }
 }
