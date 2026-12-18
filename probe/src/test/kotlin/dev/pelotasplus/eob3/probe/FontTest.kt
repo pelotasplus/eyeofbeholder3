@@ -30,6 +30,9 @@ class FontTest {
 
     @Test fun `a font cut short fails loudly`() {
         assumeTrue(res != null, "game data not staged")
-        assertFailsWith<ResFormatException> { decodeFont(res!!.bytesOf(184).copyOf(300)) }
+        assertEquals(
+            "font: needs 2 bytes at 520, has 300",
+            assertFailsWith<ResFormatException> { decodeFont(res!!.bytesOf(184).copyOf(300)) }.message,
+        )
     }
 }
