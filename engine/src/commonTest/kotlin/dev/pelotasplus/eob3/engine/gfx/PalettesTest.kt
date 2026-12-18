@@ -246,8 +246,14 @@ class PalettesTest {
         dac.set(200, 1, 2, 3)
         dac.lightFade(7)
         for (i in 0 until 256) assertEquals(listOf(10, 20, 30), rgb(i), "colour $i")
-        assertFailsWith<VmFault> { dac.lightFade(-1) }
-        assertFailsWith<VmFault> { dac.lightFade(256) }
+        assertEquals(
+            "colour -1 is not in 0..255",
+            assertFailsWith<VmFault> { dac.lightFade(-1) }.message,
+        )
+        assertEquals(
+            "colour 256 is not in 0..255",
+            assertFailsWith<VmFault> { dac.lightFade(256) }.message,
+        )
     }
 
     @Test fun `region 4 getter has sixteen null levels by default`() {
