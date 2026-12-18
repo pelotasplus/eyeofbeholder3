@@ -82,6 +82,12 @@ class ResponseTest(unittest.TestCase):
         with self.assertRaisesRegex(s.McpError, "paused"):
             s.parse_response("step", raw)
 
+    def test_tool_error_joins_all_content_texts(self):
+        raw = (b'{"jsonrpc":"2.0","id":1,"result":{"isError":true,"content":['
+               b'{"type":"text","text":"first"},{"type":"text","text":"second"}]}}')
+        with self.assertRaisesRegex(s.McpError, "first second"):
+            s.parse_response("step", raw)
+
 
 class PortTest(unittest.TestCase):
     def test_free_port_skips_a_bound_port(self):
@@ -279,6 +285,36 @@ class ScratchTest(unittest.TestCase):
         for command in ("status", "stop"):
             out = subprocess.run([script, command], env=env, capture_output=True, text=True, check=True).stdout
             self.assertEqual("no run", out.strip(), command)
+
+    def test_start_refuses_while_recorded_run_is_alive(self):
+        with open(os.path.join(self.work, "current.json"), "w") as f:
+            json.dump({"run": "run-001", "pid": os.getpid(), "port": 8370}, f)
+        env = dict(os.environ, EOB3_WORK=self.work, EOB3_GAME=self.game)
+        proc = subprocess.run(
+            [os.path.join(HERE, "run-eob3.sh"), "start", "--dry-run"],
+            env=env, capture_output=True, text=True,
+        )
+        self.assertNotEqual(0, proc.returncode)
+        self.assertIn("a run is already up", proc.stderr)
+
+    def test_stop_removes_a_stale_run_record(self):
+        finished = subprocess.Popen([sys.executable, "-c", "pass"])
+        finished.wait()
+        dead = finished.pid
+        path = os.path.join(self.work, "current.json")
+        with open(path, "w") as f:
+            json.dump({"run": "run-001", "pid": dead, "port": 8370}, f)
+        env = dict(os.environ, EOB3_WORK=self.work)
+        out = subprocess.run(
+            [os.path.join(HERE, "run-eob3.sh"), "stop"],
+            env=env, capture_output=True, text=True, check=True,
+        ).stdout
+        self.assertEqual("stopped run-001", out.strip())
+        self.assertFalse(os.path.exists(path))
+
+    def test_current_client_without_a_run_raises(self):
+        with self.assertRaisesRegex(s.McpError, "no run is up"):
+            s.current_client(work=self.work)
 
     def test_call_without_a_run_exits_with_an_error(self):
         env = dict(os.environ, EOB3_WORK=self.work)
