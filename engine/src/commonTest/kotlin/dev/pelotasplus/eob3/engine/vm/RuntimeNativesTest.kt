@@ -104,6 +104,13 @@ class RuntimeNativesTest {
         }
     }
 
+    @Test fun `create_object reuses the slot freed by destroy_object`() = runTest {
+        val (vm, _) = vm()
+        assertEquals(0, vm.native("create_object", 10))
+        vm.native("destroy_object", 0)
+        assertEquals(0, vm.native("create_object", 10))
+    }
+
     @Test fun `destroy_object reports the destroyed index to the host`() = runTest {
         val destroyed = mutableListOf<ObjectIndex>()
         val res = syntheticGame(listOf(prog), listOf("beep", "launch"))
