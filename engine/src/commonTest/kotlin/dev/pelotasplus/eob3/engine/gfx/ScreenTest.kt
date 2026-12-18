@@ -428,7 +428,10 @@ class ScreenTest {
         assertEquals("out of windows", err.message)
         screen.release(first)
         assertEquals(first, screen.assignWindow(owner, 0, 0, 9, 9))
-        assertFailsWith<VmFault> { screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9) }
+        assertEquals(
+            "out of windows",
+            assertFailsWith<VmFault> { screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9) }.message,
+        )
     }
 
     @Test fun `releaseOwnedBy frees only that owner's windows above page 2`() {
