@@ -97,6 +97,18 @@ class PalettesTest {
         assertNull(fades[0][0])
     }
 
+    @Test fun `region 0 one-colour palette writes only colour 0 and its fade`() {
+        dac.set(1, 1, 2, 3)
+        dac.setPalette(0, palette(1, { 0x3F0000 }, { _, _ -> 5 }), fades)
+        assertEquals(listOf(63, 0, 0), rgb(0))
+        assertEquals(listOf(1, 2, 3), rgb(1))
+        assertContentEquals(byteArrayOf(5), fades[0][0])
+        assertContentEquals(byteArrayOf(5), fades[0][1])
+        assertNull(fades[0][11])
+        assertEquals(5, fades.lookaside(0, 0)!![0].toInt() and 0xFF)
+        assertEquals(5, fades.lookaside(0, 1)!![0].toInt() and 0xFF)
+    }
+
     @Test fun `region 4 writes 80 colours from 0xB0 and keeps no fade tables`() {
         dac.setPalette(4, palette(80, { 0x010203 }), fades)
         assertEquals(listOf(1, 2, 3), rgb(0xB0))
