@@ -1563,6 +1563,15 @@ class HostNativesTest {
         assertEquals(42, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
     }
 
+    @Test fun `strval trims tabs and newlines around the number`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "\t 42\r\n".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x106), 0)
+        assertEquals(42, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
+    }
+
     @Test fun `strval of an empty string is minus one`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
