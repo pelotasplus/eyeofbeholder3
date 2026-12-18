@@ -614,6 +614,10 @@ class ScratchTest(unittest.TestCase):
                 proc.kill()
                 proc.wait()
 
+    def test_assert_scratch_without_a_path_exits_with_usage(self):
+        with self.assertRaisesRegex(SystemExit, "usage: assert-scratch"):
+            s.cmd_assert_scratch([])
+
     def test_current_reads_the_record_and_missing_returns_none(self):
         self.assertIsNone(s._current(self.work))
         record = {"run": "run-001", "pid": 123, "port": 8370}

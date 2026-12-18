@@ -415,6 +415,8 @@ def cmd_call(argv):
 
 
 def cmd_assert_scratch(argv):
+    if not argv:
+        raise SystemExit("usage: assert-scratch <path>")
     try:
         print(assert_scratch(argv[0]))
     except NotScratch as e:
