@@ -2992,6 +2992,31 @@ class HostNativesTest {
         assertEquals("cannot copy LVL01_00.BIN to LVL01.TMP", err.message)
     }
 
+    @Test fun `rectangle natives clip to the assigned subwindow`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val sub = host.screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 19, 19)
+        val page = host.screen.page1
+        vm.callNative("fill_rectangle", listOf(sub.value, 8, 8, 15, 15, 3), Vm.STACK_SIZE)
+        assertEquals(3, page[10, 10])
+        assertEquals(3, page[15, 15])
+        assertEquals(0, page[9, 10])
+        assertEquals(0, page[16, 10])
+        vm.callNative("draw_rectangle", listOf(sub.value, 10, 10, 19, 19, 4), Vm.STACK_SIZE)
+        assertEquals(4, page[10, 10])
+        assertEquals(4, page[19, 19])
+        assertEquals(3, page[11, 11])
+        assertEquals(0, page[20, 20])
+        host.screen.wipe(WindowId.PAGE1, 0)
+        vm.callNative("hash_rectangle", listOf(sub.value, 10, 10, 13, 13, 6), Vm.STACK_SIZE)
+        assertEquals(6, page[10, 10])
+        assertEquals(0, page[11, 10])
+        assertEquals(6, page[12, 10])
+        assertEquals(6, page[13, 13])
+        assertEquals(0, page[14, 10])
+    }
+
     @Test fun `line_to continues from draw_dot and chains multiple segments`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
