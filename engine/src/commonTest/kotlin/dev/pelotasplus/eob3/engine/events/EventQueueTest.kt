@@ -59,6 +59,19 @@ class EventQueueTest {
         assertNull(queue.fetch())
     }
 
+    @Test fun `a full ring buffer overwrites the oldest event after wrapping`() {
+        val queue = EventQueue()
+        for (i in 0 until 100) queue.add(EventType.FIRST_APP_EVENT, i, -1)
+        repeat(100) { queue.fetch() }
+        for (i in 0 until 128) queue.add(EventType.FIRST_APP_EVENT, 1000 + i, -1)
+        val drained = mutableListOf<Int>()
+        while (true) {
+            val ev = queue.fetch() ?: break
+            drained += ev.parameter
+        }
+        assertEquals((1001..1127).toList(), drained)
+    }
+
     @Test fun `scanRange with a reversed range returns null`() {
         val queue = EventQueue()
         queue.add(EventType.FIRST_APP_EVENT, 1, -1)
