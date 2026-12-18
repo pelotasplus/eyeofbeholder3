@@ -2,6 +2,7 @@ package dev.pelotasplus.eob3.engine.host
 
 import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.events.EventType
+import dev.pelotasplus.eob3.engine.gfx.Dac
 import dev.pelotasplus.eob3.engine.gfx.FadeTables
 import dev.pelotasplus.eob3.engine.gfx.Screen
 import dev.pelotasplus.eob3.engine.gfx.TextWindowId
@@ -2358,8 +2359,8 @@ class HostNativesTest {
         val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(0, 60), Vm.STACK_SIZE) }
         assertEquals("set_palette: palette: colour 0 is (64,0,0), past 6 bits", err.message)
         assertTrue(err.cause is ResFormatException)
-        assertTrue(waits.isEmpty())
-        assertTrue(host.dac.rgb.all { it == 0.toByte() })
+        assertEquals(emptyList(), waits)
+        assertContentEquals(ByteArray(Dac.COLOURS * 3), host.dac.rgb)
     }
 
     @Test fun `set_palette with an out-of-range region faults`() = runTest {
@@ -2371,8 +2372,8 @@ class HostNativesTest {
             val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(region, 52), Vm.STACK_SIZE) }
             assertEquals("palette region $region is outside 0..4", err.message)
         }
-        assertTrue(waits.isEmpty())
-        assertTrue(host.dac.rgb.all { it == 0.toByte() })
+        assertEquals(emptyList(), waits)
+        assertContentEquals(ByteArray(Dac.COLOURS * 3), host.dac.rgb)
         assertEquals(0L, host.dac.version)
     }
 
