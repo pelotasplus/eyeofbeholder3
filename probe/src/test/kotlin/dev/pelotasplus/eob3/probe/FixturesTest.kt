@@ -211,9 +211,12 @@ class FixturesTest {
         File(work, "r/x.idx").writeBytes(pixels)
         File(work, "r/x.rgb").writeBytes(ByteArray(768))
         val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", sha256(pixels)), FileEntry("r/x.rgb", sha256(ByteArray(768) { 1 })))
-        assertFailsWith<ResFormatException> {
-            loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
-        }
+        assertEquals(
+            "r/x.rgb is not the captured file: sha256 ${sha256(ByteArray(768))}",
+            assertFailsWith<ResFormatException> {
+                loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+            }.message,
+        )
     }
 
     @Test fun `a captured screen decodes index by index and colour by colour`() {
