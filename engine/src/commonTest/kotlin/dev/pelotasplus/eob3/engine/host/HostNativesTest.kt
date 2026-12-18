@@ -159,6 +159,15 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("release_window", listOf(win), Vm.STACK_SIZE))
     }
 
+    @Test fun `release_window refuses pages`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("release_window", listOf(0), Vm.STACK_SIZE) }
+        assertEquals("window 0 is a page and cannot be released", err.message)
+        assertTrue(host.screen.paneOrNull(WindowId.PAGE1) != null)
+    }
+
     @Test fun `refresh_window copies the source pane into the target`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
