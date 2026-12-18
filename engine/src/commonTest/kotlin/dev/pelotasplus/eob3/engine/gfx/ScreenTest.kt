@@ -247,7 +247,7 @@ class ScreenTest {
         assertEquals(7, dstPane.buffer[5, 5])
         assertEquals(0, dstPane.buffer[0, 0])
         screen.wipe(dst, 3)
-        assertTrue(dstPane.buffer.pixels.all { it == 3.toByte() })
+        assertContentEquals(ByteArray(100) { 3 }, dstPane.buffer.pixels)
     }
 
     @Test fun `wipe and refresh clamp panes whose left and top edges grew below the buffer`() {
@@ -271,7 +271,7 @@ class ScreenTest {
         assertEquals(8, dstPane.buffer[9, 6])
         assertEquals(0, dstPane.buffer[0, 0])
         screen.wipe(dst, 3)
-        assertTrue(dstPane.buffer.pixels.all { it == 3.toByte() })
+        assertContentEquals(ByteArray(100) { 3 }, dstPane.buffer.pixels)
     }
 
     @Test fun `refresh between a subwindow and its page uses pane-relative coordinates`() {
