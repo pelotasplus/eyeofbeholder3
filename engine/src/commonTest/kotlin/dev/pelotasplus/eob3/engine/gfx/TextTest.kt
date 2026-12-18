@@ -310,6 +310,17 @@ class TextTest {
         assertEquals(glyphA, rows(27, 0, 29, 4))
     }
 
+    @Test fun `fill justify with no spaces leaves the line flush left`() {
+        val w = subwindow(10, 0, 29, 19)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_FILL)
+        text.xy(tw, 10, 0)
+        text.sprint(tw, "AB", emptyList())
+        assertEquals(glyphA, rows(10, 0, 12, 4))
+        assertEquals(glyphB, rows(13, 0, 15, 4))
+        assertEquals(16, text.textX(tw))
+    }
+
     @Test fun `fill justify does not spread a line ended by a newline`() {
         val w = subwindow(10, 0, 29, 19)
         text.window(tw, w)
