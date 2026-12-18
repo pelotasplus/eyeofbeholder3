@@ -62,6 +62,13 @@ class SaveCodecTest {
         )
     }
 
+    @Test fun `saveRange of an empty range writes only the magic`() {
+        val vm = Vm(syntheticGame(emptyList()), Natives { _, _, _ -> 0 })
+        val store = SaveStore()
+        saveRange(vm, store, "EMPTY.BIN", 1, 0)
+        assertContentEquals(byteArrayOf(26), store.read("EMPTY.BIN"))
+    }
+
     @Test fun `save file names zero-pad level and slot`() {
         assertEquals("ITEMS_05.BIN", itemsBinName(5))
         assertEquals("LVL03_07.BIN", lvlBinName(3, 7))
