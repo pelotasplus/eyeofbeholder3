@@ -107,6 +107,19 @@ class LinkerTest {
         assertEquals("no program res 99", err.message)
     }
 
+    @Test fun `a native name without a slot is not linkable`() {
+        val program = Le().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val res = ResFile(SyntheticRes.build(mapOf(
+            ResFile.ROED to dictionary(listOf("caller" to "10")),
+            NATIVE_NAMES_ID to dictionary(listOf("send_message" to "ROED")),
+            10 to program,
+            11 to dictionary(listOf("C:send_message" to "0")),
+            12 to dictionary(emptyList()),
+        )))
+        val err = assertFailsWith<LinkException> { link(res, ResourceId(10)) }
+        assertEquals("res 10: no native named \"send_message\"", err.message)
+    }
+
     @Test fun `an import naming no native fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("C:no_such_native" to "0"))
         assertFailsWith<LinkException> { link(syntheticGame(listOf(broken), natives = listOf("beep")), ResourceId(12)) }
