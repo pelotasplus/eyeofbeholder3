@@ -528,4 +528,15 @@ class GameDriverEndedTest {
             assertEquals(emptyList(), driver.audioLog())
         }
     }
+
+    @Test fun `running keys applies earlier keys before rejecting an unknown one`() {
+        withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
+            val started = driver.start()
+            val err = assertFailsWith<IllegalArgumentException> {
+                driver.keys(listOf("Up", "NotAKey"))
+            }
+            assertEquals("unknown key: NotAKey", err.message)
+            assertEquals(64_000L, driver.state().screenVersion - started.screenVersion)
+        }
+    }
 }

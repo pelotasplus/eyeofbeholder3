@@ -3489,5 +3489,4 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("flush_event_queue", listOf(-1, -1, -1), Vm.STACK_SIZE))
         assertFalse(host.queue.hasPending())
     }
-
 }

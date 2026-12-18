@@ -86,6 +86,7 @@ class McpServerRunningTest {
             assertEquals(before + 2L * 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
+
     @Test fun `mcp move tool updates the pointer and delivers a move event`() {
         withGame(eventGame(EventType.MOUSEMOVE.value)) { driver ->
             val before = driver.start().screenVersion
@@ -131,5 +132,4 @@ class McpServerRunningTest {
             assertEquals(before + 2L * 64_000L, version("""{"x":11,"y":10,"button":"left"}"""))
         }
     }
-
 }
