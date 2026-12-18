@@ -156,6 +156,15 @@ class XmiTest {
         assertTrue(parseXmi(bytes).isEmpty())
     }
 
+    @Test fun `an end of track meta stops parsing trailing events`() {
+        val evnt = byteArrayOf(
+            0xFF.toByte(), 0x2F, 0x00, 0x00, 0x90.toByte(), 60, 100, 0x00, 0xFF.toByte(), 0x2F, 0x00,
+        )
+        val seq = parseXmi(form("XMID", chunk("EVNT", evnt))).single()
+        assertTrue(seq.events.isEmpty())
+        assertEquals(0, seq.durationTicks)
+    }
+
     @Test fun `a multi-byte VLQ meta length reads its whole payload`() {
         val payload = ByteArray(128) { (it and 0x7F).toByte() }
         val evnt = byteArrayOf(0xFF.toByte(), 0x01, 0x81.toByte(), 0x00) + payload +
