@@ -67,9 +67,11 @@ class GameDriverRunningTest {
     @Test fun `running loadSave rejects an invalid slot without clicking`() {
         withGame(eventGame(EventType.CLICK.value)) { driver ->
             val started = driver.start()
-            val err = assertFailsWith<IllegalArgumentException> { driver.loadSave(0) }
-            assertEquals("slot must be in 1..12", err.message)
-            assertEquals(started.screenVersion, driver.state().screenVersion)
+            for (slot in listOf(0, 13)) {
+                val err = assertFailsWith<IllegalArgumentException> { driver.loadSave(slot) }
+                assertEquals("slot must be in 1..12", err.message)
+                assertEquals(started.screenVersion, driver.state().screenVersion)
+            }
         }
     }
 

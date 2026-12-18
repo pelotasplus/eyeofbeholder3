@@ -256,6 +256,7 @@ class McpServerRunningTest {
             assertEquals((1..12).toList(), slots.map { it.jsonObject["slot"]!!.jsonPrimitive.int })
             assertEquals("Hero Save", slots[0].jsonObject["title"]!!.jsonPrimitive.content)
             assertEquals("Second", slots[1].jsonObject["title"]!!.jsonPrimitive.content)
+            assertEquals(List(10) { "" }, slots.drop(2).map { it.jsonObject["title"]!!.jsonPrimitive.content })
         }
     }
 
@@ -272,10 +273,12 @@ class McpServerRunningTest {
     @Test fun `mcp load_save invalid slot reports an error without clicking`() {
         withGame(eventGame(EventType.CLICK.value)) { driver ->
             val started = driver.start()
-            val reply = mcpCall(McpServer(driver), "load_save", """{"slot":0}""")
-            assertEquals("true", reply["isError"]!!.jsonPrimitive.content)
-            assertEquals("slot must be in 1..12", mcpText(reply))
-            assertEquals(started.screenVersion, driver.state().screenVersion)
+            for (slot in listOf(0, 13)) {
+                val reply = mcpCall(McpServer(driver), "load_save", """{"slot":$slot}""")
+                assertEquals("true", reply["isError"]!!.jsonPrimitive.content)
+                assertEquals("slot must be in 1..12", mcpText(reply))
+                assertEquals(started.screenVersion, driver.state().screenVersion)
+            }
         }
     }
 

@@ -1899,6 +1899,7 @@ class HostNativesTest {
         vm.memory.setU32(buffer, 60)
         assertEquals(0, vm.callNative("load_sound_block", listOf(0, 0, buffer.raw), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("load_sound_block", listOf(3, 1, buffer.raw), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("load_sound_block", listOf(2, 1), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("load_sound_block", listOf(0, 0, 0), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("load_sound_block", listOf(0, Int.MAX_VALUE, 0), Vm.STACK_SIZE))
         vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
@@ -1917,27 +1918,6 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("load_sound_block", listOf(1, 0), Vm.STACK_SIZE))
         host.sound.playEffect(1)
         assertEquals(0, played)
-    }
-
-    @Test fun `load_sound_block reversed range leaves loaded slots unchanged`() = runTest {
-        val pcm = byteArrayOf(1, 2, 3)
-        val res = syntheticGame(
-            emptyList(),
-            listOf("load_sound_block", "sound_effect"),
-            extra = mapOf(60 to pcm),
-        )
-        var samples = 0
-        val sink = object : SoundSink {
-            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { samples++ }
-        }
-        val host = Host(res, Clock {}, {}, soundSink = sink)
-        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        val buffer = vm.memory.allocate(RegionKind.BUFFER, 4)
-        vm.memory.setU32(buffer, 60)
-        vm.callNative("load_sound_block", listOf(1, 1, buffer.raw), Vm.STACK_SIZE)
-        vm.callNative("load_sound_block", listOf(2, 1), Vm.STACK_SIZE)
-        vm.callNative("sound_effect", listOf(1), Vm.STACK_SIZE)
-        assertEquals(1, samples)
     }
 
     @Test fun `set_sound_status treats any non-zero value as enabled`() = runTest {
