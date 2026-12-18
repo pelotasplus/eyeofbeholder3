@@ -1103,6 +1103,24 @@ class HostNativesTest {
         assertEquals(9, vm.callNative("maxv", listOf(2, 9), Vm.STACK_SIZE))
     }
 
+    @Test fun `rnd handles Int MAX upper bounds without overflow`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {}, seed = 3)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val fromZero = vm.callNative("rnd", listOf(0, Int.MAX_VALUE), Vm.STACK_SIZE)
+        assertTrue(fromZero >= 0)
+        val fromNegative = vm.callNative("rnd", listOf(-5, Int.MAX_VALUE), Vm.STACK_SIZE)
+        assertTrue(fromNegative >= -5)
+    }
+
+    @Test fun `dice handles Int MAX sides without overflow`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {}, seed = 3)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val roll = vm.callNative("dice", listOf(1, Int.MAX_VALUE, 0), Vm.STACK_SIZE)
+        assertTrue(roll in 1..Int.MAX_VALUE)
+    }
+
     @Test fun `dice with no sides returns the modifier`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {}, seed = 1)

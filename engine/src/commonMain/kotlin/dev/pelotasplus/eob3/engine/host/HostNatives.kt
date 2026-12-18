@@ -47,6 +47,9 @@ import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.VmPointer
 import kotlin.math.abs
 
+private fun rollInclusive(host: Host, lo: Int, hi: Int): Int =
+    (lo.toLong() + host.random.nextLong(hi.toLong() - lo.toLong() + 1L)).toInt()
+
 class HostNatives(private val host: Host) : Natives {
     override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int = when (name) {
         "init_graphics" -> {
@@ -456,7 +459,7 @@ class HostNatives(private val host: Host) : Natives {
         "absv" -> abs(args[0])
         "minv" -> minOf(args[0], args[1])
         "maxv" -> maxOf(args[0], args[1])
-        "rnd" -> if (args[1] <= args[0]) args[0] else host.random.nextInt(args[0], args[1] + 1)
+        "rnd" -> if (args[1] <= args[0]) args[0] else rollInclusive(host, args[0], args[1])
 
         "read_save_directory" -> {
             host.saves.readDirectory()
@@ -579,7 +582,7 @@ class HostNatives(private val host: Host) : Natives {
             val nsides = args[1]
             var total = args[2]
             if (nsides > 0) {
-                repeat(ndice) { total += host.random.nextInt(1, nsides + 1) }
+                repeat(ndice) { total += rollInclusive(host, 1, nsides) }
             }
             total
         }
