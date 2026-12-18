@@ -85,6 +85,11 @@ suspend fun restoreRange(
         }
 
         val resId = ResourceId(codeId)
+        val cls = vm.classOf(resId)
+        val expected = cls.instanceSize - IHDR_SIZE
+        if (size != expected) {
+            throw VmFault("context file $filename entry $index (${cls.name}): file size $size != expected $expected")
+        }
         if (cur != null) {
             if (cur.cls.slots.last().code != resId) {
                 call.destroyObject(objIndex)
@@ -93,9 +98,6 @@ suspend fun restoreRange(
             }
         }
         val inst = vm.objects[index] ?: vm.createInstance(objIndex, resId)
-        if (size != inst.cls.instanceSize - IHDR_SIZE) {
-            throw VmFault("context file $filename entry $index (${inst.cls.name}): file size $size != expected ${inst.cls.instanceSize - IHDR_SIZE}")
-        }
         if (size > 0) {
             val base = inst.memory + IHDR_SIZE
             for (i in 0 until size) {
