@@ -186,6 +186,7 @@ class RunToSiteTest(unittest.TestCase):
         emu = StoppingEmulator(load, [abend])
         with self.assertRaises(eob3.Abend):
             eob3.Run(emu).run_to_site(0x0F5B, 0x06E5)
+        self.assertEqual([], emu.breakpoints)
 
 
 class StrayAbendTest(unittest.TestCase):
