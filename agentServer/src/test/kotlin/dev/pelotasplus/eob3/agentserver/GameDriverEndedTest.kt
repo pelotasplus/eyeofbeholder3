@@ -376,6 +376,27 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `ended driver saveTitles reads the game save directory`() {
+        val dir = Files.createTempDirectory("eob3-ended-saves").toFile()
+        try {
+            File(dir, "EYE.RES").writeBytes(stoppingGame())
+            val saves = File(dir, "SAVEGAME").apply { mkdir() }
+            File(saves, "SAVEGAME.DIR").writeBytes(
+                ("First\r\nSecond\r\n" + "\r\n".repeat(10)).encodeToByteArray(),
+            )
+            GameDriver(dir).use { driver ->
+                assertEquals("stopped", driver.start().status)
+                val titles = driver.saveTitles()
+                assertEquals(SaveSlot.NUM_SAVEGAMES, titles.size)
+                assertEquals("First", titles[0])
+                assertEquals("Second", titles[1])
+                assertTrue(titles.drop(2).all { it.isEmpty() })
+            }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun `mcp look combines synthetic state party and entities`() {
         withPartyGame(running = true) { driver ->
             driver.start()
