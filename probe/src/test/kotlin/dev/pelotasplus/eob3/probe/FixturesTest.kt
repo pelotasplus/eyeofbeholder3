@@ -103,10 +103,13 @@ class FixturesTest {
         val work = work()
         File(work, "r").mkdirs()
         File(work, "r/x.idx").writeBytes(ByteArray(64000))
-        val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", "0"), FileEntry("r/x.rgb", "0"))
-        assertFailsWith<ResFormatException> {
-            loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
-        }
+        val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", sha256(ByteArray(64000))), FileEntry("r/x.rgb", "0"))
+        assertEquals(
+            "r/x.rgb is missing",
+            assertFailsWith<ResFormatException> {
+                loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+            }.message,
+        )
     }
 
     @Test fun `a capture with only the palette present is refused`() {
