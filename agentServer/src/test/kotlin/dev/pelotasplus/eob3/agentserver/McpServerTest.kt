@@ -386,6 +386,16 @@ class McpServerTest {
         }
     }
 
+    @Test fun `audioLog returns a snapshot of the recorded events`() {
+        GameDriver(gameDir).use { driver ->
+            driver.recordAudio(AudioEvent("sample", 1))
+            val snapshot = driver.audioLog()
+            driver.recordAudio(AudioEvent("sequence", 2))
+            assertEquals(listOf(AudioEvent("sample", 1)), snapshot)
+            assertEquals(2, driver.audioLog().size)
+        }
+    }
+
     @Test fun `audio_log tool includes sample rate only for samples`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
