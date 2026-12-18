@@ -279,6 +279,27 @@ class SaveCodecTest {
         expect("context file SNAP.BIN entry 0 (item): file size 0 != expected 4", magicAt(entry(0, 10, 0)))
     }
 
+    @Test fun `restoreRange of an empty range accepts magic only`() = runTest {
+        val store = SaveStore()
+        store.write("SNAP.BIN", byteArrayOf(26))
+        val res = syntheticGame(listOf(driverSpec), listOf("go"))
+        lateinit var vm: Vm
+        vm = Vm(
+            res,
+            Natives { call, name, _ ->
+                when (name) {
+                    "go" -> {
+                        restoreRange(call, store, "SNAP.BIN", 1, 0, restoring = true) { error("unexpected release") }
+                        3
+                    }
+                    else -> error(name)
+                }
+            },
+        )
+        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        assertEquals(3, vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList()))
+    }
+
     @Test fun `restoreRange unknown code id faults without touching an existing object`() = runTest {
         val released = mutableListOf<ObjectIndex>()
         val store = SaveStore()
