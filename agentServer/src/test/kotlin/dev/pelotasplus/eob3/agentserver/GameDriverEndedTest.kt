@@ -325,6 +325,14 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `ended driver saveTitles tolerates a malformed save directory`() {
+        val files = mapOf("SAVEGAME/SAVEGAME.DIR" to "Bad\u0000Title".encodeToByteArray())
+        withGame(stoppingGame(), files) { driver ->
+            assertEquals("stopped", driver.start().status)
+            assertEquals(List(SaveSlot.NUM_SAVEGAMES) { "" }, driver.saveTitles())
+        }
+    }
+
     @Test fun `ended entities and ascii map clamp radius like a live game`() {
         withPartyGame(running = false) { driver ->
             val started = driver.start()
