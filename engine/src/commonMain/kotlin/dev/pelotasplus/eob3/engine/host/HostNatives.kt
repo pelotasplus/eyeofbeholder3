@@ -49,6 +49,9 @@ import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.VmPointer
 import kotlin.math.abs
 
+private const val COMMON_SOUND_SLOTS = 50
+private const val SOUND_SLOTS = 64
+
 private fun rollInclusive(host: Host, lo: Int, hi: Int): Int {
     if (hi < Int.MAX_VALUE) return host.random.nextInt(lo, hi + 1)
     return (lo.toLong() + host.random.nextLong(hi.toLong() - lo.toLong() + 1L)).toInt()
@@ -634,11 +637,19 @@ class HostNatives(private val host: Host) : Natives {
             val first = args[0]
             val last = args[1]
             if (last >= first && args[2] != 0) {
-                val count = last.toLong() - first.toLong() + 1
-                if (count > Memory.REGION_LIMIT / 4) throw VmFault("sound block of $count entries is too large")
-                val base = VmPointer(args[2])
-                val ids = List(count.toInt()) { i -> call.vm.memory.u32(base + i * 4) }
-                host.sound.loadBlock(first, ids)
+                // Blocks 0-8 are the common effects (indices 0..49); any other start is level effects (50..63).
+                val slot = if (first == 0) 0 else COMMON_SOUND_SLOTS
+                val limit = if (first == 0) COMMON_SOUND_SLOTS else SOUND_SLOTS - COMMON_SOUND_SLOTS
+                val ids = mutableListOf<Int>()
+                var ptr = VmPointer(args[2])
+                while (true) {
+                    val id = call.vm.memory.u32(ptr)
+                    if (id == 0) break
+                    if (ids.size >= limit) throw VmFault("sound block of ${ids.size + 1} entries is too large")
+                    ids += id
+                    ptr += 4
+                }
+                host.sound.loadBlock(slot, ids)
             }
             0
         }

@@ -1918,27 +1918,16 @@ class HostNativesTest {
         assertEquals(0xAA, vm.memory.u8(VmPointer(0x201)))
     }
 
-    @Test fun `load_sound_block rejects an absurdly large block before allocating`() = runTest {
+    @Test fun `load_sound_block faults when a list exceeds its bank slots without a terminator`() = runTest {
         val res = syntheticGame(emptyList(), listOf("load_sound_block"))
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val buffer = vm.memory.allocate(RegionKind.BUFFER, 51 * 4)
+        for (i in 0 until 51) vm.memory.setU32(buffer + i * 4, 60)
         val err = assertFailsWith<VmFault> {
-            vm.callNative("load_sound_block", listOf(0, Int.MAX_VALUE, 0x100), Vm.STACK_SIZE)
+            vm.callNative("load_sound_block", listOf(0, 8, buffer.raw), Vm.STACK_SIZE)
         }
-        assertEquals("sound block of 2147483648 entries is too large", err.message)
-        val limit = Memory.REGION_LIMIT / 4
-        val tooMany = assertFailsWith<VmFault> {
-            vm.callNative("load_sound_block", listOf(0, limit, 1), Vm.STACK_SIZE)
-        }
-        assertEquals("sound block of ${limit + 1} entries is too large", tooMany.message)
-        val pastEnd = assertFailsWith<VmFault> {
-            vm.callNative("load_sound_block", listOf(0, limit - 1, 1), Vm.STACK_SIZE)
-        }
-        assertEquals("0:fffd: 4 bytes past the end of a 65536-byte region", pastEnd.message)
-        val hugeStart = assertFailsWith<VmFault> {
-            vm.callNative("load_sound_block", listOf(Int.MIN_VALUE, Int.MAX_VALUE, 0x100), Vm.STACK_SIZE)
-        }
-        assertEquals("sound block of 4294967296 entries is too large", hugeStart.message)
+        assertEquals("sound block of 51 entries is too large", err.message)
     }
 
     @Test fun `load_sound_block faults when its id list crosses low memory`() = runTest {
@@ -1960,16 +1949,24 @@ class HostNativesTest {
         }
         val host = Host(res, Clock {}, {}, soundSink = sink)
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        val buffer = vm.memory.allocate(RegionKind.BUFFER, 4)
+        val buffer = vm.memory.allocate(RegionKind.BUFFER, 8)
         vm.memory.setU32(buffer, 60)
-        assertEquals(0, vm.callNative("load_sound_block", listOf(0, 0, buffer.raw), Vm.STACK_SIZE))
+        vm.memory.setU32(buffer + 4, 0)
+        assertEquals(0, vm.callNative("load_sound_block", listOf(0, 8, buffer.raw), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("load_sound_block", listOf(3, 1, buffer.raw), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("load_sound_block", listOf(2, 1), Vm.STACK_SIZE))
-        assertEquals(0, vm.callNative("load_sound_block", listOf(0, 0, 0), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("load_sound_block", listOf(0, 8, 0), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("load_sound_block", listOf(0, Int.MAX_VALUE, 0), Vm.STACK_SIZE))
         vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
         assertEquals(1, played.size)
         assertContentEquals(pcm, played[0])
+        val level = vm.memory.allocate(RegionKind.BUFFER, 8)
+        vm.memory.setU32(level, 60)
+        vm.memory.setU32(level + 4, 0)
+        assertEquals(0, vm.callNative("load_sound_block", listOf(9, 14, level.raw), Vm.STACK_SIZE))
+        vm.callNative("sound_effect", listOf(50), Vm.STACK_SIZE)
+        assertEquals(2, played.size)
+        assertContentEquals(pcm, played[1])
     }
 
     @Test fun `load_sound_block ignores a reversed range without reading its pointer argument`() = runTest {
@@ -1993,20 +1990,25 @@ class HostNativesTest {
             extra = mapOf(60 to pcm),
         )
         var played = 0
+        var stops = 0
         val sink = object : SoundSink {
             override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played++ }
+            override fun stopAll() { stops++ }
         }
         val host = Host(res, Clock {}, {}, soundSink = sink)
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        val buffer = vm.memory.allocate(RegionKind.BUFFER, 4)
+        val buffer = vm.memory.allocate(RegionKind.BUFFER, 8)
         vm.memory.setU32(buffer, 60)
-        vm.callNative("load_sound_block", listOf(0, 0, buffer.raw), Vm.STACK_SIZE)
+        vm.memory.setU32(buffer + 4, 0)
+        vm.callNative("load_sound_block", listOf(0, 8, buffer.raw), Vm.STACK_SIZE)
         vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
         assertEquals(1, played)
         assertEquals(0, vm.callNative("set_sound_status", listOf(0), Vm.STACK_SIZE))
+        assertEquals(1, stops)
         vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
         assertEquals(1, played)
         assertEquals(0, vm.callNative("set_sound_status", listOf(-1), Vm.STACK_SIZE))
+        assertEquals(1, stops)
         vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
         assertEquals(2, played)
     }

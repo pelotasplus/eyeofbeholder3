@@ -107,7 +107,6 @@ class Session(
 
     fun setMuted(muted: Boolean) {
         host.sound.enabled = !muted
-        if (muted) host.sound.shutdown()
     }
 
     fun stopAudio() {

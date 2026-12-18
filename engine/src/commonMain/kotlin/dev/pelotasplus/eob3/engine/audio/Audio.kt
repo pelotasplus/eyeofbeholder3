@@ -22,6 +22,11 @@ class SoundBank(
     private val sink: SoundSink = SoundSink.Silent,
 ) {
     var enabled: Boolean = true
+        set(value) {
+            val wasEnabled = field
+            field = value
+            if (wasEnabled && !value) sink.stopAll()
+        }
 
     private val slots = mutableMapOf<Int, ResourceId>()
     private val cache = mutableMapOf<ResourceId, ByteArray>()

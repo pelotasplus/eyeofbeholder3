@@ -30,6 +30,23 @@ class SoundBankTest {
         assertEquals(11025, played[0].second)
     }
 
+    @Test fun `disabling sound stops the active sequence and samples`() {
+        var stops = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) = Unit
+            override fun stopAll() { stops++ }
+        }
+        val bank = SoundBank(res, sink)
+        bank.playMusic(ResourceId(20), ResourceId(-1), ResourceId(-1))
+        bank.enabled = false
+        assertEquals(1, stops)
+        bank.enabled = false
+        assertEquals(1, stops)
+        bank.enabled = true
+        bank.enabled = false
+        assertEquals(2, stops)
+    }
+
     @Test fun `setStatus(0) mutes effects and sequences until re-enabled`() {
         var samples = 0
         var sequences = 0
