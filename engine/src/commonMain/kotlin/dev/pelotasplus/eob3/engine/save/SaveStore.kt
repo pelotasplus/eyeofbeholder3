@@ -63,6 +63,7 @@ class SaveStore(
     fun title(slot: SaveSlot): String = titles[slot.value]
 
     fun setTitle(slot: SaveSlot, title: String) {
+        if (title.any { it.code > 0xFF }) throw VmFault("save title contains a character above 255")
         titles[slot.value] = title.take(SaveSlot.MAX_TITLE_LEN)
     }
 

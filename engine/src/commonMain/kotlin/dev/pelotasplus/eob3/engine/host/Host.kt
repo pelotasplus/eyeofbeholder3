@@ -89,6 +89,7 @@ class Host(
         val ptr = base + slot.value * TITLE_STRIDE
         val title = saves.title(slot)
         val len = minOf(title.length, SaveSlot.MAX_TITLE_LEN)
+        // SaveStore.setTitle guarantees latin1, so each character is one byte.
         for (i in 0 until len) memory.setU8(ptr + i, title[i].code and 0xFF)
         memory.setU8(ptr + len, 0)
         return ptr

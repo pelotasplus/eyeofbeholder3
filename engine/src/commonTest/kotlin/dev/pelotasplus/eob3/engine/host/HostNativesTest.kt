@@ -1513,6 +1513,9 @@ class HostNativesTest {
         vm.memory.setU8(VmPointer(0x110), 0xE0)
         assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
         assertTrue(vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE) > 0)
+        vm.memory.setU8(VmPointer(0x100), '['.code)
+        vm.memory.setU8(VmPointer(0x110), '{'.code)
+        assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
     }
 
     @Test fun `string_compare orders a prefix before a longer string`() = runTest {
@@ -2223,8 +2226,11 @@ class HostNativesTest {
         vm.callNative("write_save_directory", emptyList(), Vm.STACK_SIZE)
         val raw = host.saves.read(SaveStore.SAVEDIR_NAME)!!
         assertEquals(
-            listOf<Byte>('C'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte()),
-            raw.take(4),
+            listOf<Byte>(
+                'C'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte(),
+                '\r'.code.toByte(), '\n'.code.toByte(),
+            ),
+            raw.take(6),
         )
     }
 

@@ -503,6 +503,19 @@ class WorldInspectorTest {
         assertEquals(mapOf("x" to 5, "y" to 6), WorldInspector().readObjectFields(vm, 1000)!!.fields)
     }
 
+    @Test fun `export fields ending exactly at the static boundary are kept`() = runTest {
+        val resources = pcResources().toMutableMap()
+        resources[12] = testDictionary(
+            listOf("N:OBJECT" to "pc", "B:z" to "81", "W:x" to "81", "L:y" to "79"),
+        )
+        val res = ResFile(testBuildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        vm.memory.setU8(pc.memory + 4 + 81, 7)
+        assertEquals(mapOf("z" to 7), WorldInspector().readObjectFields(vm, 32)!!.fields)
+    }
+
     @Test fun `readObjectFields on a class with no exports returns empty fields`() = runTest {
         val program = TestLe().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
         val res = ResFile(testBuildRes(mapOf(

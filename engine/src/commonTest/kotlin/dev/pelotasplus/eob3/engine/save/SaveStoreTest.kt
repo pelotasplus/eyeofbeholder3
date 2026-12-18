@@ -145,6 +145,14 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(9, 9, 9), store.read("LVL01.TMP"))
     }
 
+    @Test fun `setTitle rejects characters above latin1`() {
+        val store = SaveStore()
+        store.setTitle(SaveSlot(0), "Caf\u00E9")
+        val err = assertFailsWith<VmFault> { store.setTitle(SaveSlot(0), "Caf\u20AC") }
+        assertEquals("save title contains a character above 255", err.message)
+        assertEquals("Caf\u00E9", store.title(SaveSlot(0)))
+    }
+
     @Test fun `setTitle truncates to 26 chars`() {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "123456789012345678901234567890")
