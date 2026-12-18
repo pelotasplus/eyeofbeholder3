@@ -943,6 +943,25 @@ class ScratchTest(unittest.TestCase):
         self.assertEqual([(99999, s.signal.SIGTERM), (99999, s.signal.SIGKILL)], signals)
         self.assertTrue(os.path.exists(path))
 
+    def test_stop_treats_sigkill_process_lookup_as_stopped(self):
+        path = os.path.join(self.work, "current.json")
+        with open(path, "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+
+        def killpg(pid, sig):
+            if sig == s.signal.SIGKILL:
+                raise ProcessLookupError
+
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}), \
+                mock.patch.object(s, "_pid_alive", return_value=True), \
+                mock.patch.object(s.os, "killpg", side_effect=killpg), \
+                mock.patch.object(s.time, "sleep", lambda _: None), \
+                contextlib.redirect_stdout(out):
+            s.cmd_stop([])
+        self.assertEqual("stopped run-001", out.getvalue().strip())
+        self.assertFalse(os.path.exists(path))
+
     def test_stop_terminates_a_live_run_process(self):
         # Integration: runs the shell wrapper against a real child process.
         proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True)
