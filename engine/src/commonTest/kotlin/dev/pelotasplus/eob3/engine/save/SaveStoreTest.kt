@@ -90,6 +90,15 @@ class SaveStoreTest {
         assertNull(store.read("MISSING.BIN"))
     }
 
+    @Test fun `windows backslash path prefixes are stripped on read, exists and copy`() {
+        val store = SaveStore(mapOf("C:\\EOB3\\SAVEGAME\\items_00.bin" to byteArrayOf(4, 5, 6)))
+        assertTrue(store.exists("items_00.bin"))
+        assertContentEquals(byteArrayOf(4, 5, 6), store.read("SAVEGAME\\ITEMS_00.BIN"))
+        assertTrue(store.copy("C:\\SAVES\\ITEMS_00.BIN", "DEST\\ITEMS_01.BIN"))
+        assertContentEquals(byteArrayOf(4, 5, 6), store.read("ITEMS_01.BIN"))
+        assertFalse(store.exists("OTHER.BIN"))
+    }
+
     @Test fun `missing SAVEGAME DIR and out-of-range slot fault`() {
         val store = SaveStore()
         assertFailsWith<VmFault> { store.readDirectory() }
