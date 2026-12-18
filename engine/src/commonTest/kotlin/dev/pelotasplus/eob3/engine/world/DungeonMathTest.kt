@@ -113,6 +113,14 @@ class DungeonMathTest {
         assertEquals(7, seekDirection(5, 5, 2, 2))
     }
 
+    @Test fun `stepFdir turns left and right from every facing`() {
+        for (f in 0..3) {
+            assertEquals((f + 3) % 4, stepFdir(f, mtype = 1), "left $f")
+            assertEquals((f + 1) % 4, stepFdir(f, mtype = 3), "right $f")
+            assertEquals(f, stepFdir(f, mtype = 2), "still $f")
+        }
+    }
+
     @Test fun `stepRegion toggles the matching quadrant bit for every region and direction`() {
         val expected = arrayOf(
             intArrayOf(2, 1, 2, 1),
