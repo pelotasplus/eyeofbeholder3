@@ -755,4 +755,9 @@ class TextTest {
         const val WIDE_NEWLINE_FONT = 6
         const val NARROW_SPACE_FONT = 7
     }
+
+    @Test fun `format percent u prints zero`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("0", text.format(tw, "%u", listOf(0)))
+    }
 }
