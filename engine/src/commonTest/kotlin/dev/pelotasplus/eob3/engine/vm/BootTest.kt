@@ -1,5 +1,8 @@
 package dev.pelotasplus.eob3.engine.vm
 
+import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.ResFormatException
+import dev.pelotasplus.eob3.engine.res.SyntheticRes
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -7,6 +10,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotSame
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 /**
  * `start` (code 10) reads a marker at 0x4F0: without it, it leaves the marker and launches another
@@ -105,6 +109,13 @@ class BootTest {
         val destroyed = mutableListOf<ObjectIndex>()
         boot(res, RecordingNatives(), onDestroyed = { destroyed += it })
         assertEquals(listOf(ObjectIndex.BOOTSTRAP), destroyed)
+    }
+
+    @Test fun `a game with a missing name table faults as a VmFault`() = runTest {
+        val noNames = ResFile(SyntheticRes.build(mapOf(10 to ByteArray(14))))
+        val err = assertFailsWith<VmFault> { boot(noNames, RecordingNatives()) }
+        assertEquals("EYE.RES: has no name table (resource 0)", err.message)
+        assertTrue(err.cause is ResFormatException)
     }
 
     @Test fun `the bootstrap is gone when the last pass ends`() = runTest {

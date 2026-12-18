@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.vm
 
 import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.ResFormatException
 
 /** How the game's own process ended: normally, after handing over to [launched] programs on the way. */
 class BootEnd(val launched: List<List<String>>)
@@ -22,7 +23,11 @@ suspend fun boot(
     lowMemory: ByteArray = ByteArray(Memory.REGION_LIMIT),
     onDestroyed: (ObjectIndex) -> Unit = {},
 ): BootEnd {
-    val start = ResourceId(res.nameToId()["start"] ?: throw VmFault("the game has no program named start"))
+    val start = try {
+        ResourceId(res.nameToId()["start"] ?: throw VmFault("the game has no program named start"))
+    } catch (e: ResFormatException) {
+        throw VmFault(e.message ?: "the game has a malformed name table", e)
+    }
     val launched = mutableListOf<List<String>>()
     repeat(MAX_RUNS) {
         val vm = Vm(res, wrap(RuntimeNatives(host)), budget, lowMemory, onDestroyed)
