@@ -6,6 +6,7 @@ import dev.pelotasplus.eob3.engine.vm.Opcode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -212,6 +213,24 @@ class GameDriverEndedTest {
             assertEquals(listOf(1001, 1002), driver.entities(999).map { it.index })
             assertEquals(listOf(1001), driver.entities(-5).map { it.index })
             assertEquals(" 0 .^N", driver.asciiMap(-5).lines()[2])
+        }
+    }
+
+    @Test fun `mcp server walk_path reports blocked on a running synthetic game`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            val json = Json { ignoreUnknownKeys = true }
+            val reply = json.parseToJsonElement(
+                server.handle(
+                    """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"walk_path","arguments":{"steps":["forward"]}}}""",
+                )!!,
+            ).jsonObject["result"]!!.jsonObject
+            val text = reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            val body = json.parseToJsonElement(text).jsonObject
+            assertEquals(0, body["completed"]!!.jsonPrimitive.int)
+            assertTrue(body["blocked"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals("running", body["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
         }
     }
 
