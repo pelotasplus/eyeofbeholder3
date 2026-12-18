@@ -609,6 +609,8 @@ class McpServerTest {
             val saves = json.parseToJsonElement(
                 toolCall(server, 4, "save_list")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject["slots"]!!.jsonArray
+            assertEquals(12, saves.size)
+            assertEquals((1..12).toList(), saves.map { it.jsonObject["slot"]!!.jsonPrimitive.int })
             assertEquals("Quick Start Party", saves[0].jsonObject["title"]!!.jsonPrimitive.content)
 
             // Click Quick Start Party -> Level 3 (graveyard)
