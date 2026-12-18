@@ -38,11 +38,17 @@ class ResFileTest {
     @Test fun `a file cut short after the header fails loudly`() {
         assumeTrue(GameData.eyeRes.exists(), "game data not staged")
         val head = GameData.eyeRes.readBytes().copyOf(1000)
-        assertFailsWith<ResFormatException> { ResFile(head) }
+        assertEquals(
+            "EYE.RES: header says 4405066 bytes, have 1000",
+            assertFailsWith<ResFormatException> { ResFile(head) }.message,
+        )
     }
 
     @Test fun `unknown name is an error, not null`() {
         assumeTrue(res != null, "game data not staged")
-        assertFailsWith<IllegalArgumentException> { res!!.bytesOf("no such resource") }
+        assertEquals(
+            "no resource named \"no such resource\"",
+            assertFailsWith<IllegalArgumentException> { res!!.bytesOf("no such resource") }.message,
+        )
     }
 }
