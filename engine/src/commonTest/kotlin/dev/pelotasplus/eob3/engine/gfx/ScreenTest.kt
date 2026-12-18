@@ -21,8 +21,8 @@ class ScreenTest {
     }
 
     @Test fun `both pages start black`() {
-        assertTrue(screen.page1.pixels.all { it == 0.toByte() })
-        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), screen.page1.pixels)
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), screen.pane(WindowId.PAGE2).buffer.pixels)
     }
 
     @Test fun `both pages are 320 by 200`() {
