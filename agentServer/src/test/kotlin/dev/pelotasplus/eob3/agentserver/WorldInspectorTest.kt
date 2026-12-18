@@ -815,6 +815,12 @@ class WorldInspectorTest {
         assertEquals(emptyList(), inspector.listObjects(vm, Int.MAX_VALUE, Int.MIN_VALUE))
     }
 
+    @Test fun `readObjectFields outside the object list returns null`() = runTest {
+        val vm = Vm(ResFile(testBuildRes(pcResources())), Natives { _, _, _ -> 0 })
+        assertNull(WorldInspector().readObjectFields(vm, -1))
+        assertNull(WorldInspector().readObjectFields(vm, 2048))
+    }
+
     @Test fun `listObjects without objects returns empty`() = runTest {
         val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
