@@ -72,10 +72,19 @@ internal fun stoppingGame(): ByteArray {
     )
 }
 
-internal fun withGame(resource: ByteArray, block: (GameDriver) -> Unit) {
+internal fun withGame(
+    resource: ByteArray,
+    files: Map<String, ByteArray> = emptyMap(),
+    block: (GameDriver) -> Unit,
+) {
     val dir = Files.createTempDirectory("eob3-agent-ended").toFile()
     try {
         File(dir, "EYE.RES").writeBytes(resource)
+        for ((name, bytes) in files) {
+            val file = File(dir, name)
+            file.parentFile?.mkdirs()
+            file.writeBytes(bytes)
+        }
         GameDriver(dir).use(block)
     } finally {
         dir.deleteRecursively()

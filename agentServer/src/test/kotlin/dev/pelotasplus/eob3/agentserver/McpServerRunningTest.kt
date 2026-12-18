@@ -245,4 +245,17 @@ class McpServerRunningTest {
             assertEquals("unknown direction: diagonal", mcpText(reply))
         }
     }
+    @Test fun `mcp save_list lists the save directory titles while running`() {
+        val directory = ("Hero Save\r\nSecond\r\n" + "\r\n".repeat(10)).encodeToByteArray()
+        withGame(eventGame(), mapOf("SAVEGAME/SAVEGAME.DIR" to directory)) { driver ->
+            driver.start()
+            val slots = testJson.parseToJsonElement(
+                mcpText(mcpCall(McpServer(driver), "save_list", "{}")),
+            ).jsonObject["slots"]!!.jsonArray
+            assertEquals((1..12).toList(), slots.map { it.jsonObject["slot"]!!.jsonPrimitive.int })
+            assertEquals("Hero Save", slots[0].jsonObject["title"]!!.jsonPrimitive.content)
+            assertEquals("Second", slots[1].jsonObject["title"]!!.jsonPrimitive.content)
+        }
+    }
+
 }
