@@ -43,8 +43,7 @@ class GameDriverEndedTest {
             assertEquals(64, hash.length)
             assertEquals(hash, driver.frameHash())
             val titles = driver.saveTitles()
-            assertEquals(12, titles.size)
-            assertTrue(titles.all { it.isEmpty() })
+            assertEquals(List(SaveSlot.NUM_SAVEGAMES) { "" }, titles)
         }
     }
 
@@ -318,7 +317,7 @@ class GameDriverEndedTest {
                 assertEquals(SaveSlot.NUM_SAVEGAMES, titles.size)
                 assertEquals("First", titles[0])
                 assertEquals("Second", titles[1])
-                assertTrue(titles.drop(2).all { it.isEmpty() })
+                assertEquals(List(SaveSlot.NUM_SAVEGAMES - 2) { "" }, titles.drop(2))
             }
         } finally {
             dir.deleteRecursively()
@@ -361,7 +360,7 @@ class GameDriverEndedTest {
             assertEquals("stopped", driver.start().status)
             val titles = driver.saveTitles()
             assertEquals("Ended One", titles[0])
-            assertTrue(titles.drop(1).all { it.isEmpty() })
+            assertEquals(List(SaveSlot.NUM_SAVEGAMES - 1) { "" }, titles.drop(1))
         }
     }
 
@@ -423,7 +422,7 @@ class GameDriverEndedTest {
                 assertEquals(SaveSlot.NUM_SAVEGAMES, titles.size)
                 assertEquals("Running One", titles[0])
                 assertEquals("Running Two", titles[1])
-                assertTrue(titles.drop(2).all { it.isEmpty() })
+                assertEquals(List(SaveSlot.NUM_SAVEGAMES - 2) { "" }, titles.drop(2))
             }
         } finally {
             dir.deleteRecursively()
