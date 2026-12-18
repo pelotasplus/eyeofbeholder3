@@ -5,7 +5,6 @@ import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class ViewportTest {
     @Test fun `the letterbox centre, quarters and interior corners map to expected points`() {
@@ -120,7 +119,10 @@ class ViewportTest {
         assertEquals(Rect.Zero, Viewport(Float.MAX_VALUE, 400f).rect)
         assertEquals(Rect.Zero, Viewport(1_000_001f, 500f, integerScale = true).rect)
         val large = Viewport(1_000_000f, 1_000_000f, integerScale = true)
-        assertTrue(large.rect.width > 0f && large.rect.height > 0f)
+        assertEquals(1_000_000f, large.rect.width)
+        assertEquals(750_000f, large.rect.height)
+        assertEquals(0f, large.rect.left)
+        assertEquals(125_000f, large.rect.top)
     }
 
     @Test fun `integerScale on a zero canvas returns Zero`() {
