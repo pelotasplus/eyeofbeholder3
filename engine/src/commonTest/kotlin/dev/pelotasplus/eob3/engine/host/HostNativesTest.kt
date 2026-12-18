@@ -612,6 +612,17 @@ class HostNativesTest {
         assertEquals((25 shl 16) or 15, vm.callNative("mouse_XY", emptyList(), Vm.STACK_SIZE))
     }
 
+    @Test fun `mouse_XY packs clamped screen coordinates`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        host.input.enabled = true
+        host.input.move(-5, 300)
+        assertEquals(199 shl 16, vm.callNative("mouse_XY", emptyList(), Vm.STACK_SIZE))
+        host.input.move(500, -3)
+        assertEquals(319, vm.callNative("mouse_XY", emptyList(), Vm.STACK_SIZE))
+    }
+
     @Test fun `text position, width and height natives read the text window state`() = runTest {
         val res = gameWith(emptyList(), listOf("text_window", "text_style", "text_xy", "get_text_x", "get_text_y", "char_width", "font_height"))
         val host = Host(res, Clock {}, {})
