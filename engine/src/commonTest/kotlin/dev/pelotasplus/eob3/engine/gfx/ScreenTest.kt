@@ -457,17 +457,17 @@ class ScreenTest {
     }
 
     @Test fun `visible ranges of a reversed pane are null`() {
-        val screen = Screen()
-        val pane = screen.pane(WindowId.PAGE1)
+        val fresh = Screen()
+        val pane = fresh.pane(WindowId.PAGE1)
         pane.x0 = 20
         pane.x1 = 10
         assertNull(pane.visibleXRange())
-        assertNotNull(pane.visibleYRange())
+        assertEquals(0..Screen.HEIGHT - 1, pane.visibleYRange())
         pane.x0 = 0
         pane.x1 = Screen.WIDTH - 1
         pane.y0 = 20
         pane.y1 = 10
-        assertNotNull(pane.visibleXRange())
+        assertEquals(0..Screen.WIDTH - 1, pane.visibleXRange())
         assertNull(pane.visibleYRange())
     }
 

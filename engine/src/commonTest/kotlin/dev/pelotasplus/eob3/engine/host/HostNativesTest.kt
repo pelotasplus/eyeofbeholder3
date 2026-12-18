@@ -2249,6 +2249,7 @@ class HostNativesTest {
         }
         assertTrue(waits.isEmpty())
         assertTrue(host.dac.rgb.all { it == 0.toByte() })
+        assertEquals(0L, host.dac.version)
     }
 
     @Test fun `set_palette region 1 and 3 write from their first colours`() = runTest {
