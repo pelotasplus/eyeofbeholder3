@@ -679,6 +679,9 @@ class HostNativesTest {
                 assertEquals("text window $id is out of range", err.message, name)
             }
         }
+        for (id in listOf(0, 31)) {
+            assertEquals(0, vm.callNative("text_window", listOf(id, 0), Vm.STACK_SIZE))
+        }
     }
 
     @Test fun `text cursor natives default to zero before a font is set`() = runTest {

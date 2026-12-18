@@ -95,17 +95,29 @@ class AudioNativesTest {
         assertEquals(2, stops)
     }
     @Test fun `sound_effect on an unloaded slot is silent`() = runTest {
-        var samples = 0
+        val samples = mutableListOf<ByteArray>()
         val sink = object : SoundSink {
-            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { samples++ }
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { samples += pcmUnsigned8 }
         }
-        val (spec, names) = script("sound_effect" to listOf(42))
-        val res = syntheticGame(listOf(spec), names)
+        val extra = mapOf(60 to pcmA)
+        val (probeSpec, probeNames) = script("init_sound" to emptyList())
+        val probeRes = syntheticGame(listOf(probeSpec), probeNames, extra = extra)
+        val probeVm = Vm(probeRes, RuntimeNatives(HostNatives(Host(probeRes, Clock {}, {}))))
+        val arrPtr = probeVm.memory.allocate(RegionKind.BUFFER, 4).raw
+        val (spec, names) = script(
+            "load_sound_block" to listOf(2, 2, arrPtr),
+            "sound_effect" to listOf(42),
+            "sound_effect" to listOf(2),
+        )
+        val res = syntheticGame(listOf(spec), names, extra = extra)
         val host = Host(res, Clock {}, {}, soundSink = sink)
         val vm = Vm(res, RuntimeNatives(HostNatives(host)))
+        val arr = vm.memory.allocate(RegionKind.BUFFER, 4)
+        assertEquals(arrPtr, arr.raw)
+        vm.memory.setU32(arr, 60)
         vm.createInstance(ObjectIndex(1), ResourceId(10))
         vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
-        assertEquals(0, samples)
+        assertEquals(1, samples.size)
+        assertContentEquals(pcmA, samples[0])
     }
-
 }

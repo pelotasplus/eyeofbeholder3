@@ -186,7 +186,7 @@ class ClientTest(unittest.TestCase):
                 return {"Data": ""}
 
         client = Empty()
-        with self.assertRaisesRegex(s.McpError, "returned no bytes at a000:0"):
+        with self.assertRaisesRegex(s.McpError, "returned no bytes at a000:0000$"):
             client.read(0xA000, 0, 4)
         self.assertEqual(1, len(client.calls))
 

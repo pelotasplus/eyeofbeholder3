@@ -345,6 +345,7 @@ class GameDriverEndedTest {
             assertEquals(emptyList(), driver.listObjects())
         }
     }
+
     @Test fun `saveTitles reads the save directory while running`() {
         val dir = Files.createTempDirectory("eob3-running-saves").toFile()
         try {
@@ -404,6 +405,7 @@ class GameDriverEndedTest {
             assertEquals(started.party, turn.state.party)
         }
     }
+
     @Test fun `running driver tick delivers timer events that change the screen`() {
         withGame(timerGame()) { driver ->
             val started = driver.start()
@@ -438,6 +440,10 @@ class GameDriverEndedTest {
         withPartyGame(running = true) { driver ->
             assertEquals("running", driver.start().status)
             val png = driver.screenshotPng()
+            assertEquals(
+                listOf<Byte>(0x89.toByte(), 'P'.code.toByte(), 'N'.code.toByte(), 'G'.code.toByte()),
+                png.take(4),
+            )
             val image = ImageIO.read(png.inputStream())
             assertEquals(320, image.width)
             assertEquals(200, image.height)
@@ -447,15 +453,4 @@ class GameDriverEndedTest {
             assertEquals("running", driver.state().status)
         }
     }
-
-    @Test fun `running driver tick delivers one timer event per step`() {
-        withGame(timerGame()) { driver ->
-            val started = driver.start()
-            assertEquals("running", started.status)
-            val ticked = driver.tick(3)
-            assertEquals("running", ticked.status)
-            assertEquals(3L * 64_000L, ticked.screenVersion - started.screenVersion)
-        }
-    }
-
 }
