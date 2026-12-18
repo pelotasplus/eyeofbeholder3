@@ -308,6 +308,7 @@ class PointerTest {
     @Test fun `reset hides it at -1`() {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.setWait(3, 10, 20)
         pointer.show()
         assertTrue(pointer.visible)
 
@@ -315,6 +316,9 @@ class PointerTest {
         pointer.reset()
         assertTrue(pointer.version > before)
         assertFalse(pointer.visible)
+        assertEquals(-1, pointer.waitNumber)
+        assertEquals(0, pointer.waitHotX)
+        assertEquals(0, pointer.waitHotY)
         pointer.set(ResourceId(10), 0, 0, 0)
         assertFalse(pointer.visible)
         pointer.show()
