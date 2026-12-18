@@ -563,6 +563,15 @@ class WorldInspectorTest {
         assertTrue(fields.keys.containsAll(listOf("name", "PC_num", "hpts", "gold")))
     }
 
+    @Test fun `listObjects with reversed or negative bounds returns empty`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(0), ResourceId(10))
+        val inspector = WorldInspector()
+        assertEquals(emptyList(), inspector.listObjects(vm, 5, 0))
+        assertEquals(emptyList(), inspector.listObjects(vm, 0, -1))
+    }
+
     @Test fun `listObjects without objects returns empty`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
