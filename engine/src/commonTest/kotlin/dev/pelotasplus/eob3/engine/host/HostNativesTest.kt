@@ -2539,12 +2539,16 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         vm.createProgram(ObjectIndex(1), ResourceId(10))
 
-        assertTrue(host.screen.paneOrNull(WindowId(4)) != null)
+        val pane = assertNotNull(host.screen.paneOrNull(WindowId(4)))
+        assertEquals(0, pane.x0)
+        assertEquals(0, pane.y0)
+        assertEquals(10, pane.x1)
+        assertEquals(10, pane.y1)
         assertEquals(1, host.notifications.requests(EventType.KEYDOWN).size)
 
         vm.destroyObject(ObjectIndex(1))
 
-        assertFalse(host.screen.paneOrNull(WindowId(4)) != null)
+        assertNull(host.screen.paneOrNull(WindowId(4)))
         assertEquals(0, host.notifications.requests(EventType.KEYDOWN).size)
     }
 
