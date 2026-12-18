@@ -407,6 +407,18 @@ class ShapesTest {
         assertContentEquals(intArrayOf(0, 0, 1, 3), screen.visibleBitmapRect(-2, 0, XY_MIRROR, partialFrame))
     }
 
+    @Test fun `doDots and doIce ignore negative counts and life without waiting`() = runTest {
+        val screen = Screen()
+        var waits = 0
+        val rnd: (Int, Int) -> Int = { lo, _ -> lo }
+        val none: (Int) -> Int = { 0 }
+        screen.doDots(WindowId.PAGE2, WindowId.PAGE1, 0, 0, 0, 10, -3, 4, 4, none, rnd) { waits += it }
+        screen.doDots(WindowId.PAGE2, WindowId.PAGE1, 0, 0, 0, 10, 3, -1, 4, none, rnd) { waits += it }
+        screen.doIce(WindowId.PAGE2, WindowId.PAGE1, -3, 10, 1, 4, none, rnd) { waits += it }
+        screen.doIce(WindowId.PAGE2, WindowId.PAGE1, 3, 10, 1, -1, none, rnd) { waits += it }
+        assertEquals(0, waits)
+    }
+
     @Test fun `doDots and doIce return early without waiting for zero dots, life or gravity`() = runTest {
         val screen = Screen()
         var waits = 0
