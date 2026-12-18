@@ -1815,6 +1815,7 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("load_sound_block", listOf(0, 0, buffer.raw), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("load_sound_block", listOf(3, 1, buffer.raw), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("load_sound_block", listOf(0, 0, 0), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("load_sound_block", listOf(0, Int.MAX_VALUE, 0), Vm.STACK_SIZE))
         vm.callNative("sound_effect", listOf(0), Vm.STACK_SIZE)
         assertEquals(1, played.size)
         assertContentEquals(pcm, played[0])
