@@ -134,6 +134,29 @@ class InputTest {
         assertEquals(listOf(EventType.MOUSEMOVE to ((40 shl 16) or 30)), drain(queue))
     }
 
+    @Test fun `a click posts region events for every matching notification in order`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val w1 = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        val w2 = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 0, 0, 319, 199)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.CLICK_REGION, w1.value)
+        notes.add(ObjectIndex(1), MessageNumber(6), EventType.CLICK_REGION, w2.value)
+        val input = Input(queue, notes, screen).apply { enabled = true }
+        input.move(15, 15)
+        drain(queue)
+        input.button(left = true, right = false)
+        assertEquals(
+            listOf(
+                EventType.CLICK to 0,
+                EventType.LEFT_CLICK to 0,
+                EventType.CLICK_REGION to w1.value,
+                EventType.CLICK_REGION to w2.value,
+            ),
+            drain(queue),
+        )
+    }
+
     @Test fun `a click without a prior move uses the initial pointer for region events`() {
         val queue = EventQueue()
         val notes = Notifications()
