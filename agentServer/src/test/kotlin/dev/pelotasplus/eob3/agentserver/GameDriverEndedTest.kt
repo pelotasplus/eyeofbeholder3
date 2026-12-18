@@ -553,4 +553,11 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running saveTitles tolerates a missing save directory`() {
+        withGame(eventGame()) { driver ->
+            assertEquals("running", driver.start().status)
+            assertEquals(List(12) { "" }, driver.saveTitles())
+        }
+    }
+
 }
