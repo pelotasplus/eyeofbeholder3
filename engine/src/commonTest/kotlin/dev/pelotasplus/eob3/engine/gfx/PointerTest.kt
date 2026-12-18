@@ -200,7 +200,8 @@ class PointerTest {
     }
 
     @Test fun `a failed set from another table keeps the previous frame`() {
-        val res = ResFile(SyntheticRes.build(mapOf(10 to singleFrameShape(), 11 to singleFrameShape(5))))
+        val bytes = SyntheticRes.build(mapOf(10 to singleFrameShape(), 11 to singleFrameShape(5)))
+        val res = ResFile(bytes)
         val page = Bitmap8(4, 4)
         page.fill(1)
         val pointer = Pointer(res)
@@ -210,6 +211,11 @@ class PointerTest {
         assertFailsWith<VmFault> { pointer.set(ResourceId(11), 5, 1, 1) }
         assertEquals(version, pointer.version)
         assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
+
+        val at = res.entries().single { it.id == 11 }.offset
+        bytes[at + 32] = 6
+        pointer.set(ResourceId(11), 0, 0, 0)
+        assertEquals(6, pointer.composite(page, 0, 0)[0, 0])
     }
 
     @Test fun `the pointer is clipped at the screen edges`() {
