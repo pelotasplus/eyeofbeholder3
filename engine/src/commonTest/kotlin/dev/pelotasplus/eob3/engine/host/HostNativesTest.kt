@@ -2063,6 +2063,18 @@ class HostNativesTest {
         assertEquals(last, vm.callNative("read_palette", listOf(511), Vm.STACK_SIZE))
     }
 
+    @Test fun `color_fade and pixel_fade fault on a free window without waiting`() = runTest {
+        val waits = mutableListOf<Int>()
+        val res = syntheticGame(emptyList(), listOf("color_fade", "pixel_fade"))
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val color = assertFailsWith<VmFault> { vm.callNative("color_fade", listOf(9, 0), Vm.STACK_SIZE) }
+        assertEquals("window 9 is not assigned", color.message)
+        val pixel = assertFailsWith<VmFault> { vm.callNative("pixel_fade", listOf(1, 9, 5), Vm.STACK_SIZE) }
+        assertEquals("window 9 is not assigned", pixel.message)
+        assertTrue(waits.isEmpty())
+    }
+
     @Test fun `pixel_fade copies the source page and waits the requested vblanks`() = runTest {
         val res = syntheticGame(emptyList())
         val waits = mutableListOf<Int>()
