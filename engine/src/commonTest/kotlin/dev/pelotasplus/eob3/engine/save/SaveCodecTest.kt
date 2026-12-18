@@ -62,6 +62,16 @@ class SaveCodecTest {
         )
     }
 
+    @Test fun `saveRange rejects a range outside the object list`() {
+        val vm = Vm(syntheticGame(emptyList()), Natives { _, _, _ -> 0 })
+        val store = SaveStore()
+        val low = assertFailsWith<VmFault> { saveRange(vm, store, "OUT.BIN", -1, 0) }
+        assertEquals("object range -1..0 is outside the object list", low.message)
+        val high = assertFailsWith<VmFault> { saveRange(vm, store, "OUT.BIN", 0, ObjectIndex.NUM_OBJECTS) }
+        assertEquals("object range 0..${ObjectIndex.NUM_OBJECTS} is outside the object list", high.message)
+        assertNull(store.read("OUT.BIN"))
+    }
+
     @Test fun `saveRange of an empty range writes only the magic`() {
         val vm = Vm(syntheticGame(emptyList()), Natives { _, _, _ -> 0 })
         val store = SaveStore()

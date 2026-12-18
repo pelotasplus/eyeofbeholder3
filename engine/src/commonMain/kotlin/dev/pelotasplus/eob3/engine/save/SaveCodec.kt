@@ -26,6 +26,9 @@ const val ITM_TMP_NAME = "ITEMS.TMP"
 private fun twoDigit(n: Int): String = n.toString().padStart(2, '0')
 
 fun saveRange(vm: Vm, store: SaveStore, filename: String, first: Int, last: Int) {
+    if (first < 0 || last >= ObjectIndex.NUM_OBJECTS) {
+        throw VmFault("object range $first..$last is outside the object list")
+    }
     val out = ArrayList<Byte>()
     out.add(BINARY_MAGIC)
     for (index in first..last) {
@@ -61,6 +64,9 @@ suspend fun restoreRange(
     restoring: Boolean,
     releaseObjectResources: (ObjectIndex) -> Unit,
 ) {
+    if (first < 0 || last >= ObjectIndex.NUM_OBJECTS) {
+        throw VmFault("object range $first..$last is outside the object list")
+    }
     val data = store.read(filename) ?: throw VmFault("context file $filename is missing")
     if (data.isEmpty() || data[0] != BINARY_MAGIC) {
         throw VmFault("context file $filename is not binary (magic ${data.firstOrNull()})")

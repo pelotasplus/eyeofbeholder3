@@ -2406,6 +2406,14 @@ class HostNativesTest {
         assertEquals("res 99 does not exist", err3.message)
     }
 
+    @Test fun `resume_items rejects an object range outside the list`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("resume_items"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("resume_items", listOf(-1, 0, 0), Vm.STACK_SIZE) }
+        assertEquals("object range -1..0 is outside the object list", err.message)
+    }
+
     @Test fun `restore and resume natives fault when their files are missing`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
