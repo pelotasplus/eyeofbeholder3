@@ -229,6 +229,45 @@ class EmptyDispatchFilterTest(unittest.TestCase):
         self.assertEqual([], trace.filter_noop_dispatches([]))
 
 
+class MainAbendTest(unittest.TestCase):
+    def test_main_reports_an_abend(self):
+        import contextlib
+        import io
+        import json
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "natives.json"), "w") as f:
+                json.dump({}, f)
+            class Client:
+                def read(self, segment, offset, length):
+                    return bytes(length)
+
+            class Run:
+                def __init__(self, client):
+                    self.at = type("At", (), {"load": 0x17E})()
+
+                def arm(self):
+                    pass
+
+                def is_abend(self, st):
+                    return True
+
+                def abend_message(self, st):
+                    return "fatal"
+
+                def resume_until_stop(self, seconds=None, poll=0.02):
+                    return {"CS": 0x1000, "IP": 0, "Cycles": 42}
+
+            with mock.patch.dict(os.environ, {"EOB3_WORK": d}), \
+                    mock.patch.object(trace.s, "current_client", return_value=Client()), \
+                    mock.patch.object(trace.eob3, "Run", Run), \
+                    mock.patch.object(trace, "OUT", os.path.join(d, "trace.json")), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                with self.assertRaisesRegex(trace.eob3.Abend, "abend at cycle 42"):
+                    trace.main()
+
+
 class MainTest(unittest.TestCase):
     def test_main_records_calls_until_the_title_waits(self):
         import contextlib
