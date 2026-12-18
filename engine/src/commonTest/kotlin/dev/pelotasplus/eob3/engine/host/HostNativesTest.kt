@@ -1298,6 +1298,16 @@ class HostNativesTest {
         assertEquals("abc", vm.memory.cString(VmPointer(0x101)))
     }
 
+    @Test fun `copy_string faults when the destination crosses the end of low memory`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "AB".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x102), 0)
+        val err = assertFailsWith<VmFault> { vm.callNative("copy_string", listOf(0x100, 0xFFFF), Vm.STACK_SIZE) }
+        assertTrue(err.message!!.contains("leaves its region"), err.message)
+    }
+
     @Test fun `copy_string copies an empty string as a single NUL`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
