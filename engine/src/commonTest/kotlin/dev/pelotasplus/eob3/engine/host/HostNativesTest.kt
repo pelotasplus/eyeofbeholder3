@@ -1071,6 +1071,7 @@ class HostNativesTest {
         assertEquals(7, vm.callNative("dice", listOf(5, 0, 7), Vm.STACK_SIZE))
         assertEquals(8, vm.callNative("dice", listOf(5, -1, 8), Vm.STACK_SIZE))
         assertEquals(9, vm.callNative("dice", listOf(0, 6, 9), Vm.STACK_SIZE))
+        assertEquals(11, vm.callNative("dice", listOf(-2, 6, 11), Vm.STACK_SIZE))
     }
 
     @Test fun `load_string writes the terminator for an empty string resource`() = runTest {
