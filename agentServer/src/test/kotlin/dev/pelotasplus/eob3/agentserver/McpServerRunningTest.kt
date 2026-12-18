@@ -236,4 +236,13 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp walk_path reports an unknown direction`() {
+        withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
+            driver.start()
+            val reply = mcpCall(McpServer(driver), "walk_path", """{"steps":["diagonal"]}""")
+            assertEquals("true", reply["isError"]!!.jsonPrimitive.content)
+            assertEquals("unknown direction: diagonal", mcpText(reply))
+        }
+    }
+
 }
