@@ -119,6 +119,7 @@ class BootTest {
         val err = assertFailsWith<VmFault> { boot(noNames, RecordingNatives()) }
         assertEquals("EYE.RES: has no name table (resource 0)", err.message)
         assertTrue(err.cause is ResFormatException)
+        assertEquals("EYE.RES: has no name table (resource 0)", err.cause?.message)
     }
 
     @Test fun `a malformed native table faults as a VmFault while booting`() = runTest {
