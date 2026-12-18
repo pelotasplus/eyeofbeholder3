@@ -636,7 +636,7 @@ class ScreenTest {
         assertEquals(0..9, pane.visibleXRange())
         assertEquals(0..9, pane.visibleYRange())
         screen.wipe(w, 7)
-        assertTrue(pane.buffer.pixels.all { it == 7.toByte() })
+        assertContentEquals(ByteArray(100) { 7 }, pane.buffer.pixels)
 
         val edge = screen.assignWindow(owner, Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE, Int.MAX_VALUE)
         val edgePane = screen.pane(edge)
