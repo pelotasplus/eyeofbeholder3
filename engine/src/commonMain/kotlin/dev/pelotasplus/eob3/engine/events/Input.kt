@@ -17,15 +17,25 @@ class Input(
     private var left = false
     private var right = false
     private var heartbeat = 0
+    private var locks = 0
 
     fun reset() {
         heartbeat = 0
         left = false
         right = false
+        locks = 0
+    }
+
+    fun lockMouse() {
+        locks++
+    }
+
+    fun unlockMouse() {
+        if (locks > 0) locks--
     }
 
     fun move(x: Int, y: Int) {
-        if (!enabled) return
+        if (!enabled || locks > 0) return
         val cx = x.coerceIn(0, Screen.WIDTH - 1)
         val cy = y.coerceIn(0, Screen.HEIGHT - 1)
         if (cx == this.x && cy == this.y) return
@@ -60,7 +70,7 @@ class Input(
     }
 
     fun button(left: Boolean, right: Boolean) {
-        if (!enabled) return
+        if (!enabled || locks > 0) return
         if (left != this.left) {
             this.left = left
             queue.add(if (left) EventType.CLICK else EventType.RELEASE, 0, -1)

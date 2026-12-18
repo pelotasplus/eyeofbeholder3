@@ -529,6 +529,30 @@ class InputTest {
         assertNull(queue.peek())
     }
 
+    @Test fun `mouse lock blocks moves and buttons until all locks are released`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(10, 10)
+        drain(queue)
+
+        input.lockMouse()
+        input.lockMouse()
+        input.move(20, 20)
+        input.button(left = true, right = false)
+        assertNull(queue.peek())
+        assertEquals(10, input.x)
+        assertEquals(10, input.y)
+
+        input.unlockMouse()
+        input.move(30, 30)
+        assertNull(queue.peek())
+        input.unlockMouse()
+        input.move(40, 40)
+        assertEquals(listOf(EventType.MOUSEMOVE to ((40 shl 16) or 40)), drain(queue))
+        input.button(left = true, right = false)
+        assertEquals(EventType.LEFT_CLICK, drain(queue)[1].first)
+    }
+
     @Test fun `mouseInWindow accepts points on page 2`() {
         val screen = Screen()
         val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }

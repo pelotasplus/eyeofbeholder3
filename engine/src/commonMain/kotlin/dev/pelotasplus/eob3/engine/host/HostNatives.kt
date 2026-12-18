@@ -488,6 +488,14 @@ class HostNatives(private val host: Host) : Natives {
             host.pointer.hide()
             0
         }
+        "lock_mouse" -> {
+            host.input.lockMouse()
+            0
+        }
+        "unlock_mouse" -> {
+            host.input.unlockMouse()
+            0
+        }
         "mouse_in_window" -> if (host.input.mouseInWindow(WindowId(args[0]))) 1 else 0
         "mouse_XY" -> (host.input.y shl 16) or (host.input.x and 0xFFFF)
 
@@ -670,8 +678,7 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
 
-        "init_sound", "load_music",
-        "beep", "lock_mouse", "unlock_mouse",
+        "init_sound", "load_music", "beep",
         "thrash_cache", "diagnose", "create_initial_binary_files" -> 0
 
         "flush_cache" -> 1

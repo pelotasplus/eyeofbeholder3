@@ -51,7 +51,7 @@ class SaveReloadTest {
                     in 16..18 -> { host.input.tick(); host.input.tick() }
                     19 -> click(host, 70 * 319 / 320, 22 * 199 / 200) // Slot 1 (select)
                     in 20..22 -> { host.input.tick(); host.input.tick() }
-                    23 -> click(host, 70 * 319 / 320, 22 * 199 / 200) // Slot 1 (confirm)
+                    23 -> host.input.key(0x1C0D) // Enter confirms the locked save-title buffer
                     in 24..26 -> { host.input.tick(); host.input.tick() }
                     27 -> click(host, 86 * 319 / 320, 108 * 199 / 200) // Exit Game
                     in 28..30 -> { host.input.tick(); host.input.tick() }

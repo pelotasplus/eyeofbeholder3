@@ -543,6 +543,20 @@ class HostNativesTest {
         assertFalse(host.pointer.visible)
     }
 
+    @Test fun `lock_mouse and unlock_mouse block and restore mouse input`() = runTest {
+        val res = gameWith(emptyList(), listOf("lock_mouse", "unlock_mouse", "mouse_XY"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        host.input.enabled = true
+        host.input.move(20, 30)
+        assertEquals(0, vm.callNative("lock_mouse", emptyList(), Vm.STACK_SIZE))
+        host.input.move(40, 50)
+        assertEquals((30 shl 16) or 20, vm.callNative("mouse_XY", emptyList(), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("unlock_mouse", emptyList(), Vm.STACK_SIZE))
+        host.input.move(40, 50)
+        assertEquals((50 shl 16) or 40, vm.callNative("mouse_XY", emptyList(), Vm.STACK_SIZE))
+    }
+
     @Test fun `set_wait_pointer returns zero and leaves the visible pointer alone`() = runTest {
         val res = gameWith(emptyList(), listOf("set_mouse_pointer", "show_mouse", "set_wait_pointer"))
         val host = Host(res, Clock {}, {})
@@ -1325,7 +1339,7 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val names = listOf(
             "init_sound", "load_music", "beep",
-            "lock_mouse", "unlock_mouse", "thrash_cache", "diagnose", "create_initial_binary_files",
+            "thrash_cache", "diagnose", "create_initial_binary_files",
             "shutdown_graphics",
         )
         for (name in names) assertEquals(0, vm.callNative(name, emptyList(), Vm.STACK_SIZE), name)
