@@ -1707,7 +1707,7 @@ class HostNativesTest {
         for ((i, c) in "AB".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
         vm.memory.setU8(VmPointer(0x102), 0)
         val err = assertFailsWith<VmFault> { vm.callNative("copy_string", listOf(0x100, 0xFFFF), Vm.STACK_SIZE) }
-        assertTrue(err.message!!.startsWith("0:ffff + 1 leaves its region"), err.message)
+        assertEquals("0:ffff + 1 leaves its region", err.message)
         assertEquals('A'.code, vm.memory.u8(VmPointer(0xFFFF)))
     }
 
