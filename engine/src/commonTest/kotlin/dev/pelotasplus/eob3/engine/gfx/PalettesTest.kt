@@ -241,7 +241,7 @@ class PalettesTest {
         val dac = Dac()
         dac.lightFade(0)
         assertEquals(0L, dac.version)
-        assertTrue(dac.rgb.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Dac.COLOURS * 3), dac.rgb)
     }
 
     @Test fun `light_fade sets all 256 colours to one colour`() {
