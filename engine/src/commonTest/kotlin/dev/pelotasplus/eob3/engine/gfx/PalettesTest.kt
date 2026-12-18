@@ -94,6 +94,11 @@ class PalettesTest {
         assertEquals("fade level 16 is outside 0..15", err.message)
     }
 
+    @Test fun `fades getter rejects a negative region`() {
+        val err = assertFailsWith<VmFault> { fades[-1] }
+        assertEquals("palette region -1 is outside 0..4", err.message)
+    }
+
     @Test fun `lookaside accepts level 15 and maps it once loaded`() {
         assertNull(fades.lookaside(0, 15))
         fades.load(0, 15, ByteArray(256) { (it xor 0xFF).toByte() })
