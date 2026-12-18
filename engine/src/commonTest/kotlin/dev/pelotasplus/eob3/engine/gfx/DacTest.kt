@@ -197,4 +197,11 @@ class DacTest {
         assertEquals(0xFF000000.toInt(), dac.argb(1))
     }
 
+
+    @Test fun `argb blue channel max is blue`() {
+        val dac = Dac()
+        dac.set(9, 0, 0, 63)
+        assertEquals(0xFF0000FF.toInt(), dac.argb(9))
+    }
+
 }
