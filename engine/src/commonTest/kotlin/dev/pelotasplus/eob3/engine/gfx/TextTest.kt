@@ -557,10 +557,10 @@ class TextTest {
     }
 
     @Test fun `printing before a font is set is a fault`() {
-        assertFailsWith<VmFault> { text.print(tw, ResourceId(10), emptyList()) }
-        assertFailsWith<VmFault> { text.charWidth(tw, 'A'.code) }
-        assertFailsWith<VmFault> { text.fontHeight(tw) }
-        assertFailsWith<VmFault> { text.home(tw) }
+        assertEquals("$tw has no font", assertFailsWith<VmFault> { text.print(tw, ResourceId(10), emptyList()) }.message)
+        assertEquals("$tw has no font", assertFailsWith<VmFault> { text.charWidth(tw, 'A'.code) }.message)
+        assertEquals("$tw has no font", assertFailsWith<VmFault> { text.fontHeight(tw) }.message)
+        assertEquals("$tw has no font", assertFailsWith<VmFault> { text.home(tw) }.message)
     }
 
     @Test fun `text colour index bounds and a missing font resource are faults`() {
