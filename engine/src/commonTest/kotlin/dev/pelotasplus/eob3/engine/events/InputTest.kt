@@ -58,6 +58,48 @@ class InputTest {
         assertEquals(listOf(EventType.MOUSEMOVE to ((30 shl 16) or 30)), drain(queue))
     }
 
+    @Test fun `a region request added while inside fires enter on the next move`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        val input = Input(queue, notes, screen).apply { enabled = true }
+        input.move(15, 15)
+        drain(queue)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.ENTER_REGION, wnd.value)
+        input.move(16, 16)
+        assertEquals(
+            listOf(
+                EventType.MOUSEMOVE to ((16 shl 16) or 16),
+                EventType.ENTER_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+    }
+
+    @Test fun `a leave request added while inside fires once on leaving`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        val input = Input(queue, notes, screen).apply { enabled = true }
+        input.move(15, 15)
+        drain(queue)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.LEAVE_REGION, wnd.value)
+        input.move(16, 16)
+        assertEquals(listOf(EventType.MOUSEMOVE to ((16 shl 16) or 16)), drain(queue))
+        input.move(25, 25)
+        assertEquals(
+            listOf(
+                EventType.MOUSEMOVE to ((25 shl 16) or 25),
+                EventType.LEAVE_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+        input.move(26, 26)
+        assertEquals(listOf(EventType.MOUSEMOVE to ((26 shl 16) or 26)), drain(queue))
+    }
+
     @Test fun `re-entering a region window posts enter again`() {
         val queue = EventQueue()
         val notes = Notifications()
