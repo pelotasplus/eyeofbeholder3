@@ -17,7 +17,10 @@ class ExportsTest {
         assertTrue("B:party_lvl" in kernelExports)
         assertTrue("B:party_x" in kernelExports)
         assertTrue("B:party_y" in kernelExports)
-        assertFailsWith<IllegalArgumentException> { classExports(res, "no_such_class_xyz") }
+        assertEquals(
+            "no class named \"no_such_class_xyz\"",
+            assertFailsWith<IllegalArgumentException> { classExports(res, "no_such_class_xyz") }.message,
+        )
     }
 
     @Test fun `classExports reads exports from a synthetic class`() {
