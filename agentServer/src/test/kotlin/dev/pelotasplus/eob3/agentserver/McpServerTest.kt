@@ -581,6 +581,30 @@ class McpServerTest {
         }
     }
 
+    @Test fun `optional numeric arguments ignore non-primitive values`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val cases = listOf(
+                "tick" to """{"count":{}}""",
+                "entities" to """{"radius":[]}""",
+                "look" to """{"radius":{}}""",
+                "ascii_map" to """{"radius":[]}""",
+                "load_save" to """{"slot":{}}""",
+                "list_objects" to """{"from":{},"to":[]}""",
+            )
+            for ((i, case) in cases.withIndex()) {
+                val (name, args) = case
+                val result = toolCall(server, i + 1, name, args)
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean(), name)
+                assertEquals(
+                    "game not started; call start first",
+                    result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                    name,
+                )
+            }
+        }
+    }
+
     @Test fun `key and step reject non-string arguments`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)

@@ -94,10 +94,7 @@ class McpServer(private val driver: GameDriver) {
             }
             "key" -> textResult(formatState(driver.key(args.requiredString("key"))))
             "keys" -> textResult(formatState(driver.keys(args.stringList("keys"))))
-            "tick" -> {
-                val count = args["count"]?.jsonPrimitive?.intOrNull ?: 2
-                textResult(formatState(driver.tick(count)))
-            }
+            "tick" -> textResult(formatState(driver.tick(args.optionalInt("count", 2))))
             "save_list" -> {
                 val titles = driver.saveTitles()
                 val body = buildJsonObject {
@@ -114,11 +111,11 @@ class McpServer(private val driver: GameDriver) {
             }
             "party" -> textResult(formatParty(driver.party()).toString())
             "entities" -> {
-                val radius = args["radius"]?.jsonPrimitive?.intOrNull ?: 5
+                val radius = args.optionalInt("radius", 5)
                 textResult(formatEntities(driver.entities(radius)).toString())
             }
             "look" -> {
-                val radius = args["radius"]?.jsonPrimitive?.intOrNull ?: 5
+                val radius = args.optionalInt("radius", 5)
                 val st = driver.state()
                 val members = driver.party()
                 val nearby = driver.entities(radius)
@@ -161,10 +158,7 @@ class McpServer(private val driver: GameDriver) {
                 }
                 textResult(body.toString())
             }
-            "ascii_map" -> {
-                val radius = args["radius"]?.jsonPrimitive?.intOrNull ?: 6
-                textResult(driver.asciiMap(radius))
-            }
+            "ascii_map" -> textResult(driver.asciiMap(args.optionalInt("radius", 6)))
             "audio_log" -> {
                 val clear = args["clear"]?.jsonPrimitive?.booleanOrNull ?: false
                 val events = driver.audioLog(clear)
@@ -179,10 +173,7 @@ class McpServer(private val driver: GameDriver) {
                 }
                 textResult(body.toString())
             }
-            "load_save" -> {
-                val slot = args["slot"]?.jsonPrimitive?.intOrNull ?: 1
-                textResult(formatState(driver.loadSave(slot)))
-            }
+            "load_save" -> textResult(formatState(driver.loadSave(args.optionalInt("slot", 1))))
             "inspect_object" -> {
                 val index = args.requiredInt("index")
                 val obj = driver.inspectObject(index) ?: error("no live object at index $index")
@@ -197,9 +188,7 @@ class McpServer(private val driver: GameDriver) {
                 textResult(body.toString())
             }
             "list_objects" -> {
-                val from = args["from"]?.jsonPrimitive?.intOrNull ?: 0
-                val to = args["to"]?.jsonPrimitive?.intOrNull ?: 63
-                val list = driver.listObjects(from, to)
+                val list = driver.listObjects(args.optionalInt("from", 0), args.optionalInt("to", 63))
                 val body = buildJsonArray {
                     for (o in list) {
                         addJsonObject {
@@ -219,6 +208,9 @@ class McpServer(private val driver: GameDriver) {
 
     private fun JsonObject.requiredInt(name: String): Int =
         (this[name] as? JsonPrimitive)?.intOrNull ?: error("missing integer $name")
+
+    private fun JsonObject.optionalInt(name: String, default: Int): Int =
+        (this[name] as? JsonPrimitive)?.intOrNull ?: default
 
     private fun JsonObject.requiredString(name: String): String =
         (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: error("missing string $name")
