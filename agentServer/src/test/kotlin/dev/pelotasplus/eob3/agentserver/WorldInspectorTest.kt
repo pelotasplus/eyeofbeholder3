@@ -964,4 +964,13 @@ class WorldInspectorTest {
             assertEquals(listOf(ObjectSummary(32, "pc", null)), WorldInspector().listObjects(vm, 32, 32), name)
         }
     }
+
+    @Test fun `renderAsciiMap shows entity at party square as party glyph`() {
+        val lines = WorldInspector().renderAsciiMap(
+            PartyState(1, 5, 5, 2),
+            listOf(EntityInfo(1001, "goblin", 5, 5, 0, 0)),
+            1,
+        ).lines()
+        assertEquals(" 5 .v.", lines[2])
+    }
 }
