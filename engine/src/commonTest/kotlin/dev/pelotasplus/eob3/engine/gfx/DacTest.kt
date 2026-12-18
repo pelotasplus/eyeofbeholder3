@@ -26,6 +26,13 @@ class DacTest {
         assertEquals(0xFF0000FF.toInt(), dac.argb(7))
     }
 
+    @Test fun `set at the last index writes the final rgb bytes`() {
+        val dac = Dac()
+        dac.set(255, 63, 0, 1)
+        assertEquals(listOf<Byte>(63, 0, 1), dac.rgb.slice(765..767))
+        assertEquals(0xFFFF0004.toInt(), dac.argb(255))
+    }
+
     @Test fun `argb expands known six-bit channels independently`() {
         val dac = Dac()
         for ((v, expanded) in listOf(0 to 0x00, 1 to 0x04, 32 to 0x82, 63 to 0xFF)) {
