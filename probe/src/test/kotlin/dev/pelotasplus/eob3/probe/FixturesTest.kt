@@ -37,6 +37,17 @@ class FixturesTest {
         }
     }
 
+    @Test fun `malformed manifest JSON is refused`() {
+        val dir = Files.createTempDirectory("eob3-bad-manifest").toFile()
+        try {
+            val file = File(dir, "manifest.json")
+            file.writeText("{not json")
+            assertFailsWith<SerializationException> { readManifest(file) }
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun `a manifest from nowhere known is refused`() {
         val file = File(work(), "m.json").apply { writeText("""{"source": "bogus"}""") }
         assertFailsWith<SerializationException> { readManifest(file) }
