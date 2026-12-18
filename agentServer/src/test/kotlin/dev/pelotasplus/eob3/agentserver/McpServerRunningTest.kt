@@ -54,6 +54,17 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp start tool boots the synthetic game`() {
+        withGame(eventGame()) { driver ->
+            val body = json.parseToJsonElement(text(call(McpServer(driver), "start", "{}"))).jsonObject
+            assertEquals("running", body["status"]!!.jsonPrimitive.content)
+            val pointer = body["pointer"]!!.jsonObject
+            assertEquals(160, pointer["x"]!!.jsonPrimitive.int)
+            assertEquals(99, pointer["y"]!!.jsonPrimitive.int)
+            assertEquals("0", body["screenVersion"]!!.jsonPrimitive.content)
+        }
+    }
+
     @Test fun `mcp click uses the right button only when asked`() {
         withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
             val before = driver.start().screenVersion
