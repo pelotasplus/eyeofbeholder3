@@ -277,6 +277,13 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `readPartyMembers scans pc slots 32 to 47 only`() = runTest {
+        val res = ResFile(testBuildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        for (index in listOf(31, 32, 47, 48)) vm.createProgram(ObjectIndex(index), ResourceId(10))
+        assertEquals(listOf(32, 47), WorldInspector().readPartyMembers(vm).map { it.index })
+    }
+
     @Test fun `readPartyMembers counts only positive inventory items`() = runTest {
         val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
