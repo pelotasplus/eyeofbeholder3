@@ -321,4 +321,18 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp entities clamps radius to zero and the party radius`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            fun indexes(radius: String): List<Int> =
+                testJson.parseToJsonElement(mcpCall(server, "entities", """{"radius":$radius}"""))
+                    .jsonArray.map { it.jsonObject["index"]!!.jsonPrimitive.int }
+            val zero = indexes("0")
+            assertTrue(indexes("-5").containsAll(zero))
+            assertTrue(indexes("999").containsAll(zero))
+            assertEquals(indexes("32"), indexes("999"))
+        }
+    }
+
 }
