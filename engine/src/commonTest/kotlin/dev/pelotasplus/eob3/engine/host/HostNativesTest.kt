@@ -1074,6 +1074,14 @@ class HostNativesTest {
         assertEquals(listOf('S'.code, ':'.code, 'A'.code, 0), (0 until 4).map { vm.memory.u8(VmPointer(0x100 + it)) })
     }
 
+    @Test fun `load_resource faults when the resource crosses the end of low memory`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("load_resource"), extra = mapOf(60 to byteArrayOf(1, 2, 3)))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("load_resource", listOf(0xFFFF, 60), Vm.STACK_SIZE) }
+        assertTrue(err.message!!.contains("leaves its region"), err.message)
+    }
+
     @Test fun `string_compare ignores case and strval rejects non-numbers`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
