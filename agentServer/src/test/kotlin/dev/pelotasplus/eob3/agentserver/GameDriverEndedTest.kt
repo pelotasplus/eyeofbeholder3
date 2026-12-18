@@ -102,6 +102,15 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `starting a running synthetic game again replaces the session`() {
+        withPartyGame(running = true) { driver ->
+            assertEquals("running", driver.start().status)
+            assertEquals("running", driver.start().status)
+            assertEquals("running", driver.state().status)
+            assertEquals(listOf(1001, 1002), driver.entities(999).map { it.index })
+        }
+    }
+
     @Test fun `mcp server walk_path reports blocked on a running synthetic game`() {
         withPartyGame(running = true) { driver ->
             driver.start()
