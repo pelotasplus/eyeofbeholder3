@@ -571,6 +571,24 @@ class ScratchTest(unittest.TestCase):
         self.assertNotEqual(0, proc.returncode)
         self.assertIn("a run is already up", proc.stderr)
 
+    def test_start_reports_an_emulator_that_exits_before_mcp_comes_up(self):
+        proc = mock.Mock(pid=99999, returncode=1)
+        proc.poll.return_value = 1
+        client = mock.Mock()
+        client.alive.return_value = False
+        out = io.StringIO()
+        env = {"EOB3_WORK": self.work, "EOB3_GAME": self.game}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(s, "spice86_dll", return_value="/builds/Spice86.dll"), \
+                mock.patch.object(s, "free_port", side_effect=[8370, 10370, 12370]), \
+                mock.patch.object(s.subprocess, "Popen", return_value=proc), \
+                mock.patch.object(s, "Client", return_value=client), \
+                contextlib.redirect_stdout(out):
+            with self.assertRaisesRegex(SystemExit, r"emulator exited \(rc=1\)"):
+                s.cmd_start([])
+        self.assertIn("MCP_PORT=8370", out.getvalue())
+        self.assertTrue(client.alive.called)
+
     def test_stop_removes_a_stale_run_record(self):
         finished = subprocess.Popen([sys.executable, "-c", "pass"])
         finished.wait()
