@@ -334,4 +334,12 @@ class PointerTest {
     @Test fun `a fresh pointer starts at version zero`() {
         assertEquals(0L, Pointer(pointerRes()).version)
     }
+
+    @Test fun `frameless composite of a one pixel page is one pixel`() {
+        val page = Bitmap8(1, 1)
+        page.fill(3)
+        val out = Pointer(pointerRes()).composite(page, 0, 0)
+        assertEquals(1, out.width)
+        assertEquals(3, out[0, 0])
+    }
 }
