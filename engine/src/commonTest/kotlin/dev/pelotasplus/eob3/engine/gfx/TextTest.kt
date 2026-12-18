@@ -499,10 +499,22 @@ class TextTest {
 
     @Test fun `a format that is not a string resource is a fault`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
-        assertFailsWith<VmFault> { text.print(tw, ResourceId(13), emptyList()) }
-        assertFailsWith<VmFault> { text.sprint(tw, "%s", listOf(13)) }
-        assertFailsWith<VmFault> { text.sprint(tw, "%s", listOf(99)) }
-        assertFailsWith<VmFault> { text.print(tw, ResourceId(99), emptyList()) }
+        assertEquals(
+            "print: res 13 is not a string resource",
+            assertFailsWith<VmFault> { text.print(tw, ResourceId(13), emptyList()) }.message,
+        )
+        assertEquals(
+            "%s: res 13 is not a string resource",
+            assertFailsWith<VmFault> { text.sprint(tw, "%s", listOf(13)) }.message,
+        )
+        assertEquals(
+            "res 99 does not exist",
+            assertFailsWith<VmFault> { text.sprint(tw, "%s", listOf(99)) }.message,
+        )
+        assertEquals(
+            "res 99 does not exist",
+            assertFailsWith<VmFault> { text.print(tw, ResourceId(99), emptyList()) }.message,
+        )
     }
 
     @Test fun `text of 2400 bytes or more is a fault`() {
