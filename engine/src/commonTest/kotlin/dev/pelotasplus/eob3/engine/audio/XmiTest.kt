@@ -2,7 +2,6 @@ package dev.pelotasplus.eob3.engine.audio
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class XmiTest {
     @Test fun `parses FORM XDIR + CAT XMID with intervals, program change and timed note`() {
@@ -66,7 +65,7 @@ class XmiTest {
     @Test fun `an EVNT chunk with only end of track has no events`() {
         val seqs = parseXmi(form("XMID", chunk("EVNT", byteArrayOf(0xFF.toByte(), 0x2F, 0))))
         assertEquals(1, seqs.size)
-        assertTrue(seqs[0].events.isEmpty())
+        assertEquals(emptyList(), seqs[0].events)
         assertEquals(0, seqs[0].durationTicks)
     }
 
@@ -79,14 +78,14 @@ class XmiTest {
 
     @Test fun `a FORM of another subtype is ignored`() {
         val evnt = chunk("EVNT", byteArrayOf(0xFF.toByte(), 0x2F, 0x00))
-        assertTrue(parseXmi(form("ABCD", evnt)).isEmpty())
+        assertEquals(emptyList(), parseXmi(form("ABCD", evnt)))
         assertEquals(1, parseXmi(form("XMID", evnt)).size)
     }
 
     @Test fun `a LIST of another subtype is ignored`() {
         val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
         val list = chunk("LIST", "INFO".encodeToByteArray() + chunk("EVNT", evnt))
-        assertTrue(parseXmi(list).isEmpty())
+        assertEquals(emptyList(), parseXmi(list))
     }
 
     @Test fun `a FORM shorter than a subtype is skipped and parsing continues`() {
@@ -97,8 +96,8 @@ class XmiTest {
     }
 
     @Test fun `empty XDIR and XMID forms have no sequences`() {
-        assertTrue(parseXmi(form("XDIR")).isEmpty())
-        assertTrue(parseXmi(form("XMID")).isEmpty())
+        assertEquals(emptyList(), parseXmi(form("XDIR")))
+        assertEquals(emptyList(), parseXmi(form("XMID")))
     }
 
     @Test fun `trailing bytes after a form are ignored`() {
@@ -118,7 +117,7 @@ class XmiTest {
         val bytes = "INFO".encodeToByteArray() + be32(1) + byteArrayOf(7, 0) +
             chunk("EVNT", byteArrayOf(0xFF.toByte(), 0x2F, 0x00))
         val seq = parseXmi(bytes).single()
-        assertTrue(seq.events.isEmpty())
+        assertEquals(emptyList(), seq.events)
     }
 
     @Test fun `unknown chunks are skipped and parsing continues`() {
@@ -128,15 +127,15 @@ class XmiTest {
     }
 
     @Test fun `empty bytes produce no sequences`() {
-        assertTrue(parseXmi(ByteArray(0)).isEmpty())
+        assertEquals(emptyList(), parseXmi(ByteArray(0)))
     }
 
     @Test fun `returns empty list for non-XMI bytes`() {
-        assertTrue(parseXmi(byteArrayOf(1, 2, 3, 4)).isEmpty())
+        assertEquals(emptyList(), parseXmi(byteArrayOf(1, 2, 3, 4)))
     }
 
     @Test fun `a truncated chunk header returns no sequences`() {
-        assertTrue(parseXmi("FORM".encodeToByteArray() + byteArrayOf(1, 2, 3)).isEmpty())
+        assertEquals(emptyList(), parseXmi("FORM".encodeToByteArray() + byteArrayOf(1, 2, 3)))
     }
 
     @Test fun `truncated events are dropped without reading past the end`() {
@@ -156,17 +155,17 @@ class XmiTest {
         )
         for (evnt in cases) {
             val seq = parseXmi(form("XMID", chunk("EVNT", evnt)))
-            assertTrue(seq[0].events.isEmpty(), evnt.joinToString(",") { (it.toInt() and 0xFF).toString(16) })
+            assertEquals(emptyList(), seq[0].events, evnt.joinToString(",") { (it.toInt() and 0xFF).toString(16) })
         }
     }
 
     @Test fun `a chunk with negative size is ignored`() {
-        assertTrue(parseXmi("EVNT".encodeToByteArray() + be32(-1)).isEmpty())
+        assertEquals(emptyList(), parseXmi("EVNT".encodeToByteArray() + be32(-1)))
     }
 
     @Test fun `a chunk with a huge size is ignored instead of looping`() {
         val bytes = "FORM".encodeToByteArray() + be32(Int.MAX_VALUE) + "XMID".encodeToByteArray()
-        assertTrue(parseXmi(bytes).isEmpty())
+        assertEquals(emptyList(), parseXmi(bytes))
     }
 
     @Test fun `an end of track meta stops parsing trailing events`() {
@@ -174,7 +173,7 @@ class XmiTest {
             0xFF.toByte(), 0x2F, 0x00, 0x00, 0x90.toByte(), 60, 100, 0x00, 0xFF.toByte(), 0x2F, 0x00,
         )
         val seq = parseXmi(form("XMID", chunk("EVNT", evnt))).single()
-        assertTrue(seq.events.isEmpty())
+        assertEquals(emptyList(), seq.events)
         assertEquals(0, seq.durationTicks)
     }
 
