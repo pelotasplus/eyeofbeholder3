@@ -185,9 +185,12 @@ class FixturesTest {
         File(work, "r/x.idx").writeBytes(pixels)
         File(work, "r/x.rgb").writeBytes(rgb)
         val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", sha256(pixels)), FileEntry("r/x.rgb", sha256(rgb)))
-        assertFailsWith<ResFormatException> {
-            loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
-        }
+        assertEquals(
+            "r/x.rgb colour 0 is past 6 bits",
+            assertFailsWith<ResFormatException> {
+                loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+            }.message,
+        )
     }
 
     @Test fun `a raw palette that does not match its checksum fails loudly`() {
