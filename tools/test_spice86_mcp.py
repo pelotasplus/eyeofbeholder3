@@ -879,6 +879,14 @@ class ScratchTest(unittest.TestCase):
             json.dump(record, f)
         self.assertEqual(record, s._current(self.work))
 
+    def test_current_client_with_a_run_returns_a_client_for_its_port(self):
+        with open(os.path.join(self.work, "current.json"), "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}):
+            client = s.current_client()
+        self.assertIsInstance(client, s.Client)
+        self.assertEqual(8370, client.port)
+
     def test_current_client_without_a_run_raises(self):
         with self.assertRaisesRegex(s.McpError, "no run is up"):
             s.current_client(work=self.work)
