@@ -117,6 +117,7 @@ class PaletteTest {
 
     @Test fun `a truncated fade table fails loudly`() {
         val short = twoColours().let { it.copyOf(it.size - 1) }
-        assertFailsWith<ResFormatException> { decodePalette(short) }
+        val err = assertFailsWith<ResFormatException> { decodePalette(short) }
+        assertEquals("palette: needs 2 bytes at 52, has 53", err.message)
     }
 }
