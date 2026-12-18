@@ -601,6 +601,7 @@ class ShapesTest {
             rnd = { lo, hi -> (lo + hi) / 2 },
             waitVblanks = { vblanks += it },
         )
+        // Midpoint rnd exhausts the colour table after two frames, each waiting two vblanks.
         assertEquals(4, vblanks)
         assertEquals(5, screen.page1[80, 50])
 
@@ -616,6 +617,7 @@ class ShapesTest {
             rnd = { lo, hi -> (lo + hi) / 2 },
             waitVblanks = { iceVblanks += it },
         )
+        // Midpoint rnd exhausts the colour table after two frames, each waiting one vblank.
         assertEquals(2, iceVblanks)
         assertEquals(5, screen.page1[88, 48])
     }
