@@ -72,6 +72,11 @@ class CensusTest {
         assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
     }
 
+    @Test fun `a valid parent resource id is recorded`() {
+        val bytes = SyntheticRes.withObject("door", listOf("C:launch"), parent = 1)
+        assertEquals(1, census(ResFile(bytes)).single().parentId)
+    }
+
     @Test fun `a parent id past any resource fails loudly`() {
         val bytes = SyntheticRes.withObject("door", listOf("C:launch"), parent = 0x80000001L)
         assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
