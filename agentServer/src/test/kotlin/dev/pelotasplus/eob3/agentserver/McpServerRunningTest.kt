@@ -11,7 +11,6 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
 
 class McpServerRunningTest {
     private val json = Json { ignoreUnknownKeys = true }
@@ -53,18 +52,18 @@ class McpServerRunningTest {
 
     @Test fun `mcp click uses the right button only when asked`() {
         withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
-            driver.start()
+            val before = driver.start().screenVersion
             val server = McpServer(driver)
-            fun version(args: String): Int =
-                json.parseToJsonElement(text(call(server, "click", args))).jsonObject["screenVersion"]!!.jsonPrimitive.int
+            fun version(args: String): Long =
+                json.parseToJsonElement(text(call(server, "click", args))).jsonObject["screenVersion"]!!.jsonPrimitive.long
             val left = version("""{"x":10,"y":10}""")
+            assertEquals(before, left)
             val right = version("""{"x":10,"y":10,"button":"RIGHT"}""")
-            assertTrue(right > left)
-            assertEquals(64_000, right - left)
+            assertEquals(before + 64_000L, right)
         }
     }
 
-    @Test fun `mcp step maps a direction to a key event`() {
+    @Test fun `mcp step delivers a key event`() {
         withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
             val before = driver.start().screenVersion
             val server = McpServer(driver)

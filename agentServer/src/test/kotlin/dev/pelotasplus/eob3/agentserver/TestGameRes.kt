@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.agentserver
 
+import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.vm.Opcode
@@ -171,7 +172,7 @@ internal fun partyGame(running: Boolean = false): ByteArray {
         ),
     )
 }
-internal fun eventGame(notificationType: Int = 1): ByteArray {
+internal fun eventGame(notificationType: Int = EventType.TIMER.value): ByteArray {
     val names = listOf("init_interface", "notify", "flush_input_events", "dispatch_event", "wipe_window")
     val start = TestLe().u16(2)
         .u8(Opcode.RCRS.ordinal).u16(0).u8(Opcode.CALL.ordinal).u8(0)

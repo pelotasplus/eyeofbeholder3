@@ -454,6 +454,7 @@ class GameDriverEndedTest {
             assertEquals("running", driver.state().status)
         }
     }
+
     @Test fun `running driver right click runs its handler but left click does not`() {
         withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
             val started = driver.start()
@@ -507,5 +508,4 @@ class GameDriverEndedTest {
             assertEquals(2L * 64_000L, loaded.screenVersion - started.screenVersion)
         }
     }
-
 }
