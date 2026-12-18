@@ -240,6 +240,36 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `mcp server inspects living synthetic objects`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            val json = Json { ignoreUnknownKeys = true }
+            fun call(id: Int, name: String, args: String): JsonObject =
+                json.parseToJsonElement(
+                    server.handle(
+                        """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$name","arguments":$args}}""",
+                    )!!,
+                ).jsonObject["result"]!!.jsonObject["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                    .let { json.parseToJsonElement(it).jsonObject }
+
+            val inspected = call(1, "inspect_object", """{"index":1000}""")
+            assertEquals(1000, inspected["index"]!!.jsonPrimitive.int)
+            assertEquals("grave", inspected["className"]!!.jsonPrimitive.content)
+            val fields = inspected["fields"]!!.jsonObject
+            assertEquals(50, fields["x"]!!.jsonPrimitive.int)
+            assertEquals(0, fields["y"]!!.jsonPrimitive.int)
+            assertEquals(0, fields["region"]!!.jsonPrimitive.int)
+            val listed = json.parseToJsonElement(
+                server.handle(
+                    """{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_objects","arguments":{"from":0,"to":2047}}}""",
+                )!!,
+            ).jsonObject["result"]!!.jsonObject["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                .let { json.parseToJsonElement(it).jsonArray }
+            assertEquals(listOf(0, 1000, 1001, 1002, 2000), listed.map { it.jsonObject["index"]!!.jsonPrimitive.int })
+        }
+    }
+
     @Test fun `ended entities and ascii map clamp radius like a live game`() {
         withPartyGame(running = false) { driver ->
             val started = driver.start()
