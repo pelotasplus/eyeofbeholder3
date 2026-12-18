@@ -166,7 +166,10 @@ class ResFileTest {
     @Test fun `an entry inside the header fails loudly`() {
         val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         bytes.putU32(SyntheticRes.slotOffsetAt(5), 24)
-        assertFailsWith<ResFormatException> { ResFile(bytes) }
+        assertEquals(
+            "EYE.RES: resource 5 is inside the header",
+            assertFailsWith<ResFormatException> { ResFile(bytes) }.message,
+        )
     }
 
     @Test fun `a dictionary with no hash chains fails loudly`() {
