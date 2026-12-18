@@ -131,6 +131,17 @@ class ShapesTest {
         assertEquals(10, screen.page1.pixels.count { it != 0.toByte() })
     }
 
+    @Test fun `drawLine with far endpoints clips to the page`() {
+        val screen = Screen()
+        screen.drawLine(WindowId.PAGE1, -1000, 100, 1000, 100, 7)
+        for (x in 0..319) assertEquals(7, screen.page1[x, 100], "x=$x")
+        assertEquals(320, screen.page1.pixels.count { it != 0.toByte() })
+        screen.wipe(WindowId.PAGE1, 0)
+        screen.drawLine(WindowId.PAGE1, 100, -1000, 100, 1000, 8)
+        for (y in 0..199) assertEquals(8, screen.page1[100, y], "y=$y")
+        assertEquals(200, screen.page1.pixels.count { it != 0.toByte() })
+    }
+
     @Test fun `drawLine from a point to itself draws one pixel`() {
         val screen = Screen()
         screen.drawLine(WindowId.PAGE1, 2, 3, 2, 3, 7)
@@ -291,6 +302,16 @@ class ShapesTest {
         screen.wipe(WindowId.PAGE2, 0)
         screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 21, 0, 20, 200)
         assertEquals(5, p2[11, 11])
+    }
+
+    @Test fun `solidBarGraph grows a tiny bar from the minimum value`() {
+        val screen = Screen()
+        val p2 = screen.pane(WindowId.PAGE2).buffer
+        screen.solidBarGraph(10, 10, 13, 14, 1, 2, 3, 4, 5, 6, 1, 0, 0, 100)
+        assertEquals(5, p2[11, 12])
+        assertEquals(5, p2[12, 12])
+        assertEquals(1, p2[10, 14])
+        assertEquals(2, p2[13, 10])
     }
 
     @Test fun `solidBarGraph spans an extreme full-int range without overflowing`() {
