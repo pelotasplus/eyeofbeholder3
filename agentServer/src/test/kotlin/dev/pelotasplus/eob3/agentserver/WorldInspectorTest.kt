@@ -9,7 +9,6 @@ import dev.pelotasplus.eob3.engine.vm.Vm
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -784,12 +783,21 @@ class WorldInspectorTest {
         assertEquals(86, pc.cls.instanceSize)
         vm.memory.setU16(pc.memory + 4 + 72, 0x1234)
         val fields = WorldInspector().readObjectFields(vm, 32)!!.fields
-        assertFalse("past" in fields)
-        assertFalse("bad" in fields)
-        assertFalse("atend" in fields)
-        assertEquals(0, fields["last"])
-        assertEquals(0x1234, fields["hpts"])
-        assertTrue(fields.keys.containsAll(listOf("name", "PC_num", "hpts", "gold")))
+        assertEquals(
+            mapOf(
+                "name" to 0,
+                "PC_num" to 0,
+                "inventory" to 0,
+                "PCstat" to 0,
+                "arrows" to 0,
+                "hpts" to 0x1234,
+                "hmax" to 0,
+                "food" to 0,
+                "gold" to 0,
+                "last" to 0,
+            ),
+            fields,
+        )
     }
 
     @Test fun `listObjects with reversed or negative bounds returns empty`() = runTest {
