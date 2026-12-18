@@ -296,8 +296,12 @@ class ScreenTest {
     }
 
     @Test fun `the 257th window is a fault`() {
-        repeat(252) { screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9) }
-        assertFailsWith<VmFault> { screen.assignWindow(owner, 0, 0, 9, 9) }
+        val first = screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9)
+        repeat(251) { screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9) }
+        val err = assertFailsWith<VmFault> { screen.assignWindow(owner, 0, 0, 9, 9) }
+        assertEquals("out of windows", err.message)
+        screen.release(first)
+        assertEquals(first, screen.assignWindow(owner, 0, 0, 9, 9))
         assertFailsWith<VmFault> { screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, 9, 9) }
     }
 
