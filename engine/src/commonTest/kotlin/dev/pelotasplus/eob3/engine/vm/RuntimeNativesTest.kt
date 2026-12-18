@@ -315,11 +315,11 @@ class RuntimeNativesTest {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 4)
         assertEquals(
-            "1000:4: 1 bytes past the end of a 4-byte region",
+            "${p + 4}: 1 bytes past the end of a 4-byte region",
             assertFailsWith<VmFault> { memory.cString(p + 4) }.message,
         )
         assertEquals(
-            "1000:9: 1 bytes past the end of a 4-byte region",
+            "${p + 9}: 1 bytes past the end of a 4-byte region",
             assertFailsWith<VmFault> { memory.cString(p + 9) }.message,
         )
     }
