@@ -396,6 +396,17 @@ class WorldInspectorTest {
         assertEquals(null, WorldInspector().readPartyState(other))
     }
 
+    @Test fun `readPartyState ignores a party field crossing the static boundary`() = runTest {
+        val resources = kernelResources().toMutableMap()
+        resources[12] = testDictionary(
+            listOf("B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "4"),
+        )
+        val res = ResFile(testBuildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(0), ResourceId(14))
+        assertNull(WorldInspector().readPartyState(vm))
+    }
+
     @Test fun `readPartyState returns null when the kernel lacks a party field`() = runTest {
         val fields = listOf(
             "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "3",
