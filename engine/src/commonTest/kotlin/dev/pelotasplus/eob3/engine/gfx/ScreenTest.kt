@@ -250,6 +250,26 @@ class ScreenTest {
         assertTrue(dstPane.buffer.pixels.all { it == 3.toByte() })
     }
 
+    @Test fun `wipe and refresh clamp panes whose left and top edges grew below the buffer`() {
+        val screen = Screen()
+        val src = screen.assignWindow(owner, 0, 0, 9, 9)
+        val dst = screen.assignWindow(owner, 0, 0, 9, 9)
+        val srcPane = screen.pane(src)
+        val dstPane = screen.pane(dst)
+        srcPane.put(0, 0, 7)
+        srcPane.x0 = -100
+        srcPane.y0 = -100
+        dstPane.x0 = -100
+        dstPane.y0 = -100
+        assertEquals(100..109, srcPane.visibleXRange())
+        assertEquals(100..109, srcPane.visibleYRange())
+        screen.refresh(src, dst)
+        assertEquals(7, dstPane.buffer[0, 0])
+        assertEquals(0, dstPane.buffer[9, 9])
+        screen.wipe(dst, 3)
+        assertTrue(dstPane.buffer.pixels.all { it == 3.toByte() })
+    }
+
     @Test fun `refresh between a subwindow and its page uses pane-relative coordinates`() {
         val screen = Screen()
         val sub = screen.assignSubwindow(owner, WindowId.PAGE1, 10, 10, 19, 19)
