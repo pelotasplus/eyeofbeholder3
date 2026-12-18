@@ -35,6 +35,16 @@ class SaveStoreTest {
         assertEquals("", store.title(SaveSlot(11)))
     }
 
+    @Test fun `high-byte directory titles round-trip as single bytes`() {
+        val raw = byteArrayOf('C'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte(), '\r'.code.toByte(), '\n'.code.toByte())
+        val store = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to raw))
+        store.readDirectory()
+        assertEquals("Caf\u00E9", store.title(SaveSlot(0)))
+        store.writeDirectory()
+        val written = store.read(SaveStore.SAVEDIR_NAME)!!
+        assertEquals(listOf<Byte>('C'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte(), '\r'.code.toByte(), '\n'.code.toByte()), written.take(6))
+    }
+
     @Test fun `an empty SAVEGAME DIR file leaves every title blank`() {
         val store = SaveStore(mapOf("SAVEGAME.DIR" to ByteArray(0)))
         store.setTitle(SaveSlot(0), "Old")

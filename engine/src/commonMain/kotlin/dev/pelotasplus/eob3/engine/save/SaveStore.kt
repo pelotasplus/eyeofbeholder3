@@ -49,7 +49,7 @@ class SaveStore(
 
     fun readDirectory() {
         val raw = read(SAVEDIR_NAME) ?: throw VmFault("$SAVEDIR_NAME is missing")
-        val lines = raw.decodeToString().replace("\r\n", "\n").split("\n")
+        val lines = decodeLatin1(raw).replace("\r\n", "\n").split("\n")
         for (i in 0 until SaveSlot.NUM_SAVEGAMES) {
             titles[i] = lines.getOrElse(i) { "" }.take(SaveSlot.MAX_TITLE_LEN)
         }
@@ -57,7 +57,7 @@ class SaveStore(
 
     fun writeDirectory() {
         val text = titles.joinToString("\r\n", postfix = "\r\n")
-        write(SAVEDIR_NAME, text.encodeToByteArray())
+        write(SAVEDIR_NAME, encodeLatin1(text))
     }
 
     fun title(slot: SaveSlot): String = titles[slot.value]
@@ -71,3 +71,9 @@ class SaveStore(
         private fun normalize(name: String) = name.substringAfterLast('/').substringAfterLast('\\').uppercase()
     }
 }
+
+private fun decodeLatin1(bytes: ByteArray): String =
+    CharArray(bytes.size) { (bytes[it].toInt() and 0xFF).toChar() }.concatToString()
+
+private fun encodeLatin1(text: String): ByteArray =
+    ByteArray(text.length) { (text[it].code and 0xFF).toByte() }
