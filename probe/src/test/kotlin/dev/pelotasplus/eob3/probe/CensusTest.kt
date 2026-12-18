@@ -28,6 +28,12 @@ class CensusTest {
         assertEquals(null, door.parentId)
     }
 
+    @Test fun `an import that is neither a call nor a variable fails loudly`() {
+        val bytes = SyntheticRes.withObject("door", listOf("X:bad"))
+        val err = assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+        assertEquals("door imports \"X:bad\", which is neither a call nor a variable", err.message)
+    }
+
     @Test fun `an import table id past any resource fails loudly`() {
         val bytes = SyntheticRes.withObject("door", listOf("C:launch"), importId = 0x80000002L)
         assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
