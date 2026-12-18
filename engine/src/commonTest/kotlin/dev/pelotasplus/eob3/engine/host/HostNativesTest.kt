@@ -951,6 +951,18 @@ class HostNativesTest {
         assertTrue(host.pointer.visible)
     }
 
+    @Test fun `step_X and step_Y reject unknown movement types`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for (name in listOf("step_X", "step_Y")) {
+            for (mtype in listOf(-1, 10, 256)) {
+                val err = assertFailsWith<VmFault> { vm.callNative(name, listOf(5, 1, mtype, 3), Vm.STACK_SIZE) }
+                assertEquals("movement type $mtype is not known", err.message, "$name $mtype")
+            }
+        }
+    }
+
     @Test fun `dungeon math natives dispatch to their helpers`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
