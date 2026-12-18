@@ -528,4 +528,8 @@ class ScreenTest {
         assertFailsWith<IllegalArgumentException> { Bitmap8(-1, 2, ByteArray(0)) }
         assertFailsWith<IllegalArgumentException> { Bitmap8(2, -1, ByteArray(0)) }
     }
+
+    @Test fun `a new screen starts at version zero`() {
+        assertEquals(0L, Screen().version)
+    }
 }
