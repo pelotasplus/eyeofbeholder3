@@ -157,15 +157,15 @@ class ValueOpcodesTest {
     @Test fun `CASE with a truncated entry or missing default faults`() = runTest {
         val target = Vm(oneHandler { handler(2); lngc(-1).op(CASE).u16(1); u32(-1) }, RecordingNatives())
         val targetErr = assertFailsWith<VmFault> { target.runCreate() }
-        assertTrue(targetErr.message!!.contains("code read past the end"), targetErr.message)
+        assertEquals("code read past the end at res 10 offset 28 in thing", targetErr.message)
 
         val value = Vm(oneHandler { handler(2); lngc(-1).op(CASE).u16(1); u16(0) }, RecordingNatives())
         val valueErr = assertFailsWith<VmFault> { value.runCreate() }
-        assertTrue(valueErr.message!!.contains("code read past the end"), valueErr.message)
+        assertEquals("code read past the end at res 10 offset 26 in thing", valueErr.message)
 
         val default = Vm(oneHandler { handler(2); lngc(-1).op(CASE).u16(1); u32(-1).u16(0) }, RecordingNatives())
         val defaultErr = assertFailsWith<VmFault> { default.runCreate() }
-        assertTrue(defaultErr.message!!.contains("code read past the end"), defaultErr.message)
+        assertEquals("code read past the end at res 10 offset 16384 in thing", defaultErr.message)
     }
 
     @Test fun `CALL through a value that names no native raises VmFault`() = runTest {
