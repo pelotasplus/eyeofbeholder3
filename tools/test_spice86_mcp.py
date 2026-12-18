@@ -460,6 +460,10 @@ class ScratchTest(unittest.TestCase):
         finished = subprocess.Popen([sys.executable, "-c", "pass"])
         finished.wait()
         self.assertFalse(s._pid_alive(finished.pid))
+        with mock.patch.object(s.os, "kill", side_effect=ProcessLookupError):
+            self.assertFalse(s._pid_alive(123))
+        with mock.patch.object(s.os, "kill", side_effect=PermissionError):
+            self.assertTrue(s._pid_alive(123))
 
     def test_status_reports_a_live_run_and_its_csip(self):
         with open(os.path.join(self.work, "current.json"), "w") as f:

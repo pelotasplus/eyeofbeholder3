@@ -25,8 +25,8 @@ import dev.pelotasplus.eob3.engine.world.stepSquareX
 import dev.pelotasplus.eob3.engine.world.stepSquareY
 import dev.pelotasplus.eob3.engine.world.stepX
 import dev.pelotasplus.eob3.engine.world.stepY
-import dev.pelotasplus.eob3.engine.res.ResFormatException
 import dev.pelotasplus.eob3.engine.res.decodePalette
+import dev.pelotasplus.eob3.engine.res.ResFormatException
 import dev.pelotasplus.eob3.engine.save.FIRST_ITEM
 import dev.pelotasplus.eob3.engine.save.FIRST_LVL_OBJ
 import dev.pelotasplus.eob3.engine.save.ITM_TMP_NAME
@@ -56,6 +56,11 @@ private fun rollInclusive(host: Host, lo: Int, hi: Int): Int {
 private fun knownMoveType(mtype: Int): Int {
     if (mtype !in 0..9) throw VmFault("movement type $mtype is not known")
     return mtype
+}
+
+private fun knownFacing(fdir: Int): Int {
+    if ((fdir and 0xFF) !in 0..3) throw VmFault("facing $fdir is not known")
+    return fdir
 }
 
 class HostNatives(private val host: Host) : Natives {
@@ -419,8 +424,8 @@ class HostNatives(private val host: Host) : Natives {
         "mouse_in_window" -> if (host.input.mouseInWindow(WindowId(args[0]))) 1 else 0
         "mouse_XY" -> (host.input.y shl 16) or (host.input.x and 0xFFFF)
 
-        "step_X" -> stepX(args[0], args[1], knownMoveType(args[2]), args[3])
-        "step_Y" -> stepY(args[0], args[1], knownMoveType(args[2]), args[3])
+        "step_X" -> stepX(args[0], knownFacing(args[1]), knownMoveType(args[2]), args[3])
+        "step_Y" -> stepY(args[0], knownFacing(args[1]), knownMoveType(args[2]), args[3])
         "step_FDIR" -> stepFdir(args[0], args[1])
         "step_square_X" -> stepSquareX(args[0], args[1], args[2])
         "step_square_Y" -> stepSquareY(args[0], args[1], args[2])
@@ -658,6 +663,6 @@ class HostNatives(private val host: Host) : Natives {
         else -> throw UnimplementedNative(name)
         }
     } catch (e: ResFormatException) {
-        throw VmFault(e.message ?: "$name: malformed resource", e)
+        throw VmFault("$name: ${e.message}", e)
     }
 }

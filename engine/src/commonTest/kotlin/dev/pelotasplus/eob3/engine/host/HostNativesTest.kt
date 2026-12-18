@@ -886,8 +886,19 @@ class HostNativesTest {
         val waits = mutableListOf<Int>()
         val host = Host(res, Clock { waits.add(it) }, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0)
         assertEquals(0, vm.callNative("do_dots", listOf(0, 1, 0, 0, 0, 10, 1, 1, 4, 0x100), Vm.STACK_SIZE))
         assertEquals(listOf(2), waits)
+    }
+
+    @Test fun `do_ice accepts a large magnitude`() = runTest {
+        val res = gameWith(emptyList(), listOf("do_ice"))
+        val waits = mutableListOf<Int>()
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0)
+        assertEquals(0, vm.callNative("do_ice", listOf(0, 1, 1, 0x01FFFFFF, 1, 4, 0x100), Vm.STACK_SIZE))
+        assertEquals(listOf(1), waits)
     }
 
     @Test fun `solid bar graph rejects a minimum past its maximum`() = runTest {
@@ -974,7 +985,7 @@ class HostNativesTest {
         assertTrue(host.pointer.visible)
     }
 
-    @Test fun `step_X and step_Y reject unknown movement types`() = runTest {
+    @Test fun `step_X and step_Y reject unknown movement types and facings`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
@@ -982,6 +993,14 @@ class HostNativesTest {
             for (mtype in listOf(-1, 10, 256)) {
                 val err = assertFailsWith<VmFault> { vm.callNative(name, listOf(5, 1, mtype, 3), Vm.STACK_SIZE) }
                 assertEquals("movement type $mtype is not known", err.message, "$name $mtype")
+            }
+            val zeroDistance = assertFailsWith<VmFault> {
+                vm.callNative(name, listOf(5, 1, -1, 0), Vm.STACK_SIZE)
+            }
+            assertEquals("movement type -1 is not known", zeroDistance.message, name)
+            for (fdir in listOf(-1, 4, 0x100 + 4)) {
+                val err = assertFailsWith<VmFault> { vm.callNative(name, listOf(5, fdir, 2, 1), Vm.STACK_SIZE) }
+                assertEquals("facing $fdir is not known", err.message, "$name $fdir")
             }
         }
     }
@@ -2212,10 +2231,10 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val cases = listOf(
-            Triple("set_palette", listOf(0, 60), "palette: needs 2 bytes at 0, has 0"),
-            Triple("set_mouse_pointer", listOf(60, 0, 0, 0), "bitmap: needs 4 bytes at 0, has 0"),
-            Triple("get_bitmap_height", listOf(60, 0), "bitmap: needs 4 bytes at 0, has 0"),
-            Triple("text_style", listOf(0, 60, 0), "font: needs 2 bytes at 0, has 0"),
+            Triple("set_palette", listOf(0, 60), "set_palette: palette: needs 2 bytes at 0, has 0"),
+            Triple("set_mouse_pointer", listOf(60, 0, 0, 0), "set_mouse_pointer: bitmap: needs 4 bytes at 0, has 0"),
+            Triple("get_bitmap_height", listOf(60, 0), "get_bitmap_height: bitmap: needs 4 bytes at 0, has 0"),
+            Triple("text_style", listOf(0, 60, 0), "text_style: font: needs 2 bytes at 0, has 0"),
         )
         for ((name, args, message) in cases) {
             val err = assertFailsWith<VmFault> { vm.callNative(name, args, Vm.STACK_SIZE) }

@@ -283,8 +283,10 @@ def _pid_alive(pid):
     try:
         os.kill(pid, 0)
         return True
-    except (ProcessLookupError, PermissionError):
+    except ProcessLookupError:
         return False
+    except PermissionError:
+        return True
 
 
 def current_client(work=None):
