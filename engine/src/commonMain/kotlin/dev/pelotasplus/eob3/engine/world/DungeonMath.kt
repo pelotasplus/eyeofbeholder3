@@ -110,9 +110,12 @@ fun stepRegion(r: Int, dir: Int): Int = when (dir) {
 }
 
 fun distance(x1: Int, y1: Int, x2: Int, y2: Int): Int {
-    val dx = abs(x1 - x2)
-    val dy = abs(y1 - y2)
-    val num = dx * dx + dy * dy
+    val dx = abs(x1.toLong() - x2.toLong())
+    val dy = abs(y1.toLong() - y2.toLong())
+    if (dx > 31 || dy > 31) return 31
+    val dxi = dx.toInt()
+    val dyi = dy.toInt()
+    val num = dxi * dxi + dyi * dyi
     for (root in 0 until 31) {
         if (SQUARE_ROOT[root] >= num) return root
     }
@@ -120,8 +123,8 @@ fun distance(x1: Int, y1: Int, x2: Int, y2: Int): Int {
 }
 
 fun seekDirection(curX: Int, curY: Int, destX: Int, destY: Int): Int {
-    val dx = destX - curX
-    val dy = destY - curY
+    val dx = destX.toLong() - curX.toLong()
+    val dy = destY.toLong() - curY.toLong()
     return when {
         dx < 0 -> when {
             dy > 0 -> 5

@@ -91,6 +91,13 @@ class DungeonMathTest {
         assertEquals(7, seekDirection(5, 5, 2, 2))
     }
 
+    @Test fun `distance caps extreme coordinates at 31 instead of overflowing`() {
+        assertEquals(31, distance(0, 0, 32, 0))
+        assertEquals(31, distance(0, 0, 100_000, 100_000))
+        assertEquals(31, distance(Int.MIN_VALUE, 0, Int.MAX_VALUE, 0))
+        assertEquals(31, distance(0, Int.MIN_VALUE, 0, Int.MAX_VALUE))
+    }
+
     @Test fun `stepSquareX, stepSquareY and stepRegion traverse quadrant sub-tiles`() {
         // Region quadrants: 0=NW, 1=NE, 2=SW, 3=SE
         assertEquals(10, stepSquareX(10, r = 0, dir = 1))
