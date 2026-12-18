@@ -2674,6 +2674,28 @@ class HostNativesTest {
         assertEquals(0x1234, vm2.memory.u16(vm2.objects[5]!!.memory + 4))
     }
 
+    @Test fun `restore_items releases entity windows and notifications but keeps program ones`() = runTest {
+        val res = syntheticGame(listOf(ObjectSpec(10, "item", staticSize = 4)))
+        val setup = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        val store = SaveStore()
+        saveRange(setup, store, "ITEMS_00.BIN", FIRST_ITEM, LAST_ITEM)
+        val host = Host(res, Clock {}, {}, saves = store)
+        val entityWindow = host.screen.assignSubwindow(ObjectIndex(5), WindowId.PAGE1, 0, 0, 1, 1)
+        val programWindow = host.screen.assignSubwindow(ObjectIndex(2001), WindowId.PAGE1, 0, 0, 1, 1)
+        host.notifications.add(ObjectIndex(5), MessageNumber(5), EventType.KEYDOWN, -1)
+        host.notifications.add(ObjectIndex(2001), MessageNumber(5), EventType.KEYDOWN, -1)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+
+        assertFailsWith<VmFault> { vm.callNative("restore_items", listOf(-1), Vm.STACK_SIZE) }
+        assertNotNull(host.screen.paneOrNull(entityWindow))
+        assertEquals(listOf(ObjectIndex(5), ObjectIndex(2001)), host.notifications.requests(EventType.KEYDOWN).map { it.client })
+
+        vm.callNative("restore_items", listOf(0), Vm.STACK_SIZE)
+        assertNull(host.screen.paneOrNull(entityWindow))
+        assertNotNull(host.screen.paneOrNull(programWindow))
+        assertEquals(listOf(ObjectIndex(2001)), host.notifications.requests(EventType.KEYDOWN).map { it.client })
+    }
+
     @Test fun `restore_level_objects loads the current level and copies the others to temp files`() = runTest {
         val levelObj = ObjectSpec(10, "levelObj", staticSize = 4)
         val res = syntheticGame(listOf(levelObj))
