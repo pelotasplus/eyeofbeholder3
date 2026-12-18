@@ -157,7 +157,7 @@ class BytesTest {
     @Test fun `u8 reads the last byte and faults past it`() {
         val b = Bytes(byteArrayOf(0x7F), "x")
         assertEquals(0x7F, b.u8(0))
-        assertFailsWith<ResFormatException> { b.u8(1) }
+        assertEquals("x: needs 1 bytes at 1, has 1", assertFailsWith<ResFormatException> { b.u8(1) }.message)
     }
 
     @Test fun `cString of zero length is empty`() {
