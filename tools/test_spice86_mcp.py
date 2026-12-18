@@ -1015,6 +1015,7 @@ class ScratchTest(unittest.TestCase):
         self.assertEqual("/builds/Spice86.dll", command[1], "the record names the build that runs")
         self.assertEqual(command[command.index("--CDrive") + 1],
                          os.path.realpath(os.path.join(fields["RUN_DIR"], "cdrive")))
+        self.assertFalse(os.path.exists(os.path.join(self.work, "current.json")))
 
 
 class WithinMissingFolderTest(unittest.TestCase):
