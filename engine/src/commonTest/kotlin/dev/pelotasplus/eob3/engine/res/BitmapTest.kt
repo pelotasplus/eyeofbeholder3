@@ -104,7 +104,10 @@ class BitmapTest {
     @Test fun `tokens that run past the end fail loudly`() {
         val bytes = fourByTwo().let { it.copyOf(it.size - 3) }
         bytes.putU32(0, bytes.size.toLong())
-        assertFailsWith<ResFormatException> { decodeFrames(bytes) }
+        assertEquals(
+            "bitmap: needs 1 bytes at 29, has 29",
+            assertFailsWith<ResFormatException> { decodeFrames(bytes) }.message,
+        )
     }
 
     @Test fun `a run that does not use its declared token bytes fails loudly`() {
