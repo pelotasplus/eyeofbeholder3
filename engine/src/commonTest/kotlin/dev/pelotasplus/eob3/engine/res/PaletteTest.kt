@@ -60,7 +60,8 @@ class PaletteTest {
     }
 
     @Test fun `a fade inside the colours fails loudly`() {
-        assertFailsWith<ResFormatException> { decodePalette(twoColours(firstFadeAt = 26)) }
+        val err = assertFailsWith<ResFormatException> { decodePalette(twoColours(firstFadeAt = 26)) }
+        assertEquals("palette: fade 0 at 26 overlaps the colours", err.message)
     }
 
     @Test fun `a colours offset past the end fails loudly`() {
