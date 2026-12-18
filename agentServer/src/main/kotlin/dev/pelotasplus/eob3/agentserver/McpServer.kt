@@ -89,7 +89,7 @@ class McpServer(private val driver: GameDriver) {
             "click" -> {
                 val x = args.requiredInt("x")
                 val y = args.requiredInt("y")
-                val right = args["button"]?.jsonPrimitive?.content?.equals("right", ignoreCase = true) == true
+                val right = args.optionalString("button")?.equals("right", ignoreCase = true) == true
                 textResult(formatState(driver.click(x, y, right)))
             }
             "key" -> textResult(formatState(driver.key(args.requiredString("key"))))
@@ -215,6 +215,9 @@ class McpServer(private val driver: GameDriver) {
 
     private fun JsonObject.optionalBoolean(name: String, default: Boolean): Boolean =
         (this[name] as? JsonPrimitive)?.booleanOrNull ?: default
+
+    private fun JsonObject.optionalString(name: String): String? =
+        (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content
 
     private fun JsonObject.requiredString(name: String): String =
         (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: error("missing string $name")

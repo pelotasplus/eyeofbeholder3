@@ -581,6 +581,21 @@ class McpServerTest {
         }
     }
 
+    @Test fun `click tolerates a non-string button argument`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            for ((i, arg) in listOf("{}", "[]", "true").withIndex()) {
+                val result = toolCall(server, i + 1, "click", """{"x":1,"y":2,"button":$arg}""")
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean(), arg)
+                assertEquals(
+                    "game not started; call start first",
+                    result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                    arg,
+                )
+            }
+        }
+    }
+
     @Test fun `inventory and audio_log tolerate non-primitive arguments`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
