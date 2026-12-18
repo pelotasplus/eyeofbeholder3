@@ -406,6 +406,22 @@ class EventQueueTest {
         assertNull(queue.fetch())
     }
 
+    @Test fun `find scanRange and remove work across the ring buffer wrap`() {
+        val queue = EventQueue()
+        for (i in 0 until 100) queue.add(EventType.KEYDOWN, i, -1)
+        repeat(90) { queue.fetch() }
+        for (i in 0 until 100) queue.add(EventType.TIMER, i, -1)
+        assertEquals(95, queue.find(EventType.KEYDOWN, 95)?.parameter)
+        assertEquals(90, queue.scanRange(EventType.KEYDOWN, EventType.KEYDOWN)?.parameter)
+        queue.remove(EventType.TIMER, -1, -1)
+        val remaining = mutableListOf<EventType>()
+        while (true) {
+            val ev = queue.fetch() ?: break
+            if (ev.type != EventType.FREE) remaining += ev.type
+        }
+        assertEquals(List(10) { EventType.KEYDOWN }, remaining)
+    }
+
     @Test fun `remove marks matching slots free in place`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, 1)
