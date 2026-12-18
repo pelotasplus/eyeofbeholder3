@@ -32,6 +32,12 @@ class BytesTest {
         assertFailsWith<ResFormatException> { b.need(-1, 1) }
     }
 
+    @Test fun `need rejects offsets and lengths that would overflow an int`() {
+        val b = Bytes(byteArrayOf(1, 2), "test")
+        assertFailsWith<ResFormatException> { b.need(Int.MAX_VALUE, 1) }
+        assertFailsWith<ResFormatException> { b.need(2, Int.MAX_VALUE) }
+    }
+
     @Test fun `u8 rejects reads outside the data`() {
         val b = Bytes(byteArrayOf(1, 2), "test")
         assertEquals(2, b.u8(1))
