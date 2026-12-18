@@ -3,10 +3,12 @@
 import os
 import struct
 import sys
+import tempfile
 import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import capture  # noqa: E402
 import native_trace as trace  # noqa: E402
 
 
@@ -225,6 +227,74 @@ class EmptySlotsTest(unittest.TestCase):
 class EmptyDispatchFilterTest(unittest.TestCase):
     def test_filtering_no_calls_returns_empty(self):
         self.assertEqual([], trace.filter_noop_dispatches([]))
+
+
+class MainTest(unittest.TestCase):
+    def test_main_records_calls_until_the_title_waits(self):
+        import contextlib
+        import io
+        import json
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "natives.json"), "w") as f:
+                json.dump({"0": trace.TITLE_READY}, f)
+            table = b"".join(struct.pack("<HH", i * 16, 0) for i in range(trace.SLOTS))
+            load = 0x17E
+            code = load + trace.INTERPRETER
+            call_site = code * 16 + trace.CALL_SITE
+            wait_seg = load + capture.WAIT_SITE[0]
+            wait_off = capture.WAIT_SITE[1]
+
+            class Client:
+                def __init__(self):
+                    self.bps = []
+
+                def read(self, segment, offset, length):
+                    if length == 4 * trace.SLOTS:
+                        return table
+                    if length == 2 + 4 * trace.MAX_ARGS:
+                        return bytes(length)
+                    if length == 4:
+                        return bytes(4)
+                    raise AssertionError((segment, offset, length))
+
+                def bp_add(self, address, kind="CPU_EXECUTION_ADDRESS", condition=None):
+                    self.bps.append((address, kind))
+                    return address
+
+            class Run:
+                def __init__(self, client):
+                    self.at = type("At", (), {"load": load})()
+                    self.stops = [
+                        {"CS": code, "IP": trace.CALL_SITE, "Cycles": 100, "SS": 0, "SP": 0x1000, "ES": 0, "DI": 0},
+                        {"CS": wait_seg, "IP": wait_off, "Cycles": 200},
+                    ]
+
+                def arm(self):
+                    pass
+
+                def is_abend(self, st):
+                    return False
+
+                def resume_until_stop(self, seconds=None, poll=0.02):
+                    return self.stops.pop(0)
+
+            client = Client()
+            out = os.path.join(d, "trace.json")
+            with mock.patch.dict(os.environ, {"EOB3_WORK": d}), \
+                    mock.patch.object(trace.s, "current_client", return_value=client), \
+                    mock.patch.object(trace.eob3, "Run", Run), \
+                    mock.patch.object(trace, "OUT", out), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                trace.main()
+            with open(out) as f:
+                doc = json.load(f)
+            self.assertEqual("reference", doc["source"])
+            self.assertEqual(0, doc["strayHits"])
+            self.assertEqual(200, doc["stopsAt"]["cycle"])
+            self.assertEqual([trace.TITLE_READY], [c["name"] for c in doc["calls"]])
+            self.assertIn(wait_seg * 16 + wait_off, [address for address, _ in client.bps])
 
 
 if __name__ == "__main__":
