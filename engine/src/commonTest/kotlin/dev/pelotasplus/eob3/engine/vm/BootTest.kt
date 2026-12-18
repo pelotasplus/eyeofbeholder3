@@ -139,6 +139,7 @@ class BootTest {
         val err = assertFailsWith<VmFault> { boot(res, RecordingNatives()) }
         assertEquals("native beep at byte 1 is not a slot", err.message)
         assertTrue(err.cause is ResFormatException)
+        assertEquals("native beep at byte 1 is not a slot", err.cause?.message)
     }
 
     @Test fun `the bootstrap is gone when the last pass ends`() = runTest {
