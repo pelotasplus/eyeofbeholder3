@@ -1187,6 +1187,23 @@ class HostNativesTest {
         assertEquals('Z'.code, vm.memory.u8(VmPointer(0x103)))
     }
 
+    @Test fun `string_force_upper leaves high bytes and the terminator untouched`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 'a'.code)
+        vm.memory.setU8(VmPointer(0x101), 0xDF)
+        vm.memory.setU8(VmPointer(0x102), 'z'.code)
+        vm.memory.setU8(VmPointer(0x103), 0)
+        vm.memory.setU8(VmPointer(0x104), 'X'.code)
+        vm.callNative("string_force_upper", listOf(0x100), Vm.STACK_SIZE)
+        assertEquals('A'.code, vm.memory.u8(VmPointer(0x100)))
+        assertEquals(0xDF, vm.memory.u8(VmPointer(0x101)))
+        assertEquals('Z'.code, vm.memory.u8(VmPointer(0x102)))
+        assertEquals(0, vm.memory.u8(VmPointer(0x103)))
+        assertEquals('X'.code, vm.memory.u8(VmPointer(0x104)))
+    }
+
     @Test fun `string_force_upper leaves bytes after the terminator untouched`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
