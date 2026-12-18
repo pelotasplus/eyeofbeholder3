@@ -35,6 +35,16 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp look with no active party returns state and empty lists`() {
+        withGame(eventGame()) { driver ->
+            assertEquals("running", driver.start().status)
+            val body = json.parseToJsonElement(mcpText(mcpCall(McpServer(driver), "look", "{}"))).jsonObject
+            assertEquals("running", body["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
+            assertEquals(emptyList(), body["members"]!!.jsonArray)
+            assertEquals(emptyList(), body["entities"]!!.jsonArray)
+        }
+    }
+
     @Test fun `mcp inspect_object rejects a negative index`() {
         withPartyGame(running = true) { driver ->
             driver.start()
