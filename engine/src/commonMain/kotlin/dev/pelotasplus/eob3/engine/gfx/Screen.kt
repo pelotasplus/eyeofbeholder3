@@ -93,13 +93,23 @@ class Screen {
 
     fun assignWindow(owner: ObjectIndex, x1: Int, y1: Int, x2: Int, y2: Int): WindowId {
         if (x2 < x1 || y2 < y1) throw VmFault("window ($x1,$y1)-($x2,$y2) has no pixels")
-        val buffer = Bitmap8(x2 - x1 + 1, y2 - y1 + 1)
+        val width = x2.toLong() - x1.toLong() + 1
+        val height = y2.toLong() - y1.toLong() + 1
+        if (width > Int.MAX_VALUE || height > Int.MAX_VALUE) {
+            throw VmFault("window ($x1,$y1)-($x2,$y2) is too large")
+        }
+        val buffer = Bitmap8(width.toInt(), height.toInt())
         return claim(owner, Pane(buffer, x1, y1, x1, y1, x2, y2))
     }
 
     fun assignSubwindow(owner: ObjectIndex, parent: WindowId, x1: Int, y1: Int, x2: Int, y2: Int): WindowId {
         val p = pane(parent)
         if (x2 < x1 || y2 < y1) throw VmFault("window ($x1,$y1)-($x2,$y2) has no pixels")
+        val width = x2.toLong() - x1.toLong() + 1
+        val height = y2.toLong() - y1.toLong() + 1
+        if (width > Int.MAX_VALUE || height > Int.MAX_VALUE) {
+            throw VmFault("window ($x1,$y1)-($x2,$y2) is too large")
+        }
         return claim(owner, Pane(p.buffer, p.originX, p.originY, x1, y1, x2, y2))
     }
 
