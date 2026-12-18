@@ -11,6 +11,8 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.assertTimeoutPreemptively
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.io.PrintStream
+import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.time.Duration
 import java.util.Base64
@@ -1161,4 +1163,21 @@ class McpServerTest {
     @Test fun `parseBiosKey rejects f0`() {
         assertNull(GameDriver.parseBiosKey("f0"))
     }
+    @Test fun `main answers a request and exits at EOF`() {
+        val oldIn = System.`in`
+        val oldOut = System.out
+        try {
+            val output = ByteArrayOutputStream()
+            System.setIn(ByteArrayInputStream("""{"jsonrpc":"2.0","id":1,"method":"ping"}""" .plus("\n").encodeToByteArray()))
+            System.setOut(PrintStream(output, true, "UTF-8"))
+            main(arrayOf("unused-game-dir"))
+            val body = json.parseToJsonElement(output.toString("UTF-8").trim()).jsonObject
+            assertEquals("2.0", body["jsonrpc"]!!.jsonPrimitive.content)
+            assertEquals(1, body["id"]!!.jsonPrimitive.int)
+        } finally {
+            System.setIn(oldIn)
+            System.setOut(oldOut)
+        }
+    }
+
 }
