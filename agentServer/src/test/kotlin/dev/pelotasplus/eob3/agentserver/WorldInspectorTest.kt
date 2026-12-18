@@ -204,6 +204,22 @@ class WorldInspectorTest {
         assertEquals(listOf(1007, 1001, 1005), entities.sortedWith(ENTITY_ORDER).map { it.index })
     }
 
+    @Test fun `readNearbyEntities uses Chebyshev distance`() = runTest {
+        val res = ResFile(buildRes(entityResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(1001), ResourceId(20))
+        val inst = vm.objects[1001]!!
+        vm.memory.setU8(inst.memory + 4, 7)
+        vm.memory.setU8(inst.memory + 4 + 1, 7)
+        vm.memory.setU8(inst.memory + 4 + 2, 0)
+        val party = PartyState(1, 5, 5, 0)
+        val inspector = WorldInspector()
+        val found = inspector.readNearbyEntities(vm, party, 2)
+        assertEquals(listOf(1001), found.map { it.index })
+        assertEquals(2, found.single().distance)
+        assertEquals(emptyList(), inspector.readNearbyEntities(vm, party, 1))
+    }
+
     @Test fun `readNearbyEntities filters by distance and renderAsciiMap draws them`() = runTest {
         val res = ResFile(buildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
