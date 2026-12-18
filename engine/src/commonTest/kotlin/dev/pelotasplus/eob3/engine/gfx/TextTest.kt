@@ -741,4 +741,11 @@ class TextTest {
         const val WIDE_NEWLINE_FONT = 6
         const val NARROW_SPACE_FONT = 7
     }
+
+    @Test fun `reset leaves text window position at zero`() {
+        text.xy(tw, 7, 8)
+        text.reset()
+        assertEquals(0, text.textX(tw))
+        assertEquals(0, text.textY(tw))
+    }
 }
