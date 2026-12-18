@@ -2985,16 +2985,21 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val cases = listOf(
-            Triple("set_palette", listOf(0, 60), "set_palette: palette: needs 2 bytes at 0, has 0"),
-            Triple("set_mouse_pointer", listOf(60, 0, 0, 0), "set_mouse_pointer: bitmap: needs 4 bytes at 0, has 0"),
-            Triple("get_bitmap_height", listOf(60, 0), "get_bitmap_height: bitmap: needs 4 bytes at 0, has 0"),
-            Triple("text_style", listOf(0, 60, 0), "text_style: font: needs 2 bytes at 0, has 0"),
+            Triple("set_palette", listOf(0, 60), "set_palette: palette: needs 2 bytes at 0, has 0") to
+                "palette: needs 2 bytes at 0, has 0",
+            Triple("set_mouse_pointer", listOf(60, 0, 0, 0), "set_mouse_pointer: bitmap: needs 4 bytes at 0, has 0") to
+                "bitmap: needs 4 bytes at 0, has 0",
+            Triple("get_bitmap_height", listOf(60, 0), "get_bitmap_height: bitmap: needs 4 bytes at 0, has 0") to
+                "bitmap: needs 4 bytes at 0, has 0",
+            Triple("text_style", listOf(0, 60, 0), "text_style: font: needs 2 bytes at 0, has 0") to
+                "font: needs 2 bytes at 0, has 0",
         )
-        for ((name, args, message) in cases) {
+        for ((case, cause) in cases) {
+            val (name, args, message) = case
             val err = assertFailsWith<VmFault> { vm.callNative(name, args, Vm.STACK_SIZE) }
             assertEquals(message, err.message, name)
             assertTrue(err.cause is ResFormatException, name)
-            assertEquals(message.removePrefix("$name: "), err.cause?.message, name)
+            assertEquals(cause, err.cause?.message, name)
         }
     }
 
@@ -3401,7 +3406,7 @@ class HostNativesTest {
         host.saves.setTitle(SaveSlot(1), "Third")
         val ptr1 = vm.callNative("savegame_title", listOf(1), Vm.STACK_SIZE)
         assertEquals("Third", vm.memory.cString(VmPointer(ptr1)))
-        assertEquals(SaveSlot.MAX_TITLE_LEN + 1, ptr1 - ptr0)
+        assertEquals(27, ptr1 - ptr0)
         assertEquals("First", vm.memory.cString(VmPointer(ptr0)))
     }
 

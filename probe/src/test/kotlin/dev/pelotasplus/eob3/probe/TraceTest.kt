@@ -13,7 +13,7 @@ import kotlin.test.assertTrue
 class TraceTest {
     private val trace by lazy { loadTrace() }
 
-    @Test fun `the trace covers the boot object's calls`() {
+    @Test fun `the boot-to-title trace has 88 calls`() {
         assertEquals(88, trace.size)
     }
 

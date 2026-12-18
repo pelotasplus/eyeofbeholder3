@@ -24,7 +24,7 @@ class BitmapTest {
         assertEquals(List(6) { 80 to 88 }, frames.map { it.width to it.height })
     }
 
-    @Test fun `the reward screen is not blank`() {
+    @Test fun `the reward screen uses 66 colours`() {
         assumeTrue(res != null, "game data not staged")
         val pixels = decodeFrames(res!!.bytesOf(189))[0].pixels
         assertEquals(66, pixels.toSet().size)
