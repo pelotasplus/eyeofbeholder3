@@ -104,6 +104,27 @@ class XmiToMidiTest {
         )
     }
 
+    @Test fun `toSmf keeps events at the same tick in input order`() {
+        val seq = XmiSequence(
+            events = listOf(
+                MidiEvent(tick = 0, status = 0x90, data1 = 60, data2 = 100),
+                MidiEvent(tick = 0, status = 0x80, data1 = 60, data2 = 0),
+                MidiEvent(tick = 0, status = 0xC0, data1 = 5),
+            ),
+            durationTicks = 0,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(
+                0, 0x90.toByte(), 60, 100,
+                0, 0x80.toByte(), 60, 0,
+                0, 0xC0.toByte(), 5,
+                0, 0xFF.toByte(), 0x2F, 0,
+            ),
+            smf.copyOfRange(TRACK_START, smf.size),
+        )
+    }
+
     @Test fun `toSmf encodes program change one data byte`() {
         val seq = XmiSequence(listOf(MidiEvent(tick = 0, status = 0xC0, data1 = 5)), 1)
         val smf = seq.toSmf()
