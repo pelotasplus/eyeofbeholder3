@@ -63,7 +63,7 @@ class ShapesTest {
         val screen = Screen()
         val before = screen.version
         screen.drawDot(WindowId.PAGE1, 1, 1, 7)
-        assertTrue(screen.version > before)
+        assertEquals(before + 1, screen.version)
     }
 
     @Test fun `drawDot outside the pane leaves the page untouched`() {
