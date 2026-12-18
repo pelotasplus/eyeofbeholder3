@@ -533,6 +533,7 @@ class WorldInspectorTest {
             "B:PCstat" to "69", "W:arrows" to "70", "W:hpts" to "72",
             "W:hmax" to "74", "W:food" to "76", "L:gold" to "78",
             "W:past" to "200", "B:bad" to "notanumber",
+            "B:last" to "81", "B:atend" to "82",
         ))
         val res = ResFile(buildRes(resources))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
@@ -543,6 +544,8 @@ class WorldInspectorTest {
         val fields = WorldInspector().readObjectFields(vm, 32)!!.fields
         assertFalse("past" in fields)
         assertFalse("bad" in fields)
+        assertFalse("atend" in fields)
+        assertEquals(0, fields["last"])
         assertEquals(0x1234, fields["hpts"])
         assertTrue(fields.keys.containsAll(listOf("name", "PC_num", "hpts", "gold")))
     }
