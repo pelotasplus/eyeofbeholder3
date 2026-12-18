@@ -636,6 +636,15 @@ class ScratchTest(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "usage: assert-scratch"):
             s.cmd_assert_scratch([])
 
+    def test_assert_scratch_prints_the_accepted_real_path(self):
+        path = os.path.join(self.work, "notes.txt")
+        open(path, "w").close()
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work, "EOB3_GAME": self.game}), \
+                contextlib.redirect_stdout(out):
+            s.cmd_assert_scratch([path])
+        self.assertEqual(os.path.realpath(path), out.getvalue().strip())
+
     def test_current_reads_the_record_and_missing_returns_none(self):
         self.assertIsNone(s._current(self.work))
         record = {"run": "run-001", "pid": 123, "port": 8370}
