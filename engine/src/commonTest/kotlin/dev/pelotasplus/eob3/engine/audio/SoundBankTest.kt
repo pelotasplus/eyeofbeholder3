@@ -43,6 +43,7 @@ class SoundBankTest {
         bank.enabled = false
         assertEquals(1, stops)
         bank.enabled = true
+        assertEquals(1, stops)
         bank.enabled = false
         assertEquals(2, stops)
     }

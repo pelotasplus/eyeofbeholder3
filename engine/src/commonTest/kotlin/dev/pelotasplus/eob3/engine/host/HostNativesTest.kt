@@ -1928,6 +1928,41 @@ class HostNativesTest {
             vm.callNative("load_sound_block", listOf(0, 8, buffer.raw), Vm.STACK_SIZE)
         }
         assertEquals("sound block of 51 entries is too large", err.message)
+        val level = vm.memory.allocate(RegionKind.BUFFER, 15 * 4)
+        for (i in 0 until 15) vm.memory.setU32(level + i * 4, 60)
+        val levelErr = assertFailsWith<VmFault> {
+            vm.callNative("load_sound_block", listOf(9, 14, level.raw), Vm.STACK_SIZE)
+        }
+        assertEquals("sound block of 15 entries is too large", levelErr.message)
+    }
+
+    @Test fun `load_sound_block fills both banks to their exact capacities`() = runTest {
+        val common = byteArrayOf(1, 2, 3)
+        val levelPcm = byteArrayOf(4, 5, 6)
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_sound_block", "sound_effect"),
+            extra = mapOf(60 to common, 61 to levelPcm),
+        )
+        val played = mutableListOf<ByteArray>()
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played += pcmUnsigned8 }
+        }
+        val host = Host(res, Clock {}, {}, soundSink = sink)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val commonList = vm.memory.allocate(RegionKind.BUFFER, 51 * 4)
+        for (i in 0 until 50) vm.memory.setU32(commonList + i * 4, 60)
+        vm.memory.setU32(commonList + 50 * 4, 0)
+        assertEquals(0, vm.callNative("load_sound_block", listOf(0, 8, commonList.raw), Vm.STACK_SIZE))
+        val levelList = vm.memory.allocate(RegionKind.BUFFER, 15 * 4)
+        for (i in 0 until 14) vm.memory.setU32(levelList + i * 4, 61)
+        vm.memory.setU32(levelList + 14 * 4, 0)
+        assertEquals(0, vm.callNative("load_sound_block", listOf(9, 14, levelList.raw), Vm.STACK_SIZE))
+        vm.callNative("sound_effect", listOf(49), Vm.STACK_SIZE)
+        vm.callNative("sound_effect", listOf(63), Vm.STACK_SIZE)
+        assertEquals(2, played.size)
+        assertContentEquals(common, played[0])
+        assertContentEquals(levelPcm, played[1])
     }
 
     @Test fun `load_sound_block faults when its id list crosses low memory`() = runTest {
@@ -1942,7 +1977,12 @@ class HostNativesTest {
 
     @Test fun `load_sound_block ignores invalid ranges and loads a valid block`() = runTest {
         val pcm = byteArrayOf(1, 2, 3)
-        val res = syntheticGame(emptyList(), listOf("load_sound_block", "sound_effect"), extra = mapOf(60 to pcm))
+        val levelPcm = byteArrayOf(4, 5, 6)
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_sound_block", "sound_effect"),
+            extra = mapOf(60 to pcm, 61 to levelPcm),
+        )
         val played = mutableListOf<ByteArray>()
         val sink = object : SoundSink {
             override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played += pcmUnsigned8 }
@@ -1961,12 +2001,14 @@ class HostNativesTest {
         assertEquals(1, played.size)
         assertContentEquals(pcm, played[0])
         val level = vm.memory.allocate(RegionKind.BUFFER, 8)
-        vm.memory.setU32(level, 60)
+        vm.memory.setU32(level, 61)
         vm.memory.setU32(level + 4, 0)
         assertEquals(0, vm.callNative("load_sound_block", listOf(9, 14, level.raw), Vm.STACK_SIZE))
+        vm.callNative("sound_effect", listOf(9), Vm.STACK_SIZE)
+        assertEquals(1, played.size)
         vm.callNative("sound_effect", listOf(50), Vm.STACK_SIZE)
         assertEquals(2, played.size)
-        assertContentEquals(pcm, played[1])
+        assertContentEquals(levelPcm, played[1])
     }
 
     @Test fun `load_sound_block ignores a reversed range without reading its pointer argument`() = runTest {
