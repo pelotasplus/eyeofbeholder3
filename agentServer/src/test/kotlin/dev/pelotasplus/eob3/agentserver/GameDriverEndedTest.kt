@@ -325,6 +325,13 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `ended driver keys stops before parsing an invalid key`() {
+        withStoppingGame { driver ->
+            val stopped = driver.start()
+            assertEquals(stopped, driver.keys(listOf("NotAKey")))
+        }
+    }
+
     @Test fun `ended driver loadSave rejects an invalid slot`() {
         withStoppingGame { driver ->
             driver.start()
