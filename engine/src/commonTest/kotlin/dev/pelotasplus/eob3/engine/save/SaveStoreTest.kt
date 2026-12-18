@@ -316,4 +316,11 @@ class SaveStoreTest {
     @Test fun `save directory file name is fixed`() {
         assertEquals("SAVEGAME.DIR", SaveStore.SAVEDIR_NAME)
     }
+
+    @Test fun `readDirectory accepts a final line without CRLF`() {
+        val store = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to "A\r\nB".encodeToByteArray()))
+        store.readDirectory()
+        assertEquals("B", store.title(SaveSlot(1)))
+    }
+
 }
