@@ -957,7 +957,10 @@ class ScratchTest(unittest.TestCase):
         with open(path, "w") as f:
             json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
 
+        signals = []
+
         def killpg(pid, sig):
+            signals.append((pid, sig))
             if sig == s.signal.SIGKILL:
                 raise ProcessLookupError
 
@@ -969,6 +972,7 @@ class ScratchTest(unittest.TestCase):
                 contextlib.redirect_stdout(out):
             s.cmd_stop([])
         self.assertEqual("stopped run-001", out.getvalue().strip())
+        self.assertEqual([(99999, s.signal.SIGTERM), (99999, s.signal.SIGKILL)], signals)
         self.assertFalse(os.path.exists(path))
 
     def test_stop_terminates_a_live_run_process(self):

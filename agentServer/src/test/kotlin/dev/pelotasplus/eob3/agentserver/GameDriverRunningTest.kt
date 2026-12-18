@@ -85,6 +85,7 @@ class GameDriverRunningTest {
     }
 
     @Test fun `running start tolerates a malformed save directory`() {
+        // readDirectory rejects the embedded NUL, and start ignores that fault.
         val files = mapOf("SAVEGAME/SAVEGAME.DIR" to "Bad\u0000Title".encodeToByteArray())
         withGame(eventGame(), files) { driver ->
             assertEquals("running", driver.start().status)
@@ -92,7 +93,7 @@ class GameDriverRunningTest {
         }
     }
 
-    @Test fun `running right click clamps the pointer and delivers its event`() {
+    @Test fun `running right click both clamps the pointer and delivers its event`() {
         withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
             val started = driver.start()
             val clicked = driver.click(-5, 999, right = true)

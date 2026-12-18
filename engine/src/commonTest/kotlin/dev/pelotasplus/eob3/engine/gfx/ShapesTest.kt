@@ -457,17 +457,24 @@ class ShapesTest {
         assertEquals(0, screen.readDot(WindowId.PAGE1, 184, 2))
     }
 
-    @Test fun `doDots handles extreme up value and initial scale without hanging`() = runTest {
-        val screen = Screen()
-        var waits = 0
-        val none: (Int) -> Int = { 0 }
-        val rnd: (Int, Int) -> Int = { lo, _ -> lo }
-        screen.doDots(
-            view = WindowId.PAGE2, scrn = WindowId.PAGE1, expX = 0, expY = 0,
-            initialScale = Int.MAX_VALUE, power = 0, dotCount = 1, life = 4,
-            upval = Int.MIN_VALUE, colorAt = none, rnd = rnd,
-        ) { waits += it }
-        assertEquals(2, waits)
+    @Test fun `doDots clamps an Int MIN up value without overflow`() = runTest {
+        suspend fun trace(upval: Int): Pair<List<Byte>, Int> {
+            val screen = Screen()
+            var waits = 0
+            val rnd: (Int, Int) -> Int = { lo, _ -> lo }
+            screen.doDots(
+                view = WindowId.PAGE2, scrn = WindowId.PAGE1, expX = 160, expY = 100,
+                initialScale = 0, power = 1 shl 10, dotCount = 1, life = 4, upval = upval,
+                colorAt = { 1 },
+                rnd = rnd,
+            ) { waits++ }
+            return screen.page1.pixels.toList() to waits
+        }
+        val extreme = trace(Int.MIN_VALUE)
+        val normal = trace(8)
+        assertTrue(extreme.first != normal.first)
+        assertEquals(200, extreme.second)
+        assertEquals(normal.second, extreme.second)
     }
 
     @Test fun `doIce with maximum magnitude and gravity terminates`() = runTest {
@@ -480,16 +487,6 @@ class ShapesTest {
             assertEquals(1, waits, "gravity $gravity")
             assertTrue(screen.page1.pixels.all { it == 0.toByte() }, "gravity $gravity")
         }
-    }
-
-    @Test fun `doIce handles maximum magnitude without hanging`() = runTest {
-        val screen = Screen()
-        var waits = 0
-        val none: (Int) -> Int = { 0 }
-        val rnd: (Int, Int) -> Int = { lo, _ -> lo }
-        screen.doIce(WindowId.PAGE2, WindowId.PAGE1, 1, Int.MAX_VALUE, 1, 4, none, rnd) { waits += it }
-        assertEquals(1, waits)
-        assertTrue(screen.page1.pixels.all { it == 0.toByte() })
     }
 
     @Test fun `doDots caps the particle count at 150`() = runTest {

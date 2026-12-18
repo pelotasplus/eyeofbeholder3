@@ -297,9 +297,15 @@ class McpServerRunningTest {
             driver.start()
             driver.tick(1)
             assertEquals(64_000L, driver.state().screenVersion)
-            val body = testJson.parseToJsonElement(mcpText(mcpCall(McpServer(driver), "start", "{}"))).jsonObject
+            val server = McpServer(driver)
+            val body = testJson.parseToJsonElement(mcpText(mcpCall(server, "start", "{}"))).jsonObject
             assertEquals("running", body["status"]!!.jsonPrimitive.content)
             assertEquals(0L, body["screenVersion"]!!.jsonPrimitive.long)
+            val pointer = body["pointer"]!!.jsonObject
+            assertEquals(160, pointer["x"]!!.jsonPrimitive.int)
+            assertEquals(99, pointer["y"]!!.jsonPrimitive.int)
+            val state = testJson.parseToJsonElement(mcpText(mcpCall(server, "state", "{}"))).jsonObject
+            assertEquals(body, state)
         }
     }
 }

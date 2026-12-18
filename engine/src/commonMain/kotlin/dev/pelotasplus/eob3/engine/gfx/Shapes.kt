@@ -285,7 +285,7 @@ suspend fun Screen.doDots(
     val colcnt = IntArray(dots)
     val colidx = IntArray(dots)
 
-    val shiftUp = (8 - upval).coerceIn(0, 30)
+    val shiftUp = (8L - upval).coerceIn(0L, 30L).toInt()
     for (i in 0 until dots) {
         xvel[i] = rnd(0, power) - (power shr 1)
         yvel[i] = rnd(0, power) - (power shr 1) - (power shr shiftUp)
