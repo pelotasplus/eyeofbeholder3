@@ -43,6 +43,30 @@ class PointerTest {
         assertEquals(1, page[5, 5])
     }
 
+    private fun twoFramePointer(): ByteArray {
+        fun frame(colour: Int) = Le()
+            .u16(2).u16(2)
+            .u8(0).u16(0 or 0x8000).u8(1).u8(2).u8(0).u8(colour)
+            .u8(0xFF)
+            .toByteArray()
+        val frame0 = frame(7)
+        val frame1 = frame(5)
+        val total = 14 + frame0.size + frame1.size
+        return Le().u32(total.toLong()).u16(2).u32(14L).u32((14 + frame0.size).toLong())
+            .bytes(frame0).bytes(frame1).toByteArray()
+    }
+
+    @Test fun `setting another frame of the same table draws that frame`() {
+        val res = ResFile(SyntheticRes.build(mapOf(10 to twoFramePointer())))
+        val page = Bitmap8(4, 4)
+        page.fill(1)
+        val pointer = Pointer(res)
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.set(ResourceId(10), 1, 0, 0)
+        pointer.show()
+        assertEquals(5, pointer.composite(page, 0, 0)[0, 0])
+    }
+
     @Test fun `a shown pointer with no frame composites an independent copy of the page`() {
         val page = Bitmap8(2, 2)
         page.fill(4)
