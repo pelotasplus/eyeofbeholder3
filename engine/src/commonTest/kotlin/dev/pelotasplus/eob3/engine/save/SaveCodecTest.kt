@@ -175,6 +175,31 @@ class SaveCodecTest {
         assertEquals(listOf(0), restored)
     }
 
+    @Test fun `restoreRange faults when an empty slot payload is truncated`() = runTest {
+        val store = SaveStore()
+        store.write(
+            "BAD.BIN",
+            Le().u8(26).u16(0).u32(0xFFFFFFFFL).u16(2).u8(0xAA).toByteArray(),
+        )
+        val res = syntheticGame(listOf(driverSpec), listOf("go"))
+        lateinit var vm: Vm
+        vm = Vm(
+            res,
+            Natives { call, name, _ ->
+                when (name) {
+                    "go" -> {
+                        restoreRange(call, store, "BAD.BIN", 0, 0, restoring = true) { error("unexpected release") }
+                        0
+                    }
+                    else -> error(name)
+                }
+            },
+        )
+        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList()) }
+        assertEquals("context file BAD.BIN truncated payload at entry 0", err.message)
+    }
+
     @Test fun `restoreRange skips payload after an empty slot descriptor`() = runTest {
         val restored = mutableListOf<Int>()
         val store = SaveStore()
