@@ -254,6 +254,14 @@ class HostNativesTest {
         assertEquals(2, host.screen.page1[0, 0])
     }
 
+    @Test fun `text_style with a missing font resource faults`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("text_style"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("text_style", listOf(0, 99, 0), Vm.STACK_SIZE) }
+        assertEquals("res 99 does not exist", err.message)
+    }
+
     @Test fun `text_color rejects current colour indexes outside 0 to 255`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
