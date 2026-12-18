@@ -744,6 +744,20 @@ class ScratchTest(unittest.TestCase):
             s.cmd_stop([])
         self.assertFalse(os.path.exists(path))
 
+    def test_stop_uses_sigterm_and_removes_the_record_when_the_run_stops(self):
+        path = os.path.join(self.work, "current.json")
+        with open(path, "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}), \
+                mock.patch.object(s, "_pid_alive", side_effect=[True, False]), \
+                mock.patch.object(s.os, "killpg") as killpg, \
+                contextlib.redirect_stdout(out):
+            s.cmd_stop([])
+        killpg.assert_called_once_with(99999, s.signal.SIGTERM)
+        self.assertEqual("stopped run-001", out.getvalue().strip())
+        self.assertFalse(os.path.exists(path))
+
     def test_stop_keeps_the_record_when_signalling_is_denied(self):
         path = os.path.join(self.work, "current.json")
         with open(path, "w") as f:
