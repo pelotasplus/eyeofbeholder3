@@ -71,6 +71,15 @@ class DacTest {
         assertEquals(before + Dac.COLOURS - 1, dac.version)
     }
 
+    @Test fun `light_fade to the same colour twice leaves the version unchanged the second time`() {
+        val dac = Dac()
+        dac.set(0, 1, 2, 3)
+        dac.lightFade(0)
+        val version = dac.version
+        dac.lightFade(0)
+        assertEquals(version, dac.version)
+    }
+
     @Test fun `a channel past six bits or an index past 255 is refused`() {
         val dac = Dac()
         assertFailsWith<IllegalArgumentException> { dac.set(0, 64, 0, 0) }
