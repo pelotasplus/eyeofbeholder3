@@ -1885,6 +1885,10 @@ class HostNativesTest {
         assertEquals(listOf(12, 21, 12, 21), (0 until 4).map { vm.memory.u16(VmPointer(0x100 + it * 2)) })
         assertEquals(1, vm.callNative("visible_bitmap_rect", listOf(10, 20, 1, 60, 0, 0x100), Vm.STACK_SIZE))
         assertEquals(listOf(10, 21, 10, 21), (0 until 4).map { vm.memory.u16(VmPointer(0x100 + it * 2)) })
+        for (i in 0 until 4) vm.memory.setU16(VmPointer(0x100 + i * 2), 0xAAAA)
+        assertEquals(0, vm.callNative("visible_bitmap_rect", listOf(Int.MAX_VALUE, 20, 0, 60, 0, 0x100), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("visible_bitmap_rect", listOf(10, Int.MAX_VALUE, 0, 60, 0, 0x100), Vm.STACK_SIZE))
+        assertEquals(listOf(0xAAAA, 0xAAAA, 0xAAAA, 0xAAAA), (0 until 4).map { vm.memory.u16(VmPointer(0x100 + it * 2)) })
     }
 
     @Test fun `draw_bitmap draws the selected frame with scale, flip and fade`() = runTest {
