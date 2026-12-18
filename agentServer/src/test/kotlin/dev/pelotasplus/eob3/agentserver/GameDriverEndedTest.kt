@@ -264,6 +264,16 @@ class GameDriverEndedTest {
             assertEquals(0, fields["region"]!!.jsonPrimitive.int)
             val listed = call(2, "list_objects", """{"from":0,"to":2047}""").jsonArray
             assertEquals(listOf(0, 1000, 1001, 1002, 2000), listed.map { it.jsonObject["index"]!!.jsonPrimitive.int })
+            val missing = json.parseToJsonElement(
+                server.handle(
+                    """{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"inspect_object","arguments":{"index":999}}}""",
+                )!!,
+            ).jsonObject["result"]!!.jsonObject
+            assertEquals(JsonPrimitive(true), missing["isError"])
+            assertEquals(
+                "no live object at index 999",
+                missing["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
         }
     }
 

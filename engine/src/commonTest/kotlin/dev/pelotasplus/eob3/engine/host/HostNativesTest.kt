@@ -2374,6 +2374,17 @@ class HostNativesTest {
         )
     }
 
+    @Test fun `set_savegame_title accepts the last slot 11`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("set_savegame_title"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 'X'.code)
+        vm.memory.setU8(VmPointer(0x101), 0)
+        val slot = SaveSlot.NUM_SAVEGAMES - 1
+        assertEquals(0, vm.callNative("set_savegame_title", listOf(0x100, slot), Vm.STACK_SIZE))
+        assertEquals("X", host.saves.title(SaveSlot(slot)))
+    }
+
     @Test fun `set_savegame_title with an empty string clears the title`() = runTest {
         val res = syntheticGame(emptyList())
         val saves = SaveStore()
