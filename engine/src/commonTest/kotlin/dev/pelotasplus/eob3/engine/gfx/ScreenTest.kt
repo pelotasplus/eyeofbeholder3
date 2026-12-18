@@ -337,7 +337,7 @@ class ScreenTest {
         screen.pane(WindowId.PAGE2).put(2, 2, 6)
         screen.reset()
 
-        assertFailsWith<VmFault> { screen.pane(w) }
+        assertEquals("$w is not assigned", assertFailsWith<VmFault> { screen.pane(w) }.message)
         assertEquals(0, screen.page1[1, 1])
         assertEquals(0, screen.pane(WindowId.PAGE2).buffer[2, 2])
         assertEquals(WindowId(4), screen.assignWindow(owner, 0, 0, 1, 1))
