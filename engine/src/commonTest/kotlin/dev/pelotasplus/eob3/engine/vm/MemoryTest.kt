@@ -243,6 +243,12 @@ class MemoryTest {
         assertFailsWith<VmFault> { VmPointer.of(RegionId(3), 0) + -1 }
     }
 
+    @Test fun `VmPointer plus rejects a huge positive move that overflows`() {
+        val p = VmPointer.of(RegionId(3), 0xFFF0)
+        val err = assertFailsWith<VmFault> { p + Int.MAX_VALUE }
+        assertEquals("3:fff0 + 2147483647 leaves its region", err.message)
+    }
+
     @Test fun `VmPointer plus moves backwards within its region and faults below zero`() {
         val p = VmPointer.of(RegionId(3), 5)
         assertEquals(VmPointer.of(RegionId(3), 0), p + -5)
