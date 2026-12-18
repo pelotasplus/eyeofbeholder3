@@ -238,17 +238,25 @@ class MainStrayTest(unittest.TestCase):
 
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "natives.json"), "w") as f:
-                json.dump({}, f)
+                json.dump({"0": trace.TITLE_READY}, f)
             load = 0x17E
             code = load + trace.INTERPRETER
             table = b"".join(struct.pack("<HH", i * 16, 0) for i in range(trace.SLOTS))
+            wait_seg = load + capture.WAIT_SITE[0]
+            wait_off = capture.WAIT_SITE[1]
 
             class Client:
                 def __init__(self):
                     self.bps = []
 
                 def read(self, segment, offset, length):
-                    return table
+                    if length == 4 * trace.SLOTS:
+                        return table
+                    if length == 2 + 4 * trace.MAX_ARGS:
+                        return bytes(length)
+                    if length == 4:
+                        return bytes(4)
+                    raise AssertionError((segment, offset, length))
 
                 def bp_add(self, address, kind="CPU_EXECUTION_ADDRESS", condition=None):
                     self.bps.append((address, kind))
@@ -257,9 +265,12 @@ class MainStrayTest(unittest.TestCase):
             class Run:
                 def __init__(self, client):
                     self.at = type("At", (), {"load": load})()
+                    stray_cs = 0xA00
+                    stray_ip = code * 16 + trace.CALL_SITE - stray_cs * 16
                     self.stops = [
-                        {"CS": 0x1000, "IP": trace.CALL_SITE, "Cycles": 50},
-                        {"CS": load + capture.WAIT_SITE[0], "IP": capture.WAIT_SITE[1], "Cycles": 60},
+                        {"CS": stray_cs, "IP": stray_ip, "Cycles": 50},
+                        {"CS": code, "IP": trace.CALL_SITE, "Cycles": 100, "SS": 0, "SP": 0x1000, "ES": 0, "DI": 0},
+                        {"CS": wait_seg, "IP": wait_off, "Cycles": 200},
                     ]
 
                 def arm(self):
@@ -281,7 +292,7 @@ class MainStrayTest(unittest.TestCase):
             with open(out) as f:
                 doc = json.load(f)
             self.assertEqual(1, doc["strayHits"])
-            self.assertEqual([], doc["calls"])
+            self.assertEqual([trace.TITLE_READY], [c["name"] for c in doc["calls"]])
 
 
 class MainAbendTest(unittest.TestCase):
@@ -294,9 +305,16 @@ class MainAbendTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             with open(os.path.join(d, "natives.json"), "w") as f:
                 json.dump({}, f)
+            table = b"".join(struct.pack("<HH", i * 16, 0) for i in range(trace.SLOTS))
+
             class Client:
                 def read(self, segment, offset, length):
+                    if length == 4 * trace.SLOTS:
+                        return table
                     return bytes(length)
+
+                def bp_add(self, address, kind="CPU_EXECUTION_ADDRESS", condition=None):
+                    return address
 
             class Run:
                 def __init__(self, client):

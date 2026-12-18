@@ -51,7 +51,7 @@ class GameDriverRunningTest {
         }
     }
     @Test fun `running walkPath blocks when the party state is unavailable`() {
-        withGame(eventGame()) { driver ->
+        withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
             val started = driver.start()
             val walk = driver.walkPath(listOf("forward"))
             assertEquals(0, walk.completed)

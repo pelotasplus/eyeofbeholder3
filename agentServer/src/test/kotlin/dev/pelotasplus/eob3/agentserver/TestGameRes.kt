@@ -123,6 +123,10 @@ internal fun partyGame(running: Boolean = false, facing: Int = 0): ByteArray {
         4, 21, 22,
         if (facing == 0) ByteArray(0) else setStaticBytes(3 to facing),
     )
+    val kernelExports = listOf(
+        "N:OBJECT" to "kernel",
+        "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "3",
+    ) + if (facing == 0) emptyList() else listOf("M:0" to "$PROGRAM_HEADER_SIZE")
     val grave = program(3, 24, 25, setStaticBytes(0 to 50, 1 to 0, 2 to 0))
     val grave0 = program(3, 27, 28, setStaticBytes(0 to 0, 1 to 0, 2 to 0))
     val near = program(3, 30, 31, setStaticBytes(0 to 1, 1 to 0, 2 to 0))
@@ -159,12 +163,7 @@ internal fun partyGame(running: Boolean = false, facing: Int = 0): ByteArray {
             12 to testDictionary(listOf("N:OBJECT" to "start", "M:0" to "$PROGRAM_HEADER_SIZE")),
             20 to kernel,
             21 to testDictionary(emptyList()),
-            22 to testDictionary(
-                listOf(
-                    "N:OBJECT" to "kernel",
-                    "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "3",
-                ),
-            ),
+            22 to testDictionary(kernelExports),
             23 to grave,
             24 to testDictionary(emptyList()),
             25 to testDictionary(entityExports),
