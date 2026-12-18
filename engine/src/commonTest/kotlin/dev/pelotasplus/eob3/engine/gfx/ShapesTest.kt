@@ -395,6 +395,18 @@ class ShapesTest {
         assertEquals(150 * 3, rndCalls)
     }
 
+    @Test fun `doIce caps the particle count at 150`() = runTest {
+        val screen = Screen()
+        var colourCalls = 0
+        screen.doIce(
+            view = WindowId.PAGE2, scrn = WindowId.PAGE1,
+            dotCount = 1000, mag = 20, grav = 4, life = 4,
+            colorAt = { colourCalls++; 0 }, rnd = { lo, _ -> lo },
+            waitVblanks = {},
+        )
+        assertEquals(150, colourCalls)
+    }
+
     @Test fun `doDots stops when the palette yields no colour`() = runTest {
         val screen = Screen()
         screen.wipe(WindowId.PAGE1, 5)
