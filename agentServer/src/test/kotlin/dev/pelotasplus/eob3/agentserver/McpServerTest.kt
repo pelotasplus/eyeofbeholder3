@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.agentserver
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -448,6 +449,25 @@ class McpServerTest {
             val missingArg = toolCall(server, 3, "click", """{"x":1}""")
             assertTrue(missingArg["isError"]!!.jsonPrimitive.content.toBoolean())
             assertTrue(missingArg["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content.contains("missing integer y"))
+        }
+    }
+
+    @Test fun `responses preserve string and explicit null ids`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val stringReply = json.parseToJsonElement(
+                server.handle("""{"jsonrpc":"2.0","id":"req-1","method":"ping"}""")!!,
+            ).jsonObject
+            val stringId = stringReply["id"]!!.jsonPrimitive
+            assertTrue(stringId.isString)
+            assertEquals("req-1", stringId.content)
+            assertNotNull(stringReply["result"])
+
+            val nullReply = json.parseToJsonElement(
+                server.handle("""{"jsonrpc":"2.0","id":null,"method":"ping"}""")!!,
+            ).jsonObject
+            assertTrue(nullReply["id"] is JsonNull)
+            assertNotNull(nullReply["result"])
         }
     }
 
