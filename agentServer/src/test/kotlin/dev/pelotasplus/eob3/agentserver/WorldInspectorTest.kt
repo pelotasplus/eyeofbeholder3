@@ -92,6 +92,18 @@ class WorldInspectorTest {
         assertEquals(" 0 ...", text.lines()[3])
     }
 
+    @Test fun `renderAsciiMap draws entities at negative coordinates around the party`() {
+        val text = WorldInspector().renderAsciiMap(
+            PartyState(1, 0, 0, 0),
+            listOf(EntityInfo(1001, "goblin", -1, -1, 0, 1)),
+            1,
+        )
+        assertEquals("Level 1 party=(0,0) facing=^ radius=1", text.lines()[0])
+        assertEquals("-1 G..", text.lines()[1])
+        assertEquals(" 0 .^.", text.lines()[2])
+        assertEquals(" 1 ...", text.lines()[3])
+    }
+
     @Test fun `renderAsciiMap uses the first entity at a shared square`() {
         val map = WorldInspector().renderAsciiMap(
             PartyState(1, 5, 5, 0),
