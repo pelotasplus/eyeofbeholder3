@@ -1338,6 +1338,19 @@ class HostNativesTest {
         assertEquals(0, vm.memory.u8(VmPointer(0x100)))
     }
 
+    @Test fun `load_string writes an empty terminator at the last low-memory byte`() = runTest {
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_string"),
+            extra = mapOf(60 to Le().latin1("S:").toByteArray()),
+        )
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0xFFFF), 0xAA)
+        assertEquals(0, vm.callNative("load_string", listOf(0xFFFF, 60), Vm.STACK_SIZE))
+        assertEquals(0, vm.memory.u8(VmPointer(0xFFFF)))
+    }
+
     @Test fun `load_string fits its terminator at the last low-memory byte`() = runTest {
         val res = syntheticGame(
             emptyList(),
