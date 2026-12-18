@@ -5,6 +5,7 @@ import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.ResFormatException
 import dev.pelotasplus.eob3.engine.res.SyntheticRes
+import dev.pelotasplus.eob3.engine.res.dictionary
 import dev.pelotasplus.eob3.engine.vm.Asm
 import dev.pelotasplus.eob3.engine.vm.ObjectSpec
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
@@ -117,6 +118,16 @@ class SessionTest {
         assertEquals("EYE.RES: has no name table (resource 0)", ended.fault.message)
         assertTrue(ended.fault.cause is ResFormatException)
         assertEquals(1, stops)
+    }
+
+    @Test fun `a malformed program resource ends the session as Faulted`() = runTest {
+        val bad = ResFile(SyntheticRes.build(mapOf(
+            ResFile.ROED to dictionary(listOf("start" to "10")),
+            10 to ByteArray(13),
+        )))
+        val ended = assertIs<SessionEnd.Faulted>(Session(bad, Clock {}, pause = { yield() }).run())
+        assertEquals("program 10: needs 4 bytes at 10, has 13", ended.fault.message)
+        assertTrue(ended.fault.cause is ResFormatException)
     }
 
     @Test fun `input wakes the parked session and a menu handler reaching an unknown native ends Stopped with its name`() = runTest {
