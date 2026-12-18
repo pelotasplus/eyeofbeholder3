@@ -343,4 +343,8 @@ class PointerTest {
         assertEquals(1, out.height)
         assertEquals(3, out[0, 0])
     }
+
+    @Test fun `a fresh pointer has no wait pointer`() {
+        assertEquals(-1, Pointer(pointerRes()).waitNumber)
+    }
 }
