@@ -305,5 +305,6 @@ class SaveStoreTest {
 
     @Test fun `a new store has blank titles`() {
         assertEquals("", SaveStore().title(SaveSlot(0)))
+        assertEquals("", SaveStore().title(SaveSlot(11)))
     }
 }

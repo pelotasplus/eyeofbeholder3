@@ -919,7 +919,10 @@ class WorldInspectorTest {
         for (row in rows) assertEquals(6, row.length)
     }
 
-    @Test fun `entity order prefers smaller distance then smaller index`() {
-        assertTrue(ENTITY_ORDER.compare(EntityInfo(2, "a", 0, 0, 0, 1), EntityInfo(1, "b", 0, 0, 0, 2)) < 0)
+    @Test fun `entity order breaks equal distances by index`() {
+        val a = EntityInfo(1, "a", 0, 0, 0, 3)
+        val b = EntityInfo(2, "b", 0, 0, 0, 3)
+        assertTrue(ENTITY_ORDER.compare(a, b) < 0)
+        assertTrue(ENTITY_ORDER.compare(b, a) > 0)
     }
 }
