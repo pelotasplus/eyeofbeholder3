@@ -312,4 +312,8 @@ class SaveStoreTest {
         assertEquals(12, SaveSlot.NUM_SAVEGAMES)
         assertEquals(26, SaveSlot.MAX_TITLE_LEN)
     }
+
+    @Test fun `reading a missing file returns null`() {
+        assertNull(SaveStore().read("MISSING.BIN"))
+    }
 }
