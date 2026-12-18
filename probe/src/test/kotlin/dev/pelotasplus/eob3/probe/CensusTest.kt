@@ -17,6 +17,19 @@ class CensusTest {
         assertTrue(all.all { it.codeId > 0 })
     }
 
+    @Test fun `names without both import and export tables are ignored`() {
+        val code = Le().u16(0).u32(2).u32(3).u32(0xFFFFFFFFL).toByteArray()
+        val bytes = SyntheticRes.build(mapOf(
+            ResFile.ROED to dictionary(listOf(
+                "door" to "1", "door.IMPT" to "2", "door.EXPT" to "3", "orphan" to "1",
+            )),
+            1 to code,
+            2 to dictionary(emptyList()),
+            3 to dictionary(emptyList()),
+        ))
+        assertEquals(listOf("door"), census(ResFile(bytes)).map { it.name })
+    }
+
     @Test fun `a built object splits its imports`() {
         val objects = census(ResFile(SyntheticRes.withObject("door", listOf("C:launch", "W:hp", "B:flag"))))
         val door = objects.single()
