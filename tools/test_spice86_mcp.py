@@ -645,6 +645,11 @@ class ScratchTest(unittest.TestCase):
             s.cmd_assert_scratch([path])
         self.assertEqual(os.path.realpath(path), out.getvalue().strip())
 
+    def test_assert_scratch_exits_with_refused_for_a_path_in_the_game(self):
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work, "EOB3_GAME": self.game}):
+            with self.assertRaisesRegex(SystemExit, "refused: .* is in the game's own folder"):
+                s.cmd_assert_scratch([self.game])
+
     def test_current_reads_the_record_and_missing_returns_none(self):
         self.assertIsNone(s._current(self.work))
         record = {"run": "run-001", "pid": 123, "port": 8370}
