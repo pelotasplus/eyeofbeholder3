@@ -88,6 +88,7 @@ class ValueOpcodesTest {
         assertEquals(1, eval { val l = label(); shtc(1).op(BRT).target(l).shtc(50).mark(l) })
         assertEquals(50, eval { val l = label(); shtc(0).op(BRT).target(l).shtc(50).mark(l) })
         assertEquals(0, eval { val l = label(); shtc(0).op(BRF).target(l).shtc(50).mark(l) })
+        assertEquals(50, eval { val l = label(); shtc(1).op(BRF).target(l).shtc(50).mark(l) })
         assertEquals(42, eval { val l = label(); shtc(0).op(BRA).target(l).shtc(50).end().mark(l); shtc(42) })
     }
 
