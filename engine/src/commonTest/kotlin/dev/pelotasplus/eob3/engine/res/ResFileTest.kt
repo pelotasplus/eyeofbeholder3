@@ -184,6 +184,11 @@ class ResFileTest {
         assertFailsWith<ResFormatException> { ResFile.parseDictionary(shortValue, "test") }
     }
 
+    @Test fun `a dictionary entry with an empty value reads as an empty string`() {
+        val data = Le().u16(1).u32(6).u16(2).latin1("a").u8(0).u16(0).u16(0).u16(0).toByteArray()
+        assertEquals(listOf("a" to ""), ResFile.parseDictionary(data, "test"))
+    }
+
     @Test fun `an empty dictionary parses to no entries`() {
         assertTrue(ResFile.parseDictionary(dictionary(emptyList()), "test").isEmpty())
     }
