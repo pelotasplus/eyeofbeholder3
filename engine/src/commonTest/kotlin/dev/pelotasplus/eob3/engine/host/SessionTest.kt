@@ -118,6 +118,7 @@ class SessionTest {
         )
         assertEquals("EYE.RES: has no name table (resource 0)", ended.fault.message)
         assertTrue(ended.fault.cause is ResFormatException)
+        assertEquals("EYE.RES: has no name table (resource 0)", ended.fault.cause?.message)
         assertEquals(1, stops)
     }
 
