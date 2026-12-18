@@ -207,13 +207,16 @@ class PalettesTest {
         val limits = mapOf(0 to 256, 1 to 16, 2 to 32, 3 to 32, 4 to 80)
         for ((region, limit) in limits) {
             dac.setPalette(region, Palette(List(limit) { 0 }, List(11) { ByteArray(limit) }), fades)
-            assertFailsWith<VmFault> {
-                dac.setPalette(
-                    region,
-                    Palette(List(limit + 1) { 0 }, List(11) { ByteArray(limit + 1) }),
-                    fades,
-                )
-            }
+            assertEquals(
+                "a palette of ${limit + 1} colours does not fit region $region",
+                assertFailsWith<VmFault> {
+                    dac.setPalette(
+                        region,
+                        Palette(List(limit + 1) { 0 }, List(11) { ByteArray(limit + 1) }),
+                        fades,
+                    )
+                }.message,
+            )
         }
     }
 
