@@ -105,6 +105,6 @@ class FontTest {
     }
 
     @Test fun `a zeroed font fails loudly`() {
-        assertFailsWith<ResFormatException> { decodeFont(ByteArray(300)) }
+        assertEquals("font: has 0 glyphs of height 0", assertFailsWith<ResFormatException> { decodeFont(ByteArray(300)) }.message)
     }
 }
