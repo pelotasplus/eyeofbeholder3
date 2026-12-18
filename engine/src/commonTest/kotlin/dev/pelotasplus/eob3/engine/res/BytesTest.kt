@@ -145,4 +145,8 @@ class BytesTest {
     @Test fun `latin1 uses only the requested length`() {
         assertEquals("AB", latin1(byteArrayOf(65, 66, 67), 2))
     }
+
+    @Test fun `u16 reads little endian across offset one`() {
+        assertEquals(0x0302, Bytes(byteArrayOf(1, 2, 3), "x").u16(1))
+    }
 }
