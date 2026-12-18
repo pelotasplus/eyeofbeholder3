@@ -498,4 +498,14 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running loadSave clicks the load button and the slot row`() {
+        withGame(eventGame(EventType.CLICK.value)) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val loaded = driver.loadSave(1)
+            assertEquals("running", loaded.status)
+            assertEquals(2L * 64_000L, loaded.screenVersion - started.screenVersion)
+        }
+    }
+
 }
