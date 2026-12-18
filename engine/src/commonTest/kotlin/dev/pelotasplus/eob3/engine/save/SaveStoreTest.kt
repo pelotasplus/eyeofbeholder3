@@ -188,6 +188,13 @@ class SaveStoreTest {
         assertEquals("", store.title(SaveSlot(0)))
     }
 
+    @Test fun `setTitle rejects a NUL character`() {
+        val store = SaveStore()
+        val err = assertFailsWith<VmFault> { store.setTitle(SaveSlot(0), "A\u0000B") }
+        assertEquals("save title contains a NUL", err.message)
+        assertEquals("", store.title(SaveSlot(0)))
+    }
+
     @Test fun `setTitle truncates to 26 chars`() {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "123456789012345678901234567890")
