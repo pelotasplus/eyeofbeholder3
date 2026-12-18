@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.gfx
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 import kotlin.test.assertTrue
 
 class DacTest {
@@ -74,8 +75,10 @@ class DacTest {
     @Test fun `light_fade to the same colour twice leaves the version unchanged the second time`() {
         val dac = Dac()
         dac.set(0, 1, 2, 3)
+        val before = dac.version
         dac.lightFade(0)
         val version = dac.version
+        assertNotEquals(before, version)
         dac.lightFade(0)
         assertEquals(version, dac.version)
     }

@@ -259,7 +259,7 @@ class WorldInspectorTest {
         )
     }
 
-    @Test fun `readPartyMembers inventory count skips zero and minus one`() = runTest {
+    @Test fun `readPartyMembers counts items past zero and minus one slots`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))

@@ -131,6 +131,7 @@ class SoundBankTest {
         bank.loadBlock(0, listOf(10))
         bank.loadBlock(1, listOf(10))
         bank.playEffect(0)
+        // Guard only: corrupts the payload if ResFile reads the caller's bytes in place; assertSame is the real check.
         bytes[bankRes.entries().single { it.id == 10 }.offset + 12] = 0
         bank.playEffect(1)
         assertEquals(2, played.size)
