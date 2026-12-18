@@ -320,6 +320,20 @@ class McpServerTest {
         }
     }
 
+    @Test fun `audio_log tool includes sample rate only for samples`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            driver.recordAudio(AudioEvent("sample", 3, 11025))
+            driver.recordAudio(AudioEvent("sequence", 5))
+            val text = toolCall(server, 1, "audio_log")["content"]!!.jsonArray[0].jsonObject["text"]!!
+                .jsonPrimitive.content
+            assertEquals(
+                json.parseToJsonElement("""[{"kind":"sample","bytes":3,"sampleRate":11025},{"kind":"sequence","bytes":5}]"""),
+                json.parseToJsonElement(text),
+            )
+        }
+    }
+
     @Test fun `audioLog keeps only the newest 64 events`() {
         GameDriver(gameDir).use { driver ->
             for (i in 0 until 66) driver.recordAudio(AudioEvent("sample", i))
