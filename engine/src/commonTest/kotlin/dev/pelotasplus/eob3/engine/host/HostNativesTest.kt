@@ -3115,7 +3115,10 @@ class HostNativesTest {
         host.notifications.add(ObjectIndex(2001), MessageNumber(5), EventType.KEYDOWN, -1)
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
 
-        assertFailsWith<VmFault> { vm.callNative("restore_items", listOf(-1), Vm.STACK_SIZE) }
+        assertEquals(
+            "save slot -1 is out of range",
+            assertFailsWith<VmFault> { vm.callNative("restore_items", listOf(-1), Vm.STACK_SIZE) }.message,
+        )
         assertNotNull(host.screen.paneOrNull(entityWindow))
         assertEquals(listOf(ObjectIndex(5), ObjectIndex(2001)), host.notifications.requests(EventType.KEYDOWN).map { it.client })
 
