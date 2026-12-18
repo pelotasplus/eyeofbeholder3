@@ -98,7 +98,7 @@ class ShapesTest {
         val sub = screen.assignSubwindow(ObjectIndex(0), parent, -5, -5, 14, 14)
         val buffer = screen.pane(parent).buffer
         screen.fillRect(sub, -5, -5, 14, 14, 7)
-        assertTrue(buffer.pixels.all { it == 7.toByte() })
+        assertContentEquals(ByteArray(100) { 7 }, buffer.pixels)
         screen.fillRect(parent, 0, 0, 9, 9, 0)
         screen.hashRect(sub, -5, -5, 14, 14, 5)
         assertEquals(5, buffer[0, 0])
