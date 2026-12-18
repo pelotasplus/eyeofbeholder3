@@ -1254,6 +1254,7 @@ class HostNativesTest {
         assertEquals(1, vm.callNative("flush_cache", emptyList(), Vm.STACK_SIZE))
         assertEquals(0x100000, vm.callNative("heapfree", emptyList(), Vm.STACK_SIZE))
         assertEquals(-1, vm.callNative("envval", listOf(1), Vm.STACK_SIZE))
+        assertEquals(-1, vm.callNative("envval", listOf(-7), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("wait_vertical_retrace", emptyList(), Vm.STACK_SIZE))
         assertEquals(listOf(1), waits)
     }
