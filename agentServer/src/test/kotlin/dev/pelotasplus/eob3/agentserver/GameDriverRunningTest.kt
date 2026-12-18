@@ -26,4 +26,18 @@ class GameDriverRunningTest {
             assertEquals(List(SaveSlot.NUM_SAVEGAMES) { "" }, driver.saveTitles())
         }
     }
+    @Test fun `running driver accepts empty key and walk sequences`() {
+        withGame(eventGame()) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val keys = driver.keys(emptyList())
+            assertEquals("running", keys.status)
+            assertEquals(started, keys)
+            val walk = driver.walkPath(emptyList())
+            assertEquals(0, walk.completed)
+            assertEquals(false, walk.blocked)
+            assertEquals(started, walk.state)
+        }
+    }
+
 }
