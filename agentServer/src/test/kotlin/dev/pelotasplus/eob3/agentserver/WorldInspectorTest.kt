@@ -128,6 +128,7 @@ class WorldInspectorTest {
         assertEquals("Level 1 party=(-1,-1) facing=^ radius=1", text.lines()[0])
         assertEquals("-2 ...", text.lines()[1])
         assertEquals("-1 .^.", text.lines()[2])
+        assertEquals(" 0 ...", text.lines()[3])
     }
 
     @Test fun `renderAsciiMap uses the first entity at a shared square`() {

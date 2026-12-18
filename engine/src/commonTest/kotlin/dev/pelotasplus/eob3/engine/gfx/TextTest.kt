@@ -327,8 +327,18 @@ class TextTest {
         text.window(tw, w)
         text.style(tw, ResourceId(NARROW_SPACE_FONT), J_FILL)
         text.xy(tw, 0, 0)
-        text.sprint(tw, "A" + " ".repeat(256) + "A", emptyList())
-        assertEquals(262, text.textX(tw))
+        text.sprint(tw, "A" + " ".repeat(256) + "A " + "A".repeat(20), emptyList())
+        assertEquals(15, page1[259, 0])
+        assertEquals(0, page1[262, 0])
+    }
+
+    @Test fun `fill justify with 255 spaces still spreads them`() {
+        val w = subwindow(0, 0, 319, 19)
+        text.window(tw, w)
+        text.style(tw, ResourceId(NARROW_SPACE_FONT), J_FILL)
+        text.xy(tw, 0, 0)
+        text.sprint(tw, "A" + " ".repeat(255) + "A " + "A".repeat(20), emptyList())
+        assertEquals(15, page1[317, 0])
     }
 
     @Test fun `fill justify does not spread a line ended by a newline`() {

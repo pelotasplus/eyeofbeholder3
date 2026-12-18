@@ -296,8 +296,10 @@ class SaveCodecTest {
                 }
             },
         )
-        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        val driver = vm.createInstance(ObjectIndex(2000), ResourceId(11))
         assertEquals(3, vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList()))
+        assertEquals(driver, vm.objects[2000])
+        assertEquals(1, vm.objects.count { it != null })
     }
 
     @Test fun `restoreRange unknown code id faults without touching an existing object`() = runTest {
