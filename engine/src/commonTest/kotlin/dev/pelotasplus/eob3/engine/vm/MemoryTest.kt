@@ -321,6 +321,15 @@ class MemoryTest {
         assertFailsWith<VmFault> { memory.cString(q + 2) }
     }
 
+    @Test fun `u16 and u32 enforce the low-memory end boundary`() {
+        val memory = Memory()
+        assertFailsWith<VmFault> { memory.u16(VmPointer(0xFFFF)) }
+        assertFailsWith<VmFault> { memory.u32(VmPointer(0xFFFD)) }
+        memory.setU16(VmPointer(0xFFFE), 0xABCD)
+        assertEquals(0xABCD, memory.u16(VmPointer(0xFFFE)))
+        assertEquals(0, memory.u16(VmPointer(0x100)))
+    }
+
     @Test fun `load refuses data larger than a region and accepts a full region`() {
         val memory = Memory()
         assertFailsWith<VmFault> { memory.load(RegionKind.CODE, ByteArray(65537)) }
