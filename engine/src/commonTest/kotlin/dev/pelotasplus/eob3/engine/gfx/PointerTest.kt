@@ -259,6 +259,20 @@ class PointerTest {
         }
     }
 
+    @Test fun `an extreme hot spot and coordinate clip instead of wrapping onto the page`() {
+        val page = Bitmap8(4, 4)
+        page.fill(1)
+        val pointer = Pointer(pointerRes())
+        pointer.show()
+        for ((hotX, hotY, x, y) in listOf(
+            listOf(Int.MIN_VALUE, 0, Int.MAX_VALUE, 0),
+            listOf(0, Int.MIN_VALUE, 0, Int.MAX_VALUE),
+        )) {
+            pointer.set(ResourceId(10), 0, hotX = hotX, hotY = hotY)
+            assertContentEquals(page.pixels, pointer.composite(page, x, y).pixels)
+        }
+    }
+
     @Test fun `reset hides it at -1`() {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)

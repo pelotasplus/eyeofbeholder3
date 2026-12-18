@@ -78,18 +78,18 @@ class Pointer(private val res: ResFile) {
         val out = Bitmap8(page.width, page.height, page.pixels.copyOf())
         val sprite = frame
         if (hideCount < 0 || sprite == null) return out
-        val originX = x - hotX
-        val originY = y - hotY
+        val originX = x.toLong() - hotX.toLong()
+        val originY = y.toLong() - hotY.toLong()
         for (sy in 0 until sprite.height) {
             val dy = originY + sy
-            if (dy !in 0 until out.height) continue
+            if (dy !in 0 until out.height.toLong()) continue
             val row = sy * sprite.width
             for (sx in 0 until sprite.width) {
                 val idx = row + sx
                 if (!sprite.present[idx]) continue
                 val dx = originX + sx
-                if (dx !in 0 until out.width) continue
-                out[dx, dy] = sprite.pixels[idx].toInt() and 0xFF
+                if (dx !in 0 until out.width.toLong()) continue
+                out[dx.toInt(), dy.toInt()] = sprite.pixels[idx].toInt() and 0xFF
             }
         }
         return out
