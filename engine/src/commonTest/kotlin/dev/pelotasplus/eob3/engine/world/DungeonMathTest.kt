@@ -123,6 +123,17 @@ class DungeonMathTest {
         assertEquals(11, stepSquareY(10, r = 3, dir = 2))
     }
 
+    @Test fun `strafe movement types step sideways without advancing`() {
+        assertEquals(9, stepX(10, fdir = 0, mtype = 4, distance = 1))
+        assertEquals(10, stepY(10, fdir = 0, mtype = 4, distance = 1))
+        assertEquals(11, stepX(10, fdir = 0, mtype = 6, distance = 1))
+        assertEquals(10, stepY(10, fdir = 0, mtype = 6, distance = 1))
+        assertEquals(11, stepX(10, fdir = 2, mtype = 4, distance = 1))
+        assertEquals(10, stepY(10, fdir = 2, mtype = 4, distance = 1))
+        assertEquals(9, stepX(10, fdir = 2, mtype = 6, distance = 1))
+        assertEquals(10, stepY(10, fdir = 2, mtype = 6, distance = 1))
+    }
+
     @Test fun `diagonal movement rotates with facing`() {
         assertEquals(11, stepX(10, fdir = 1, mtype = 7, distance = 1))
         assertEquals(9, stepY(10, fdir = 1, mtype = 7, distance = 1))
