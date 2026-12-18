@@ -438,6 +438,24 @@ class McpServerTest {
         }
     }
 
+    @Test fun `non-integer coordinates are rejected as missing`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val cases = listOf(
+                Triple("move", """{"x":"ten","y":2}""", "missing integer x"),
+                Triple("move", """{"x":1,"y":true}""", "missing integer y"),
+                Triple("click", """{"x":null,"y":2}""", "missing integer x"),
+            )
+            for ((i, case) in cases.withIndex()) {
+                val (name, args, expected) = case
+                val result = toolCall(server, i + 1, name, args)
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean(), name)
+                val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                assertEquals(expected, text, name)
+            }
+        }
+    }
+
     @Test fun `parseBiosKey maps named keys, ASCII characters and rejects unknown names`() {
         assertEquals(0x1C0D, GameDriver.parseBiosKey("Enter"))
         assertEquals(0x5000, GameDriver.parseBiosKey("Down"))
