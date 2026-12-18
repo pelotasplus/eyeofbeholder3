@@ -1092,7 +1092,7 @@ class HostNativesTest {
         val err = assertFailsWith<VmFault> {
             vm.callNative("do_ice", listOf(0, 1, 1, 20, 4, 1, 0x7FFF0000), Vm.STACK_SIZE)
         }
-        assertTrue(err.message!!.contains("not allocated"), err.message)
+        assertEquals("7fff:5: region 32767 is not allocated", err.message)
         assertTrue(host.pointer.visible)
     }
 
