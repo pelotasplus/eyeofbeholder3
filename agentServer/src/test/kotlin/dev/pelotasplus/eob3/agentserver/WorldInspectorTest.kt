@@ -417,6 +417,20 @@ class WorldInspectorTest {
         assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
     }
 
+    @Test fun `readInventory scans pc slots 32 to 47 only`() = runTest {
+        val res = ResFile(testBuildRes(pcResources()))
+        val pcNumOffset = res.table(12).first { it.first == "B:PC_num" }.second.toInt()
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        for ((index, slot) in listOf(31 to 3, 32 to 0, 47 to 1, 48 to 4)) {
+            vm.createProgram(ObjectIndex(index), ResourceId(10))
+            vm.memory.setU8(vm.objects[index]!!.memory + 4 + pcNumOffset, slot)
+        }
+        assertEquals(
+            listOf(PcInventory(0, "", emptyList()), PcInventory(1, "", emptyList())),
+            WorldInspector().readInventory(vm, null),
+        )
+    }
+
     @Test fun `readInventory accepts slot 5 and skips slot 6`() = runTest {
         val res = ResFile(testBuildRes(pcResources()))
         val pcNumOffset = res.table(12).first { it.first == "B:PC_num" }.second.toInt()
