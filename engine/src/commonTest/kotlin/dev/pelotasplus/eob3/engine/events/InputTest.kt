@@ -476,6 +476,15 @@ class InputTest {
         assertNull(queue.peek())
     }
 
+    @Test fun `mouseInWindow accepts points on page 2`() {
+        val screen = Screen()
+        val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
+        input.move(0, 0)
+        assertTrue(input.mouseInWindow(WindowId.PAGE2))
+        input.move(319, 199)
+        assertTrue(input.mouseInWindow(WindowId.PAGE2))
+    }
+
     @Test fun `a free window never holds the pointer`() {
         val screen = Screen()
         val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
