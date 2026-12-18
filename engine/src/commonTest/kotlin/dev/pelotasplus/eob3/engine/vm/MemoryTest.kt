@@ -397,8 +397,14 @@ class MemoryTest {
 
     @Test fun `u16 and u32 enforce the low-memory end boundary`() {
         val memory = Memory()
-        assertFailsWith<VmFault> { memory.u16(VmPointer(0xFFFF)) }
-        assertFailsWith<VmFault> { memory.u32(VmPointer(0xFFFD)) }
+        assertEquals(
+            "0:ffff: 2 bytes past the end of a 65536-byte region",
+            assertFailsWith<VmFault> { memory.u16(VmPointer(0xFFFF)) }.message,
+        )
+        assertEquals(
+            "0:fffd: 4 bytes past the end of a 65536-byte region",
+            assertFailsWith<VmFault> { memory.u32(VmPointer(0xFFFD)) }.message,
+        )
         memory.setU16(VmPointer(0xFFFE), 0xABCD)
         assertEquals(0xABCD, memory.u16(VmPointer(0xFFFE)))
         memory.setU32(VmPointer(0xFFFC), 0x12345678)
