@@ -101,6 +101,22 @@ class FixturesTest {
         assertTrue("64001" in e.message!!, e.message)
     }
 
+    @Test fun `a palette file of the wrong size is refused`() {
+        val work = work()
+        File(work, "r").mkdirs()
+        File(work, "r/x.idx").writeBytes(ByteArray(64000))
+        File(work, "r/x.rgb").writeBytes(ByteArray(767))
+        val entry = FixtureEntry(
+            "x", 0,
+            FileEntry("r/x.idx", sha256(ByteArray(64000))),
+            FileEntry("r/x.rgb", "0"),
+        )
+        val err = assertFailsWith<ResFormatException> {
+            loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+        }
+        assertTrue(err.message!!.contains("holds 767 bytes, not 768"), err.message)
+    }
+
     @Test fun `a fixture loads from the work area when its files are there`() {
         val first = manifest.fixtures.firstOrNull()
         assumeTrue(first != null && File(workArea(), first.frame.path).exists(), "no captured run here")
