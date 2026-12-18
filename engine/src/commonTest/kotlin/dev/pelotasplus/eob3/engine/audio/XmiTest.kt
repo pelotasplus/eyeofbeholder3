@@ -113,6 +113,13 @@ class XmiTest {
         assertEquals(listOf(10), parseXmi(chunk("EVNT", evnt)).map { it.durationTicks })
     }
 
+    @Test fun `an odd-sized chunk skips its pad byte before the next chunk`() {
+        val bytes = "INFO".encodeToByteArray() + be32(1) + byteArrayOf(7, 0) +
+            chunk("EVNT", byteArrayOf(0xFF.toByte(), 0x2F, 0x00))
+        val seq = parseXmi(bytes).single()
+        assertTrue(seq.events.isEmpty())
+    }
+
     @Test fun `unknown chunks are skipped and parsing continues`() {
         val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
         val xmi = form("XMID", chunk("INFO", byteArrayOf(1, 2, 3)), chunk("EVNT", evnt))
