@@ -746,6 +746,12 @@ class McpServerTest {
             ).jsonArray
             assertTrue(objs.any { it.jsonObject["index"]!!.jsonPrimitive.int == 0 && it.jsonObject["className"]!!.jsonPrimitive.content == "kernel" })
 
+            val defaultObjs = json.parseToJsonElement(
+                toolCall(server, 113, "list_objects")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertTrue(defaultObjs.any { it.jsonObject["index"]!!.jsonPrimitive.int == 0 && it.jsonObject["className"]!!.jsonPrimitive.content == "kernel" })
+            assertTrue(defaultObjs.all { it.jsonObject["index"]!!.jsonPrimitive.int in 0..63 })
+
             val keyResult = toolCall(server, 111, "key", """{"key":"Escape"}""")
             assertNull(keyResult["isError"])
             val singleKey = json.parseToJsonElement(
