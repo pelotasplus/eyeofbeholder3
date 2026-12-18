@@ -145,6 +145,14 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(9, 9, 9), store.read("LVL01.TMP"))
     }
 
+    @Test fun `setTitle writes 26 latin1 characters as single bytes`() {
+        val store = SaveStore()
+        store.setTitle(SaveSlot(0), "\u00E9".repeat(26))
+        store.writeDirectory()
+        val raw = store.read(SaveStore.SAVEDIR_NAME)!!
+        assertEquals(List(26) { 0xE9.toByte() } + listOf('\r'.code.toByte(), '\n'.code.toByte()), raw.take(28))
+    }
+
     @Test fun `setTitle rejects characters above latin1`() {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "Caf\u00E9")
