@@ -404,4 +404,14 @@ class GameDriverEndedTest {
             assertEquals(started.party, turn.state.party)
         }
     }
+    @Test fun `running driver tick delivers timer events that change the screen`() {
+        withGame(timerGame()) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status, started.detail)
+            val ticked = driver.tick(1)
+            assertEquals("running", ticked.status)
+            assertTrue(ticked.screenVersion > started.screenVersion)
+        }
+    }
+
 }

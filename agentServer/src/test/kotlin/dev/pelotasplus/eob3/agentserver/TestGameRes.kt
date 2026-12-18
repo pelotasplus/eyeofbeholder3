@@ -171,3 +171,41 @@ internal fun partyGame(running: Boolean = false): ByteArray {
         ),
     )
 }
+internal fun timerGame(): ByteArray {
+    val names = listOf("init_interface", "notify", "flush_input_events", "dispatch_event", "wipe_window")
+    val start = TestLe().u16(2)
+        .u8(Opcode.RCRS.ordinal).u16(0).u8(Opcode.CALL.ordinal).u8(0)
+        .u8(Opcode.RCRS.ordinal).u16(4)
+        .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(2000L)
+        .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(5L)
+        .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(1L)
+        .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(0xFFFFFFFFL)
+        .u8(Opcode.CALL.ordinal).u8(4)
+        .u8(Opcode.RCRS.ordinal).u16(8).u8(Opcode.CALL.ordinal).u8(0)
+    val loopAt = PROGRAM_HEADER_SIZE + start.toByteArray().size
+    start
+        .u8(Opcode.RCRS.ordinal).u16(12).u8(Opcode.CALL.ordinal).u8(0)
+        .u8(Opcode.BRA.ordinal).u16(loopAt)
+    val startBytes = start.toByteArray()
+    val timer = TestLe().u16(2)
+        .u8(Opcode.RCRS.ordinal).u16(16)
+        .u8(Opcode.PUSH.ordinal).u8(Opcode.SHTC.ordinal).u8(0)
+        .u8(Opcode.PUSH.ordinal).u8(Opcode.SHTC.ordinal).u8(7)
+        .u8(Opcode.CALL.ordinal).u8(2)
+        .u8(Opcode.END.ordinal).toByteArray()
+    val nativeTable = testDictionary(names.mapIndexed { i, n -> n to "${i * 4}" })
+    val imports = testDictionary(names.mapIndexed { i, n -> "C:$n" to "${i * 4}" })
+    val timerAt = PROGRAM_HEADER_SIZE + startBytes.size
+    val exports = testDictionary(
+        listOf("N:OBJECT" to "start", "M:0" to "$PROGRAM_HEADER_SIZE", "M:5" to "$timerAt"),
+    )
+    return testBuildRes(
+        mapOf(
+            ResFile.ROED to testDictionary(listOf("start" to "10")),
+            NATIVE_NAMES_ID to nativeTable,
+            10 to program(0, 11, 12, startBytes + timer),
+            11 to imports,
+            12 to exports,
+        ),
+    )
+}
