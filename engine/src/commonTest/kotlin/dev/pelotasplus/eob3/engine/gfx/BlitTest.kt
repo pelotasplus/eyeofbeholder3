@@ -40,6 +40,19 @@ class BlitTest {
         assertEquals(listOf(listOf(1, 2), listOf(3, 4)), rect(0, 0, 1, 1))
     }
 
+    @Test fun `a draw into a window with negative origin maps screen points into its buffer`() {
+        val window = screen.assignWindow(ObjectIndex(5), -2, -2, 1, 1)
+        val buffer = screen.pane(window).buffer
+        screen.drawBitmap(window, frame(2, 2, 1, 2, 3, 4), -1, -1, 0, 0, null)
+        assertEquals(1, buffer[1, 1])
+        assertEquals(2, buffer[2, 1])
+        assertEquals(3, buffer[1, 2])
+        assertEquals(4, buffer[2, 2])
+        val version = buffer.version
+        screen.drawBitmap(window, frame(2, 2, 9, 9, 9, 9), -10, -10, 0, 0, null)
+        assertEquals(version, buffer.version)
+    }
+
     @Test fun `a scale below one output pixel draws nothing`() {
         screen.drawBitmap(WindowId.PAGE2, frame(2, 1, 1, 2), 10, 10, 1, 0, null)
         assertTrue(page2.pixels.all { it == 0.toByte() })
