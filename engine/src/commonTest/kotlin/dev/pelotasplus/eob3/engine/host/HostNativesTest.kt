@@ -1998,6 +1998,12 @@ class HostNativesTest {
         }
         assertEquals("0:fffc + 6 leaves its region", destErr.message)
         assertEquals(0xAABBCCDD.toInt(), vm.memory.u32(VmPointer(0xFFFC)))
+        vm.memory.setU32(VmPointer(0xFFF8), 0x11223344)
+        val tailErr = assertFailsWith<VmFault> {
+            vm.callNative("visible_bitmap_rect", listOf(10, 20, 0, 60, 0, 0xFFF9), Vm.STACK_SIZE)
+        }
+        assertEquals("0:ffff: 2 bytes past the end of a 65536-byte region", tailErr.message)
+        assertEquals(0x11223344, vm.memory.u32(VmPointer(0xFFF8)))
     }
 
     @Test fun `draw_bitmap draws the selected frame with scale, flip and fade`() = runTest {
