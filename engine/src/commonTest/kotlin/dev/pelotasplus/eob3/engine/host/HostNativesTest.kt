@@ -2559,6 +2559,21 @@ class HostNativesTest {
         assertEquals("X", host.saves.title(SaveSlot(slot)))
     }
 
+    @Test fun `set_savegame_title keeps the old title when the new one has a line break`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("set_savegame_title"))
+        val host = Host(res, Clock {}, {}, saves = SaveStore(mapOf(
+            "SAVEGAME.DIR" to "Keep\r\n".encodeToByteArray() + "\r\n".repeat(11).encodeToByteArray(),
+        )).also { it.readDirectory() })
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "Bad\nName".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x108), 0)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("set_savegame_title", listOf(0x100, 0), Vm.STACK_SIZE)
+        }
+        assertEquals("save title contains a line break", err.message)
+        assertEquals("Keep", host.saves.title(SaveSlot(0)))
+    }
+
     @Test fun `set_savegame_title with an empty string clears the title`() = runTest {
         val res = syntheticGame(emptyList())
         val saves = SaveStore()
