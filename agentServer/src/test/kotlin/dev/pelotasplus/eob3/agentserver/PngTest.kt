@@ -11,7 +11,10 @@ class PngTest {
     @Test fun `encodePng rejects a palette shorter than 256 entries`() {
         val err = assertFailsWith<IllegalArgumentException> { encodePng(Bitmap8(1, 1), IntArray(255)) }
         assertEquals("palette has 255 entries, needs 256", err.message)
-        assertFailsWith<IllegalArgumentException> { encodePng(Bitmap8(1, 1), IntArray(0)) }
+        assertEquals(
+            "palette has 0 entries, needs 256",
+            assertFailsWith<IllegalArgumentException> { encodePng(Bitmap8(1, 1), IntArray(0)) }.message,
+        )
     }
 
     @Test fun `encodePng accepts a palette with extra entries`() {
