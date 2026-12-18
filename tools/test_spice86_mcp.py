@@ -273,6 +273,13 @@ class ScratchTest(unittest.TestCase):
         with open(os.path.join(self.game, "SAVEGAME", "ITEMS.TMP"), "rb") as f:
             self.assertEqual(f.read(), b"seed")
 
+    def test_status_and_stop_without_a_run_report_no_run(self):
+        env = dict(os.environ, EOB3_WORK=self.work)
+        script = os.path.join(HERE, "run-eob3.sh")
+        for command in ("status", "stop"):
+            out = subprocess.run([script, command], env=env, capture_output=True, text=True, check=True).stdout
+            self.assertEqual("no run", out.strip(), command)
+
     def test_dry_run_start_prints_an_existing_run_and_a_port(self):
         env = dict(os.environ, EOB3_WORK=self.work, EOB3_GAME=self.game, SPICE86_DLL="/builds/Spice86.dll")
         out = subprocess.run([os.path.join(HERE, "run-eob3.sh"), "start", "--dry-run"],
