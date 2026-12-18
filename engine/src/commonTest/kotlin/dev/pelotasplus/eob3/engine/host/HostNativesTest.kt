@@ -1026,16 +1026,14 @@ class HostNativesTest {
         host.pointer.show()
 
         assertEquals(0, vm.callNative("do_dots", listOf(0, 1, 80, 60, 0, 40, 1, 1, 4, 0x100), Vm.STACK_SIZE))
-        assertTrue(waits.isNotEmpty())
-        assertTrue(waits.all { it == 2 })
+        assertEquals(List(7) { 2 }, waits)
         assertTrue(hiddenDuringWaits)
         assertTrue(host.pointer.visible)
 
         waits.clear()
         hiddenDuringWaits = true
         assertEquals(0, vm.callNative("do_ice", listOf(0, 1, 1, 20, 4, 1, 0x100), Vm.STACK_SIZE))
-        assertTrue(waits.isNotEmpty())
-        assertTrue(waits.all { it == 1 })
+        assertEquals(List(6) { 1 }, waits)
         assertTrue(hiddenDuringWaits)
         assertTrue(host.pointer.visible)
     }
