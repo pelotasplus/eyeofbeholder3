@@ -209,6 +209,9 @@ class GameDriverEndedTest {
             assertTrue(walk.blocked)
             assertEquals(started.party, walk.state.party)
             assertEquals("running", driver.state().status)
+            assertEquals(listOf(1001, 1002), driver.entities(999).map { it.index })
+            assertEquals(listOf(1001), driver.entities(-5).map { it.index })
+            assertEquals(" 0 .^N", driver.asciiMap(-5).lines()[2])
         }
     }
 
