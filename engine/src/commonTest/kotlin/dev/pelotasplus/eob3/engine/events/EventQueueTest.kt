@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -487,8 +488,11 @@ class EventQueueTest {
     @Test fun `fetch returns a copy of the stored event`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 7, 2)
+        val stored = queue.peek()!!
         val ev = queue.fetch()!!
+        assertNotSame(stored, ev)
         ev.parameter = 9
+        assertEquals(7, stored.parameter)
         assertNull(queue.peek())
     }
 }

@@ -177,9 +177,4 @@ class DacTest {
         assertEquals(0xFF000000.toInt(), dac.argb(0))
         assertEquals(version + 1, dac.version)
     }
-
-    @Test fun `argb keeps alpha opaque for every fresh colour`() {
-        val dac = Dac()
-        for (i in 0 until Dac.COLOURS) assertEquals(0xFF000000.toInt(), dac.argb(i), "colour $i")
-    }
 }

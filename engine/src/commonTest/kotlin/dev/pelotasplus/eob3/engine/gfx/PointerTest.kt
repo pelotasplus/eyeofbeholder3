@@ -345,9 +345,14 @@ class PointerTest {
         assertEquals(3, out[0, 0])
     }
 
-    @Test fun `hide on a fresh pointer keeps it hidden`() {
+    @Test fun `hide hides a shown pointer and show brings it back`() {
         val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.show()
+        assertTrue(pointer.visible)
         pointer.hide()
         assertFalse(pointer.visible)
+        pointer.show()
+        assertTrue(pointer.visible)
     }
 }

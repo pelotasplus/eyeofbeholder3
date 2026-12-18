@@ -940,9 +940,12 @@ class WorldInspectorTest {
         assertEquals(listOf(32), WorldInspector().listObjects(vm, 32, 32).map { it.index })
     }
 
-    @Test fun `entity order is antisymmetric for different indices`() {
-        val a = EntityInfo(1, "a", 0, 0, 0, 2)
-        val b = EntityInfo(2, "b", 0, 0, 0, 2)
-        assertEquals(-ENTITY_ORDER.compare(a, b).coerceIn(-1, 1), ENTITY_ORDER.compare(b, a).coerceIn(-1, 1))
+    @Test fun `entity order is antisymmetric for distance and index`() {
+        val near = EntityInfo(1, "a", 0, 0, 0, 2)
+        val far = EntityInfo(2, "b", 0, 0, 0, 3)
+        assertTrue(ENTITY_ORDER.compare(near, far) < 0 && ENTITY_ORDER.compare(far, near) > 0)
+        val first = EntityInfo(1, "a", 0, 0, 0, 2)
+        val second = EntityInfo(2, "b", 0, 0, 0, 2)
+        assertTrue(ENTITY_ORDER.compare(first, second) < 0 && ENTITY_ORDER.compare(second, first) > 0)
     }
 }

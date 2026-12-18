@@ -134,5 +134,6 @@ class BytesTest {
 
     @Test fun `offset reads a u32 that fits the data size`() {
         assertEquals(3, Bytes(byteArrayOf(3, 0, 0, 0), "x").offset(0))
+        assertEquals(4, Bytes(byteArrayOf(4, 0, 0, 0), "x").offset(0))
     }
 }

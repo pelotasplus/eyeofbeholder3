@@ -747,6 +747,12 @@ class TextTest {
         assertEquals(32, TextWindowId.COUNT)
     }
 
+    @Test fun `charWidth and fontHeight fault on a window with no font`() {
+        val tw = TextWindowId(0)
+        assertFailsWith<VmFault> { text.charWidth(tw, 'A'.code) }
+        assertFailsWith<VmFault> { text.fontHeight(tw) }
+    }
+
     private fun ResFile.string(id: Int) = bytesOf(id).drop(2).takeWhile { it != 0.toByte() }
         .map { (it.toInt() and 0xFF).toChar() }.joinToString("")
 
@@ -761,8 +767,4 @@ class TextTest {
         const val NARROW_SPACE_FONT = 7
     }
 
-    @Test fun `a fresh text window has zero metrics before style`() {
-        val tw = TextWindowId(0)
-        assertFailsWith<VmFault> { text.charWidth(tw, 'A'.code) }
-    }
 }
