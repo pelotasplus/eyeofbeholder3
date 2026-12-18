@@ -193,6 +193,25 @@ class WorldInspectorTest {
         assertEquals(listOf(1001), WorldInspector().readNearbyEntities(vm, party, 0).map { it.index })
     }
 
+    @Test fun `readNearbyEntities ignores objects outside the entity index range`() = runTest {
+        val res = ResFile(buildRes(entityResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        suspend fun entity(index: Int) {
+            vm.createProgram(ObjectIndex(index), ResourceId(20))
+            val inst = vm.objects[index]!!
+            vm.memory.setU8(inst.memory + 4, 5)
+            vm.memory.setU8(inst.memory + 4 + 1, 5)
+            vm.memory.setU8(inst.memory + 4 + 2, 0)
+        }
+        entity(999)
+        entity(1000)
+        entity(2000)
+        assertEquals(
+            listOf(1000),
+            WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), 0).map { it.index },
+        )
+    }
+
     @Test fun `readNearbyEntities radius zero includes only entities on the party square`() = runTest {
         val res = ResFile(buildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
