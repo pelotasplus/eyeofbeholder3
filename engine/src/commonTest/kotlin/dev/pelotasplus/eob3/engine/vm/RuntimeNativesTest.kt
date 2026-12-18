@@ -150,6 +150,28 @@ class RuntimeNativesTest {
         assertTrue(destroyed.isEmpty())
     }
 
+    @Test fun `destroyObject keeps the object and skips the callback when DESTROY faults`() = runTest {
+        val spec = Asm().run {
+            val destroy = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0).end()
+            ObjectSpec(
+                10,
+                "faulty",
+                exports = listOf("M:1" to "$destroy"),
+                imports = listOf("C:fail" to "0"),
+                body = build(),
+            )
+        }
+        val res = syntheticGame(listOf(spec), listOf("fail"))
+        val destroyed = mutableListOf<ObjectIndex>()
+        val vm = Vm(res, Natives { _, _, _ -> throw VmFault("boom") }, onDestroyed = { destroyed += it })
+        vm.createInstance(ObjectIndex(3), ResourceId(10))
+        val err = assertFailsWith<VmFault> { vm.destroyObject(ObjectIndex(3)) }
+        assertEquals("boom", err.message)
+        assertNotNull(vm.objects[3])
+        assertTrue(destroyed.isEmpty())
+    }
+
     @Test fun `destroy_object reports the destroyed index to the host`() = runTest {
         val destroyed = mutableListOf<ObjectIndex>()
         val res = syntheticGame(listOf(prog), listOf("beep", "launch"))
