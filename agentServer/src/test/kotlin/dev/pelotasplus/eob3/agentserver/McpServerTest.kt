@@ -437,6 +437,16 @@ class McpServerTest {
         }
     }
 
+    @Test fun `tools call without a tool name reports unknown tool`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val result = call(server, 1, "tools/call", "{}")["result"]!!.jsonObject
+            assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean())
+            val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertTrue(text.startsWith("unknown tool:"), text)
+        }
+    }
+
     @Test fun `tools with missing arguments report the missing argument`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
