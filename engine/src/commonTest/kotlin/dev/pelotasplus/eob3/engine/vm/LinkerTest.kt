@@ -73,6 +73,19 @@ class LinkerTest {
         assertEquals("child", cls.name)
     }
 
+    @Test fun `statics of a three-level chain lay out root first`() {
+        val grand = ObjectSpec(13, "grand", staticSize = 2)
+        val mid = ObjectSpec(12, "mid", parent = 13, staticSize = 3)
+        val leaf = ObjectSpec(14, "leaf", parent = 12, staticSize = 4)
+        val cls = link(syntheticGame(listOf(grand, mid, leaf)), ResourceId(14))
+        assertEquals(
+            listOf(ResourceId(13) to 4, ResourceId(12) to 6, ResourceId(14) to 9),
+            cls.slots.map { it.code to it.staticBase },
+        )
+        assertEquals(13, cls.instanceSize)
+        assertEquals("leaf", cls.name)
+    }
+
     @Test fun `a C import resolves to its native name at its byte offset`() {
         val cls = link(game(), ResourceId(11))
         assertEquals(mapOf(0 to "beep", 8 to "rnd"), cls.slots.last().nativeFixups)
