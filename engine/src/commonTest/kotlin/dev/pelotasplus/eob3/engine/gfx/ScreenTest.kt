@@ -355,11 +355,13 @@ class ScreenTest {
     }
 
     @Test fun `a window with no pixels is a fault`() {
-        assertFailsWith<VmFault> { screen.assignWindow(owner, 10, 0, 9, 9) }
+        val err = assertFailsWith<VmFault> { screen.assignWindow(owner, 10, 0, 9, 9) }
+        assertEquals("window (10,0)-(9,9) has no pixels", err.message)
     }
 
     @Test fun `a window whose bottom is above its top is a fault`() {
-        assertFailsWith<VmFault> { screen.assignWindow(owner, 10, 10, 20, 9) }
+        val err = assertFailsWith<VmFault> { screen.assignWindow(owner, 10, 10, 20, 9) }
+        assertEquals("window (10,10)-(20,9) has no pixels", err.message)
     }
 
     @Test fun `pane faults distinguish out-of-range and free ids`() {
