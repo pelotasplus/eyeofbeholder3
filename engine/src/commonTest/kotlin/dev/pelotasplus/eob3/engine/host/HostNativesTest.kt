@@ -556,11 +556,17 @@ class HostNativesTest {
     }
 
     @Test fun `set_mouse_pointer with an out-of-bounds frame faults`() = runTest {
-        val res = gameWith(emptyList(), listOf("set_mouse_pointer"))
+        val res = gameWith(emptyList(), listOf("set_mouse_pointer", "show_mouse"))
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("set_mouse_pointer", listOf(54, 0, 1, 2), Vm.STACK_SIZE))
+        vm.callNative("show_mouse", emptyList(), Vm.STACK_SIZE)
+        val version = host.pointer.version
         val err = assertFailsWith<VmFault> { vm.callNative("set_mouse_pointer", listOf(54, 1, 0, 0), Vm.STACK_SIZE) }
         assertEquals("pointer frame 1 out of bounds for res 54", err.message)
+        assertEquals(version, host.pointer.version)
+        assertTrue(host.pointer.visible)
+        assertEquals(7, host.pointer.composite(host.screen.page1, 10, 10)[9, 8])
     }
 
     @Test fun `mouse_XY reports the initial pointer position`() = runTest {
