@@ -92,7 +92,7 @@ class RuntimeNativesTest {
         val err = assertFailsWith<VmFault> { vm.native("create_program", 2005, 10) }
         assertEquals("#2005 is already taken", err.message)
         assertSame(existing, vm.objects[2005])
-        assertTrue(recording.calls.isEmpty())
+        assertEquals(emptyList(), recording.calls)
     }
 
     @Test fun `its CREATE handler runs inside the call and its natives nest`() = runTest {
@@ -150,7 +150,7 @@ class RuntimeNativesTest {
             "#7 is not there to destroy",
             assertFailsWith<VmFault> { vm.native("destroy_object", 7) }.message,
         )
-        assertTrue(destroyed.isEmpty())
+        assertEquals(emptyList(), destroyed)
     }
 
     @Test fun `destroyObject keeps the object and skips the callback when DESTROY faults`() = runTest {
@@ -172,7 +172,7 @@ class RuntimeNativesTest {
         val err = assertFailsWith<VmFault> { vm.destroyObject(ObjectIndex(3)) }
         assertEquals("boom", err.message)
         assertNotNull(vm.objects[3])
-        assertTrue(destroyed.isEmpty())
+        assertEquals(emptyList(), destroyed)
     }
 
     @Test fun `destroy_object reports the destroyed index to the host`() = runTest {
@@ -287,7 +287,7 @@ class RuntimeNativesTest {
         val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, tooMany) }
         assertEquals("frame of ${tooMany.size} arguments does not fit in ${Vm.STACK_SIZE} stack bytes", err.message)
         assertEquals(0, vm.memory.u32(top))
-        assertTrue(recording.calls.isEmpty())
+        assertEquals(emptyList(), recording.calls)
 
         val full = List(Vm.STACK_SIZE / 4) { 0 }
         val frameErr = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, full) }
