@@ -234,6 +234,18 @@ class PointerTest {
         assertEquals(9, bottomRight[9, 9])
     }
 
+    @Test fun `the pointer is clipped at the right and bottom edges`() {
+        val page = Bitmap8(10, 10)
+        page.fill(1)
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, hotX = 0, hotY = 0)
+        pointer.show()
+        val out = pointer.composite(page, 9, 9)
+        assertEquals(7, out[9, 9])
+        assertEquals(1, out[8, 8])
+        assertEquals(1, out[0, 0])
+    }
+
     @Test fun `a pointer fully outside the screen leaves the page unchanged`() {
         val page = Bitmap8(10, 10)
         page.fill(1)
