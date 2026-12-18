@@ -288,16 +288,31 @@ class RuntimeNativesTest {
 
     @Test fun `a slot outside the object list is a fault`() = runTest {
         val (vm, _) = vm()
-        assertFailsWith<VmFault> { vm.native("create_program", 2048, 10) }
-        assertFailsWith<VmFault> { vm.native("create_program", -2, 10) }
-        assertFailsWith<VmFault> { vm.native("destroy_object", -1) }
+        assertEquals(
+            "#2048 is outside the object list",
+            assertFailsWith<VmFault> { vm.native("create_program", 2048, 10) }.message,
+        )
+        assertEquals(
+            "#-2 is outside the object list",
+            assertFailsWith<VmFault> { vm.native("create_program", -2, 10) }.message,
+        )
+        assertEquals(
+            "#-1 is not there to destroy",
+            assertFailsWith<VmFault> { vm.native("destroy_object", -1) }.message,
+        )
     }
 
     @Test fun `a string read past its region's end is a fault`() = runTest {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 4)
-        assertFailsWith<VmFault> { memory.cString(p + 4) }
-        assertFailsWith<VmFault> { memory.cString(p + 9) }
+        assertEquals(
+            "1000:4: 1 bytes past the end of a 4-byte region",
+            assertFailsWith<VmFault> { memory.cString(p + 4) }.message,
+        )
+        assertEquals(
+            "1000:9: 1 bytes past the end of a 4-byte region",
+            assertFailsWith<VmFault> { memory.cString(p + 9) }.message,
+        )
     }
 
     @Test fun `every other native goes to the next host`() = runTest {
