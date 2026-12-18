@@ -1,6 +1,8 @@
 package dev.pelotasplus.eob3.agentserver
 
 import dev.pelotasplus.eob3.engine.events.EventType
+import java.io.ByteArrayInputStream
+import java.util.Base64
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -9,8 +11,10 @@ import kotlinx.serialization.json.long
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class McpServerRunningTest {
     private val json = Json { ignoreUnknownKeys = true }
@@ -134,6 +138,23 @@ class McpServerRunningTest {
             assertEquals(before + 64_000L, version("""{"x":10,"y":10}"""))
             assertEquals(before + 2L * 64_000L, version("""{"x":11,"y":10,"button":"left"}"""))
             assertEquals(before + 2L * 64_000L, version("""{"x":12,"y":10,"button":"right"}"""))
+        }
+    }
+
+    @Test fun `mcp screenshot and frame hash answer while running`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            val shot = call(server, "screenshot", "{}")["content"]!!.jsonArray[0].jsonObject
+            assertEquals("image/png", shot["mimeType"]!!.jsonPrimitive.content)
+            val png = Base64.getDecoder().decode(shot["data"]!!.jsonPrimitive.content)
+            val image = ImageIO.read(ByteArrayInputStream(png))
+            assertEquals(320, image.width)
+            assertEquals(200, image.height)
+            val hash = json.parseToJsonElement(text(call(server, "frame_hash", "{}"))).jsonObject["sha256"]!!
+                .jsonPrimitive.content
+            assertTrue(Regex("[0-9a-f]{64}").matches(hash))
+            assertEquals(driver.frameHash(), hash)
         }
     }
 }

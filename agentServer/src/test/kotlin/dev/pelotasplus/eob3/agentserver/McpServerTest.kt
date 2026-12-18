@@ -1173,6 +1173,7 @@ class McpServerTest {
     @Test fun `parseBiosKey rejects f0`() {
         assertNull(GameDriver.parseBiosKey("f0"))
     }
+
     @Test fun `main answers a request and exits at EOF`() {
         val oldIn = System.`in`
         val oldOut = System.out
@@ -1189,5 +1190,4 @@ class McpServerTest {
             System.setOut(oldOut)
         }
     }
-
 }
