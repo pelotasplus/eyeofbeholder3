@@ -80,7 +80,9 @@ class RuntimeNativesTest {
         val (vm, _) = vm()
         for (i in 0 until ObjectIndex.NUM_ENTITIES) vm.createInstance(ObjectIndex(i), ResourceId(10))
         assertEquals(-1, vm.native("create_object", 10))
-        assertNull(vm.objects[ObjectIndex.BOOTSTRAP.value])
+        for (i in ObjectIndex.NUM_ENTITIES until ObjectIndex.NUM_OBJECTS) {
+            assertNull(vm.objects[i], "#$i")
+        }
     }
 
     @Test fun `destroy_object returns DESTROY's result and frees the slot`() = runTest {

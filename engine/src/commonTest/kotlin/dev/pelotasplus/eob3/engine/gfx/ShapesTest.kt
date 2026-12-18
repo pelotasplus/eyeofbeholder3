@@ -391,7 +391,8 @@ class ShapesTest {
             colorAt = { 0 }, rnd = { lo, hi -> rndCalls++; (lo + hi) / 2 },
             waitVblanks = {},
         )
-        assertEquals(450, rndCalls)
+        // Each of the capped 150 dots makes three rnd calls during initialisation.
+        assertEquals(150 * 3, rndCalls)
     }
 
     @Test fun `doDots stops when the palette yields no colour`() = runTest {

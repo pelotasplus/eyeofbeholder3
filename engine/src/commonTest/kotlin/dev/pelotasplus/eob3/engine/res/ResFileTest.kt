@@ -185,6 +185,7 @@ class ResFileTest {
     }
 
     @Test fun `a dictionary entry with an empty value reads as an empty string`() {
+        // modulus 1, chain at 6: key "a" (length 2 with NUL), zero-length value, chain end and final 0.
         val data = Le().u16(1).u32(6).u16(2).latin1("a").u8(0).u16(0).u16(0).u16(0).toByteArray()
         assertEquals(listOf("a" to ""), ResFile.parseDictionary(data, "test"))
     }
