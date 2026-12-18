@@ -995,6 +995,18 @@ class McpServerTest {
             ).jsonObject
             assertEquals(stateBeforeBadWalk, stateAfterBadWalk)
 
+            // A later bad key rejects the whole sequence before pressing the earlier key.
+            val badKeySequence = toolCall(server, 140, "keys", """{"keys":["Escape",5]}""")
+            assertTrue(badKeySequence["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(
+                "keys must be strings",
+                badKeySequence["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
+            val stateAfterBadKeys = json.parseToJsonElement(
+                toolCall(server, 141, "state")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(stateBeforeBadWalk, stateAfterBadKeys)
+
             // Defaults used by load_save, tick and click match their explicit values.
             toolCall(server, 123, "start")
             val defaultLoaded = json.parseToJsonElement(
