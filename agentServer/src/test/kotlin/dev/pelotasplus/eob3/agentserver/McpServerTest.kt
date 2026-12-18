@@ -572,6 +572,17 @@ class McpServerTest {
             ).jsonObject
             assertEquals("running", started["status"]!!.jsonPrimitive.content)
 
+            val state = json.parseToJsonElement(
+                toolCall(server, 100, "state")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals("running", state["status"]!!.jsonPrimitive.content)
+            val moved = json.parseToJsonElement(
+                toolCall(server, 101, "move", """{"x":12,"y":34}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            val pointer = moved["pointer"]!!.jsonObject
+            assertEquals(12, pointer["x"]!!.jsonPrimitive.int)
+            assertEquals(34, pointer["y"]!!.jsonPrimitive.int)
+
             // Screenshot returns a valid PNG
             val shot = toolCall(server, 2, "screenshot")["content"]!!.jsonArray[0].jsonObject
             assertEquals("image", shot["type"]!!.jsonPrimitive.content)
