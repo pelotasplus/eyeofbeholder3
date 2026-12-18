@@ -948,4 +948,9 @@ class WorldInspectorTest {
         val second = EntityInfo(2, "b", 0, 0, 0, 2)
         assertTrue(ENTITY_ORDER.compare(first, second) < 0 && ENTITY_ORDER.compare(second, first) > 0)
     }
+
+    @Test fun `renderAsciiMap header includes radius one`() {
+        val lines = WorldInspector().renderAsciiMap(PartyState(2, 1, 2, 3), emptyList(), 1).lines()
+        assertEquals("Level 2 party=(1,2) facing=< radius=1", lines.first())
+    }
 }
