@@ -39,6 +39,7 @@ import dev.pelotasplus.eob3.engine.save.lvlBinName
 import dev.pelotasplus.eob3.engine.save.lvlTmpName
 import dev.pelotasplus.eob3.engine.save.restoreRange
 import dev.pelotasplus.eob3.engine.save.saveRange
+import dev.pelotasplus.eob3.engine.vm.Memory
 import dev.pelotasplus.eob3.engine.vm.MessageNumber
 import dev.pelotasplus.eob3.engine.vm.NativeCall
 import dev.pelotasplus.eob3.engine.vm.Natives
@@ -560,8 +561,10 @@ class HostNatives(private val host: Host) : Natives {
             val first = args[0]
             val last = args[1]
             if (last >= first && args[2] != 0) {
+                val count = last.toLong() - first.toLong() + 1
+                if (count > Memory.REGION_LIMIT / 4) throw VmFault("sound block of $count entries is too large")
                 val base = VmPointer(args[2])
-                val ids = List(last - first + 1) { i -> call.vm.memory.u32(base + i * 4) }
+                val ids = List(count.toInt()) { i -> call.vm.memory.u32(base + i * 4) }
                 host.sound.loadBlock(first, ids)
             }
             0

@@ -1754,6 +1754,16 @@ class HostNativesTest {
         assertEquals(0xAA, vm.memory.u8(VmPointer(0x201)))
     }
 
+    @Test fun `load_sound_block rejects an absurdly large block before allocating`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("load_sound_block"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("load_sound_block", listOf(0, Int.MAX_VALUE, 0x100), Vm.STACK_SIZE)
+        }
+        assertEquals("sound block of 2147483648 entries is too large", err.message)
+    }
+
     @Test fun `load_sound_block faults when its id list crosses low memory`() = runTest {
         val res = syntheticGame(emptyList(), listOf("load_sound_block"))
         val host = Host(res, Clock {}, {})
