@@ -139,6 +139,30 @@ class ClientTest(unittest.TestCase):
             with self.assertRaisesRegex(s.McpError, "mcp_about: no answer on port 1234"):
                 client.call("mcp_about")
 
+    def test_call_posts_jsonrpc_and_returns_the_parsed_result(self):
+        class Reply:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"CS":4096}}}'
+
+        client = s.Client(1234, timeout=5)
+        with mock.patch.object(s.urllib.request, "urlopen", return_value=Reply()) as urlopen:
+            out = client.call("read_cpu_state")
+        self.assertEqual(4096, out["CS"])
+        self.assertEqual([], out["_content"])
+        request = urlopen.call_args.args[0]
+        self.assertEqual("http://127.0.0.1:1234/mcp", request.full_url)
+        self.assertEqual("POST", request.get_method())
+        self.assertEqual("application/json", request.headers["Content-type"])
+        self.assertEqual("application/json, text/event-stream", request.headers["Accept"])
+        self.assertEqual(s.envelope("read_cpu_state"), json.loads(request.data))
+        self.assertEqual(5, urlopen.call_args.kwargs["timeout"])
+
     def test_read_of_zero_bytes_makes_no_calls(self):
         client = Recording()
         self.assertEqual(b"", client.read(0xA000, 0, 0))
