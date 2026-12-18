@@ -146,7 +146,10 @@ class RuntimeNativesTest {
         val destroyed = mutableListOf<ObjectIndex>()
         val res = syntheticGame(listOf(prog), listOf("beep", "launch"))
         val vm = Vm(res, RuntimeNatives(RecordingNatives()), onDestroyed = { destroyed += it })
-        assertFailsWith<VmFault> { vm.native("destroy_object", 7) }
+        assertEquals(
+            "#7 is not there to destroy",
+            assertFailsWith<VmFault> { vm.native("destroy_object", 7) }.message,
+        )
         assertTrue(destroyed.isEmpty())
     }
 
