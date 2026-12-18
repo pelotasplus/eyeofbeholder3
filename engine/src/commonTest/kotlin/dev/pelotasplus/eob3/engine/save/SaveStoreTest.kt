@@ -113,9 +113,12 @@ class SaveStoreTest {
 
     @Test fun `missing SAVEGAME DIR and out-of-range slot fault`() {
         val store = SaveStore()
-        assertFailsWith<VmFault> { store.readDirectory() }
-        assertFailsWith<VmFault> { SaveSlot(12) }
-        assertFailsWith<VmFault> { SaveSlot(-1) }
+        val dirErr = assertFailsWith<VmFault> { store.readDirectory() }
+        assertEquals("SAVEGAME.DIR is missing", dirErr.message)
+        val high = assertFailsWith<VmFault> { SaveSlot(12) }
+        assertEquals("save slot 12 is out of range", high.message)
+        val low = assertFailsWith<VmFault> { SaveSlot(-1) }
+        assertEquals("save slot -1 is out of range", low.message)
     }
 
     @Test fun `onWrite callback receives normalized filename and defensive copy`() {

@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.agentserver
 
 import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
+import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.vm.Opcode
 import kotlinx.serialization.json.Json
@@ -293,6 +294,7 @@ class GameDriverEndedTest {
             assertEquals(stopped, driver.tick())
             assertEquals(stopped, driver.step("forward"))
             assertEquals(stopped, driver.loadSave(1))
+            assertEquals(stopped, driver.loadSave(SaveSlot.NUM_SAVEGAMES))
             assertEquals(stopped, driver.keys(listOf("Escape")))
             val walk = driver.walkPath(listOf("forward"))
             assertEquals(0, walk.completed)
