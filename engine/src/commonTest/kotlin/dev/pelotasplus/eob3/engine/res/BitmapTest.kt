@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.res
 
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -37,7 +38,7 @@ class BitmapTest {
         bytes.putU32(0, bytes.size.toLong())
         val f = decodeFrames(bytes).single()
         assertEquals(List(128) { 7 }, f.pixels.map { it.toInt() })
-        assertTrue(f.present.all { it })
+        assertContentEquals(BooleanArray(128) { true }, f.present)
     }
 
     @Test fun `a bitmap with zero frames decodes to an empty list`() {
