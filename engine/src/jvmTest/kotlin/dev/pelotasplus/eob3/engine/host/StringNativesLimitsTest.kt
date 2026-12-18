@@ -20,12 +20,19 @@ class StringNativesLimitsTest {
         vm.memory.setU8(VmPointer(length), 0)
         val executor = Executors.newSingleThreadExecutor { r -> Thread(r).apply { isDaemon = true } }
         try {
-            val future = executor.submit {
-                runBlocking { vm.callNative("string_force_lower", listOf(0), Vm.STACK_SIZE) }
+            fun run(native: String) {
+                executor.submit {
+                    runBlocking { vm.callNative(native, listOf(0), Vm.STACK_SIZE) }
+                }.get(10, TimeUnit.SECONDS)
             }
-            future.get(5, TimeUnit.SECONDS)
+            run("string_force_lower")
             assertEquals('a'.code, vm.memory.u8(VmPointer(0)))
             assertEquals('a'.code, vm.memory.u8(VmPointer(length - 1)))
+            assertEquals(0, vm.memory.u8(VmPointer(length)))
+            for (i in 0 until length) vm.memory.setU8(VmPointer(i), 'a'.code)
+            run("string_force_upper")
+            assertEquals('A'.code, vm.memory.u8(VmPointer(0)))
+            assertEquals('A'.code, vm.memory.u8(VmPointer(length - 1)))
             assertEquals(0, vm.memory.u8(VmPointer(length)))
         } finally {
             executor.shutdownNow()

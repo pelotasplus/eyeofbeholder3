@@ -102,6 +102,7 @@ internal fun partyGame(running: Boolean = false): ByteArray {
             .u8(Opcode.CALL.ordinal).u8(2)
     }
     if (running) {
+        create.u8(Opcode.RCRS.ordinal).u16(12).u8(Opcode.CALL.ordinal).u8(0)
         create.u8(Opcode.RCRS.ordinal).u16(4).u8(Opcode.CALL.ordinal).u8(0)
         val loopAt = PROGRAM_HEADER_SIZE + create.toByteArray().size
         create
@@ -130,7 +131,10 @@ internal fun partyGame(running: Boolean = false): ByteArray {
             ),
             NATIVE_NAMES_ID to testDictionary(
                 if (running) {
-                    listOf("create_program" to "0", "flush_input_events" to "4", "dispatch_event" to "8")
+                    listOf(
+                        "create_program" to "0", "flush_input_events" to "4",
+                        "dispatch_event" to "8", "init_interface" to "12",
+                    )
                 } else {
                     listOf("create_program" to "0", "load_level" to "4")
                 },
@@ -138,7 +142,10 @@ internal fun partyGame(running: Boolean = false): ByteArray {
             10 to start,
             11 to testDictionary(
                 if (running) {
-                    listOf("C:create_program" to "0", "C:flush_input_events" to "4", "C:dispatch_event" to "8")
+                    listOf(
+                        "C:create_program" to "0", "C:flush_input_events" to "4",
+                        "C:dispatch_event" to "8", "C:init_interface" to "12",
+                    )
                 } else {
                     listOf("C:create_program" to "0", "C:load_level" to "4")
                 },

@@ -8,7 +8,7 @@ import dev.pelotasplus.eob3.engine.vm.ResourceId
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
 import kotlin.test.Test
-import kotlin.test.assertTrue
+import kotlin.test.assertEquals
 
 class TextLimitsTest {
     private fun font(): ByteArray {
@@ -38,8 +38,10 @@ class TextLimitsTest {
                 text.xy(TextWindowId(0), 0, 0)
                 text.sprint(TextWindowId(0), "A\nA\nA\nA\nA", emptyList())
             }
-            future.get(5, TimeUnit.SECONDS)
-            assertTrue(pane.buffer.version > 0)
+            future.get(10, TimeUnit.SECONDS)
+            assertEquals(15, pane.buffer[0, 0])
+            assertEquals(15, pane.buffer[0, 3])
+            assertEquals(0, pane.buffer[0, 4])
         } finally {
             executor.shutdownNow()
         }

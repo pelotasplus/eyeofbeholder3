@@ -105,7 +105,12 @@ class GameDriverEndedTest {
     @Test fun `starting a running synthetic game again replaces the session`() {
         withPartyGame(running = true) { driver ->
             assertEquals("running", driver.start().status)
-            assertEquals("running", driver.start().status)
+            driver.move(12, 34)
+            assertEquals(12, driver.state().pointerX)
+            val restarted = driver.start()
+            assertEquals("running", restarted.status)
+            assertEquals(160, restarted.pointerX)
+            assertEquals(99, restarted.pointerY)
             assertEquals("running", driver.state().status)
             assertEquals(listOf(1001, 1002), driver.entities(999).map { it.index })
         }

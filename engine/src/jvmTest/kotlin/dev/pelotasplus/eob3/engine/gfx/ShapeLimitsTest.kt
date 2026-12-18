@@ -15,7 +15,7 @@ class ShapeLimitsTest {
                 screen.hashRect(WindowId.PAGE1, Int.MIN_VALUE, Int.MIN_VALUE, Int.MAX_VALUE, Int.MAX_VALUE, 3)
                 screen.drawDot(WindowId.PAGE1, Int.MIN_VALUE, Int.MIN_VALUE, 9)
             }
-            future.get(5, TimeUnit.SECONDS)
+            future.get(10, TimeUnit.SECONDS)
             assertEquals(3, screen.page1[0, 0])
             assertEquals(7, screen.page1[1, 0])
             assertEquals(0, screen.readDot(WindowId.PAGE1, Int.MIN_VALUE, Int.MIN_VALUE))

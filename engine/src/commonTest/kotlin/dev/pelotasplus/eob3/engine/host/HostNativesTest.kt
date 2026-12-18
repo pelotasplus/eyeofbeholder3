@@ -1895,7 +1895,7 @@ class HostNativesTest {
         val destErr = assertFailsWith<VmFault> {
             vm.callNative("visible_bitmap_rect", listOf(10, 20, 0, 60, 0, 0xFFFC), Vm.STACK_SIZE)
         }
-        assertEquals("0:fffc + 4 leaves its region", destErr.message)
+        assertEquals("0:fffc + 6 leaves its region", destErr.message)
         assertEquals(0xAABBCCDD.toInt(), vm.memory.u32(VmPointer(0xFFFC)))
     }
 

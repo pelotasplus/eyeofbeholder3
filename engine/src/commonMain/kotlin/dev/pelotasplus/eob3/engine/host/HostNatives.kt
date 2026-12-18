@@ -65,6 +65,19 @@ private fun compareAsciiIgnoreCase(a: String, b: String): Int {
     return a.length - b.length
 }
 
+private fun forceStringCase(memory: Memory, dest: VmPointer, upper: Boolean) {
+    val text = memory.cString(dest)
+    for (i in text.indices) {
+        val c = text[i].code
+        val mapped = if (upper) {
+            if (c in 'a'.code..'z'.code) c - 32 else c
+        } else {
+            if (c in 'A'.code..'Z'.code) c + 32 else c
+        }
+        if (mapped != c) memory.setU8(dest + i, mapped)
+    }
+}
+
 class HostNatives(private val host: Host) : Natives {
     override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int = try {
         when (name) {
@@ -175,7 +188,7 @@ class HostNatives(private val host: Host) : Natives {
                 0
             } else {
                 val dest = VmPointer(args[5])
-                for (i in 0 until 4) call.vm.memory.u16(dest + i * 2)
+                call.vm.memory.u16(dest + 6)
                 for (i in 0 until 4) call.vm.memory.setU16(dest + i * 2, rect[i])
                 1
             }
@@ -679,21 +692,11 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "string_force_lower" -> {
-            val dest = VmPointer(args[0])
-            val text = call.vm.memory.cString(dest)
-            for (i in text.indices) {
-                val c = call.vm.memory.u8(dest + i)
-                call.vm.memory.setU8(dest + i, if (c in 'A'.code..'Z'.code) c + 32 else c)
-            }
+            forceStringCase(call.vm.memory, VmPointer(args[0]), upper = false)
             0
         }
         "string_force_upper" -> {
-            val dest = VmPointer(args[0])
-            val text = call.vm.memory.cString(dest)
-            for (i in text.indices) {
-                val c = call.vm.memory.u8(dest + i)
-                call.vm.memory.setU8(dest + i, if (c in 'a'.code..'z'.code) c - 32 else c)
-            }
+            forceStringCase(call.vm.memory, VmPointer(args[0]), upper = true)
             0
         }
         "string_len" -> call.vm.memory.cString(VmPointer(args[0])).length
