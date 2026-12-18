@@ -7,8 +7,10 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import java.io.ByteArrayInputStream
 import java.io.File
 import java.util.Base64
+import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -596,6 +598,9 @@ class McpServerTest {
             assertEquals('P'.code.toByte(), pngBytes[1])
             assertEquals('N'.code.toByte(), pngBytes[2])
             assertEquals('G'.code.toByte(), pngBytes[3])
+            val pngImage = ImageIO.read(ByteArrayInputStream(pngBytes))
+            assertEquals(320, pngImage.width)
+            assertEquals(200, pngImage.height)
 
             val ticked = json.parseToJsonElement(
                 toolCall(server, 107, "tick", """{"count":1}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
