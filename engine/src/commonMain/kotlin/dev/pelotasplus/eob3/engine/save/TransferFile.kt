@@ -51,6 +51,25 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
         }
     }
 
+    fun arrowCount(pc: Int): Int {
+        if (pc !in 0 until PC_COUNT) return 0
+        val slotAt = PC_BASE + 2 + pc * PC_STRIDE + INV_OFFSET + QUIVER_SLOT * 2
+        if (slotAt + 1 >= data.size) return 0
+        val head = u16(slotAt)
+        if (head <= 0) return 0
+        var current = head
+        var count = 0
+        while (count < MAX_ARROW_CHAIN) {
+            val record = ITEM_ARRAY_BASE + (current - ITEM_ID_BASE) * ITEM_RECORD_SIZE
+            if (current < ITEM_ID_BASE || record + ITEM_RECORD_SIZE > data.size) break
+            val next = u16(record + NEXT_INDEX_OFFSET)
+            count++
+            if (next == head || next <= 0) break
+            current = next
+        }
+        return count
+    }
+
     private fun emptyValue(attr: Int) = if (attr == 1) -1 else 0
 
     private fun itemId(pc: Int, csSlot: Int): Int {
@@ -134,6 +153,9 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
         const val ITEM_ARRAY_BASE = 0x894
         const val ITEM_ID_BASE = 434
         const val ITEM_RECORD_SIZE = 14
+        const val QUIVER_SLOT = 16
+        const val NEXT_INDEX_OFFSET = 10
+        const val MAX_ARROW_CHAIN = 600
         const val EMPTY = -1
         const val BLOCKED = -2
 

@@ -3822,6 +3822,10 @@ class HostNativesTest {
         bytes[0x894 + 2] = 3
         bytes[0x894 + 4] = 22
         bytes[0x894 + 13] = (-2).toByte()
+        bytes[0x111] = (434 and 0xFF).toByte()
+        bytes[0x112] = (434 ushr 8).toByte()
+        bytes[0x894 + 10] = (434 and 0xFF).toByte()
+        bytes[0x894 + 11] = (434 ushr 8).toByte()
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {}, transferFiles = mapOf("CHARGEN\\CREATE.SAV" to bytes))
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
@@ -3834,8 +3838,9 @@ class HostNativesTest {
         assertEquals(3, vm.callNative("item_attrib", listOf(0, 14, 0), Vm.STACK_SIZE))
         assertEquals(22, vm.callNative("item_attrib", listOf(0, 14, 1), Vm.STACK_SIZE))
         assertEquals(-2, vm.callNative("item_attrib", listOf(0, 14, 2), Vm.STACK_SIZE))
-        assertEquals(0, vm.callNative("arrow_count", listOf(0), Vm.STACK_SIZE))
+        assertEquals(1, vm.callNative("arrow_count", listOf(0), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("close_transfer_file", emptyList(), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("arrow_count", listOf(0), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("player_attrib", listOf(0, 2, 1), Vm.STACK_SIZE))
         assertEquals(-1, vm.callNative("item_attrib", listOf(0, 14, 1), Vm.STACK_SIZE))
     }

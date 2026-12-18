@@ -88,6 +88,25 @@ class TransferFileTest {
         assertEquals(5, transfer.itemAttrib(0, 0, 1))
     }
 
+    @Test fun `arrow_count walks the quiver chain from inventory slot 16`() {
+        val bytes = createSav { b ->
+            putItem(b, 434, type = 16)
+            putItem(b, 435, type = 16)
+            putItem(b, 436, type = 16)
+            val inv = 0x16 + 219
+            putU16(b, inv + 16 * 2, 434)
+            putU16(b, 0x894 + (434 - 434) * 14 + 10, 435)
+            putU16(b, 0x894 + (435 - 434) * 14 + 10, 436)
+            putU16(b, 0x894 + (436 - 434) * 14 + 10, 434)
+        }
+        val transfer = TransferFile(mapOf("CREATE.SAV" to bytes))
+        transfer.open("CREATE.SAV")
+        assertEquals(3, transfer.arrowCount(0))
+        assertEquals(0, transfer.arrowCount(1))
+        assertEquals(0, transfer.arrowCount(-1))
+        assertEquals(0, transfer.arrowCount(4))
+    }
+
     @Test fun `missing and closed transfer files read empty`() {
         val bytes = createSav { b -> putName(b, 0, "Joe") }
         val transfer = TransferFile(mapOf("CHARGEN\\CREATE.SAV" to bytes))
