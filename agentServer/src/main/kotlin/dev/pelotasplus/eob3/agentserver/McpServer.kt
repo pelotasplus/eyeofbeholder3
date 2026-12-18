@@ -137,8 +137,7 @@ class McpServer(private val driver: GameDriver) {
                 textResult(body.toString())
             }
             "inventory" -> {
-                val slot = args["slot"]?.jsonPrimitive?.intOrNull
-                val inv = driver.inventory(slot)
+                val inv = driver.inventory(args.optionalIntOrNull("slot"))
                 val body = buildJsonArray {
                     for (pc in inv) {
                         addJsonObject {
@@ -160,8 +159,7 @@ class McpServer(private val driver: GameDriver) {
             }
             "ascii_map" -> textResult(driver.asciiMap(args.optionalInt("radius", 6)))
             "audio_log" -> {
-                val clear = args["clear"]?.jsonPrimitive?.booleanOrNull ?: false
-                val events = driver.audioLog(clear)
+                val events = driver.audioLog(args.optionalBoolean("clear", false))
                 val body = buildJsonArray {
                     for (ev in events) {
                         addJsonObject {
@@ -211,6 +209,12 @@ class McpServer(private val driver: GameDriver) {
 
     private fun JsonObject.optionalInt(name: String, default: Int): Int =
         (this[name] as? JsonPrimitive)?.intOrNull ?: default
+
+    private fun JsonObject.optionalIntOrNull(name: String): Int? =
+        (this[name] as? JsonPrimitive)?.intOrNull
+
+    private fun JsonObject.optionalBoolean(name: String, default: Boolean): Boolean =
+        (this[name] as? JsonPrimitive)?.booleanOrNull ?: default
 
     private fun JsonObject.requiredString(name: String): String =
         (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: error("missing string $name")

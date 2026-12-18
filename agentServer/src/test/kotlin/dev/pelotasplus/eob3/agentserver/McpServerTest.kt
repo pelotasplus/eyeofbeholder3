@@ -581,6 +581,25 @@ class McpServerTest {
         }
     }
 
+    @Test fun `inventory and audio_log tolerate non-primitive arguments`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val inventory = toolCall(server, 1, "inventory", """{"slot":{}}""")
+            assertTrue(inventory["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(
+                "game not started; call start first",
+                inventory["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
+            val audio = toolCall(server, 2, "audio_log", """{"clear":{}}""")
+            assertNull(audio["isError"])
+            assertTrue(
+                json.parseToJsonElement(
+                    audio["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                ).jsonArray.isEmpty(),
+            )
+        }
+    }
+
     @Test fun `optional numeric arguments ignore non-primitive values`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
