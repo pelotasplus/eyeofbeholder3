@@ -122,6 +122,22 @@ class SendActionTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             title_trace._send_action(client, {"do": "jump"})
 
+    def test_hover_and_click_actions_send_the_mouse_calls(self):
+        class Client:
+            def __init__(self):
+                self.calls = []
+
+            def mouse_move(self, x, y):
+                self.calls.append(("move", x, y))
+
+            def button(self, pressed):
+                self.calls.append(("button", pressed))
+
+        client = Client()
+        title_trace._send_action(client, {"do": "hover", "x": 10, "y": 20})
+        title_trace._send_action(client, {"do": "click", "x": 10, "y": 20})
+        self.assertEqual([("move", 10, 20), ("button", True)], client.calls)
+
 
 class TitleTraceTest(unittest.TestCase):
     def _make_stops_for_action(self, code, wait_seg, wait_off, start_cycle, slot_disp, slot_work):
