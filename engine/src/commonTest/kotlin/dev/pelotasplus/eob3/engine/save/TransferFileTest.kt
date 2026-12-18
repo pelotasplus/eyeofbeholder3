@@ -44,6 +44,43 @@ class TransferFileTest {
         assertEquals(0, transfer.playerAttrib(1, 2, 3))
     }
 
+    @Test fun `player attributes sign extend bytes and words`() {
+        val bytes = createSav { b ->
+            b[0x14 + 12] = 0xFE.toByte()
+            putU16(b, 0x14 + 27, 0xFFFF)
+            b[0x14 + 30] = 0x7F
+        }
+        val transfer = TransferFile(mapOf("CREATE.SAV" to bytes))
+        transfer.open("CREATE.SAV")
+        assertEquals(-2, transfer.playerAttrib(0, 12, 1))
+        assertEquals(-1, transfer.playerAttrib(0, 27, 2))
+        assertEquals(0x7F, transfer.playerAttrib(0, 30, 1))
+    }
+
+    @Test fun `open maps NPC portraits, clamps signed portraits and title-cases names`() {
+        val bytes = createSav { b ->
+            putName(b, 0, "INSAL")
+            b[0x14 + 345 * 0 + 36] = 5
+            putName(b, 1, "SAN-RAAL")
+            b[0x14 + 345 * 1 + 36] = 0xFE.toByte()
+            putName(b, 2, "ALL CAPS")
+            b[0x14 + 345 * 2 + 36] = 100
+            putName(b, 3, "BOB")
+            b[0x14 + 345 * 3 + 36] = 17
+        }
+        val transfer = TransferFile(mapOf("CREATE.SAV" to bytes))
+        transfer.open("CREATE.SAV")
+        assertEquals("Insal", transfer.playerAttrib(0, 2, 1).toChar().toString() + (1 until 5).joinToString("") { transfer.playerAttrib(0, 2 + it, 1).toChar().toString() })
+        assertEquals(81, transfer.playerAttrib(0, 36, 1))
+        assertEquals("San-Raal", (0 until 8).joinToString("") { transfer.playerAttrib(1, 2 + it, 1).toChar().toString() })
+        assertEquals(84, transfer.playerAttrib(1, 36, 1))
+        assertEquals("All Caps", (0 until 8).joinToString("") { transfer.playerAttrib(2, 2 + it, 1).toChar().toString() })
+        assertEquals(86, transfer.playerAttrib(2, 36, 1))
+        assertEquals("Bob", (0 until 3).joinToString("") { transfer.playerAttrib(3, 2 + it, 1).toChar().toString() })
+        assertEquals(17, transfer.playerAttrib(3, 36, 1))
+        assertEquals("INSAL", (0 until 5).joinToString("") { bytes[0x16 + it].toInt().toChar().toString() })
+    }
+
     @Test fun `items map through the original slot table and signed attributes`() {
         val bytes = createSav { b ->
             putItem(b, 1, type = 22, bits = 5, value = -3)

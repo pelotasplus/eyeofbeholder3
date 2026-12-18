@@ -13,6 +13,7 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
     /** Opens [name], returning its byte size, or 0 when it is missing or empty. */
     fun open(name: String): Int {
         data = files[normalize(name)]?.copyOf() ?: ByteArray(0)
+        applyIdentityFixups()
         return data.size
     }
 
@@ -29,7 +30,11 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
             if (at >= data.size) break
             value = value or ((data[at].toInt() and 0xFF) shl (8 * i))
         }
-        return value
+        return when (size) {
+            1 -> value.toByte().toInt()
+            2 -> value.toShort().toInt()
+            else -> value
+        }
     }
 
     fun itemAttrib(pc: Int, slot: Int, attr: Int): Int {
@@ -63,6 +68,44 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
         return count
     }
 
+    private fun applyIdentityFixups() {
+        for (pc in 0 until PC_COUNT) {
+            val base = PC_BASE + pc * PC_STRIDE
+            val nameAt = base + 2
+            val portraitAt = base + 36
+            if (portraitAt >= data.size) continue
+            val name = readName(nameAt)
+            val mapped = NPC_PORTRAITS[name.uppercase()]
+            if (mapped != null) {
+                data[portraitAt] = mapped.toByte()
+            } else {
+                val portrait = data[portraitAt].toInt()
+                if (portrait < 0 || portrait > MAX_PORTRAIT) data[portraitAt] = MAX_PORTRAIT.toByte()
+            }
+            for (i in 1 until name.length) {
+                val at = nameAt + i
+                val prev = data[nameAt + i - 1].toInt() and 0xFF
+                val c = data[at].toInt() and 0xFF
+                if (isAsciiLetter(prev) && c in 'A'.code..'Z'.code) {
+                    data[at] = (c + 32).toByte()
+                }
+            }
+        }
+    }
+
+    private fun readName(at: Int): String {
+        val chars = StringBuilder()
+        val limit = minOf(data.size, at + MAX_NAME_LEN)
+        for (i in at until limit) {
+            val b = data[i].toInt() and 0xFF
+            if (b == 0) break
+            chars.append(b.toChar())
+        }
+        return chars.toString()
+    }
+
+    private fun isAsciiLetter(c: Int): Boolean = c in 'A'.code..'Z'.code || c in 'a'.code..'z'.code
+
     private fun itemId(pc: Int, rawSlot: Int): Int {
         val slotAt = PC_BASE + 2 + pc * PC_STRIDE + INV_OFFSET + rawSlot * 2
         if (slotAt + 1 >= data.size) return 0
@@ -85,6 +128,16 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
         const val QUIVER_SLOT = 16
         const val NEXT_INDEX_OFFSET = 10
         const val MAX_ARROW_CHAIN = 600
+        const val MAX_NAME_LEN = 32
+        const val MAX_PORTRAIT = 86
+        val NPC_PORTRAITS = mapOf(
+            "INSAL" to 81,
+            "CALANDRA" to 82,
+            "SHORN" to 83,
+            "SAN-RAAL" to 84,
+            "TANGLOR" to 85,
+            "AMBER" to 86,
+        )
         val SLOT_XLAT = intArrayOf(
             2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 17, 18,
             0, 25, 26, 21, 1, 22, 23, 24, 20, 19,

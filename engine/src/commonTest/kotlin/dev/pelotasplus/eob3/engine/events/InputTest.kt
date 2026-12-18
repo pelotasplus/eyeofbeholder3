@@ -627,6 +627,27 @@ class InputTest {
         )
     }
 
+    @Test fun `unlocking while disabled discards pending state`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(10, 10)
+        drain(queue)
+        input.lockMouse()
+        input.move(20, 30)
+        input.button(left = true, right = false)
+        input.enabled = false
+        input.unlockMouse()
+        assertNull(queue.peek())
+        assertEquals(10, input.x)
+        assertEquals(10, input.y)
+
+        input.enabled = true
+        input.lockMouse()
+        input.unlockMouse()
+        assertNull(queue.peek())
+        assertEquals(10, input.x)
+    }
+
     @Test fun `mouseInWindow accepts points on page 2`() {
         val screen = Screen()
         val input = Input(EventQueue(), Notifications(), screen).apply { enabled = true }
