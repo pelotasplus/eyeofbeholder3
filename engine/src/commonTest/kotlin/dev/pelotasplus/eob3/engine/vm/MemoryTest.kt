@@ -244,7 +244,8 @@ class MemoryTest {
     }
 
     @Test fun `region 0 cannot be freed`() {
-        assertFailsWith<VmFault> { Memory().free(RegionId(0)) }
+        val err = assertFailsWith<VmFault> { Memory().free(RegionId(0)) }
+        assertEquals("low memory cannot be freed", err.message)
     }
 
     @Test fun `freeing a region twice or an unallocated one is a fault, and a zero-byte region holds nothing`() {
@@ -275,7 +276,8 @@ class MemoryTest {
     @Test fun `no region is numbered so that a pointer to it reads as -1`() {
         val memory = Memory()
         repeat(0xFFFE) { memory.allocate(RegionKind.BUFFER, 1) }
-        assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, 1) }
+        val err = assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, 1) }
+        assertEquals("out of regions", err.message)
     }
 
     @Test fun `unaligned dword write spans four bytes`() {
