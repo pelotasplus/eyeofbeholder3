@@ -139,7 +139,7 @@ class BytesTest {
         val b = Bytes(byteArrayOf('h'.code.toByte(), 0, 'x'.code.toByte()), "test")
         assertEquals("h", b.cString(0, 3))
         assertEquals("", b.cString(1, 2))
-        assertFailsWith<ResFormatException> { b.cString(2, 2) }
+        assertEquals("test: needs 2 bytes at 2, has 3", assertFailsWith<ResFormatException> { b.cString(2, 2) }.message)
         assertEquals("h", b.cString(0, 1))
         assertEquals("", b.cString(3, 0))
         assertEquals("xy", Bytes(byteArrayOf('x'.code.toByte(), 'y'.code.toByte()), "test").cString(0, 2))
