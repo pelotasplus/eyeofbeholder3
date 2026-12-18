@@ -1125,6 +1125,18 @@ class HostNativesTest {
         assertEquals(0xAA, vm.memory.u8(VmPointer(0x102)))
     }
 
+    @Test fun `load_string faults when the string crosses the end of low memory`() = runTest {
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_string"),
+            extra = mapOf(60 to Le().latin1("S:AB").u8(0).toByteArray()),
+        )
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("load_string", listOf(0xFFFF, 60), Vm.STACK_SIZE) }
+        assertTrue(err.message!!.contains("leaves its region"), err.message)
+    }
+
     @Test fun `load_string with a missing resource faults`() = runTest {
         val res = gameWith(emptyList(), listOf("load_string"))
         val host = Host(res, Clock {}, {})
