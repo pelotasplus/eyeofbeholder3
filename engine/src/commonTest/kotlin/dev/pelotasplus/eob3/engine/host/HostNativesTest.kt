@@ -2702,6 +2702,18 @@ class HostNativesTest {
         assertEquals("Old", host.saves.title(SaveSlot(0)))
     }
 
+    @Test fun `read_save_directory faults on a bare carriage return`() = runTest {
+        val raw = byteArrayOf('A'.code.toByte(), '\r'.code.toByte(), 'B'.code.toByte())
+        val saves = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to raw))
+        saves.setTitle(SaveSlot(0), "Old")
+        val res = syntheticGame(emptyList(), listOf("read_save_directory"))
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE) }
+        assertEquals("save title contains a line break", err.message)
+        assertEquals("Old", host.saves.title(SaveSlot(0)))
+    }
+
     @Test fun `read_save_directory clears titles from an empty directory file`() = runTest {
         val saves = SaveStore(mapOf("SAVEGAME.DIR" to ByteArray(0)))
         saves.setTitle(SaveSlot(0), "Old")
