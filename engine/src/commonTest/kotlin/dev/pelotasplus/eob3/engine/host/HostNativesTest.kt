@@ -1409,6 +1409,10 @@ class HostNativesTest {
         assertEquals("bitmap frame 1 out of bounds for res 54", err2.message)
         val negErr = assertFailsWith<VmFault> { vm.callNative("get_bitmap_height", listOf(54, -1), Vm.STACK_SIZE) }
         assertEquals("bitmap frame -1 out of bounds for res 54", negErr.message)
+        val negRect = assertFailsWith<VmFault> {
+            vm.callNative("visible_bitmap_rect", listOf(10, 20, 0, 54, -1, 0x100), Vm.STACK_SIZE)
+        }
+        assertEquals("bitmap frame -1 out of bounds for res 54", negRect.message)
     }
 
     @Test fun `draw_bitmap draws the selected frame with scale, flip and fade`() = runTest {
