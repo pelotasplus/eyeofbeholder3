@@ -400,6 +400,12 @@ class TextTest {
         assertEquals("A", text.format(tw, "%9%c", listOf('A'.code)))
     }
 
+    @Test fun `an unknown format specifier consumes no argument`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("7", text.format(tw, "%q%d", listOf(7)))
+        assertEquals("A", text.format(tw, "%%%c", listOf('A'.code)))
+    }
+
     @Test fun `a trailing percent is dropped`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("AB", text.format(tw, "AB%", emptyList()))
