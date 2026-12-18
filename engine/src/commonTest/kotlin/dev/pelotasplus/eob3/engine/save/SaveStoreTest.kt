@@ -295,4 +295,11 @@ class SaveStoreTest {
             written.single().second,
         )
     }
+    @Test fun `copy creates a destination visible to exists`() {
+        val store = SaveStore()
+        store.write("A.BIN", byteArrayOf(1))
+        assertEquals(true, store.copy("a.bin", "b.bin"))
+        assertEquals(true, store.exists("B.BIN"))
+    }
+
 }
