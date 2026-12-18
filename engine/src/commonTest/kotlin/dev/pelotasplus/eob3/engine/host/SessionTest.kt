@@ -210,15 +210,28 @@ class SessionTest {
         assertTrue(job.isCancelled)
     }
 
-    @Test fun `cancelling a parked session stops its sound`() = runTest {
+    @Test fun `cancelling a running session stops its sound`() = runTest {
+        val spin = Asm().run {
+            val create = handler(2)
+            val loop = here
+            op(BRA).u16(loop)
+            end()
+            ObjectSpec(10, "start", exports = listOf("M:0" to "$create"), body = build())
+        }
         var stops = 0
         val sink = object : SoundSink {
             override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) = Unit
             override fun stopAll() { stops++ }
         }
-        val session = Session(waitAndCallUnknownGame(), Clock {}, pause = { yield() }, soundSink = sink)
+        var paused = false
+        val session = Session(
+            syntheticGame(listOf(spin)),
+            Clock {},
+            pause = { paused = true; yield() },
+            soundSink = sink,
+        )
         val job = async { session.run() }
-        repeat(5) { yield() }
+        while (!paused) yield()
         job.stop()
         assertEquals(1, stops)
     }

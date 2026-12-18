@@ -2004,6 +2004,7 @@ class HostNativesTest {
         }
         assertEquals("0:ffff: 2 bytes past the end of a 65536-byte region", tailErr.message)
         assertEquals(0x11223344, vm.memory.u32(VmPointer(0xFFF8)))
+        assertEquals(0xAABBCCDD.toInt(), vm.memory.u32(VmPointer(0xFFFC)))
     }
 
     @Test fun `draw_bitmap draws the selected frame with scale, flip and fade`() = runTest {

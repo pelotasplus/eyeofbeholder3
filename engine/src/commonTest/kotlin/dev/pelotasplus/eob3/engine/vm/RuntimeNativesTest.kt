@@ -267,14 +267,23 @@ class RuntimeNativesTest {
 
     @Test fun `a send with more arguments than the stack holds faults before writing`() = runTest {
         val (vm, recording) = vm()
-        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        val instance = vm.createInstance(ObjectIndex(1), ResourceId(10))
+        val create = instance.cls.handlers.getValue(MessageNumber.CREATE)
         val top = VmPointer.of(vm.stack, Vm.STACK_SIZE - 4)
         assertEquals(0, vm.memory.u32(top))
-        val args = List(Vm.STACK_SIZE + 1) { 0x11223344 }
-        val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, args) }
-        assertEquals("frame of ${args.size} arguments does not fit in ${Vm.STACK_SIZE} stack bytes", err.message)
+        val tooMany = List(Vm.STACK_SIZE / 4 + 1) { 0x11223344 }
+        val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, tooMany) }
+        assertEquals("frame of ${tooMany.size} arguments does not fit in ${Vm.STACK_SIZE} stack bytes", err.message)
         assertEquals(0, vm.memory.u32(top))
         assertTrue(recording.calls.isEmpty())
+
+        val full = List(Vm.STACK_SIZE / 4) { 0 }
+        val frameErr = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, full) }
+        assertEquals("stack offset -2 is outside the stack in prog", frameErr.message)
+        for (base in listOf(-4, Vm.STACK_SIZE + 4)) {
+            val badBase = assertFailsWith<VmFault> { vm.execute(base, instance, create, 0, emptyList()) }
+            assertEquals("frame of 0 arguments does not fit in $base stack bytes", badBase.message)
+        }
     }
 
     @Test fun `a slot outside the object list is a fault`() = runTest {

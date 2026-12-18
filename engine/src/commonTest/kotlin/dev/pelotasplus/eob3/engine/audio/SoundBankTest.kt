@@ -173,11 +173,14 @@ class SoundBankTest {
         }
         val bank = SoundBank(res, sink)
         bank.loadBlock(0, listOf(10, 11))
+        bank.playEffect(0)
+        assertEquals(1, played.size)
+        assertContentEquals(pcm, played[0])
         bank.loadBlock(0, listOf(-1, 11))
         bank.playEffect(0)
         bank.playEffect(1)
-        assertEquals(1, played.size)
-        assertContentEquals(other, played[0])
+        assertEquals(2, played.size)
+        assertContentEquals(other, played[1])
     }
 
     @Test fun `loadBlock starts filling slots at its first index`() {

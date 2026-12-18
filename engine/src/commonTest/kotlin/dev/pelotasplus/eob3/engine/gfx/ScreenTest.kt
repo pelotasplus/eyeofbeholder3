@@ -617,6 +617,10 @@ class ScreenTest {
         edgePane.y0 = -1
         assertNull(edgePane.visibleXRange())
         assertNull(edgePane.visibleYRange())
+        val version = edgePane.buffer.version
+        screen.wipe(edge, 7)
+        assertEquals(0, edgePane.buffer[0, 0])
+        assertEquals(version, edgePane.buffer.version)
     }
 
     @Test fun `refresh with an offscreen subwindow does not write either pane`() {
