@@ -27,8 +27,7 @@ class TraceTest {
         val create = trace.single { it.name == "create_program" }
         val inside = trace.dropWhile { it !== create }.drop(1).takeWhile { it.depth > create.depth }
         val owners = inside.filter { it.name in setOf("assign_subwindow", "notify") }.map { it.args.first() }
-        assertTrue(owners.isNotEmpty())
-        assertEquals(setOf(create.ret), owners.toSet())
+        assertEquals(List(18) { create.ret }, owners)
     }
 
     @Test fun `the created program polls for events, entered by a message rather than a native`() {
