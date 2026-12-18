@@ -460,6 +460,19 @@ class McpServerTest {
         }
     }
 
+    @Test fun `non-string method is method not found and keeps the id`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            for ((i, methodValue) in listOf("42", "true", "null", "{}").withIndex()) {
+                val reply = json.parseToJsonElement(
+                    server.handle("""{"jsonrpc":"2.0","id":"r$i","method":$methodValue}""")!!,
+                ).jsonObject
+                assertEquals(-32601, reply["error"]!!.jsonObject["code"]!!.jsonPrimitive.int, methodValue)
+                assertEquals("r$i", reply["id"]!!.jsonPrimitive.content, methodValue)
+            }
+        }
+    }
+
     @Test fun `responses preserve string and explicit null ids`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
