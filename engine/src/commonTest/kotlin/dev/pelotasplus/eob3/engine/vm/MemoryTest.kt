@@ -403,4 +403,11 @@ class MemoryTest {
     @Test fun `fresh low memory last byte is zero`() {
         assertEquals(0, Memory().u8(VmPointer(65535)))
     }
+
+    @Test fun `allocate zero bytes twice gives distinct regions`() {
+        val memory = Memory()
+        val a = memory.allocate(RegionKind.BUFFER, 0)
+        val b = memory.allocate(RegionKind.BUFFER, 0)
+        assertNotEquals(a.region, b.region)
+    }
 }
