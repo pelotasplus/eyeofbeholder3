@@ -533,6 +533,15 @@ class ScratchTest(unittest.TestCase):
         run = s.stage_run(work=self.work, game=self.game)
         self.assertEqual("run-001", os.path.basename(run))
 
+    def test_staging_copies_nested_game_files(self):
+        nested = os.path.join(self.game, "DATA", "extra.bin")
+        os.makedirs(os.path.dirname(nested))
+        with open(nested, "wb") as f:
+            f.write(b"extra")
+        run = s.stage_run(work=self.work, game=self.game)
+        with open(os.path.join(run, "cdrive", "DATA", "extra.bin"), "rb") as f:
+            self.assertEqual(b"extra", f.read())
+
     def test_staging_copies_the_game_into_numbered_runs(self):
         first = s.stage_run(work=self.work, game=self.game)
         second = s.stage_run(work=self.work, game=self.game)
