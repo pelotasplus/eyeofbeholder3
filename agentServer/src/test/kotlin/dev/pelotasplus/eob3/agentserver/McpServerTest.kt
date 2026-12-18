@@ -329,7 +329,7 @@ class McpServerTest {
     @Test fun `load_save tool reports invalid slots`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
-            for ((i, slot) in listOf(0, 13).withIndex()) {
+            for ((i, slot) in listOf(-1, 0, 13).withIndex()) {
                 val result = toolCall(server, i + 1, "load_save", """{"slot":$slot}""")
                 assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean())
                 val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
