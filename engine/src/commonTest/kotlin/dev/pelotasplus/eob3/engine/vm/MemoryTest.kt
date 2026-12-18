@@ -382,7 +382,10 @@ class MemoryTest {
         memory.setU8(q, 'x'.code)
         memory.setU8(q + 1, 'y'.code)
         assertEquals("xy", memory.cString(q))
-        assertFailsWith<VmFault> { memory.cString(q + 2) }
+        assertEquals(
+            "1001:2: 1 bytes past the end of a 2-byte region",
+            assertFailsWith<VmFault> { memory.cString(q + 2) }.message,
+        )
     }
 
     @Test fun `cString decodes high bytes as latin1`() {
