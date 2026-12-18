@@ -86,4 +86,17 @@ class McpServerRunningTest {
             assertEquals(before + 2L * 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
+    @Test fun `mcp move tool updates the pointer and delivers a move event`() {
+        withGame(eventGame(EventType.MOUSEMOVE.value)) { driver ->
+            val before = driver.start().screenVersion
+            val body = json.parseToJsonElement(
+                text(call(McpServer(driver), "move", """{"x":12,"y":34}""")),
+            ).jsonObject
+            val pointer = body["pointer"]!!.jsonObject
+            assertEquals(12, pointer["x"]!!.jsonPrimitive.int)
+            assertEquals(34, pointer["y"]!!.jsonPrimitive.int)
+            assertEquals(before + 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
+        }
+    }
+
 }
