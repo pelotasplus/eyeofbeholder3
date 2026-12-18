@@ -172,6 +172,44 @@ class SaveCodecTest {
         assertEquals(listOf(0), restored)
     }
 
+    @Test fun `restoreRange skips payload after an empty slot descriptor`() = runTest {
+        val restored = mutableListOf<Int>()
+        val store = SaveStore()
+        val res = syntheticGame(listOf(itemSpec, driverSpec), listOf("restored", "go"))
+        lateinit var vm: Vm
+        vm = Vm(
+            res,
+            Natives { call, name, args ->
+                when (name) {
+                    "restored" -> {
+                        restored += args[0]
+                        0
+                    }
+                    "go" -> {
+                        restoreRange(call, store, "ITEMS_00.BIN", 0, 1, restoring = true) { error("unexpected release") }
+                        0
+                    }
+                    else -> error(name)
+                }
+            },
+        )
+        store.write(
+            "ITEMS_00.BIN",
+            Le().u8(26)
+                .u16(0).u32(0xFFFFFFFFL).u16(2).u8(0xAA).u8(0xBB)
+                .u16(1).u32(10).u16(4).u8(0x34).u8(0x12).u8(0).u8(0)
+                .toByteArray(),
+        )
+        vm.createInstance(ObjectIndex(0), ResourceId(10))
+        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        assertEquals(0, vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList()))
+        assertNull(vm.objects[0])
+        val inst = vm.objects[1]
+        assertNotNull(inst)
+        assertEquals(listOf(0x34, 0x12, 0, 0), (0 until 4).map { vm.memory.u8(inst.memory + 4 + it) })
+        assertEquals(listOf(0x1234), restored)
+    }
+
     @Test fun `restoreRange sends RESTORE for each restored object in range order`() = runTest {
         val restoredValues = mutableListOf<Int>()
         val store = SaveStore()
