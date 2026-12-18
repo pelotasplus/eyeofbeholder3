@@ -774,4 +774,9 @@ class TextTest {
         const val NARROW_SPACE_FONT = 7
     }
 
+
+    @Test fun `a fresh text window is at page one origin`() {
+        assertEquals(0, text.textX(tw))
+        assertEquals(0, text.textY(tw))
+    }
 }
