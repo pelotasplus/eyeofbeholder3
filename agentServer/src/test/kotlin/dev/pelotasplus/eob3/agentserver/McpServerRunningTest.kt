@@ -74,6 +74,7 @@ class McpServerRunningTest {
             assertEquals(before + 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
+
     @Test fun `mcp keys tool delivers every key`() {
         withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
             val before = driver.start().screenVersion
@@ -85,5 +86,4 @@ class McpServerRunningTest {
             assertEquals(before + 2L * 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
-
 }

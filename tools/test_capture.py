@@ -288,6 +288,7 @@ class LiveFailureTest(unittest.TestCase):
             with open(os.path.join(work, "current.json"), "w") as f:
                 json.dump({"run": run_dir, "pid": 1, "port": 8370}, f)
 
+            # The first schedule action is Escape, then the title capture this stops on.
             class Client:
                 def __init__(self):
                     self.keys = []

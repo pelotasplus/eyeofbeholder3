@@ -508,6 +508,7 @@ class GameDriverEndedTest {
             assertEquals(2L * 64_000L, loaded.screenVersion - started.screenVersion)
         }
     }
+
     @Test fun `restarting after a timer step resets the screen`() {
         withGame(eventGame()) { driver ->
             val first = driver.start()
@@ -521,10 +522,10 @@ class GameDriverEndedTest {
 
     @Test fun `starting clears recorded audio events`() {
         withGame(eventGame()) { driver ->
+            assertEquals("running", driver.start().status)
             driver.recordAudio(AudioEvent("sample", 1, 11025))
             assertEquals("running", driver.start().status)
             assertEquals(emptyList(), driver.audioLog())
         }
     }
-
 }
