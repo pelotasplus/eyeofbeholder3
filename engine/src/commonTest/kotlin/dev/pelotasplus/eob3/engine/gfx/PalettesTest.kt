@@ -262,4 +262,9 @@ class PalettesTest {
             assertTrue(FadeTables.FIRST_COLOUR[region] + FadeTables.NUM_COLOURS[region] <= 256, "region $region")
         }
     }
+
+    @Test fun `FadeTables constants are five regions of sixteen levels`() {
+        assertEquals(5, FadeTables.REGIONS)
+        assertEquals(16, FadeTables.LEVELS)
+    }
 }
