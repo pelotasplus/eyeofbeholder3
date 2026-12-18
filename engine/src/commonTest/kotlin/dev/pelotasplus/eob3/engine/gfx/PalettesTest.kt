@@ -75,7 +75,7 @@ class PalettesTest {
 
     @Test fun `fades getter exposes sixteen levels and loaded tables`() {
         assertEquals(16, fades[2].size)
-        assertTrue(fades[2].all { it == null })
+        assertEquals(List<ByteArray?>(FadeTables.LEVELS) { null }, fades[2])
         fades.load(2, 7, byteArrayOf(5))
         assertContentEquals(byteArrayOf(5), fades[2][7])
         assertNull(fades[2][6])
@@ -138,7 +138,7 @@ class PalettesTest {
         val longErr = assertFailsWith<VmFault> { dac.setPalette(0, longFade, fades) }
         assertEquals("fade 3 has length 3, expected 2", longErr.message)
         assertEquals(listOf(0, 0, 0), rgb(0))
-        assertTrue((0 until FadeTables.LEVELS).all { fades[0][it] == null })
+        assertEquals(List<ByteArray?>(FadeTables.LEVELS) { null }, fades[0])
     }
 
     @Test fun `an empty palette is a fault and leaves state untouched`() {
@@ -147,7 +147,7 @@ class PalettesTest {
         }
         assertEquals("a palette has 0 colours", err.message)
         assertEquals(listOf(0, 0, 0), rgb(0))
-        assertTrue((0 until FadeTables.LEVELS).all { fades[0][it] == null })
+        assertEquals(List<ByteArray?>(FadeTables.LEVELS) { null }, fades[0])
     }
 
     @Test fun `a palette colour past six bits is a fault and leaves state untouched`() {
@@ -155,7 +155,7 @@ class PalettesTest {
         val err = assertFailsWith<VmFault> { dac.setPalette(0, bad, fades) }
         assertEquals("colour 1 channels (64,0,0) are not in 0..63", err.message)
         assertEquals(listOf(0, 0, 0), rgb(0))
-        assertTrue((0 until FadeTables.LEVELS).all { fades[0][it] == null })
+        assertEquals(List<ByteArray?>(FadeTables.LEVELS) { null }, fades[0])
     }
 
     @Test fun `lookaside maps region 1 and 3 from their first colours`() {
@@ -261,7 +261,7 @@ class PalettesTest {
 
     @Test fun `region 4 getter has sixteen null levels by default`() {
         assertEquals(16, fades[4].size)
-        assertTrue(fades[4].all { it == null })
+        assertEquals(List<ByteArray?>(FadeTables.LEVELS) { null }, fades[4])
     }
 
     @Test fun `fade table constants match the resource format`() {
