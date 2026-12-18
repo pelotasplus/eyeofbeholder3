@@ -696,3 +696,10 @@ class EnvelopeTest(unittest.TestCase):
             s.envelope("mcp_about"),
         )
 
+class PlainResponseTest(unittest.TestCase):
+    def test_plain_json_result_without_content_returns_structured_fields(self):
+        self.assertEqual(
+            {"a": 1, "_content": []},
+            s.parse_response("x", b'{"result":{"structuredContent":{"a":1}}}'),
+        )
+
