@@ -2451,6 +2451,21 @@ class HostNativesTest {
         assertEquals("save slot -1 is out of range", low.message)
     }
 
+    @Test fun `savegame_title lays out all twelve slots without overlap`() = runTest {
+        val lines = (0 until SaveSlot.NUM_SAVEGAMES).joinToString("\r\n", postfix = "\r\n") { "Slot$it" }
+        val saves = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to lines.encodeToByteArray())).also { it.readDirectory() }
+        val res = syntheticGame(emptyList(), listOf("savegame_title"))
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val ptrs = (0 until SaveSlot.NUM_SAVEGAMES).map {
+            vm.callNative("savegame_title", listOf(it), Vm.STACK_SIZE)
+        }
+        assertEquals(SaveSlot.NUM_SAVEGAMES, ptrs.toSet().size)
+        for (i in 0 until SaveSlot.NUM_SAVEGAMES) {
+            assertEquals("Slot$i", vm.memory.cString(VmPointer(ptrs[i])), "slot $i")
+        }
+    }
+
     @Test fun `savegame_title reads the last slot 11`() = runTest {
         val lines = (0 until SaveSlot.NUM_SAVEGAMES).joinToString("\r\n", postfix = "\r\n") { "Slot $it" }
         val saves = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to lines.encodeToByteArray())).also { it.readDirectory() }
