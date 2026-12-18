@@ -9,13 +9,25 @@ class BytesTest {
         val data = ByteArray(8)
         data[0] = 9
         val b = Bytes(data, "test")
-        assertFailsWith<ResFormatException> { b.offset(0) }
+        assertEquals(
+            "test: offset 9 at 0 is past the end (8)",
+            assertFailsWith<ResFormatException> { b.offset(0) }.message,
+        )
         assertEquals(9, b.id(0))
-        assertFailsWith<ResFormatException> { b.offset(6) }
+        assertEquals(
+            "test: needs 4 bytes at 6, has 8",
+            assertFailsWith<ResFormatException> { b.offset(6) }.message,
+        )
 
         val huge = Bytes(byteArrayOf(0, 0, 0, 0x80.toByte()), "test")
-        assertFailsWith<ResFormatException> { huge.id(0) }
-        assertFailsWith<ResFormatException> { huge.offset(0) }
+        assertEquals(
+            "test: resource id 2147483648 at 0 is out of range",
+            assertFailsWith<ResFormatException> { huge.id(0) }.message,
+        )
+        assertEquals(
+            "test: offset 2147483648 at 0 is past the end (4)",
+            assertFailsWith<ResFormatException> { huge.offset(0) }.message,
+        )
 
         val edge = Bytes(byteArrayOf(8, 0, 0, 0, 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0x7F), "test")
         assertEquals(8, edge.offset(0))
