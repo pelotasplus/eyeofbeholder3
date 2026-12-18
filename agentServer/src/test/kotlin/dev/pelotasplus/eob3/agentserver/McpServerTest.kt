@@ -657,6 +657,12 @@ class McpServerTest {
             ).jsonArray
             assertEquals(4, inv.size)
             assertTrue(inv.any { it.jsonObject["items"]!!.jsonArray.isNotEmpty() })
+            val firstSlot = inv[0].jsonObject["slot"]!!.jsonPrimitive.int
+            val oneSlot = json.parseToJsonElement(
+                toolCall(server, 105, "inventory", """{"slot":$firstSlot}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(1, oneSlot.size)
+            assertEquals(firstSlot, oneSlot[0].jsonObject["slot"]!!.jsonPrimitive.int)
 
             // ASCII map renders party header and grid
             val mapText = toolCall(server, 10, "ascii_map", """{"radius":4}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
