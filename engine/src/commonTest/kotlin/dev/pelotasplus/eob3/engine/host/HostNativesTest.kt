@@ -557,6 +557,14 @@ class HostNativesTest {
         assertEquals(5, vm.callNative("font_height", listOf(0), Vm.STACK_SIZE))
     }
 
+    @Test fun `text cursor natives default to zero before a font is set`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("get_text_x", listOf(0), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("get_text_y", listOf(31), Vm.STACK_SIZE))
+    }
+
     @Test fun `char_width and font_height fault before a font is set`() = runTest {
         val res = gameWith(emptyList(), listOf("char_width", "font_height"))
         val host = Host(res, Clock {}, {})
@@ -1148,6 +1156,19 @@ class HostNativesTest {
         assertEquals("AB", vm.memory.cString(VmPointer(0x100)))
         assertEquals(0, vm.memory.u8(VmPointer(0x102)))
         assertEquals(0xAA, vm.memory.u8(VmPointer(0x103)))
+    }
+
+    @Test fun `load_string writes a terminator for a bare S colon resource`() = runTest {
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_string"),
+            extra = mapOf(60 to Le().latin1("S:").toByteArray()),
+        )
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0xAA)
+        vm.callNative("load_string", listOf(0x100, 60), Vm.STACK_SIZE)
+        assertEquals(0, vm.memory.u8(VmPointer(0x100)))
     }
 
     @Test fun `load_string faults when the string crosses the end of low memory`() = runTest {
@@ -1817,6 +1838,17 @@ class HostNativesTest {
         assertEquals("X".repeat(26), vm.memory.cString(VmPointer(ptr)))
         assertEquals('X'.code, vm.memory.u8(VmPointer(ptr + 25)))
         assertEquals(0, vm.memory.u8(VmPointer(ptr + 26)))
+    }
+
+    @Test fun `set_savegame_title with an empty string clears the title`() = runTest {
+        val res = syntheticGame(emptyList())
+        val saves = SaveStore()
+        saves.setTitle(SaveSlot(0), "Old")
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0)
+        vm.callNative("set_savegame_title", listOf(0x100, 0), Vm.STACK_SIZE)
+        assertEquals("", host.saves.title(SaveSlot(0)))
     }
 
     @Test fun `set_savegame_title truncates a long title`() = runTest {
