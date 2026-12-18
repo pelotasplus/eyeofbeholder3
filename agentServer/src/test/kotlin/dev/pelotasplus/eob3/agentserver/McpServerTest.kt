@@ -8,9 +8,11 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import org.junit.jupiter.api.assertTimeoutPreemptively
 import java.io.ByteArrayInputStream
 import java.io.File
 import java.nio.file.Files
+import java.time.Duration
 import java.util.Base64
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -230,6 +232,20 @@ class McpServerTest {
                 val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
                 assertEquals("EYE.RES: needs 36 bytes at 0, has 3", text)
                 assertEquals("idle", driver.state().status)
+            }
+        } finally {
+            bad.deleteRecursively()
+        }
+    }
+
+    @Test fun `start returns a faulted state when the game name table is missing`() {
+        val bad = Files.createTempDirectory("eob3-no-names").toFile()
+        try {
+            File(bad, "EYE.RES").writeBytes(testBuildRes(mapOf(10 to ByteArray(14))))
+            GameDriver(bad).use { driver ->
+                val state = assertTimeoutPreemptively(Duration.ofSeconds(5)) { driver.start() }
+                assertEquals("faulted", state.status)
+                assertEquals("EYE.RES: has no name table (resource 0)", state.detail)
             }
         } finally {
             bad.deleteRecursively()
