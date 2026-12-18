@@ -731,6 +731,24 @@ class HostNativesTest {
         assertFalse(host.queue.hasPending())
     }
 
+    @Test fun `send_event drains events queued before it too`() = runTest {
+        val target = Asm().run {
+            val onKey = handler(2)
+            op(LSW).u16(0).op(INC).op(SSW).u16(0)
+            end()
+            ObjectSpec(11, "target", staticSize = 4, exports = listOf("M:5" to "$onKey"), body = build())
+        }
+        val res = syntheticGame(listOf(target), listOf("notify", "send_event"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(2), ResourceId(11))
+        vm.callNative("notify", listOf(2, 5, 17, -1), Vm.STACK_SIZE)
+        host.queue.add(EventType.KEYDOWN, 10, 5)
+        vm.callNative("send_event", listOf(9, 17, 65), Vm.STACK_SIZE)
+        assertEquals(2, vm.memory.u16(vm.objects[2]!!.memory + 4))
+        assertFalse(host.queue.hasPending())
+    }
+
     @Test fun `rectangle, hash, magic field and bar graph natives draw on their pages`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
