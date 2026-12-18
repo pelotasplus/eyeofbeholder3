@@ -196,6 +196,13 @@ class PalettesTest {
         assertEquals(listOf(0, 0, 0), rgb(0xAF))
     }
 
+    @Test fun `region 4 ignores malformed fade tables`() {
+        dac.setPalette(4, Palette(listOf(0x010203), listOf(ByteArray(1))), fades)
+        assertEquals(listOf(1, 2, 3), rgb(0xB0))
+        assertNull(fades[4][0])
+        assertNull(fades.lookaside(4, 0))
+    }
+
     @Test fun `each region accepts its colour limit and refuses one more`() {
         val limits = mapOf(0 to 256, 1 to 16, 2 to 32, 3 to 32, 4 to 80)
         for ((region, limit) in limits) {
