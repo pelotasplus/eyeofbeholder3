@@ -126,6 +126,12 @@ class ValueOpcodesTest {
         assertFailsWith<VmFault> { eval { u8(88) } }
     }
 
+    @Test fun `reading past the end of the code faults`() = runTest {
+        val vm = Vm(oneHandler { handler(2); u8(SHTC.ordinal) }, RecordingNatives())
+        val err = assertFailsWith<VmFault> { vm.runCreate() }
+        assertTrue(err.message!!.contains("code read past the end"), err.message)
+    }
+
     @Test fun `CALL through a value that names no native raises VmFault`() = runTest {
         val err = assertFailsWith<VmFault> { eval { intc(999).op(CALL).u8(0) } }
         assertTrue(err.message!!.contains("which is no native"), err.message)
