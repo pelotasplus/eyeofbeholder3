@@ -667,6 +667,14 @@ class ScratchTest(unittest.TestCase):
             s.cmd_assert_scratch([path])
         self.assertEqual(os.path.realpath(path), out.getvalue().strip())
 
+    def test_unknown_cli_command_exits_with_usage(self):
+        proc = subprocess.run(
+            [sys.executable, os.path.join(HERE, "spice86_mcp.py"), "bogus"],
+            capture_output=True, text=True,
+        )
+        self.assertEqual(2, proc.returncode)
+        self.assertIn("call <tool>", proc.stderr)
+
     def test_assert_scratch_exits_with_refused_for_a_path_in_the_game(self):
         with mock.patch.dict(os.environ, {"EOB3_WORK": self.work, "EOB3_GAME": self.game}):
             with self.assertRaisesRegex(SystemExit, "refused: .* is in the game's own folder"):
