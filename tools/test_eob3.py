@@ -82,6 +82,7 @@ class RunToTest(unittest.TestCase):
         emu = StoppingEmulator(load, [abend, {"CS": 0x1000, "IP": 5, "Cycles": 200}])
         with self.assertRaises(eob3.Abend):
             eob3.Run(emu).run_to(200)
+        self.assertEqual([], emu.breakpoints)
 
 
 class PollTest(unittest.TestCase):
