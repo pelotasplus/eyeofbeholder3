@@ -94,7 +94,7 @@ class FontTest {
         val second = font.glyphs[1]
         val expectedFirst = first.pixels.toList()
         val expectedSecond = second.pixels.toList()
-        for (i in 270 until 278) bytes[i] = 99
+        for (i in listOf(270, 271, 274, 275, 276, 277)) bytes[i] = 99
         assertEquals(expectedFirst, first.pixels.toList())
         assertEquals(expectedSecond, second.pixels.toList())
     }

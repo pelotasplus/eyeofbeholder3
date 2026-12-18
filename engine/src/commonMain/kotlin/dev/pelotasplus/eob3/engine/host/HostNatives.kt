@@ -47,8 +47,10 @@ import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.VmPointer
 import kotlin.math.abs
 
-private fun rollInclusive(host: Host, lo: Int, hi: Int): Int =
-    (lo.toLong() + host.random.nextLong(hi.toLong() - lo.toLong() + 1L)).toInt()
+private fun rollInclusive(host: Host, lo: Int, hi: Int): Int {
+    if (hi < Int.MAX_VALUE) return host.random.nextInt(lo, hi + 1)
+    return (lo.toLong() + host.random.nextLong(hi.toLong() - lo.toLong() + 1L)).toInt()
+}
 
 class HostNatives(private val host: Host) : Natives {
     override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int = when (name) {

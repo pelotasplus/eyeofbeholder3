@@ -5,6 +5,7 @@ import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.vm.Opcode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -36,14 +37,81 @@ class GameDriverEndedTest {
         )
     }
 
-    private fun withStoppingGame(block: (GameDriver) -> Unit) {
+    private fun withGame(resource: ByteArray, block: (GameDriver) -> Unit) {
         val dir = Files.createTempDirectory("eob3-agent-ended").toFile()
         try {
-            File(dir, "EYE.RES").writeBytes(stoppingGame())
+            File(dir, "EYE.RES").writeBytes(resource)
             GameDriver(dir).use(block)
         } finally {
             dir.deleteRecursively()
         }
+    }
+
+    private fun withStoppingGame(block: (GameDriver) -> Unit) = withGame(stoppingGame(), block)
+
+    private fun program(staticSize: Int, imports: Int, exports: Int, body: ByteArray): ByteArray =
+        TestLe().u16(staticSize).u32(imports.toLong()).u32(exports.toLong()).u32(0xFFFFFFFFL).bytes(body).toByteArray()
+
+    private fun setStaticBytes(vararg writes: Pair<Int, Int>): ByteArray {
+        val le = TestLe().u16(2)
+        for ((offset, value) in writes) {
+            le.u8(Opcode.SHTC.ordinal).u8(value)
+            le.u8(Opcode.SSB.ordinal).u16(offset)
+        }
+        return le.u8(Opcode.END.ordinal).toByteArray()
+    }
+
+    private fun partyStoppingGame(): ByteArray {
+        val create = TestLe().u16(2)
+        for ((index, code) in listOf(0 to 20, 1000 to 23, 1001 to 26, 1002 to 29)) {
+            create
+                .u8(Opcode.RCRS.ordinal).u16(0)
+                .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(index.toLong())
+                .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(code.toLong())
+                .u8(Opcode.CALL.ordinal).u8(2)
+        }
+        create.u8(Opcode.RCRS.ordinal).u16(4).u8(Opcode.CALL.ordinal).u8(0).u8(Opcode.END.ordinal)
+
+        val start = program(0, 11, 12, create.toByteArray())
+        val kernel = program(
+            4, 21, 22,
+            ByteArray(0),
+        )
+        val grave = program(3, 24, 25, setStaticBytes(0 to 50, 1 to 0, 2 to 0))
+        val grave0 = program(3, 27, 28, setStaticBytes(0 to 0, 1 to 0, 2 to 0))
+        val near = program(3, 30, 31, setStaticBytes(0 to 1, 1 to 0, 2 to 0))
+        val entityExports = listOf(
+            "N:OBJECT" to "grave",
+            "B:x" to "0", "B:y" to "1", "B:region" to "2", "M:0" to "14",
+        )
+        return testBuildRes(
+            mapOf(
+                ResFile.ROED to testDictionary(
+                    listOf("start" to "10", "kernel" to "20", "grave" to "23", "grave0" to "26", "near" to "29"),
+                ),
+                NATIVE_NAMES_ID to testDictionary(listOf("create_program" to "0", "load_level" to "4")),
+                10 to start,
+                11 to testDictionary(listOf("C:create_program" to "0", "C:load_level" to "4")),
+                12 to testDictionary(listOf("N:OBJECT" to "start", "M:0" to "14")),
+                20 to kernel,
+                21 to testDictionary(emptyList()),
+                22 to testDictionary(
+                    listOf(
+                        "N:OBJECT" to "kernel",
+                        "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "3",
+                    ),
+                ),
+                23 to grave,
+                24 to testDictionary(emptyList()),
+                25 to testDictionary(entityExports),
+                26 to grave0,
+                27 to testDictionary(emptyList()),
+                28 to testDictionary(entityExports),
+                29 to near,
+                30 to testDictionary(emptyList()),
+                31 to testDictionary(entityExports.map { if (it.first == "N:OBJECT") "N:OBJECT" to "near" else it }),
+            ),
+        )
     }
 
     @Test fun `start stops on an unimplemented native and ended screenshot and hashes work`() {
@@ -92,11 +160,27 @@ class GameDriverEndedTest {
             val saveList = json.parseToJsonElement(text(5, "save_list")).jsonObject["slots"]!!.jsonArray
             assertEquals(12, saveList.size)
             val inspect = call(6, "inspect_object", """{"index":0}""")
-            assertTrue(inspect["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(JsonPrimitive(true), inspect["isError"])
             assertEquals(
                 "no live object at index 0",
                 inspect["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             )
+        }
+    }
+
+    @Test fun `ended entities and ascii map clamp radius like a live game`() {
+        withGame(partyStoppingGame()) { driver ->
+            val started = driver.start()
+            assertEquals("stopped", started.status)
+            assertEquals("load_level", started.detail)
+            assertEquals(listOf(1001, 1002), driver.entities(999).map { it.index })
+            assertEquals(driver.entities(32), driver.entities(999))
+            assertEquals(listOf(1001), driver.entities(-5).map { it.index })
+            assertEquals(driver.entities(0), driver.entities(-5))
+            val mapClamped = driver.asciiMap(-5)
+            assertEquals(driver.asciiMap(1), mapClamped)
+            assertEquals(" 0 .^N", mapClamped.lines()[2])
+            assertEquals(driver.asciiMap(16), driver.asciiMap(999))
         }
     }
 

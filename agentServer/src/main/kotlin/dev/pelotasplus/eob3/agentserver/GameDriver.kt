@@ -379,13 +379,14 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
 
     fun entities(radius: Int = 5): List<EntityInfo> = runBlocking {
         requireNotNull(host) { "game not started; call start first" }
+        val r = radius.coerceIn(0, 32)
         if (end != null) {
             val vm = latestVm ?: return@runBlocking emptyList()
             val p = inspector.readPartyState(vm) ?: return@runBlocking emptyList()
-            return@runBlocking inspector.readNearbyEntities(vm, p, radius)
+            return@runBlocking inspector.readNearbyEntities(vm, p, r)
         }
         val reply = CompletableDeferred<List<EntityInfo>>()
-        actions.send(Action.Entities(radius.coerceIn(0, 32), reply))
+        actions.send(Action.Entities(r, reply))
         reply.await()
     }
 
@@ -399,13 +400,14 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
 
     fun asciiMap(radius: Int = 6): String = runBlocking {
         requireNotNull(host) { "game not started; call start first" }
+        val r = radius.coerceIn(1, 16)
         if (end != null) {
             val vm = latestVm ?: return@runBlocking "no active party"
             val p = inspector.readPartyState(vm) ?: return@runBlocking "no active party"
-            return@runBlocking inspector.renderAsciiMap(p, inspector.readNearbyEntities(vm, p, radius), radius)
+            return@runBlocking inspector.renderAsciiMap(p, inspector.readNearbyEntities(vm, p, r), r)
         }
         val reply = CompletableDeferred<String>()
-        actions.send(Action.AsciiMap(radius.coerceIn(1, 16), reply))
+        actions.send(Action.AsciiMap(r, reply))
         reply.await()
     }
 

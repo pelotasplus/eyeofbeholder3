@@ -1111,6 +1111,8 @@ class HostNativesTest {
         assertTrue(fromZero >= 0)
         val fromNegative = vm.callNative("rnd", listOf(-5, Int.MAX_VALUE), Vm.STACK_SIZE)
         assertTrue(fromNegative >= -5)
+        val nearTop = vm.callNative("rnd", listOf(Int.MAX_VALUE - 1, Int.MAX_VALUE), Vm.STACK_SIZE)
+        assertTrue(nearTop == Int.MAX_VALUE - 1 || nearTop == Int.MAX_VALUE, "$nearTop")
     }
 
     @Test fun `dice handles Int MAX sides without overflow`() = runTest {
