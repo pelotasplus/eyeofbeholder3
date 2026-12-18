@@ -35,8 +35,10 @@ class ResFileTest {
 
     @Test fun `bytesOf rejects an unknown name or id`() {
         val r = ResFile(SyntheticRes.build(mapOf(ResFile.ROED to dictionary(emptyList()), 5 to byteArrayOf(1))))
-        assertFailsWith<IllegalArgumentException> { r.bytesOf("missing") }
-        assertFailsWith<IllegalArgumentException> { r.bytesOf(99) }
+        val nameErr = assertFailsWith<IllegalArgumentException> { r.bytesOf("missing") }
+        assertEquals("no resource named \"missing\"", nameErr.message)
+        val idErr = assertFailsWith<IllegalArgumentException> { r.bytesOf(99) }
+        assertEquals("no resource 99", idErr.message)
     }
 
     @Test fun `contains reports present and absent resource ids`() {
