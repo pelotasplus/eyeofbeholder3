@@ -664,6 +664,19 @@ class McpServerTest {
         }
     }
 
+    @Test fun `keys with an empty list before start reports idle`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val result = toolCall(server, 1, "keys", """{"keys":[]}""")
+            assertNull(result["isError"])
+            val body = json.parseToJsonElement(
+                result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals("idle", body["status"]!!.jsonPrimitive.content)
+            assertEquals("call start first", body["detail"]!!.jsonPrimitive.content)
+        }
+    }
+
     @Test fun `walk_path with empty steps before start reports idle not blocked`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
