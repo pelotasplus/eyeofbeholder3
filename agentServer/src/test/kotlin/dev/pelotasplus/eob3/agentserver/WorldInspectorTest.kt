@@ -571,6 +571,7 @@ class WorldInspectorTest {
         val inspector = WorldInspector()
         assertEquals(emptyList(), inspector.listObjects(vm, 5, 0))
         assertEquals(emptyList(), inspector.listObjects(vm, 0, -1))
+        assertEquals(emptyList(), inspector.listObjects(vm, -5, -1))
     }
 
     @Test fun `listObjects without objects returns empty`() = runTest {
