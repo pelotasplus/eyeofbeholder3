@@ -204,4 +204,16 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp state tool reports the running synthetic state`() {
+        withGame(eventGame()) { driver ->
+            driver.start()
+            val body = json.parseToJsonElement(mcpText(mcpCall(McpServer(driver), "state", "{}"))).jsonObject
+            assertEquals("running", body["status"]!!.jsonPrimitive.content)
+            val pointer = body["pointer"]!!.jsonObject
+            assertEquals(160, pointer["x"]!!.jsonPrimitive.int)
+            assertEquals(99, pointer["y"]!!.jsonPrimitive.int)
+            assertEquals("0", body["screenVersion"]!!.jsonPrimitive.content)
+        }
+    }
+
 }
