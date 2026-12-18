@@ -453,7 +453,7 @@ class McpServerTest {
             val result = call(server, 1, "tools/call", "{}")["result"]!!.jsonObject
             assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean())
             val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-            assertTrue(text.startsWith("unknown tool:"), text)
+            assertEquals("unknown tool: ", text)
         }
     }
 

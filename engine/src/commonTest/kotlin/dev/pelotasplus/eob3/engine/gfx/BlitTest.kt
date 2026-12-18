@@ -60,7 +60,7 @@ class BlitTest {
         assertEquals(9, page2.pixels.count { it != 0.toByte() })
     }
 
-    @Test fun `a draw at scale 256 writes at the origin without centring`() {
+    @Test fun `a draw at scale 256 draws 1 to 1 at the origin`() {
         val f = frame(2, 2, 1, 2, 3, 4)
         screen.drawBitmap(WindowId.PAGE2, f, 10, 10, 256, 0, null)
         assertEquals(

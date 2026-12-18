@@ -51,6 +51,11 @@ class MemoryTest {
         memory.setU8(p + 2, 3)
         assertFailsWith<VmFault> { memory.setU32(p, 0x11223344) }
         assertEquals(listOf(1, 2, 3), (0..2).map { memory.u8(p + it) })
+
+        val q = memory.allocate(RegionKind.BUFFER, 4)
+        for (i in 0..3) memory.setU8(q + i, i + 1)
+        assertFailsWith<VmFault> { memory.setU32(q + 1, 0x11223344) }
+        assertEquals(listOf(1, 2, 3, 4), (0..3).map { memory.u8(q + it) })
     }
 
     @Test fun `u32 on a three-byte region faults for four bytes`() {

@@ -7,6 +7,7 @@ import dev.pelotasplus.eob3.engine.vm.Asm
 import dev.pelotasplus.eob3.engine.vm.ObjectSpec
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
 import dev.pelotasplus.eob3.engine.vm.syntheticGame
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.withTimeout
@@ -17,6 +18,11 @@ import kotlin.test.assertIs
 import kotlin.test.assertTrue
 
 class SessionTest {
+    private suspend fun Job.stop() {
+        cancel()
+        withTimeout(5_000) { join() }
+    }
+
     private fun pointerShape(): ByteArray {
         val frame = Le()
             .u16(1).u16(1)
@@ -154,16 +160,14 @@ class SessionTest {
         repeat(20) { yield() }
         assertEquals(7, session.frame()[0, 0])
 
-        job.cancel()
-        withTimeout(5_000) { job.join() }
+        job.stop()
     }
 
     @Test fun `cancelling the job while parked or mid-script ends without a fault`() = runTest {
         val session = Session(waitAndCallUnknownGame(), Clock {}, pause = { yield() })
         val job = async { session.run() }
         repeat(5) { yield() }
-        job.cancel()
-        withTimeout(5_000) { job.join() }
+        job.stop()
         assertTrue(job.isCancelled)
     }
 
@@ -183,8 +187,7 @@ class SessionTest {
         val first = pauses
         repeat(5) { yield() }
         assertTrue(pauses > first)
-        job.cancel()
-        withTimeout(5_000) { job.join() }
+        job.stop()
         assertTrue(job.isCancelled)
     }
 
@@ -246,8 +249,7 @@ class SessionTest {
         assertTrue(v2 > v1, "expected frameVersion to advance when visible pointer moves")
         assertEquals(7, session.frame()[10, 10])
 
-        job.cancel()
-        withTimeout(5_000) { job.join() }
+        job.stop()
     }
 
     @Test fun `stopAudio asks the sound sink to stop every time`() {
@@ -295,8 +297,7 @@ class SessionTest {
         repeat(5) { yield() }
         assertEquals(v1, session.frameVersion.value)
         assertEquals(0, session.frame()[10, 10])
-        job.cancel()
-        withTimeout(5_000) { job.join() }
+        job.stop()
     }
 
     @Test fun `session stops audio on exit, cancellation, and mute`() = runTest {

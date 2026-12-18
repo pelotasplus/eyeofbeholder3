@@ -209,9 +209,13 @@ class WorldInspectorTest {
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(1001), ResourceId(20))
         val inst = vm.objects[1001]!!
-        vm.memory.setU8(inst.memory + 4, 7)
-        vm.memory.setU8(inst.memory + 4 + 1, 7)
-        vm.memory.setU8(inst.memory + 4 + 2, 0)
+        val exports = res.table(12)
+            .filter { it.first.isNotEmpty() && it.first[0] in "BWL" }
+            .associate { (tag, value) -> tag to value.substringBefore(',').toInt() }
+        fun at(tag: String) = inst.memory + 4 + exports.getValue(tag)
+        vm.memory.setU8(at("B:x"), 7)
+        vm.memory.setU8(at("B:y"), 7)
+        vm.memory.setU8(at("B:region"), 0)
         val party = PartyState(1, 5, 5, 0)
         val inspector = WorldInspector()
         val found = inspector.readNearbyEntities(vm, party, 2)
