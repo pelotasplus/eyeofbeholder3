@@ -367,6 +367,21 @@ class TextTest {
         assertEquals(5, text.textY(tw))
     }
 
+    @Test fun `scroll in an offset subwindow moves only its own rows`() {
+        val w = subwindow(10, 20, 29, 34)
+        screen.wipe(WindowId.PAGE1, 9)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.xy(tw, 10, 20)
+        text.sprint(tw, "A\nB\nA", emptyList())
+        assertEquals(glyph(glyphB, 9), rows(10, 20, 12, 24))
+        assertEquals(glyph(glyphA, 9), rows(10, 25, 12, 29))
+        assertEquals(List(5) { List(20) { 0 } }, rows(10, 30, 29, 34))
+        assertEquals(9, page1[10, 35])
+        assertEquals(9, page1[9, 20])
+        assertEquals(25, text.textY(tw))
+    }
+
     @Test fun `a carriage return goes back to the pane's left edge on the same line`() {
         val w = subwindow(10, 0, 39, 19)
         screen.wipe(w, 9)
