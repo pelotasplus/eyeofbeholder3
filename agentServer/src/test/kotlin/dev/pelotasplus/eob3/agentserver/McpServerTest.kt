@@ -460,6 +460,23 @@ class McpServerTest {
         }
     }
 
+    @Test fun `protocol errors carry their reason messages`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val parse = json.parseToJsonElement(server.handle("{not json")!!).jsonObject
+            assertEquals("not JSON", parse["error"]!!.jsonObject["message"]!!.jsonPrimitive.content)
+
+            val unknownMethod = call(server, 1, "no/such")
+            assertEquals("no such method", unknownMethod["error"]!!.jsonObject["message"]!!.jsonPrimitive.content)
+
+            val badParams = call(server, 2, "tools/call", "null")
+            assertEquals("params must be an object", badParams["error"]!!.jsonObject["message"]!!.jsonPrimitive.content)
+
+            val badArrayParams = call(server, 3, "tools/call", "[]")
+            assertEquals("params must be an object", badArrayParams["error"]!!.jsonObject["message"]!!.jsonPrimitive.content)
+        }
+    }
+
     @Test fun `non-string method is method not found and keeps the id`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
