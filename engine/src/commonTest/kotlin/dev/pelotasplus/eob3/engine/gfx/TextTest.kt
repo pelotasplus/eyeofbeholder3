@@ -742,7 +742,7 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.print(tw, ResourceId(12), emptyList())
         assertEquals(glyphA, rows(0, 0, 2, 4))
-        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), screen.pane(WindowId.PAGE2).buffer.pixels)
     }
 
     @Test fun `a fresh text window is at 0,0 on page 1`() {
