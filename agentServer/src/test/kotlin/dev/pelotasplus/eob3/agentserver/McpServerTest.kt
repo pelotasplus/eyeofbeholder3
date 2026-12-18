@@ -980,6 +980,21 @@ class McpServerTest {
                 badKeys["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             )
 
+            // A later bad step rejects the whole walk before moving the party.
+            val stateBeforeBadWalk = json.parseToJsonElement(
+                toolCall(server, 137, "state")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            val badWalk = toolCall(server, 138, "walk_path", """{"steps":["forward",5]}""")
+            assertTrue(badWalk["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(
+                "steps must be strings",
+                badWalk["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
+            val stateAfterBadWalk = json.parseToJsonElement(
+                toolCall(server, 139, "state")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(stateBeforeBadWalk, stateAfterBadWalk)
+
             // Defaults used by load_save, tick and click match their explicit values.
             toolCall(server, 123, "start")
             val defaultLoaded = json.parseToJsonElement(
