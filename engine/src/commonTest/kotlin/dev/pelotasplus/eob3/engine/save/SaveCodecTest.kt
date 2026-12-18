@@ -22,7 +22,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
-import kotlin.test.assertTrue
 
 class SaveCodecTest {
     private val itemSpec = Asm().run {
@@ -512,7 +511,7 @@ class SaveCodecTest {
         vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList())
 
         assertEquals("no program res 99", fault?.message)
-        assertTrue(released.isEmpty())
+        assertEquals(emptyList(), released)
         assertEquals(existing, vm.objects[0])
         assertEquals(0xBEEF, vm.memory.u16(vm.objects[0]!!.memory + 4))
     }
@@ -550,7 +549,7 @@ class SaveCodecTest {
                 fault?.message,
                 "existing class $existingCode",
             )
-            assertTrue(released.isEmpty(), "existing class $existingCode")
+            assertEquals(emptyList(), released, "existing class $existingCode")
             assertEquals(existing, vm.objects[0], "existing class $existingCode")
             assertEquals(0xBEEF, vm.memory.u16(vm.objects[0]!!.memory + 4))
         }
