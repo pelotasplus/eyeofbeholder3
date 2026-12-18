@@ -244,7 +244,10 @@ class EventQueueTest {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, 1)
         queue.remove(EventType.KEYDOWN, 65, 2)
-        assertTrue(queue.hasPending())
+        val kept = queue.fetch()
+        assertEquals(EventType.KEYDOWN, kept?.type)
+        assertEquals(65, kept?.parameter)
+        assertEquals(1, kept?.owner)
     }
 
     @Test fun `remove with null type wildcard owner and parameter removes all matches`() {
