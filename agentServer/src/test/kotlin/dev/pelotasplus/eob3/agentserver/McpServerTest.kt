@@ -403,6 +403,14 @@ class McpServerTest {
         }
     }
 
+    @Test fun `keys stops on a non-running state before parsing later keys`() {
+        GameDriver(gameDir).use { driver ->
+            val result = driver.keys(listOf("NotAKey", "Escape"))
+            assertEquals("idle", result.status)
+            assertEquals("call start first", result.detail)
+        }
+    }
+
     @Test fun `tools call treats non-object arguments as empty`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
