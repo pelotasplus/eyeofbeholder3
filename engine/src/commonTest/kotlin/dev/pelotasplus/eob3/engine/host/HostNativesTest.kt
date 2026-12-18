@@ -2549,6 +2549,27 @@ class HostNativesTest {
         assertTrue(partial.cause is IndexOutOfBoundsException)
     }
 
+    @Test fun `short native argument lists report the first missing index`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val cases = listOf(
+            "sprint" to listOf(0),
+            "visible_bitmap_rect" to listOf(10, 20),
+            "draw_bitmap" to listOf(0, 54),
+            "set_palette" to listOf(0),
+            "write_palette" to listOf(0),
+            "do_dots" to listOf(0, 1, 2, 3, 4),
+            "do_ice" to listOf(0, 1, 2, 3),
+            "flush_event_queue" to listOf(0),
+        )
+        for ((name, args) in cases) {
+            val err = assertFailsWith<VmFault> { vm.callNative(name, args, Vm.STACK_SIZE) }
+            assertEquals("$name: missing argument ${args.size}", err.message, name)
+            assertTrue(err.cause is IndexOutOfBoundsException, name)
+        }
+    }
+
     @Test fun `malformed resource data is wrapped in VmFault at the native boundary`() = runTest {
         val res = syntheticGame(
             emptyList(),
@@ -3003,18 +3024,27 @@ class HostNativesTest {
         assertEquals(3, page[15, 15])
         assertEquals(0, page[9, 10])
         assertEquals(0, page[16, 10])
-        vm.callNative("draw_rectangle", listOf(sub.value, 10, 10, 19, 19, 4), Vm.STACK_SIZE)
+        vm.callNative("draw_rectangle", listOf(sub.value, 5, 5, 25, 25, 4), Vm.STACK_SIZE)
+        assertEquals(0, page[5, 5])
+        assertEquals(0, page[25, 25])
+        assertEquals(0, page[9, 10])
+        assertEquals(3, page[10, 10])
+        assertEquals(0, page[19, 19])
+        vm.callNative("draw_rectangle", listOf(sub.value, 10, 5, 19, 25, 4), Vm.STACK_SIZE)
         assertEquals(4, page[10, 10])
         assertEquals(4, page[19, 19])
         assertEquals(3, page[11, 11])
-        assertEquals(0, page[20, 20])
+        assertEquals(0, page[10, 9])
+        assertEquals(0, page[10, 20])
         host.screen.wipe(WindowId.PAGE1, 0)
-        vm.callNative("hash_rectangle", listOf(sub.value, 10, 10, 13, 13, 6), Vm.STACK_SIZE)
+        vm.callNative("hash_rectangle", listOf(sub.value, 5, 5, 25, 25, 6), Vm.STACK_SIZE)
         assertEquals(6, page[10, 10])
         assertEquals(0, page[11, 10])
-        assertEquals(6, page[12, 10])
-        assertEquals(6, page[13, 13])
-        assertEquals(0, page[14, 10])
+        assertEquals(6, page[19, 19])
+        assertEquals(0, page[18, 19])
+        assertEquals(0, page[5, 5])
+        assertEquals(0, page[25, 25])
+        assertEquals(0, page[9, 10])
     }
 
     @Test fun `line_to continues from draw_dot and chains multiple segments`() = runTest {

@@ -131,10 +131,12 @@ class Vm(
     private class SafeArgs(private val name: String, private val values: List<Int>) : AbstractList<Int>() {
         override val size: Int get() = values.size
 
-        override fun get(index: Int): Int = try {
-            values[index]
-        } catch (e: IndexOutOfBoundsException) {
-            throw VmFault("$name: missing argument $index", e)
+        override fun get(index: Int): Int {
+            if (index < 0 || index >= values.size) {
+                val cause = IndexOutOfBoundsException("index $index, size ${values.size}")
+                throw VmFault("$name: missing argument $index", cause)
+            }
+            return values[index]
         }
     }
 

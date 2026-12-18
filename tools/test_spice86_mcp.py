@@ -370,7 +370,7 @@ class ScratchTest(unittest.TestCase):
         for extra in (["--CDrive", self.game], ["-c", self.game], ["--CDrive=" + self.game],
                       ["-r", self.game], ["--RecordedDataDirectory", self.game], ["-e", "x.exe"],
                       ["--McpHttpPort", "9999"], ["--McpHttpPort=9999"], ["--GdbPort", "9999"],
-                      ["--HttpApiPort=9999"]):
+                      ["-g", "9999"], ["--HttpApiPort=9999"], ["--http-api-port=9999"]):
             with self.assertRaises(s.NotScratch, msg=extra):
                 s.spice86_command(self.work, 8370, extra)
 
@@ -445,6 +445,16 @@ class ScratchTest(unittest.TestCase):
         self.assertNotIn("Dummy", command)
         self.assertNotIn("--Debug", command)
         self.assertIn("--Debug=false", command)
+
+    def test_command_defaults_are_not_repeated_with_short_syntax(self):
+        command = s.spice86_command(self.work, 8370, ["-a", "foo", "-h", "Full"])
+        self.assertEqual(1, command.count("-a"))
+        self.assertNotIn("--ExeArgs", command)
+        self.assertNotIn("eye start", command)
+        self.assertEqual(1, command.count("-h"))
+        self.assertNotIn("--HeadlessMode", command)
+        self.assertNotIn("Minimal", command)
+        self.assertIn("--ExeArgs", s.spice86_command(self.work, 8370, []))
 
     def test_a_dotdot_path_outside_the_work_area_is_refused(self):
         with self.assertRaises(s.NotScratch):

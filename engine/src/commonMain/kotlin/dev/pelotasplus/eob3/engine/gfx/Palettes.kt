@@ -55,6 +55,7 @@ fun Dac.setPalette(region: Int, palette: Palette, fades: FadeTables) {
     if (count > FadeTables.NUM_COLOURS[region]) {
         throw VmFault("a palette of $count colours does not fit region $region")
     }
+    // decodePalette already checks channels; repeat here because Palette is public API.
     for ((i, rgb) in palette.colours.withIndex()) {
         val r = rgb shr 16 and 0xFF
         val g = rgb shr 8 and 0xFF

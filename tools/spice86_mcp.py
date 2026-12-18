@@ -246,12 +246,12 @@ def spice86_dll(root=SPICE86_DIR):
 # The run's own copy is the only drive, program, dump folder and ports the emulator may be given.
 FIXED_OPTIONS = (
     "-c", "--CDrive", "-e", "--Exe", "-r", "--RecordedDataDirectory",
-    "--McpHttpPort", "--GdbPort", "--HttpApiPort",
+    "--McpHttpPort", "--GdbPort", "-g", "--HttpApiPort", "--http-api-port",
 )
 
 
-def _flag_supplied(extra, flag):
-    return any(arg == flag or arg.startswith(flag + "=") for arg in extra)
+def _flag_supplied(extra, *flags):
+    return any(arg == flag or arg.startswith(flag + "=") for arg in extra for flag in flags)
 
 
 def spice86_command(run, mcp_port, extra):
@@ -260,7 +260,7 @@ def spice86_command(run, mcp_port, extra):
             raise NotScratch(f"{arg}: the drive, program, dump folder and ports are the run's own")
     cdrive = os.path.join(run, "cdrive")
     command = ["dotnet", "<dll>", "--Exe", os.path.join(cdrive, "AESOP.EXE")]
-    if not _flag_supplied(extra, "--ExeArgs"):
+    if not _flag_supplied(extra, "--ExeArgs", "-a"):
         command += ["--ExeArgs", "eye start"]
     command += [
         "--CDrive", cdrive,
@@ -272,10 +272,14 @@ def spice86_command(run, mcp_port, extra):
     ]
     if not _flag_supplied(extra, "--Debug"):
         command.append("--Debug")
-    defaults = [("--ReproducibleRun", "3000000"), ("--HeadlessMode", "Minimal"), ("--AudioEngine", "Dummy")]
-    for flag, value in defaults:
-        if not _flag_supplied(extra, flag):
-            command += [flag, value]
+    defaults = [
+        (("--ReproducibleRun",), "3000000"),
+        (("--HeadlessMode", "-h"), "Minimal"),
+        (("--AudioEngine",), "Dummy"),
+    ]
+    for flags, value in defaults:
+        if not _flag_supplied(extra, *flags):
+            command += [flags[0], value]
     return command + extra
 
 
