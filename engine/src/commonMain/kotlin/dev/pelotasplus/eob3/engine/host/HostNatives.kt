@@ -175,6 +175,7 @@ class HostNatives(private val host: Host) : Natives {
                 0
             } else {
                 val dest = VmPointer(args[5])
+                for (i in 0 until 4) call.vm.memory.u16(dest + i * 2)
                 for (i in 0 until 4) call.vm.memory.setU16(dest + i * 2, rect[i])
                 1
             }

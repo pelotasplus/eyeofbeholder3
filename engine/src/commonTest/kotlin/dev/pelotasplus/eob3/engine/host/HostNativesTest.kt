@@ -1890,6 +1890,12 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("visible_bitmap_rect", listOf(Int.MAX_VALUE, 20, 0, 60, 0, 0x100), Vm.STACK_SIZE))
         assertEquals(0, vm.callNative("visible_bitmap_rect", listOf(10, Int.MAX_VALUE, 0, 60, 0, 0x100), Vm.STACK_SIZE))
         assertEquals(listOf(0xAAAA, 0xAAAA, 0xAAAA, 0xAAAA), (0 until 4).map { vm.memory.u16(VmPointer(0x100 + it * 2)) })
+        vm.memory.setU32(VmPointer(0xFFFC), 0xAABBCCDD.toInt())
+        val destErr = assertFailsWith<VmFault> {
+            vm.callNative("visible_bitmap_rect", listOf(10, 20, 0, 60, 0, 0xFFFC), Vm.STACK_SIZE)
+        }
+        assertEquals("0:fffc + 4 leaves its region", destErr.message)
+        assertEquals(0xAABBCCDD.toInt(), vm.memory.u32(VmPointer(0xFFFC)))
     }
 
     @Test fun `draw_bitmap draws the selected frame with scale, flip and fade`() = runTest {
