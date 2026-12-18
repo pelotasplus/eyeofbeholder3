@@ -939,4 +939,10 @@ class WorldInspectorTest {
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         assertEquals(listOf(32), WorldInspector().listObjects(vm, 32, 32).map { it.index })
     }
+
+    @Test fun `entity order is antisymmetric for different indices`() {
+        val a = EntityInfo(1, "a", 0, 0, 0, 2)
+        val b = EntityInfo(2, "b", 0, 0, 0, 2)
+        assertEquals(-ENTITY_ORDER.compare(a, b).coerceIn(-1, 1), ENTITY_ORDER.compare(b, a).coerceIn(-1, 1))
+    }
 }
