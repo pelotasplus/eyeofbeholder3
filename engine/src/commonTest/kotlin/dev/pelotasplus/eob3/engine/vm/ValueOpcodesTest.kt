@@ -22,10 +22,22 @@ class ValueOpcodesTest {
     }
 
     @Test fun `DIV by zero and MIN_VALUE by -1 raise VmFault`() = runTest {
-        assertFailsWith<VmFault> { binary(1, DIV, 0) }
-        assertFailsWith<VmFault> { binary(1, MOD, 0) }
-        assertFailsWith<VmFault> { binary(Int.MIN_VALUE, DIV, -1) }
-        assertFailsWith<VmFault> { binary(Int.MIN_VALUE, MOD, -1) }
+        assertEquals(
+            "divide 1 by 0 at res 10 offset 27 in thing",
+            assertFailsWith<VmFault> { binary(1, DIV, 0) }.message,
+        )
+        assertEquals(
+            "divide 1 by 0 at res 10 offset 27 in thing",
+            assertFailsWith<VmFault> { binary(1, MOD, 0) }.message,
+        )
+        assertEquals(
+            "divide -2147483648 by -1 at res 10 offset 27 in thing",
+            assertFailsWith<VmFault> { binary(Int.MIN_VALUE, DIV, -1) }.message,
+        )
+        assertEquals(
+            "divide -2147483648 by -1 at res 10 offset 27 in thing",
+            assertFailsWith<VmFault> { binary(Int.MIN_VALUE, MOD, -1) }.message,
+        )
     }
 
     @Test fun `LT compares signed`() = runTest {
