@@ -50,7 +50,7 @@ class FontTest {
 
     @Test fun `a truncated glyph offset table fails loudly`() {
         val err = assertFailsWith<ResFormatException> { decodeFont(twoGlyphs().copyOf(265)) }
-        assertTrue("at 264" in err.message!!, err.message)
+        assertEquals("font: needs 2 bytes at 264, has 265", err.message)
     }
 
     @Test fun `a font of zero height fails loudly`() {
