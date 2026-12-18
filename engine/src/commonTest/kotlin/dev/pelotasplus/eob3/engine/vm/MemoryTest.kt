@@ -270,8 +270,11 @@ class MemoryTest {
     @Test fun `moving a pointer past its region's 64K is a fault, not the next region`() {
         val p = VmPointer.of(RegionId(3), 0xFFF0)
         assertEquals(VmPointer.of(RegionId(3), 0xFFFF), p + 0xF)
-        assertFailsWith<VmFault> { p + 0x10 }
-        assertFailsWith<VmFault> { VmPointer.of(RegionId(3), 0) + -1 }
+        assertEquals("3:fff0 + 16 leaves its region", assertFailsWith<VmFault> { p + 0x10 }.message)
+        assertEquals(
+            "3:0 + -1 leaves its region",
+            assertFailsWith<VmFault> { VmPointer.of(RegionId(3), 0) + -1 }.message,
+        )
     }
 
     @Test fun `VmPointer plus rejects a huge positive move that overflows`() {
