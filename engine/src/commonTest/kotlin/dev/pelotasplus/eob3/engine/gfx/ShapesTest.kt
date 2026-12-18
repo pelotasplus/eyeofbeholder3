@@ -70,7 +70,7 @@ class ShapesTest {
         val screen = Screen()
         screen.drawDot(WindowId.PAGE1, -1, 0, 7)
         screen.drawDot(WindowId.PAGE1, 0, 200, 7)
-        assertTrue(screen.page1.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), screen.page1.pixels)
 
         val sub = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 10, 10, 19, 19)
         screen.drawDot(sub, 10, 10, 6)
