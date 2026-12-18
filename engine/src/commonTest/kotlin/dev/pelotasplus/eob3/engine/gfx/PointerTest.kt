@@ -344,4 +344,10 @@ class PointerTest {
         assertEquals(1, out.height)
         assertEquals(3, out[0, 0])
     }
+
+    @Test fun `hide on a fresh pointer keeps it hidden`() {
+        val pointer = Pointer(pointerRes())
+        pointer.hide()
+        assertFalse(pointer.visible)
+    }
 }
