@@ -178,6 +178,8 @@ class ResFileTest {
 
     @Test fun `a truncated dictionary fails loudly`() {
         assertFailsWith<ResFormatException> { ResFile.parseDictionary(byteArrayOf(0, 1), "test") }
+        val truncated = Le().u16(1).u32(6).u16(2).latin1("a").toByteArray()
+        assertFailsWith<ResFormatException> { ResFile.parseDictionary(truncated, "test") }
     }
 
     @Test fun `an empty dictionary parses to no entries`() {
