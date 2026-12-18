@@ -742,15 +742,14 @@ class McpServerTest {
 
             // list_objects lists kernel at index 0
             val objs = json.parseToJsonElement(
-                toolCall(server, 19, "list_objects", """{"from":0,"to":50}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                toolCall(server, 19, "list_objects", """{"from":0,"to":63}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonArray
             assertTrue(objs.any { it.jsonObject["index"]!!.jsonPrimitive.int == 0 && it.jsonObject["className"]!!.jsonPrimitive.content == "kernel" })
 
             val defaultObjs = json.parseToJsonElement(
                 toolCall(server, 113, "list_objects")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonArray
-            assertTrue(defaultObjs.any { it.jsonObject["index"]!!.jsonPrimitive.int == 0 && it.jsonObject["className"]!!.jsonPrimitive.content == "kernel" })
-            assertTrue(defaultObjs.all { it.jsonObject["index"]!!.jsonPrimitive.int in 0..63 })
+            assertEquals(objs, defaultObjs)
 
             val keyResult = toolCall(server, 111, "key", """{"key":"Escape"}""")
             assertNull(keyResult["isError"])

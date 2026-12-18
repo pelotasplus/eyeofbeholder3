@@ -259,8 +259,9 @@ class SessionTest {
     @Test fun `frame returns an independent copy`() = runTest {
         val session = Session(simpleQuitGame(), Clock {}, pause = { yield() })
         val frame = session.frame()
-        frame[0, 0] = 7
-        assertEquals(0, session.frame()[0, 0])
+        val before = frame[0, 0]
+        frame[0, 0] = before + 1
+        assertEquals(before, session.frame()[0, 0])
     }
 
     @Test fun `stopAudio asks the sound sink to stop every time`() {
