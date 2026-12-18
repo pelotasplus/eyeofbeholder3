@@ -39,7 +39,7 @@ class FadeTables {
         private const val LAST_FADED_REGION = 3
 
         internal fun checkRegion(region: Int): Int {
-            if (region !in 0 until REGIONS) throw VmFault("palette region $region is past ${REGIONS - 1}")
+            if (region !in 0 until REGIONS) throw VmFault("palette region $region is outside 0..${REGIONS - 1}")
             return region
         }
 

@@ -2079,7 +2079,7 @@ class HostNativesTest {
         val host = Host(res, Clock { waits.add(it) }, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(5, 52), Vm.STACK_SIZE) }
-        assertEquals("palette region 5 is past 4", err.message)
+        assertEquals("palette region 5 is outside 0..4", err.message)
         assertTrue(waits.isEmpty())
     }
 
