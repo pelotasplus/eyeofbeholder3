@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.gfx
 
 import dev.pelotasplus.eob3.engine.res.Le
+import dev.pelotasplus.eob3.engine.res.ResFormatException
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.SyntheticRes
 import dev.pelotasplus.eob3.engine.vm.ResourceId
@@ -228,7 +229,7 @@ class PointerTest {
         pointer.set(ResourceId(10), 0, hotX = 0, hotY = 0)
         pointer.show()
         val version = pointer.version
-        assertFailsWith<VmFault> { pointer.set(ResourceId(11), 0, hotX = 2, hotY = 2) }
+        assertFailsWith<ResFormatException> { pointer.set(ResourceId(11), 0, hotX = 2, hotY = 2) }
         assertEquals(version, pointer.version)
         assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
     }

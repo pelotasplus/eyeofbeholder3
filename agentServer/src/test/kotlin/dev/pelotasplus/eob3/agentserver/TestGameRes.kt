@@ -91,9 +91,9 @@ internal fun withGame(
     }
 }
 
-internal fun withStoppingGame(block: (GameDriver) -> Unit) = withGame(stoppingGame(), block)
+internal fun withStoppingGame(block: (GameDriver) -> Unit) = withGame(stoppingGame(), block = block)
 
-internal fun withPartyGame(running: Boolean, block: (GameDriver) -> Unit) = withGame(partyGame(running), block)
+internal fun withPartyGame(running: Boolean, block: (GameDriver) -> Unit) = withGame(partyGame(running), block = block)
 
 internal fun program(staticSize: Int, imports: Int, exports: Int, body: ByteArray): ByteArray =
     TestLe().u16(staticSize).u32(imports.toLong()).u32(exports.toLong()).u32(0xFFFFFFFFL).bytes(body).toByteArray()
