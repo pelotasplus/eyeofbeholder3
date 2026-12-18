@@ -3233,11 +3233,13 @@ class HostNativesTest {
         assertEquals(WindowId.PAGE2, host.lastGfxPage)
         assertEquals(5, host.lastGfxX)
         assertEquals(6, host.lastGfxY)
-        assertFailsWith<VmFault> { vm.callNative("draw_dot", listOf(99, 1, 2, 3), Vm.STACK_SIZE) }
+        val dotErr = assertFailsWith<VmFault> { vm.callNative("draw_dot", listOf(99, 1, 2, 3), Vm.STACK_SIZE) }
+        assertEquals("window 99 is not assigned", dotErr.message)
         assertEquals(WindowId.PAGE2, host.lastGfxPage)
         assertEquals(5, host.lastGfxX)
         assertEquals(6, host.lastGfxY)
-        assertFailsWith<VmFault> { vm.callNative("draw_line", listOf(99, 1, 2, 3, 4, 5), Vm.STACK_SIZE) }
+        val lineErr = assertFailsWith<VmFault> { vm.callNative("draw_line", listOf(99, 1, 2, 3, 4, 5), Vm.STACK_SIZE) }
+        assertEquals("window 99 is not assigned", lineErr.message)
         assertEquals(WindowId.PAGE2, host.lastGfxPage)
         assertEquals(5, host.lastGfxX)
         assertEquals(6, host.lastGfxY)
