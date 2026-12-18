@@ -130,6 +130,20 @@ class LinkerTest {
         assertEquals(mapOf(0 to 7, 2 to 4), cls.slots.last().externFixups)
     }
 
+    @Test fun `an extern exported by both child and parent resolves to the child`() {
+        val root = ObjectSpec(code = 10, name = "root", staticSize = 4, exports = listOf("W:val" to "0"))
+        val child = ObjectSpec(
+            code = 11,
+            name = "child",
+            parent = 10,
+            staticSize = 2,
+            exports = listOf("W:val" to "1"),
+            imports = listOf("W:val" to "0,11"),
+        )
+        val cls = link(syntheticGame(listOf(root, child)), ResourceId(11))
+        assertEquals(mapOf(0 to 9), cls.slots.last().externFixups)
+    }
+
     @Test fun `an extern whose source program is missing fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0,99"))
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
