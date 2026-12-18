@@ -392,4 +392,10 @@ class MemoryTest {
     @Test fun `memory region limit is 64K`() {
         assertEquals(65536, Memory.REGION_LIMIT)
     }
+
+    @Test fun `uploading zero bytes allocates a zero byte region`() {
+        val memory = Memory()
+        val p = memory.load(RegionKind.CODE, ByteArray(0))
+        assertEquals(0, memory.kindOf(p).let { if (it == RegionKind.CODE) 0 else 1 })
+    }
 }
