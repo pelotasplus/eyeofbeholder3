@@ -606,6 +606,20 @@ class HostNativesTest {
         assertEquals(EventType.CLICK, host.queue.fetch()?.type)
     }
 
+    @Test fun `getkey keeps idling until a keydown arrives`() = runTest {
+        val res = syntheticGame(emptyList())
+        lateinit var host: Host
+        var idled = 0
+        host = Host(res, Clock {}, {
+            idled++
+            if (idled == 2) host.queue.add(EventType.KEYDOWN, 65, -1)
+        })
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("getkey", emptyList(), Vm.STACK_SIZE))
+        assertEquals(2, idled)
+        assertNull(host.queue.find(EventType.KEYDOWN, -1))
+    }
+
     @Test fun `flush_event_queue wildcards clear all events of one owner`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
