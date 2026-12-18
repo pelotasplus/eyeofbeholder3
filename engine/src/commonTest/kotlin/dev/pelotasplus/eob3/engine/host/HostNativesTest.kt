@@ -3367,4 +3367,12 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("notify", listOf(2, 5, 255, -1), Vm.STACK_SIZE))
         assertEquals(1, host.notifications.requests(EventType(255)).size)
     }
+
+    @Test fun `minv and maxv handle int extremes`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(Int.MIN_VALUE, vm.callNative("minv", listOf(Int.MIN_VALUE, Int.MAX_VALUE), Vm.STACK_SIZE))
+        assertEquals(Int.MAX_VALUE, vm.callNative("maxv", listOf(Int.MIN_VALUE, Int.MAX_VALUE), Vm.STACK_SIZE))
+    }
 }
