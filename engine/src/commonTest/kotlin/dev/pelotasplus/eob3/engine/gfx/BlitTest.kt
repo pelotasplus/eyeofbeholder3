@@ -192,6 +192,12 @@ class BlitTest {
         assertEquals(listOf(listOf(0x20, 0x11)), rect(10, 10, 11, 10))
     }
 
+    @Test fun `an unscaled draw without a mirror ignores the lookaside`() {
+        val lookaside = ByteArray(256) { 0x77 }
+        screen.drawBitmap(WindowId.PAGE2, frame(2, 1, 0x10, 0x11), 10, 10, 0, NO_MIRROR, lookaside)
+        assertEquals(listOf(listOf(0x10, 0x11)), rect(10, 10, 11, 10))
+    }
+
     @Test fun `a mirror at scale 0 does not go through the lookaside`() {
         val lookaside = ByteArray(256) { 0x77 }
         screen.drawBitmap(WindowId.PAGE2, frame(2, 1, 0x10, 0x11), 10, 10, 0, X_MIRROR, lookaside)
