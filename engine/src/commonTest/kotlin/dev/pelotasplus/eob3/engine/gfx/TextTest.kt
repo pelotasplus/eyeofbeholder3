@@ -584,7 +584,10 @@ class TextTest {
         text.window(tw, w)
         text.style(tw, ResourceId(FONT), J_CENTER)
         text.xy(tw, 100, 50)
-        assertFailsWith<VmFault> { text.style(tw, ResourceId(99), J_FILL) }
+        assertEquals(
+            "res 99 does not exist",
+            assertFailsWith<VmFault> { text.style(tw, ResourceId(99), J_FILL) }.message,
+        )
         text.print(tw, ResourceId(10), emptyList())
         assertEquals(glyphA, rows(117, 50, 119, 54))
         assertEquals(glyphB, rows(120, 50, 122, 54))
