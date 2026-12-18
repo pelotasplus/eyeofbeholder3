@@ -55,6 +55,14 @@ fun Dac.setPalette(region: Int, palette: Palette, fades: FadeTables) {
     if (count > FadeTables.NUM_COLOURS[region]) {
         throw VmFault("a palette of $count colours does not fit region $region")
     }
+    for ((i, rgb) in palette.colours.withIndex()) {
+        val r = rgb shr 16 and 0xFF
+        val g = rgb shr 8 and 0xFF
+        val b = rgb and 0xFF
+        if (r !in 0..63 || g !in 0..63 || b !in 0..63) {
+            throw VmFault("colour ${first + i} channels ($r,$g,$b) are not in 0..63")
+        }
+    }
     if (FadeTables.hasFades(region)) {
         if (palette.fades.size < FadeTables.FADES) throw VmFault("a palette has ${palette.fades.size} fades")
         for (level in 0 until FadeTables.FADES) {

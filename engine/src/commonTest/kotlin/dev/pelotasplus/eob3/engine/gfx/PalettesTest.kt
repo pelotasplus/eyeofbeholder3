@@ -128,6 +128,14 @@ class PalettesTest {
         assertTrue((0 until FadeTables.LEVELS).all { fades[0][it] == null })
     }
 
+    @Test fun `a palette colour past six bits is a fault and leaves state untouched`() {
+        val bad = Palette(listOf(0x010203, 0x400000), List(11) { ByteArray(2) })
+        val err = assertFailsWith<VmFault> { dac.setPalette(0, bad, fades) }
+        assertEquals("colour 1 channels (64,0,0) are not in 0..63", err.message)
+        assertEquals(listOf(0, 0, 0), rgb(0))
+        assertTrue((0 until FadeTables.LEVELS).all { fades[0][it] == null })
+    }
+
     @Test fun `lookaside maps region 1 and 3 from their first colours`() {
         dac.setPalette(1, palette(16, fade = { l, j -> (j + l) % 16 }), fades)
         dac.setPalette(3, palette(32, fade = { l, j -> (j + l) % 32 }), fades)
