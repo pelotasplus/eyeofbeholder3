@@ -76,7 +76,7 @@ class FontTest {
         val le = Le().u16(0).u16(2).u32(0)
         repeat(256) { le.u8(it) }
         val err = assertFailsWith<ResFormatException> { decodeFont(le.toByteArray()) }
-        assertTrue(err.message!!.contains("0 glyphs"), err.message)
+        assertEquals("font: has 0 glyphs of height 2", err.message)
     }
 
     @Test fun `the font table is a copy of the source bytes`() {
