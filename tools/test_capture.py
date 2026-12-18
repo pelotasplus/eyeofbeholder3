@@ -326,3 +326,11 @@ class ManifestTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class EmptyCaptureDiffTest(unittest.TestCase):
+    def test_two_empty_diffs_have_no_ranges_and_empty_hash(self):
+        d = capture.save_diff(b"", b"")
+        self.assertEqual([], d["ranges"])
+        self.assertEqual(0, d["changed_bytes"])
+        self.assertEqual(sha(b""), d["sha256"])
+
