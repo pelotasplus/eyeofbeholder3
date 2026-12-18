@@ -116,10 +116,13 @@ class HostNatives(private val host: Host) : Natives {
         }
         "draw_dot" -> {
             val page = WindowId(args[0])
+            val x = args[1]
+            val y = args[2]
+            val colour = args[3]
+            host.screen.drawDot(page, x, y, colour)
             host.lastGfxPage = page
-            host.lastGfxX = args[1]
-            host.lastGfxY = args[2]
-            host.screen.drawDot(page, args[1], args[2], args[3])
+            host.lastGfxX = x
+            host.lastGfxY = y
             0
         }
         "draw_line" -> {
@@ -129,10 +132,10 @@ class HostNatives(private val host: Host) : Natives {
             val x2 = args[3]
             val y2 = args[4]
             val colour = args[5]
+            host.screen.drawLine(page, x1, y1, x2, y2, colour)
             host.lastGfxPage = page
             host.lastGfxX = x2
             host.lastGfxY = y2
-            host.screen.drawLine(page, x1, y1, x2, y2, colour)
             0
         }
         "line_to" -> {

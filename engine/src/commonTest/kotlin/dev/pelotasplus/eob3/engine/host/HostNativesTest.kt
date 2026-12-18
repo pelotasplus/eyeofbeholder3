@@ -3195,6 +3195,24 @@ class HostNativesTest {
         assertEquals(0, page[9, 10])
     }
 
+    @Test fun `faulting draw_dot or draw_line leaves the last gfx point unchanged`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("draw_dot", listOf(1, 5, 6, 7), Vm.STACK_SIZE)
+        assertEquals(WindowId.PAGE2, host.lastGfxPage)
+        assertEquals(5, host.lastGfxX)
+        assertEquals(6, host.lastGfxY)
+        assertFailsWith<VmFault> { vm.callNative("draw_dot", listOf(99, 1, 2, 3), Vm.STACK_SIZE) }
+        assertEquals(WindowId.PAGE2, host.lastGfxPage)
+        assertEquals(5, host.lastGfxX)
+        assertEquals(6, host.lastGfxY)
+        assertFailsWith<VmFault> { vm.callNative("draw_line", listOf(99, 1, 2, 3, 4, 5), Vm.STACK_SIZE) }
+        assertEquals(WindowId.PAGE2, host.lastGfxPage)
+        assertEquals(5, host.lastGfxX)
+        assertEquals(6, host.lastGfxY)
+    }
+
     @Test fun `line_to continues from draw_dot and chains multiple segments`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
