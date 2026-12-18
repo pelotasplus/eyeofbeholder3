@@ -27,6 +27,9 @@ class PaletteTest {
 
     @Test fun `a palette cut short fails loudly`() {
         assumeTrue(res != null, "game data not staged")
-        assertFailsWith<ResFormatException> { decodePalette(res!!.bytesOf(335).copyOf(1000)) }
+        assertEquals(
+            "palette: needs 256 bytes at 794, has 1000",
+            assertFailsWith<ResFormatException> { decodePalette(res!!.bytesOf(335).copyOf(1000)) }.message,
+        )
     }
 }
