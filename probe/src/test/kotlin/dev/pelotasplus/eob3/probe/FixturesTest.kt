@@ -89,6 +89,17 @@ class FixturesTest {
         }
     }
 
+    @Test fun `a capture with only the palette present is refused`() {
+        val work = work()
+        File(work, "r").mkdirs()
+        File(work, "r/x.rgb").writeBytes(ByteArray(768))
+        val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", "0"), FileEntry("r/x.rgb", "0"))
+        val err = assertFailsWith<ResFormatException> {
+            loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+        }
+        assertTrue("r/x.idx is missing" in err.message!!, err.message)
+    }
+
     @Test fun `a file of the wrong size is refused before it is read`() {
         val work = work()
         File(work, "r").mkdirs()
