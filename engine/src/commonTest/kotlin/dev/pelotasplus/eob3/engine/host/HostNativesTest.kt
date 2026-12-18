@@ -2731,6 +2731,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {}, saves = saves)
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE)
+        assertEquals("Slot0", host.saves.title(SaveSlot(0)))
         assertEquals("Slot11", host.saves.title(SaveSlot(11)))
     }
 

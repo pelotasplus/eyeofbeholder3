@@ -483,6 +483,8 @@ class InputTest {
         assertTrue(input.mouseInWindow(WindowId.PAGE2))
         input.move(319, 199)
         assertTrue(input.mouseInWindow(WindowId.PAGE2))
+        assertFalse(input.mouseInWindow(WindowId(-1)))
+        assertFalse(input.mouseInWindow(WindowId(256)))
     }
 
     @Test fun `a free window never holds the pointer`() {

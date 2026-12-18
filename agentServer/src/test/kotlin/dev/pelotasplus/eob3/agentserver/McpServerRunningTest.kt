@@ -330,8 +330,9 @@ class McpServerRunningTest {
                 testJson.parseToJsonElement(mcpText(mcpCall(server, "entities", """{"radius":$radius}""")))
                     .jsonArray.map { it.jsonObject["index"]!!.jsonPrimitive.int }
             val zero = indexes("0")
-            assertTrue(indexes("-5").containsAll(zero))
-            assertTrue(indexes("999").containsAll(zero))
+            assertEquals(listOf(1001), zero)
+            assertEquals(zero, indexes("-5"))
+            assertEquals(listOf(1001, 1002), indexes("32"))
             assertEquals(indexes("32"), indexes("999"))
         }
     }

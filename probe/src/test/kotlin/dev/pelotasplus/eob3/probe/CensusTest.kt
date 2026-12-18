@@ -22,6 +22,7 @@ class CensusTest {
         val bytes = SyntheticRes.build(mapOf(
             ResFile.ROED to dictionary(listOf(
                 "door" to "1", "door.IMPT" to "2", "door.EXPT" to "3", "orphan" to "1",
+                "half" to "1", "half.IMPT" to "2", "exptonly" to "1", "exptonly.EXPT" to "3",
             )),
             1 to code,
             2 to dictionary(emptyList()),

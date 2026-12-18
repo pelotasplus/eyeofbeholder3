@@ -799,12 +799,14 @@ class ScratchTest(unittest.TestCase):
                 mock.patch.object(s, "free_port", side_effect=[8370, 10370, 12370]), \
                 mock.patch.object(s.subprocess, "Popen", return_value=proc), \
                 mock.patch.object(s, "Client", return_value=client), \
-                mock.patch.object(s.os, "remove", side_effect=FileNotFoundError), \
-                mock.patch.object(s.os, "killpg"), \
+                mock.patch.object(s.os, "remove", side_effect=FileNotFoundError) as remove, \
+                mock.patch.object(s.os, "killpg") as killpg, \
                 mock.patch.object(s.time, "sleep"), \
                 contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaisesRegex(SystemExit, "MCP never came up"):
                 s.cmd_start([])
+        remove.assert_called_once_with(os.path.join(self.work, "current.json"))
+        killpg.assert_called_once_with(99999, s.signal.SIGTERM)
 
     def test_start_records_the_live_run_once_mcp_answers(self):
         proc = mock.Mock(pid=99999)

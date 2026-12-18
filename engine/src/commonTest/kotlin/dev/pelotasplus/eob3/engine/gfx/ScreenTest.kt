@@ -257,15 +257,19 @@ class ScreenTest {
         val srcPane = screen.pane(src)
         val dstPane = screen.pane(dst)
         srcPane.put(0, 0, 7)
+        srcPane.put(4, 4, 8)
         srcPane.x0 = -100
         srcPane.y0 = -100
-        dstPane.x0 = -100
-        dstPane.y0 = -100
+        dstPane.x0 = -95
+        dstPane.y0 = -98
         assertEquals(100..109, srcPane.visibleXRange())
         assertEquals(100..109, srcPane.visibleYRange())
+        assertEquals(95..104, dstPane.visibleXRange())
+        assertEquals(98..107, dstPane.visibleYRange())
         screen.refresh(src, dst)
-        assertEquals(7, dstPane.buffer[0, 0])
-        assertEquals(0, dstPane.buffer[9, 9])
+        assertEquals(7, dstPane.buffer[5, 2])
+        assertEquals(8, dstPane.buffer[9, 6])
+        assertEquals(0, dstPane.buffer[0, 0])
         screen.wipe(dst, 3)
         assertTrue(dstPane.buffer.pixels.all { it == 3.toByte() })
     }
