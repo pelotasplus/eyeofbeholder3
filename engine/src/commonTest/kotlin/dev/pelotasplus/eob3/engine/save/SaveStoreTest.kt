@@ -148,6 +148,20 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(9, 9, 9), store.read("LVL01.TMP"))
     }
 
+    @Test fun `writeDirectory and readDirectory round-trip high bytes in every slot`() {
+        val store = SaveStore()
+        for (slot in 0 until SaveSlot.NUM_SAVEGAMES) {
+            store.setTitle(SaveSlot(slot), "Slot$slot\u00E9")
+        }
+        store.writeDirectory()
+        val raw = store.read(SaveStore.SAVEDIR_NAME)!!
+        assertEquals(SaveSlot.NUM_SAVEGAMES, raw.count { it == '\n'.code.toByte() })
+        val reloaded = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to raw)).also { it.readDirectory() }
+        for (slot in 0 until SaveSlot.NUM_SAVEGAMES) {
+            assertEquals("Slot$slot\u00E9", reloaded.title(SaveSlot(slot)), "slot $slot")
+        }
+    }
+
     @Test fun `setTitle writes 26 latin1 characters as single bytes`() {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "\u00E9".repeat(26))
