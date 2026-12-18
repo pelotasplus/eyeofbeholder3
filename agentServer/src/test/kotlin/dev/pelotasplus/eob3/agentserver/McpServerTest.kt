@@ -581,6 +581,28 @@ class McpServerTest {
         }
     }
 
+    @Test fun `key and step reject non-string arguments`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val cases = listOf(
+                Triple("key", """{"key":{}}""", "missing string key"),
+                Triple("key", """{"key":5}""", "missing string key"),
+                Triple("step", """{"direction":true}""", "missing string direction"),
+                Triple("step", """{"direction":[]}""", "missing string direction"),
+            )
+            for ((i, case) in cases.withIndex()) {
+                val (name, args, expected) = case
+                val result = toolCall(server, i + 1, name, args)
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean(), name)
+                assertEquals(
+                    expected,
+                    result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                    "$name $args",
+                )
+            }
+        }
+    }
+
     @Test fun `walk_path with a non-array or non-string argument reports an error`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)

@@ -92,10 +92,7 @@ class McpServer(private val driver: GameDriver) {
                 val right = args["button"]?.jsonPrimitive?.content?.equals("right", ignoreCase = true) == true
                 textResult(formatState(driver.click(x, y, right)))
             }
-            "key" -> {
-                val key = args["key"]?.jsonPrimitive?.content ?: error("missing string key")
-                textResult(formatState(driver.key(key)))
-            }
+            "key" -> textResult(formatState(driver.key(args.requiredString("key"))))
             "keys" -> textResult(formatState(driver.keys(args.stringList("keys"))))
             "tick" -> {
                 val count = args["count"]?.jsonPrimitive?.intOrNull ?: 2
@@ -132,10 +129,7 @@ class McpServer(private val driver: GameDriver) {
                 }
                 textResult(body.toString())
             }
-            "step" -> {
-                val dir = args["direction"]?.jsonPrimitive?.content ?: error("missing string direction")
-                textResult(formatState(driver.step(dir)))
-            }
+            "step" -> textResult(formatState(driver.step(args.requiredString("direction"))))
             "walk_path" -> {
                 val res = driver.walkPath(args.stringList("steps"))
                 val body = buildJsonObject {
@@ -225,6 +219,9 @@ class McpServer(private val driver: GameDriver) {
 
     private fun JsonObject.requiredInt(name: String): Int =
         (this[name] as? JsonPrimitive)?.intOrNull ?: error("missing integer $name")
+
+    private fun JsonObject.requiredString(name: String): String =
+        (this[name] as? JsonPrimitive)?.takeIf { it.isString }?.content ?: error("missing string $name")
 
     private fun JsonObject.stringList(name: String): List<String> {
         val array = this[name] as? JsonArray ?: error("missing string array $name")
