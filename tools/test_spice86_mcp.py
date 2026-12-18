@@ -163,6 +163,22 @@ class ClientTest(unittest.TestCase):
         self.assertEqual(s.envelope("read_cpu_state"), json.loads(request.data))
         self.assertEqual(5, urlopen.call_args.kwargs["timeout"])
 
+    def test_call_honours_an_explicit_timeout(self):
+        class Reply:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                return b'{"jsonrpc":"2.0","id":1,"result":{}}'
+
+        client = s.Client(1234, timeout=60)
+        with mock.patch.object(s.urllib.request, "urlopen", return_value=Reply()) as urlopen:
+            client.call("ping", timeout=2)
+        self.assertEqual(2, urlopen.call_args.kwargs["timeout"])
+
     def test_read_of_zero_bytes_makes_no_calls(self):
         client = Recording()
         self.assertEqual(b"", client.read(0xA000, 0, 0))
