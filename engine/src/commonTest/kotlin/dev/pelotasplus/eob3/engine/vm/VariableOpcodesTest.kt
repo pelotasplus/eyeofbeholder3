@@ -98,6 +98,7 @@ class VariableOpcodesTest {
     }
 
     @Test fun `a frame too big for the stack is a fault, not a wrap onto live frames`() = runTest {
+        // STACK_SIZE 16384; sp = 16384 - 0xFFF0 - 4 = -49140, and 0x8000 + 16384 = 49152.
         assertEquals(
             "stack offset -49140 is outside the stack in thing",
             assertFailsWith<VmFault> { value(autoSize = 0xFFF0) { shtc(1) } }.message,

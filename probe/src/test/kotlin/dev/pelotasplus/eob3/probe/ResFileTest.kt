@@ -37,9 +37,10 @@ class ResFileTest {
 
     @Test fun `a file cut short after the header fails loudly`() {
         assumeTrue(GameData.eyeRes.exists(), "game data not staged")
-        val head = GameData.eyeRes.readBytes().copyOf(1000)
+        val file = GameData.eyeRes.readBytes()
+        val head = file.copyOf(1000)
         assertEquals(
-            "EYE.RES: header says 4405066 bytes, have 1000",
+            "EYE.RES: header says ${file.size} bytes, have 1000",
             assertFailsWith<ResFormatException> { ResFile(head) }.message,
         )
     }
