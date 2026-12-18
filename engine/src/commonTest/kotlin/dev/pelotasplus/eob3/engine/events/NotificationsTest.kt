@@ -108,6 +108,22 @@ class NotificationsTest {
         assertFalse(queue.hasPending())
     }
 
+    @Test fun `dispatch matches a timer request by threshold`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val log = mutableListOf<Int>()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.TIMER, 5)
+        queue.add(EventType.TIMER, 4, -1)
+        queue.add(EventType.TIMER, 7, -1)
+
+        val vm = setup({ who, p, _ -> if (who == 1) log.add(p) }) { call ->
+            repeat(2) { dispatch(call, queue, notes) {} }
+        }
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(listOf(7), log)
+    }
+
     @Test fun `a removed event is skipped by dispatch`() = runTest {
         val queue = EventQueue()
         val notes = Notifications()
