@@ -35,7 +35,7 @@ class ScreenTest {
     @Test fun `Bitmap8 fill writes every pixel and bumps the version`() {
         val bmp = Bitmap8(2, 2)
         bmp.fill(9)
-        assertTrue(bmp.pixels.all { it == 9.toByte() })
+        assertContentEquals(ByteArray(4) { 9 }, bmp.pixels)
         assertEquals(1L, bmp.version)
         bmp.fill(3)
         assertEquals(3, bmp[1, 1])
