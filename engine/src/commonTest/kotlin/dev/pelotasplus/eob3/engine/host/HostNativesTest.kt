@@ -3385,4 +3385,12 @@ class HostNativesTest {
         }
         assertEquals("res 99 does not exist", err.message)
     }
+
+    @Test fun `set_savegame_title with a missing title pointer faults`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("set_savegame_title", listOf(0x7FFF0000, 0), Vm.STACK_SIZE) }
+        assertTrue(err.message!!.contains("not allocated"), err.message)
+    }
 }
