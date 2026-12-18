@@ -129,6 +129,26 @@ class ClientTest(unittest.TestCase):
             ("send_mouse_button", {"button": "Right", "isPressed": False}),
         ], client.calls)
 
+    def test_write_sends_hex_bytes_and_breakpoints_use_id(self):
+        class Recording(s.Client):
+            def __init__(self):
+                super().__init__(0)
+                self.calls = []
+
+            def call(self, tool, args=None, timeout=None):
+                self.calls.append((tool, args))
+                return {"Id": 7}
+
+        client = Recording()
+        client.write(0xA000, 0x10, b"\x01\xAB")
+        bp = client.bp_add(0x1234, kind="CPU_CYCLES", condition="AX == 1")
+        client.bp_remove(bp)
+        self.assertEqual([
+            ("write_memory", {"segment": 0xA000, "offset": 0x10, "data": "01ab"}),
+            ("add_breakpoint", {"address": 0x1234, "type": "CPU_CYCLES", "condition": "AX == 1"}),
+            ("remove_breakpoint", {"id": 7}),
+        ], client.calls)
+
 
 class PortTest(unittest.TestCase):
     def test_free_port_skips_a_bound_port(self):
