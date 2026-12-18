@@ -41,6 +41,13 @@ class ResFileTest {
         assertEquals("no resource 99", idErr.message)
     }
 
+    @Test fun `bytesOf returns a copy of the resource payload`() {
+        val res = ResFile(SyntheticRes.build(mapOf(5 to byteArrayOf(1, 2, 3))))
+        val first = res.bytesOf(5)
+        first[0] = 9
+        assertEquals(listOf<Byte>(1, 2, 3), res.bytesOf(5).toList())
+    }
+
     @Test fun `contains reports present and absent resource ids`() {
         val r = ResFile(SyntheticRes.build(mapOf(5 to byteArrayOf(1))))
         assertTrue(5 in r)
