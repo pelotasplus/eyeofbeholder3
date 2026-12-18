@@ -2223,6 +2223,7 @@ class HostNativesTest {
             assertEquals("palette region $region is outside 0..4", err.message)
         }
         assertTrue(waits.isEmpty())
+        assertTrue(host.dac.rgb.all { it == 0.toByte() })
     }
 
     @Test fun `set_palette region 1 and 3 write from their first colours`() = runTest {
