@@ -111,6 +111,23 @@ class PalettesTest {
         assertNull(fades[0][0])
     }
 
+    @Test fun `a fade table with the wrong length is a fault and leaves state untouched`() {
+        val shortFade = Palette(
+            listOf(0x010203, 0x040506),
+            List(11) { level -> if (level == 5) ByteArray(1) else ByteArray(2) },
+        )
+        val shortErr = assertFailsWith<VmFault> { dac.setPalette(0, shortFade, fades) }
+        assertEquals("fade 5 has 1 colours, expected 2", shortErr.message)
+        val longFade = Palette(
+            listOf(0x010203, 0x040506),
+            List(11) { level -> if (level == 3) ByteArray(3) else ByteArray(2) },
+        )
+        val longErr = assertFailsWith<VmFault> { dac.setPalette(0, longFade, fades) }
+        assertEquals("fade 3 has 3 colours, expected 2", longErr.message)
+        assertEquals(listOf(0, 0, 0), rgb(0))
+        assertTrue((0 until FadeTables.LEVELS).all { fades[0][it] == null })
+    }
+
     @Test fun `lookaside maps region 1 and 3 from their first colours`() {
         dac.setPalette(1, palette(16, fade = { l, j -> (j + l) % 16 }), fades)
         dac.setPalette(3, palette(32, fade = { l, j -> (j + l) % 32 }), fades)
