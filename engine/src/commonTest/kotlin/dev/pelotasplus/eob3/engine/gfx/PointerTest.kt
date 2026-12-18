@@ -355,4 +355,8 @@ class PointerTest {
         pointer.show()
         assertTrue(pointer.visible)
     }
+
+    @Test fun `an unset pointer is not visible`() {
+        assertFalse(Pointer(pointerRes()).visible)
+    }
 }
