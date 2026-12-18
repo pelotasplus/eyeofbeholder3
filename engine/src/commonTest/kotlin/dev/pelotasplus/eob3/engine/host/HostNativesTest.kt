@@ -2078,8 +2078,10 @@ class HostNativesTest {
         val waits = mutableListOf<Int>()
         val host = Host(res, Clock { waits.add(it) }, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(5, 52), Vm.STACK_SIZE) }
-        assertEquals("palette region 5 is outside 0..4", err.message)
+        for (region in listOf(-1, 5)) {
+            val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(region, 52), Vm.STACK_SIZE) }
+            assertEquals("palette region $region is outside 0..4", err.message)
+        }
         assertTrue(waits.isEmpty())
     }
 
