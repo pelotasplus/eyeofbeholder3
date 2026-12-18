@@ -151,7 +151,7 @@ class ResFileTest {
             5 to byteArrayOf(1),
         )))
         val err = assertFailsWith<ResFormatException> { r.nameToId() }
-        assertTrue(err.message!!.contains("maps to \"abc\", not a number"), err.message)
+        assertEquals("EYE.RES: name \"Thing\" maps to \"abc\", not a number", err.message)
     }
 
     @Test fun `an entry inside the header fails loudly`() {
