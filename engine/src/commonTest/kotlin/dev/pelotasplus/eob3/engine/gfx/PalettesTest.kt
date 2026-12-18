@@ -250,4 +250,8 @@ class PalettesTest {
         assertEquals(16, FadeTables.LEVELS)
         assertEquals(11, FadeTables.FADES)
     }
+
+    @Test fun `lookaside level zero is null before loading`() {
+        assertNull(FadeTables().lookaside(0, 0))
+    }
 }
