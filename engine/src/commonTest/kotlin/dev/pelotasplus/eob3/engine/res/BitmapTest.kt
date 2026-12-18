@@ -28,6 +28,18 @@ class BitmapTest {
         assertEquals(listOf(7, 7, 8, 9, 0, 5, 5, 0), f.pixels.map { it.toInt() })
     }
 
+    @Test fun `a full 128-repeat token fills a row`() {
+        val frame = Le().u16(128).u16(1)
+            .u8(0).u16(0x8000).u8(128).u8(2).bytes(0xFF, 7)
+            .u8(0xFF)
+            .toByteArray()
+        val bytes = Le().u32(0).u16(1).u32(10).bytes(frame).toByteArray()
+        bytes.putU32(0, bytes.size.toLong())
+        val f = decodeFrames(bytes).single()
+        assertEquals(List(128) { 7 }, f.pixels.map { it.toInt() })
+        assertTrue(f.present.all { it })
+    }
+
     @Test fun `a bitmap with zero frames decodes to an empty list`() {
         val bytes = Le().u32(6).u16(0).toByteArray()
         assertTrue(decodeFrames(bytes).isEmpty())
