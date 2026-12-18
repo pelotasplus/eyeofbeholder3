@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.engine.world
 
+import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.math.abs
 
 private const val LVL_MASK = 31
@@ -46,6 +47,7 @@ fun stepX(x: Int, fdir: Int, mtype: Int, distance: Int): Int {
     if (distance == 0) return x
     var xx = x.toByte().toInt()
     val f = fdir and 0xFF
+    if (f !in 0..3) throw VmFault("facing $fdir is not known")
     when (mtype) {
         MTYP_ML -> {
             xx += DX_OFFSET[MTYP_F - 1][f]
@@ -66,6 +68,7 @@ fun stepY(y: Int, fdir: Int, mtype: Int, distance: Int): Int {
     if (distance == 0) return y
     var yy = y.toByte().toInt()
     val f = fdir and 0xFF
+    if (f !in 0..3) throw VmFault("facing $fdir is not known")
     when (mtype) {
         MTYP_ML -> {
             yy += DY_OFFSET[MTYP_F - 1][f]

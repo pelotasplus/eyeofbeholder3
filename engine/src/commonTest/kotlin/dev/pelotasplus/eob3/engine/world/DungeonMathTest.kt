@@ -1,7 +1,9 @@
 package dev.pelotasplus.eob3.engine.world
 
+import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class DungeonMathTest {
     @Test fun `square steps and region steps ignore unrelated directions`() {
@@ -50,6 +52,13 @@ class DungeonMathTest {
         assertEquals(0, stepFdir(0x100 + 3, mtype = 3))
         assertEquals(11, stepX(10, fdir = 0x100 + 1, mtype = 2, distance = 1))
         assertEquals(11, stepY(10, fdir = 0x100 + 2, mtype = 2, distance = 1))
+    }
+
+    @Test fun `stepX and stepY reject facings outside 0 to 3`() {
+        val xErr = assertFailsWith<VmFault> { stepX(10, fdir = 4, mtype = 2, distance = 1) }
+        assertEquals("facing 4 is not known", xErr.message)
+        val yErr = assertFailsWith<VmFault> { stepY(10, fdir = -1, mtype = 2, distance = 1) }
+        assertEquals("facing -1 is not known", yErr.message)
     }
 
     @Test fun `stepFdir turns one quarter without wrapping`() {
