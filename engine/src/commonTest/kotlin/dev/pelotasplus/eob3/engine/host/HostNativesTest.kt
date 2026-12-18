@@ -902,6 +902,18 @@ class HostNativesTest {
         assertTrue(host.pointer.visible)
     }
 
+    @Test fun `do_dots accepts an Int MAX power without overflow`() = runTest {
+        val res = gameWith(emptyList(), listOf("do_dots"))
+        val waits = mutableListOf<Int>()
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(
+            0,
+            vm.callNative("do_dots", listOf(0, 1, 0, 0, 0, Int.MAX_VALUE, 1, 1, 4, 0x100), Vm.STACK_SIZE),
+        )
+        assertEquals(listOf(2), waits)
+    }
+
     @Test fun `do_dots shows the pointer again when the colour read faults`() = runTest {
         val res = gameWith(emptyList(), listOf("do_dots"))
         val host = Host(res, Clock {}, {})

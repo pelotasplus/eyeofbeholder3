@@ -225,7 +225,7 @@ class HostNatives(private val host: Host) : Natives {
                     life = args[7],
                     upval = args[8],
                     colorAt = { idx -> call.vm.memory.u8(colorsPtr + idx) },
-                    rnd = { lo, hi -> if (hi <= lo) lo else host.random.nextInt(lo, hi + 1) },
+                    rnd = { lo, hi -> if (hi <= lo) lo else rollInclusive(host, lo, hi) },
                     waitVblanks = { n -> host.clock.vblanks(n) },
                 )
             } finally {
@@ -245,7 +245,7 @@ class HostNatives(private val host: Host) : Natives {
                     grav = args[4],
                     life = args[5],
                     colorAt = { idx -> call.vm.memory.u8(colorsPtr + idx) },
-                    rnd = { lo, hi -> if (hi <= lo) lo else host.random.nextInt(lo, hi + 1) },
+                    rnd = { lo, hi -> if (hi <= lo) lo else rollInclusive(host, lo, hi) },
                     waitVblanks = { n -> host.clock.vblanks(n) },
                 )
             } finally {
