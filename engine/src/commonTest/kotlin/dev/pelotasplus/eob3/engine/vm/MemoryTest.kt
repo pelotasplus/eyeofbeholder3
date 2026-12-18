@@ -217,8 +217,14 @@ class MemoryTest {
         val memory = Memory()
         val p = memory.allocate(RegionKind.BUFFER, 6)
         memory.setU32(p + 2, 1)
-        assertFailsWith<VmFault> { memory.setU32(p + 3, 1) }
-        assertFailsWith<VmFault> { memory.u8(p + 6) }
+        assertEquals(
+            "1000:3: 4 bytes past the end of a 6-byte region",
+            assertFailsWith<VmFault> { memory.setU32(p + 3, 1) }.message,
+        )
+        assertEquals(
+            "1000:6: 1 bytes past the end of a 6-byte region",
+            assertFailsWith<VmFault> { memory.u8(p + 6) }.message,
+        )
     }
 
     @Test fun `freed regions are not readable, and their id is reused`() {
