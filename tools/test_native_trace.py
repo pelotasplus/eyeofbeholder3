@@ -46,6 +46,18 @@ class CallsTest(unittest.TestCase):
         self.assertNotIn("ret", launch)
         self.assertEqual(0, peek["depth"])
 
+    def test_a_stack_jump_unwinds_every_open_call(self):
+        calls = trace.Calls({0: "launch", 1: "hide_mouse", 2: "peekmem"})
+        calls.call(0, [], 1, stack=0x9000)
+        calls.call(1, [], 2, stack=0x8F00)
+        calls.call(2, [0x4F0], 3, stack=0x9100)
+        launch, hide, peek = calls.entries
+        self.assertTrue(launch["unwound"])
+        self.assertNotIn("ret", launch)
+        self.assertTrue(hide["unwound"])
+        self.assertNotIn("ret", hide)
+        self.assertEqual(0, peek["depth"])
+
     def test_a_call_at_the_same_stack_marks_the_open_call_unwound_first(self):
         calls = trace.Calls({0: "a", 1: "b"})
         calls.call(0, [], 1, stack=0x9000)
