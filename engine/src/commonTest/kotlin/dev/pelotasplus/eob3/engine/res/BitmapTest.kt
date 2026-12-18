@@ -115,7 +115,7 @@ class BitmapTest {
         val bytes = Le().u32(0).u16(1).u32(10).bytes(frame).toByteArray()
         bytes.putU32(0, bytes.size.toLong())
         val err = assertFailsWith<ResFormatException> { decodeFrames(bytes) }
-        assertTrue(err.message!!.contains("used 2 of 3 bytes"), err.message)
+        assertEquals("bitmap: frame 0: run at (0,0) used 2 of 3 bytes", err.message)
     }
 
     @Test fun `a total size that disagrees with the data fails loudly`() {
