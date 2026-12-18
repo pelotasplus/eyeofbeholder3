@@ -235,7 +235,10 @@ class PointerTest {
         pointer.set(ResourceId(10), 0, hotX = 0, hotY = 0)
         pointer.show()
         val version = pointer.version
-        assertFailsWith<ResFormatException> { pointer.set(ResourceId(11), 0, hotX = 2, hotY = 2) }
+        assertEquals(
+            "bitmap: needs 4 bytes at 0, has 3",
+            assertFailsWith<ResFormatException> { pointer.set(ResourceId(11), 0, hotX = 2, hotY = 2) }.message,
+        )
         assertEquals(version, pointer.version)
         assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
     }
