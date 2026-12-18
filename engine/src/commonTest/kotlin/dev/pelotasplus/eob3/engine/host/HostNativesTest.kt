@@ -2538,6 +2538,22 @@ class HostNativesTest {
         )
     }
 
+    @Test fun `savegame_title allocates a buffer for each VM memory`() = runTest {
+        val saves = SaveStore()
+        saves.setTitle(SaveSlot(0), "First")
+        val res = syntheticGame(emptyList(), listOf("savegame_title"))
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm1 = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val p1 = vm1.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
+        assertEquals("First", vm1.memory.cString(VmPointer(p1)))
+
+        saves.setTitle(SaveSlot(0), "Second")
+        val vm2 = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val p2 = vm2.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
+        assertEquals("Second", vm2.memory.cString(VmPointer(p2)))
+        assertEquals("First", vm1.memory.cString(VmPointer(p1)))
+    }
+
     @Test fun `savegame_title writes a 26 character title and its terminator`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
