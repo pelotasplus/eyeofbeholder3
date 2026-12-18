@@ -125,6 +125,12 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         end = null
         latestVm = null
         synchronized(audioEventsLock) { audioEvents.clear() }
+        val transferFiles = buildMap {
+            for (name in listOf("CHARGEN/CREATE.SAV", "TRANSFER.SAV")) {
+                val file = File(gameDir, name)
+                if (file.isFile) put(name, file.readBytes())
+            }
+        }
 
         val audioSink = object : SoundSink {
             override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) {
@@ -256,6 +262,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
             },
             saves = saves,
             soundSink = audioSink,
+            transferFiles = transferFiles,
         )
         host = currentHost
 

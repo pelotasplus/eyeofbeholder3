@@ -61,6 +61,15 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
             }
         }
         saveFiles.putAll(SavePersistence.loadOverlay())
+        val transferFiles = buildMap {
+            for (name in listOf("CHARGEN/CREATE.SAV", "TRANSFER.SAV")) {
+                try {
+                    put(name, Res.readBytes("files/eob3/$name"))
+                } catch (_: Throwable) {
+                    // Optional until staged
+                }
+            }
+        }
         val res = ResFile(bytes)
         session = Session(
             res = res,
@@ -68,6 +77,7 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
             pause = { withFrameNanos {} },
             saves = SaveStore(saveFiles, onWrite = SavePersistence::persist),
             soundSink = createSoundSink(),
+            transferFiles = transferFiles,
         )
     }
 
