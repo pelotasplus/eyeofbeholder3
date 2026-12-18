@@ -73,6 +73,14 @@ class PalettesTest {
         assertContentEquals(ByteArray(32) { j -> (0xE0 + (j + 2) % 32).toByte() }, fades[3][2])
     }
 
+    @Test fun `fades getter exposes sixteen levels and loaded tables`() {
+        assertEquals(FadeTables.LEVELS, fades[2].size)
+        assertTrue(fades[2].all { it == null })
+        fades.load(2, 7, byteArrayOf(5))
+        assertContentEquals(byteArrayOf(5), fades[2][7])
+        assertNull(fades[2][6])
+    }
+
     @Test fun `lookaside rejects regions past four and levels outside 0 to 15`() {
         val high = assertFailsWith<VmFault> { fades[5] }
         assertEquals("palette region 5 is outside 0..4", high.message)
