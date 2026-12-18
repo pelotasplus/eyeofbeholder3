@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.gfx
 
 import kotlin.test.Test
+import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
@@ -94,6 +95,19 @@ class DacTest {
         val version = dac.version
         assertNotEquals(before, version)
         dac.lightFade(0)
+        assertEquals(version, dac.version)
+    }
+
+    @Test fun `lightFade rejects an index outside 0 to 255 without changing the DAC`() {
+        val dac = Dac()
+        dac.set(5, 1, 2, 3)
+        val before = dac.rgb.copyOf()
+        val version = dac.version
+        val low = assertFailsWith<VmFault> { dac.lightFade(-1) }
+        assertEquals("colour -1 is past 255", low.message)
+        val high = assertFailsWith<VmFault> { dac.lightFade(256) }
+        assertEquals("colour 256 is past 255", high.message)
+        assertEquals(before.toList(), dac.rgb.toList())
         assertEquals(version, dac.version)
     }
 
