@@ -870,10 +870,15 @@ class McpServerTest {
             val lookedString = json.parseToJsonElement(
                 toolCall(server, 144, "look", """{"radius":"2"}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject
+            val lookedTwo = json.parseToJsonElement(
+                toolCall(server, 145, "look", """{"radius":2}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
             assertEquals(lookedFive["entities"], lookedDefault["entities"])
             assertEquals(lookedFive["members"], lookedDefault["members"])
             assertEquals(lookedFive["entities"], lookedString["entities"])
             assertEquals(lookedFive["members"], lookedString["members"])
+            assertTrue(lookedFive["entities"]!!.jsonArray.isNotEmpty())
+            assertNotEquals(lookedTwo["entities"], lookedFive["entities"])
 
             // Inventory lists items for the 4 Quick Start PCs
             val inv = json.parseToJsonElement(
@@ -997,7 +1002,7 @@ class McpServerTest {
             val stateBeforeBadWalk = json.parseToJsonElement(
                 toolCall(server, 137, "state")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject
-            val badWalk = toolCall(server, 138, "walk_path", """{"steps":["forward",5]}""")
+            val badWalk = toolCall(server, 138, "walk_path", """{"steps":["turn_left",5]}""")
             assertTrue(badWalk["isError"]!!.jsonPrimitive.content.toBoolean())
             assertEquals(
                 "steps must be strings",
@@ -1009,7 +1014,7 @@ class McpServerTest {
             assertEquals(stateBeforeBadWalk, stateAfterBadWalk)
 
             // A later bad key rejects the whole sequence before pressing the earlier key.
-            val badKeySequence = toolCall(server, 140, "keys", """{"keys":["Escape",5]}""")
+            val badKeySequence = toolCall(server, 140, "keys", """{"keys":["Home",5]}""")
             assertTrue(badKeySequence["isError"]!!.jsonPrimitive.content.toBoolean())
             assertEquals(
                 "keys must be strings",

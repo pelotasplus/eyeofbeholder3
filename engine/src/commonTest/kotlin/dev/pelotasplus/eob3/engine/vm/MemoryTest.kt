@@ -247,7 +247,7 @@ class MemoryTest {
         val p = VmPointer.of(RegionId(3), 5)
         assertEquals(VmPointer.of(RegionId(3), 0), p + -5)
         val err = assertFailsWith<VmFault> { p + -6 }
-        assertTrue(err.message!!.contains("leaves its region"), err.message)
+        assertEquals("3:5 + -6 leaves its region", err.message)
     }
 
     @Test fun `region 0 cannot be freed`() {

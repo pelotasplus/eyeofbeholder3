@@ -69,7 +69,7 @@ class PalettesTest {
         assertFailsWith<VmFault> { fades.lookaside(-1, 0) }
         assertFailsWith<VmFault> { fades.lookaside(0, -1) }
         val err = assertFailsWith<VmFault> { fades.lookaside(0, 16) }
-        assertEquals("fade level 16 is past 15", err.message)
+        assertEquals("fade level 16 is outside 0..15", err.message)
     }
 
     @Test fun `lookaside accepts level 15 and maps it once loaded`() {

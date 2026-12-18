@@ -17,7 +17,7 @@ class FadeTables {
     /** A 256-entry table by absolute colour, or null when that table is not loaded. */
     fun lookaside(region: Int, level: Int): ByteArray? {
         checkRegion(region)
-        if (level !in 0 until LEVELS) throw VmFault("fade level $level is past ${LEVELS - 1}")
+        if (level !in 0 until LEVELS) throw VmFault("fade level $level is outside 0..${LEVELS - 1}")
         lookasides[region][level]?.let { return it }
         val table = tables[region][level] ?: return null
         val first = FIRST_COLOUR[region]
