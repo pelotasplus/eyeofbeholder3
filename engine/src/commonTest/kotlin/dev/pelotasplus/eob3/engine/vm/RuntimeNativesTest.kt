@@ -77,6 +77,7 @@ class RuntimeNativesTest {
         val err = assertFailsWith<VmFault> { vm.classOf(ResourceId(10)) }
         assertEquals("program 10: needs 4 bytes at 10, has 13", err.message)
         assertTrue(err.cause is ResFormatException)
+        assertEquals("program 10: needs 4 bytes at 10, has 13", err.cause?.message)
     }
 
     @Test fun `create_program with a missing resource faults`() = runTest {
