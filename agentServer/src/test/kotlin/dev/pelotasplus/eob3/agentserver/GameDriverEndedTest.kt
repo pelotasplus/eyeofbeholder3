@@ -386,6 +386,7 @@ class GameDriverEndedTest {
             assertEquals(175, last.pointerY)
         }
     }
+
     @Test fun `running walkPath rejects an unknown direction`() {
         withPartyGame(running = true) { driver ->
             driver.start()
@@ -397,11 +398,10 @@ class GameDriverEndedTest {
     @Test fun `running walkPath reports a blocked turn`() {
         withPartyGame(running = true) { driver ->
             val started = driver.start()
-            val turn = driver.walkPath(listOf("turn_left", "tl"))
+            val turn = driver.walkPath(listOf("turn_left"))
             assertEquals(0, turn.completed)
             assertTrue(turn.blocked)
             assertEquals(started.party, turn.state.party)
         }
     }
-
 }

@@ -225,13 +225,13 @@ class TextWindows(private val screen: Screen, private val res: ResFile, private 
         }
 
         private fun right(lineBeg: Int, lineEnd: Int, wWin: Int, wLin: Int) {
-            t.htab = if (wLin.toUInt() > wWin.toUInt() || buf[lineBeg] == 0) pane.x0 else pane.x1 - wLin + 1
+            t.htab = if (wLin > wWin || buf[lineBeg] == 0) pane.x0 else pane.x1 - wLin + 1
             out(lineBeg, lineEnd)
         }
 
         private fun fill(lineBeg: Int, lineEnd: Int, wWin: Int, lineWidth: Int) {
             val last = at(lineEnd - 1)
-            if (lineWidth.toUInt() >= wWin.toUInt() || last == 0 || last == LF) return out(lineBeg, lineEnd)
+            if (lineWidth >= wWin || last == 0 || last == LF) return out(lineBeg, lineEnd)
             var wLin = lineWidth
             var beg = lineBeg
             while (buf[beg] == SPACE) {

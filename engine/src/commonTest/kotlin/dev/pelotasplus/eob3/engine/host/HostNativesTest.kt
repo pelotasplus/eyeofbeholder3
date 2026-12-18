@@ -1874,10 +1874,16 @@ class HostNativesTest {
     }
 
     @Test fun `load_sound_block ignores a reversed range without reading its pointer argument`() = runTest {
-        val res = syntheticGame(emptyList(), listOf("load_sound_block"))
-        val host = Host(res, Clock {}, {})
+        val res = syntheticGame(emptyList(), listOf("load_sound_block"), extra = mapOf(60 to byteArrayOf(1, 2)))
+        var played = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played++ }
+        }
+        val host = Host(res, Clock {}, {}, soundSink = sink)
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         assertEquals(0, vm.callNative("load_sound_block", listOf(1, 0), Vm.STACK_SIZE))
+        host.sound.playEffect(1)
+        assertEquals(0, played)
     }
 
     @Test fun `set_sound_status treats any non-zero value as enabled`() = runTest {

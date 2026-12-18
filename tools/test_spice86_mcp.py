@@ -665,7 +665,10 @@ class ScratchTest(unittest.TestCase):
         with open(path, "w") as f:
             json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
 
+        signals = []
+
         def killpg(pid, sig):
+            signals.append((pid, sig))
             if sig == s.signal.SIGKILL:
                 raise PermissionError
 
@@ -676,6 +679,7 @@ class ScratchTest(unittest.TestCase):
                 mock.patch.object(s.time, "sleep", lambda _: None):
             with self.assertRaisesRegex(SystemExit, "could not stop pid 99999"):
                 s.cmd_stop([])
+        self.assertEqual([(99999, s.signal.SIGTERM), (99999, s.signal.SIGKILL)], signals)
         self.assertTrue(os.path.exists(path))
 
     def test_stop_terminates_a_live_run_process(self):

@@ -263,15 +263,16 @@ class WriteMissingDirectoryTest(unittest.TestCase):
     def test_write_creates_the_fixtures_directory(self):
         with tempfile.TemporaryDirectory() as d:
             old = capture.FIXTURES
-            capture.FIXTURES = os.path.join(d, "nested", "fixtures")
+            target = os.path.join(d, "nested", "fixtures")
+            capture.FIXTURES = target
             try:
                 with contextlib.redirect_stdout(io.StringIO()):
                     capture.write({"source": "degraded", "fixtures": []}, {})
             finally:
                 capture.FIXTURES = old
-            self.assertTrue(os.path.isfile(os.path.join(capture.FIXTURES, "fixture-manifest.json")))
-            self.assertTrue(os.path.isfile(os.path.join(capture.FIXTURES, "save-diff.json")))
-            self.assertTrue(os.path.isfile(os.path.join(capture.FIXTURES, "CHECKSUMS")))
+            self.assertTrue(os.path.isfile(os.path.join(target, "fixture-manifest.json")))
+            self.assertTrue(os.path.isfile(os.path.join(target, "save-diff.json")))
+            self.assertTrue(os.path.isfile(os.path.join(target, "CHECKSUMS")))
 
 
 class ReadHelpersTest(unittest.TestCase):

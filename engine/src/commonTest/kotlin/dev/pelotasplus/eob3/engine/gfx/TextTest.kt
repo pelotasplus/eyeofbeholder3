@@ -813,6 +813,28 @@ class TextTest {
         assertEquals(version, page1.version)
     }
 
+    @Test fun `fill justify past the right edge falls back to clipped output`() {
+        val w = subwindow(100, 50, 120, 69)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_FILL)
+        text.xy(tw, 130, 50)
+        assertTrue(page1.pixels.all { it == 0.toByte() })
+        val version = page1.version
+        text.sprint(tw, "A", emptyList())
+        assertEquals(133, text.textX(tw))
+        assertEquals(version, page1.version)
+    }
+
+    @Test fun `right justify past the right edge starts at the pane left`() {
+        val w = subwindow(100, 50, 120, 69)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_RIGHT)
+        text.xy(tw, 130, 50)
+        text.print(tw, ResourceId(12), emptyList())
+        assertEquals(103, text.textX(tw))
+        assertEquals(glyphA, rows(100, 50, 102, 54))
+    }
+
     private companion object {
         const val FONT = 5
         const val WIDE_NEWLINE_FONT = 6
