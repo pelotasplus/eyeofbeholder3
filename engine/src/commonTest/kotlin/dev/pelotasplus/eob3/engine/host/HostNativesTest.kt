@@ -2470,6 +2470,16 @@ class HostNativesTest {
         assertEquals("Quick Start Party", vm.memory.cString(dev.pelotasplus.eob3.engine.vm.VmPointer(ptr)))
     }
 
+    @Test fun `missing native arguments are wrapped in VmFault`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for (name in listOf("draw_dot", "get_text_x", "savegame_title", "solid_bar_graph")) {
+            val err = assertFailsWith<VmFault> { vm.callNative(name, emptyList(), Vm.STACK_SIZE) }
+            assertEquals("$name: invalid arguments", err.message, name)
+        }
+    }
+
     @Test fun `malformed resource data is wrapped in VmFault at the native boundary`() = runTest {
         val res = syntheticGame(
             emptyList(),
