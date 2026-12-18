@@ -742,6 +742,11 @@ class McpServerTest {
                 toolCall(server, 19, "list_objects", """{"from":0,"to":50}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonArray
             assertTrue(objs.any { it.jsonObject["index"]!!.jsonPrimitive.int == 0 && it.jsonObject["className"]!!.jsonPrimitive.content == "kernel" })
+
+            val singleKey = json.parseToJsonElement(
+                toolCall(server, 111, "key", """{"key":"Escape"}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals("running", singleKey["status"]!!.jsonPrimitive.content)
         }
     }
 }
