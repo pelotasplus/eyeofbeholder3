@@ -206,6 +206,13 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(9, 9), store.read("DST.BIN"))
     }
 
+    @Test fun `copy strips source path prefixes and normalizes the destination`() {
+        val store = SaveStore(mapOf("dir\\A.BIN" to byteArrayOf(1, 2)))
+        assertTrue(store.copy("other/a.bin", "out\\B.BIN"))
+        assertContentEquals(byteArrayOf(1, 2), store.read("B.BIN"))
+        assertContentEquals(byteArrayOf(1, 2), store.read("A.BIN"))
+    }
+
     @Test fun `copy overwrites an existing destination`() {
         val store = SaveStore(mapOf(
             "SRC.BIN" to byteArrayOf(1, 2),
