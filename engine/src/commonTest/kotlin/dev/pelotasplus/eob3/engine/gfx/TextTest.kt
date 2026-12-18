@@ -58,6 +58,7 @@ class TextTest {
                 14 to Le().latin1("S:A").u8(0).latin1("B").u8(0).toByteArray(),
                 15 to Le().latin1("S:AB").toByteArray(),
                 16 to Le().latin1("S:").u8(0xE9).u8(0).toByteArray(),
+                17 to Le().latin1("S").toByteArray(),
             ),
         ),
     )
@@ -483,6 +484,12 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("A", text.format(tw, "%c", listOf(0x141)))
         assertEquals("\u0080", text.format(tw, "%c", listOf(0x180)))
+    }
+
+    @Test fun `a string resource shorter than two bytes is a fault`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        val err = assertFailsWith<VmFault> { text.sprint(tw, "%s", listOf(17)) }
+        assertEquals("%s: res 17 is not a string resource", err.message)
     }
 
     @Test fun `a format that is not a string resource is a fault`() {
