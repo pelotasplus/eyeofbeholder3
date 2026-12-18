@@ -52,7 +52,7 @@ class DacTest {
         val v0 = dac.version
         dac.set(255, 1, 2, 3)
         val v1 = dac.version
-        assertTrue(v1 > v0)
+        assertEquals(v0 + 1, v1)
         dac.set(255, 1, 2, 3)
         assertEquals(v1, dac.version)
         dac.set(0, 0, 0, 0)
