@@ -122,7 +122,12 @@ class LinkerTest {
 
     @Test fun `an import naming no native fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("C:no_such_native" to "0"))
-        assertFailsWith<LinkException> { link(syntheticGame(listOf(broken), natives = listOf("beep")), ResourceId(12)) }
+        assertEquals(
+            "res 12: no native named \"no_such_native\"",
+            assertFailsWith<LinkException> {
+                link(syntheticGame(listOf(broken), natives = listOf("beep")), ResourceId(12))
+            }.message,
+        )
     }
 
     @Test fun `an extern resolves to the exporting class's offset inside the source object`() {
