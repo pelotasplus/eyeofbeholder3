@@ -2704,6 +2704,17 @@ class HostNativesTest {
         assertEquals("illegal attempt to save slot 0", err.message)
     }
 
+    @Test fun `save_game rejects slots outside 1 to 12`() = runTest {
+        for (slot in listOf(-1, SaveSlot.NUM_SAVEGAMES + 1)) {
+            val res = gameWith(listOf(callScript(10, "save_game", listOf(slot, 1))), listOf("save_game"))
+            val host = Host(res, Clock {}, {})
+            val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+            vm.createInstance(ObjectIndex(1), ResourceId(10))
+            val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
+            assertEquals("illegal attempt to save slot $slot", err.message)
+        }
+    }
+
     @Test fun `save_game returns 0 when another level's temp file is missing`() = runTest {
         val res = gameWith(listOf(callScript(10, "save_game", listOf(1, 1))), listOf("save_game"))
         val host = Host(res, Clock {}, {})

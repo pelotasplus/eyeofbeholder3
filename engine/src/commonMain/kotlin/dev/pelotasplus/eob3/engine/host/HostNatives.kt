@@ -521,7 +521,7 @@ class HostNatives(private val host: Host) : Natives {
         "save_game" -> {
             val slot = args[0]
             val curLvl = args[1]
-            if (slot == 0) throw VmFault("illegal attempt to save slot 0")
+            if (slot !in 1..SaveSlot.NUM_SAVEGAMES) throw VmFault("illegal attempt to save slot $slot")
             saveRange(call.vm, host.saves, itemsBinName(slot), FIRST_ITEM, LAST_ITEM)
             saveRange(call.vm, host.saves, lvlBinName(curLvl, slot), FIRST_LVL_OBJ, LAST_LVL_OBJ)
             for (lvl in 1..NUM_LEVELS) {
