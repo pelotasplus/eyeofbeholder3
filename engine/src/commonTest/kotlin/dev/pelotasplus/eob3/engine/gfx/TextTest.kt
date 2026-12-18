@@ -768,15 +768,14 @@ class TextTest {
         assertEquals(3, J_FILL)
     }
 
+    @Test fun `format percent c of zero appends NUL`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("\u0000", text.format(tw, "%c", listOf(0)))
+    }
+
     private companion object {
         const val FONT = 5
         const val WIDE_NEWLINE_FONT = 6
         const val NARROW_SPACE_FONT = 7
-    }
-
-
-    @Test fun `format percent c of zero appends NUL`() {
-        text.style(tw, ResourceId(FONT), J_LEFT)
-        assertEquals("\u0000", text.format(tw, "%c", listOf(0)))
     }
 }

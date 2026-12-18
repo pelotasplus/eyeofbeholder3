@@ -954,9 +954,14 @@ class WorldInspectorTest {
         assertEquals("Level 2 party=(1,2) facing=< radius=1", lines.first())
     }
 
-    @Test fun `listObjects reports an empty name as null`() = runTest {
-        val vm = Vm(ResFile(testBuildRes(pcResources())), Natives { _, _, _ -> 0 })
-        vm.createProgram(ObjectIndex(32), ResourceId(10))
-        assertEquals(listOf(ObjectSummary(32, "pc", null)), WorldInspector().listObjects(vm, 32, 32))
+    @Test fun `listObjects reports empty and blank names as null`() = runTest {
+        val res = ResFile(testBuildRes(pcResources()))
+        for (name in listOf("", "  ")) {
+            val vm = Vm(res, Natives { _, _, _ -> 0 })
+            vm.createProgram(ObjectIndex(32), ResourceId(10))
+            val inst = vm.objects[32]!!
+            for ((i, c) in name.withIndex()) vm.memory.setU8(inst.memory + 4 + i, c.code)
+            assertEquals(listOf(ObjectSummary(32, "pc", null)), WorldInspector().listObjects(vm, 32, 32), name)
+        }
     }
 }

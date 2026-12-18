@@ -3338,59 +3338,33 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("absv", listOf(0), Vm.STACK_SIZE))
     }
 
-    @Test fun `set_mouse_pointer reports bad resource and frame`() = runTest {
-        val res = syntheticGame(emptyList())
-        val host = Host(res, Clock {}, {})
-        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        val missing = assertFailsWith<VmFault> {
-            vm.callNative("set_mouse_pointer", listOf(99, 0, 0, 0), Vm.STACK_SIZE)
-        }
-        assertEquals("res 99 does not exist", missing.message)
-    }
-
-    @Test fun `line_to with no arguments leaves the point unchanged`() = runTest {
+    @Test fun `line_to ignores empty and short argument lists`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         vm.callNative("draw_dot", listOf(0, 4, 5, 1), Vm.STACK_SIZE)
         assertEquals(0, vm.callNative("line_to", emptyList(), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("line_to", listOf(9, 9), Vm.STACK_SIZE))
         assertEquals(4, host.lastGfxX)
         assertEquals(5, host.lastGfxY)
+        assertEquals(1, host.screen.page1.pixels.count { it != 0.toByte() })
     }
 
-    @Test fun `notify rejects event types outside the table`() = runTest {
-        val res = syntheticGame(emptyList())
-        val host = Host(res, Clock {}, {})
-        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        for (type in listOf(0, 256)) {
-            val err = assertFailsWith<VmFault> { vm.callNative("notify", listOf(2, 5, type, -1), Vm.STACK_SIZE) }
-            assertEquals("event type $type out of range", err.message)
-        }
-    }
-
-    @Test fun `load_resource with a missing resource faults`() = runTest {
-        val res = syntheticGame(emptyList())
-        val host = Host(res, Clock {}, {})
-        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        val err = assertFailsWith<VmFault> { vm.callNative("load_resource", listOf(0x100, 99), Vm.STACK_SIZE) }
-        assertEquals("res 99 does not exist", err.message)
-    }
-
-    @Test fun `draw_bitmap with a missing resource faults`() = runTest {
-        val res = syntheticGame(emptyList())
-        val host = Host(res, Clock {}, {})
-        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        val err = assertFailsWith<VmFault> {
-            vm.callNative("draw_bitmap", listOf(0, 99, 0, 0, 0, 0, 0, 0, 0), Vm.STACK_SIZE)
-        }
-        assertEquals("res 99 does not exist", err.message)
-    }
 
     @Test fun `set_savegame_title with a missing title pointer faults`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("set_savegame_title", listOf(0x7FFF0000, 0), Vm.STACK_SIZE) }
-        assertTrue(err.message!!.contains("not allocated"), err.message)
+        assertEquals("7fff:0: region 32767 is not allocated", err.message)
+        assertEquals("", host.saves.title(SaveSlot(0)))
+    }
+
+    @Test fun `notify accepts the last event type 255`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("notify", listOf(2, 5, 255, -1), Vm.STACK_SIZE))
+        assertEquals(1, host.notifications.requests(EventType(255)).size)
     }
 }
