@@ -2500,6 +2500,21 @@ class HostNativesTest {
         }
     }
 
+    @Test fun `savegame_title writes high title bytes for every slot`() = runTest {
+        val dir = Le()
+        for (slot in 0 until SaveSlot.NUM_SAVEGAMES) {
+            dir.latin1("Slot$slot\u00E9").u8(13).u8(10)
+        }
+        val saves = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to dir.toByteArray())).also { it.readDirectory() }
+        val res = syntheticGame(emptyList(), listOf("savegame_title"))
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for (slot in 0 until SaveSlot.NUM_SAVEGAMES) {
+            val ptr = vm.callNative("savegame_title", listOf(slot), Vm.STACK_SIZE)
+            assertEquals("Slot$slot\u00E9", vm.memory.cString(VmPointer(ptr)), "slot $slot")
+        }
+    }
+
     @Test fun `savegame_title reads the last slot 11`() = runTest {
         val lines = (0 until SaveSlot.NUM_SAVEGAMES).joinToString("\r\n", postfix = "\r\n") { "Slot $it" }
         val saves = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to lines.encodeToByteArray())).also { it.readDirectory() }
