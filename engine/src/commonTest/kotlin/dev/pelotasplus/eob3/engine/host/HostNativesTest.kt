@@ -1088,6 +1088,7 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("load_resource", listOf(0xFFFF, 60), Vm.STACK_SIZE) }
         assertTrue(err.message!!.contains("leaves its region"), err.message)
+        // Pins the current per-byte copy: the first byte is written before the second faults.
         assertEquals(1, vm.memory.u8(VmPointer(0xFFFF)))
     }
 
@@ -2187,12 +2188,19 @@ class HostNativesTest {
         assertEquals(6, host.screen.page1[5, 3])
     }
 
-    @Test fun `line_to with fewer than three arguments draws nothing`() = runTest {
+    @Test fun `line_to ignores incomplete trailing arguments`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("draw_dot", listOf(0, 7, 8, 0), Vm.STACK_SIZE)
         assertEquals(0, vm.callNative("line_to", listOf(5, 5), Vm.STACK_SIZE))
+        assertEquals(7, host.lastGfxX)
+        assertEquals(8, host.lastGfxY)
         assertEquals(0, host.screen.page1.pixels.count { it != 0.toByte() })
+
+        assertEquals(0, vm.callNative("line_to", listOf(1, 2, 3, 9), Vm.STACK_SIZE))
+        assertEquals(1, host.lastGfxX)
+        assertEquals(2, host.lastGfxY)
     }
 
     @Test fun `draw_line updates the last gfx point used by line_to`() = runTest {

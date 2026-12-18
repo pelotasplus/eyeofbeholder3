@@ -273,34 +273,42 @@ class SaveCodecTest {
     }
 
     @Test fun `restoreRange wrong size faults without touching an existing object`() = runTest {
-        val released = mutableListOf<ObjectIndex>()
-        val store = SaveStore()
-        val res = syntheticGame(listOf(itemSpec, driverSpec), listOf("restored", "go"))
-        var fault: VmFault? = null
-        lateinit var vm: Vm
-        vm = Vm(
-            res,
-            Natives { call, name, _ ->
-                when (name) {
-                    "go" -> {
-                        fault = assertFailsWith<VmFault> {
-                            restoreRange(call, store, "SNAP.BIN", 0, 0, restoring = true) { released += it }
+        val otherSpec = ObjectSpec(13, "other", staticSize = 4)
+        val res = syntheticGame(listOf(itemSpec, driverSpec, otherSpec), listOf("restored", "go"))
+        for (existingCode in listOf(10, 13)) {
+            val released = mutableListOf<ObjectIndex>()
+            val store = SaveStore()
+            var fault: VmFault? = null
+            lateinit var vm: Vm
+            vm = Vm(
+                res,
+                Natives { call, name, _ ->
+                    when (name) {
+                        "go" -> {
+                            fault = assertFailsWith<VmFault> {
+                                restoreRange(call, store, "SNAP.BIN", 0, 0, restoring = true) { released += it }
+                            }
+                            0
                         }
-                        0
+                        else -> error(name)
                     }
-                    else -> error(name)
-                }
-            },
-        )
-        val existing = vm.createInstance(ObjectIndex(0), ResourceId(10))
-        vm.memory.setU16(existing.memory + 4, 0xBEEF)
-        store.write("SNAP.BIN", byteArrayOf(26) + Le().u16(0).u32(10).u16(0).toByteArray())
-        vm.createInstance(ObjectIndex(2000), ResourceId(11))
-        vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList())
+                },
+            )
+            val existing = vm.createInstance(ObjectIndex(0), ResourceId(existingCode))
+            vm.memory.setU16(existing.memory + 4, 0xBEEF)
+            store.write("SNAP.BIN", byteArrayOf(26) + Le().u16(0).u32(10).u16(0).toByteArray())
+            vm.createInstance(ObjectIndex(2000), ResourceId(11))
+            vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList())
 
-        assertEquals("context file SNAP.BIN entry 0 (item): file size 0 != expected 4", fault?.message)
-        assertTrue(released.isEmpty())
-        assertEquals(0xBEEF, vm.memory.u16(vm.objects[0]!!.memory + 4))
+            assertEquals(
+                "context file SNAP.BIN entry 0 (item): file size 0 != expected 4",
+                fault?.message,
+                "existing class $existingCode",
+            )
+            assertTrue(released.isEmpty(), "existing class $existingCode")
+            assertEquals(existing, vm.objects[0], "existing class $existingCode")
+            assertEquals(0xBEEF, vm.memory.u16(vm.objects[0]!!.memory + 4))
+        }
     }
 
     @Test fun `releaseEntityWindows and cancelEntityRequests spare programs at 2000+`() {
