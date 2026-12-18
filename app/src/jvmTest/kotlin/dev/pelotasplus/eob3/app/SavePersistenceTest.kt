@@ -6,7 +6,6 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
-import kotlin.test.assertTrue
 
 class SavePersistenceTest {
     @Test fun `writes a save file atomically and skips temp names`() {
@@ -46,7 +45,7 @@ class SavePersistenceTest {
         try {
             val target = File(root, "ITEMS_01.BIN.tmp")
             writeSaveFile(root, target.name, byteArrayOf(1))
-            assertTrue(root.listFiles()!!.isEmpty())
+            assertEquals(emptyList(), root.listFiles()!!.toList())
         } finally {
             root.deleteRecursively()
         }
