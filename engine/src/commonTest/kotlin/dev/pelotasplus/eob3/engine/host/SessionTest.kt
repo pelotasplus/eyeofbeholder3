@@ -151,6 +151,16 @@ class SessionTest {
         assertEquals("load_level", stopped.reason.name)
     }
 
+    @Test fun `move input wakes the parked session and runs its move handler`() = runTest {
+        val session = Session(waitAndCallUnknownGame(eventType = 2), Clock {}, pause = { yield() })
+        val result = async { session.run() }
+        repeat(5) { yield() }
+
+        session.move(10, 20)
+        val stopped = withTimeout(5_000) { assertIs<SessionEnd.Stopped>(result.await()) }
+        assertEquals("load_level", stopped.reason.name)
+    }
+
     @Test fun `timer ticks wake the parked session and run a timer handler`() = runTest {
         val start = Asm().run {
             val create = handler(2)
