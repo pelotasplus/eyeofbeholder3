@@ -1278,6 +1278,8 @@ class HostNativesTest {
         assertEquals(3, vm.callNative("absv", listOf(-3), Vm.STACK_SIZE))
         assertEquals(2, vm.callNative("minv", listOf(2, 9), Vm.STACK_SIZE))
         assertEquals(9, vm.callNative("maxv", listOf(2, 9), Vm.STACK_SIZE))
+        assertEquals(-5, vm.callNative("minv", listOf(-5, 2), Vm.STACK_SIZE))
+        assertEquals(2, vm.callNative("maxv", listOf(-5, 2), Vm.STACK_SIZE))
     }
 
     @Test fun `rnd handles Int MAX upper bounds without overflow`() = runTest {
