@@ -92,6 +92,11 @@ class ViewportTest {
         assertEquals(Rect.Zero, Viewport(640f, -1f, integerScale = true).rect)
     }
 
+    @Test fun `integerScale on a zero canvas returns Zero`() {
+        assertEquals(Rect.Zero, Viewport(0f, 240f, integerScale = true).rect)
+        assertEquals(Rect.Zero, Viewport(320f, 0f, integerScale = true).rect)
+    }
+
     @Test fun `integerScale picks largest integer multiple of 320x240 and zero canvas returns Zero`() {
         val vp = Viewport(1000f, 800f, integerScale = true)
         assertEquals(960, vp.rect.width.roundToInt())
