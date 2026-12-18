@@ -661,6 +661,20 @@ class McpServerTest {
         }
     }
 
+    @Test fun `walk_path with empty steps before start reports idle not blocked`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val result = toolCall(server, 1, "walk_path", """{"steps":[]}""")
+            assertNull(result["isError"])
+            val body = json.parseToJsonElement(
+                result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(0, body["completed"]!!.jsonPrimitive.int)
+            assertFalse(body["blocked"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals("idle", body["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
+        }
+    }
+
     @Test fun `walk_path with a non-array or non-string argument reports an error`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
