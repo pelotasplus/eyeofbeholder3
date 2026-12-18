@@ -79,6 +79,14 @@ class TransferFileTest {
         assertEquals("Bob", (0 until 3).joinToString("") { transfer.playerAttrib(3, 2 + it, 1).toChar().toString() })
         assertEquals(17, transfer.playerAttrib(3, 36, 1))
         assertEquals("INSAL", (0 until 5).joinToString("") { bytes[0x16 + it].toInt().toChar().toString() })
+
+        val negative = createSav { b ->
+            putName(b, 3, "BOB")
+            b[0x14 + 345 * 3 + 36] = 0xFE.toByte()
+        }
+        val clamped = TransferFile(mapOf("CREATE.SAV" to negative))
+        clamped.open("CREATE.SAV")
+        assertEquals(86, clamped.playerAttrib(3, 36, 1))
     }
 
     @Test fun `items map through the original slot table and signed attributes`() {
