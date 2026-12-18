@@ -123,11 +123,13 @@ class MemoryTest {
     }
 
     @Test fun `u8 faults on an unallocated region`() {
-        assertFailsWith<VmFault> { Memory().u8(VmPointer.of(RegionId(7), 0)) }
+        val err = assertFailsWith<VmFault> { Memory().u8(VmPointer.of(RegionId(7), 0)) }
+        assertEquals("7:0: region 7 is not allocated", err.message)
     }
 
     @Test fun `kindOf faults on an unallocated region`() {
-        assertFailsWith<VmFault> { Memory().kindOf(VmPointer.of(RegionId(7), 0)) }
+        val err = assertFailsWith<VmFault> { Memory().kindOf(VmPointer.of(RegionId(7), 0)) }
+        assertEquals("7:0: region 7 is not allocated", err.message)
     }
 
     @Test fun `default low memory at 0x100 is zeroed`() {
