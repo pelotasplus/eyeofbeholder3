@@ -1328,6 +1328,20 @@ class HostNativesTest {
         assertEquals(0xAA, vm.memory.u8(VmPointer(0x102)))
     }
 
+    @Test fun `load_string preserves high bytes`() = runTest {
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_string"),
+            extra = mapOf(60 to Le().latin1("S:").u8(0xE9).u8(0).toByteArray()),
+        )
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("load_string", listOf(0x100, 60), Vm.STACK_SIZE))
+        assertEquals(0xE9, vm.memory.u8(VmPointer(0x100)))
+        assertEquals(0, vm.memory.u8(VmPointer(0x101)))
+        assertEquals("\u00E9", vm.memory.cString(VmPointer(0x100)))
+    }
+
     @Test fun `load_string terminates a resource with no NUL`() = runTest {
         val res = syntheticGame(
             emptyList(),
