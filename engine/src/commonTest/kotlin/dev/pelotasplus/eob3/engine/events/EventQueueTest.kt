@@ -464,4 +464,8 @@ class EventQueueTest {
         assertEquals(EventType.FREE, ev.type)
         assertEquals(2, ev.owner)
     }
+
+    @Test fun `a new queue starts with the FREE current event type`() {
+        assertEquals(EventType.FREE, EventQueue().currentEventType)
+    }
 }
