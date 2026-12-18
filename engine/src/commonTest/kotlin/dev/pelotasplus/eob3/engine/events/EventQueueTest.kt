@@ -495,4 +495,8 @@ class EventQueueTest {
         assertEquals(7, stored.parameter)
         assertNull(queue.peek())
     }
+
+    @Test fun `event queue capacity is 128`() {
+        assertEquals(128, EventQueue.CAPACITY)
+    }
 }
