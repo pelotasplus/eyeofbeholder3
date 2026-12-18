@@ -3,6 +3,8 @@ package dev.pelotasplus.eob3.engine.host
 import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.ResFormatException
+import dev.pelotasplus.eob3.engine.res.SyntheticRes
 import dev.pelotasplus.eob3.engine.vm.Asm
 import dev.pelotasplus.eob3.engine.vm.ObjectSpec
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
@@ -100,6 +102,21 @@ class SessionTest {
         val session = Session(syntheticGame(listOf(broken), listOf("set_palette")), Clock {}, pause = { yield() })
         val ended = assertIs<SessionEnd.Faulted>(session.run())
         assertEquals("res 99 does not exist", ended.fault.message)
+    }
+
+    @Test fun `a malformed name table ends the session as Faulted and stops audio`() = runTest {
+        var stops = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) = Unit
+            override fun stopAll() { stops++ }
+        }
+        val noNames = ResFile(SyntheticRes.build(mapOf(10 to ByteArray(14))))
+        val ended = assertIs<SessionEnd.Faulted>(
+            Session(noNames, Clock {}, pause = { yield() }, soundSink = sink).run(),
+        )
+        assertEquals("EYE.RES: has no name table (resource 0)", ended.fault.message)
+        assertTrue(ended.fault.cause is ResFormatException)
+        assertEquals(1, stops)
     }
 
     @Test fun `input wakes the parked session and a menu handler reaching an unknown native ends Stopped with its name`() = runTest {
