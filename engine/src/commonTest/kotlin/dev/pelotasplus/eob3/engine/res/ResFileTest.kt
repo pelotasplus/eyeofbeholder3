@@ -259,7 +259,7 @@ class ResFileTest {
     }
 
     @Test fun `an empty dictionary parses to no entries`() {
-        assertTrue(ResFile.parseDictionary(dictionary(emptyList()), "test").isEmpty())
+        assertEquals(emptyList(), ResFile.parseDictionary(dictionary(emptyList()), "test"))
     }
 
     @Test fun `a dictionary with entries in two chained buckets reads both`() {
