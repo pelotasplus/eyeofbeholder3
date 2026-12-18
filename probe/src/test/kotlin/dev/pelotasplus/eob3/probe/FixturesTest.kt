@@ -169,7 +169,12 @@ class FixturesTest {
         File(work, "r").mkdirs()
         File(work, "r/x.idx").writeBytes(ByteArray(64000) { 1 })
         File(work, "r/x.rgb").writeBytes(ByteArray(768))
-        assertFailsWith<ResFormatException> { loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work) }
+        assertEquals(
+            "r/x.idx is not the captured file: sha256 ${sha256(ByteArray(64000) { 1 })}",
+            assertFailsWith<ResFormatException> {
+                loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+            }.message,
+        )
     }
 
     @Test fun `a palette channel past six bits fails loudly`() {
