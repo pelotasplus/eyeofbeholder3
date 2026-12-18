@@ -913,7 +913,7 @@ class WorldInspectorTest {
 
     @Test fun `renderAsciiMap radius one has three rows`() {
         val lines = WorldInspector().renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), 1).lines()
-        assertTrue(lines.first().contains("radius=1"))
+        assertEquals("Level 1 party=(5,5) facing=^ radius=1", lines.first())
         val rows = lines.drop(1).filter { it.isNotEmpty() }
         assertEquals(3, rows.size)
         for (row in rows) assertEquals(6, row.length)
