@@ -132,6 +132,17 @@ class ClientTest(unittest.TestCase):
             ("clear_breakpoints", None),
         ], client.calls)
 
+    def test_io_and_disassembly_wrappers_unwrap_results(self):
+        client = Recording({"Value": 0x42, "Instructions": [{"op": 1}]})
+        self.assertEqual(0x42, client.io_read(0x3C8))
+        client.io_write(0x3C8, 7)
+        self.assertEqual([{"op": 1}], client.dis(0x100, 0x20, count=4))
+        self.assertEqual([
+            ("read_io_port", {"port": 0x3C8}),
+            ("write_io_port", {"port": 0x3C8, "value": 7}),
+            ("read_disassembly", {"segment": 0x100, "offset": 0x20, "instructionCount": 4}),
+        ], client.calls)
+
     def test_mouse_move_and_button_wrap_coordinates_and_state(self):
         client = Recording()
         client.mouse_move(160, 100)
