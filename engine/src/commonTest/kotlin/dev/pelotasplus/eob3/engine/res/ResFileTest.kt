@@ -89,12 +89,18 @@ class ResFileTest {
     @Test fun `a first directory block inside the header fails loudly`() {
         val bytes = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         bytes.putU32(24, 10)
-        assertFailsWith<ResFormatException> { ResFile(bytes) }
+        assertEquals(
+            "EYE.RES: directory block at 10 is inside the header",
+            assertFailsWith<ResFormatException> { ResFile(bytes) }.message,
+        )
     }
 
     @Test fun `table on an empty resource fails loudly`() {
         val r = ResFile(SyntheticRes.build(mapOf(5 to ByteArray(0))))
-        assertFailsWith<ResFormatException> { r.table(5) }
+        assertEquals(
+            "resource 5: needs 2 bytes at 0, has 0",
+            assertFailsWith<ResFormatException> { r.table(5) }.message,
+        )
     }
 
     @Test fun `table on a missing resource fails loudly`() {
