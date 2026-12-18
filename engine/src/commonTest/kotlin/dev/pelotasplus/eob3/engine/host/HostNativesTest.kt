@@ -1171,6 +1171,16 @@ class HostNativesTest {
         assertEquals(1, vm.callNative("seek_direction", listOf(0, 0, 1, -1), Vm.STACK_SIZE))
     }
 
+    @Test fun `spell_request faults when the stat pointer crosses low memory`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("spell_request", listOf(0xFFFF, 0x100, 0, 1), Vm.STACK_SIZE)
+        }
+        assertEquals("0:ffff + 10 leaves its region", err.message)
+    }
+
     @Test fun `spell_list with a zero limit writes nothing`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
