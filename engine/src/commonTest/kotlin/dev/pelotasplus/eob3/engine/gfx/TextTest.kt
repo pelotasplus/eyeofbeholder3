@@ -475,6 +475,12 @@ class TextTest {
         assertEquals("AB", empty.format(tw, "%aAB", listOf(0x99)))
     }
 
+    @Test fun `format percent a preserves high bytes from memory`() {
+        val high = TextWindows(screen, res) { "\u00E9" }
+        high.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("\u00E9", high.format(tw, "%a", listOf(0x99)))
+    }
+
     @Test fun `format percent c with a negative argument uses its low byte`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("\u00ff", text.format(tw, "%c", listOf(-1)))
