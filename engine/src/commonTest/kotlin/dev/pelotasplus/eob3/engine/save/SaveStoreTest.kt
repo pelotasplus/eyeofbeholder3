@@ -180,6 +180,14 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(1, 2), store.read("A.BIN"))
     }
 
+    @Test fun `self copy notifies onWrite with the normalized destination`() {
+        val written = mutableListOf<String>()
+        val store = SaveStore(mapOf("A.BIN" to byteArrayOf(1, 2)), onWrite = { name, _ -> written += name })
+        assertTrue(store.copy("a.bin", "dir\\A.BIN"))
+        assertEquals(listOf("A.BIN"), written)
+        assertContentEquals(byteArrayOf(1, 2), store.read("A.BIN"))
+    }
+
     @Test fun `copy from a missing source leaves the destination unchanged`() {
         val store = SaveStore(mapOf("DST.BIN" to byteArrayOf(9, 9)))
         assertFalse(store.copy("MISSING.BIN", "DST.BIN"))
