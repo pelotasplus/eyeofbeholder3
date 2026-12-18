@@ -649,6 +649,14 @@ class TextTest {
         assertEquals("window 99 is not assigned", err.message)
     }
 
+    @Test fun `a refresh target past the window pool is an out of range fault`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.xy(tw, 0, 0)
+        text.refreshTarget(tw, WindowId(300))
+        val err = assertFailsWith<VmFault> { text.print(tw, ResourceId(12), emptyList()) }
+        assertEquals("window 300 is out of range", err.message)
+    }
+
     @Test fun `a refresh target gets the window copied after printing`() {
         val w = screen.assignWindow(ObjectIndex(0), 0, 0, 19, 9)
         text.window(tw, w)
