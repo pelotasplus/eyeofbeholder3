@@ -930,6 +930,20 @@ class McpServerTest {
             val mapClampedLow = toolCall(server, 148, "ascii_map", """{"radius":0}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
             val mapOne = toolCall(server, 149, "ascii_map", """{"radius":1}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
             assertEquals(mapOne, mapClampedLow)
+            val entitiesClampedHigh = json.parseToJsonElement(
+                toolCall(server, 150, "entities", """{"radius":999}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            val entities32 = json.parseToJsonElement(
+                toolCall(server, 151, "entities", """{"radius":32}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(entities32, entitiesClampedHigh)
+            val entitiesClampedLow = json.parseToJsonElement(
+                toolCall(server, 152, "entities", """{"radius":-5}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            val entitiesZero = json.parseToJsonElement(
+                toolCall(server, 153, "entities", """{"radius":0}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(entitiesZero, entitiesClampedLow)
 
             // audio_log records real sound/music events and a non-false clear keeps them
             val audioDefault = json.parseToJsonElement(
