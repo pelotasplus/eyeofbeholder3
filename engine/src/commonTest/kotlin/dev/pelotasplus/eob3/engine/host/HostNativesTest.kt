@@ -1910,7 +1910,7 @@ class HostNativesTest {
         val fits = assertFailsWith<VmFault> {
             vm.callNative("load_sound_block", listOf(0, limit - 1, 1), Vm.STACK_SIZE)
         }
-        assertTrue(fits.message!!.contains("past the end"), fits.message)
+        assertEquals("0:fffd: 4 bytes past the end of a 65536-byte region", fits.message)
         val hugeStart = assertFailsWith<VmFault> {
             vm.callNative("load_sound_block", listOf(Int.MIN_VALUE, Int.MAX_VALUE, 0x100), Vm.STACK_SIZE)
         }
