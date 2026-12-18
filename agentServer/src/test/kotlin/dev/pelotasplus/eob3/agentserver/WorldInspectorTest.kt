@@ -66,6 +66,16 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `renderAsciiMap ignores entities outside its radius`() {
+        val text = WorldInspector().renderAsciiMap(
+            PartyState(1, 5, 5, 0),
+            listOf(EntityInfo(1001, "goblin", 7, 5, 0, 2)),
+            1,
+        )
+        assertEquals(" 5 .^.", text.lines()[2])
+        assertTrue('G' !in text)
+    }
+
     @Test fun `renderAsciiMap uses facing glyphs and clamps radius`() {
         val inspector = WorldInspector()
         val glyphs = mapOf(0 to '^', 1 to '>', 2 to 'v', 3 to '<', 9 to '@')
