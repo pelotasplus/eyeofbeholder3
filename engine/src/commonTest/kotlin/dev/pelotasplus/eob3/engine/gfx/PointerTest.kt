@@ -291,6 +291,7 @@ class PointerTest {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
         pointer.show()
+        assertEquals(-1, pointer.waitNumber)
         val version = pointer.version
         pointer.setWait(3, 10, 20)
         assertEquals(version, pointer.version)
@@ -342,9 +343,5 @@ class PointerTest {
         assertEquals(1, out.width)
         assertEquals(1, out.height)
         assertEquals(3, out[0, 0])
-    }
-
-    @Test fun `a fresh pointer has no wait pointer`() {
-        assertEquals(-1, Pointer(pointerRes()).waitNumber)
     }
 }

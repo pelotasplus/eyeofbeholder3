@@ -750,14 +750,14 @@ class TextTest {
     private fun ResFile.string(id: Int) = bytesOf(id).drop(2).takeWhile { it != 0.toByte() }
         .map { (it.toInt() and 0xFF).toChar() }.joinToString("")
 
+    @Test fun `format percent u prints zero`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("0", text.format(tw, "%u", listOf(0)))
+    }
+
     private companion object {
         const val FONT = 5
         const val WIDE_NEWLINE_FONT = 6
         const val NARROW_SPACE_FONT = 7
-    }
-
-    @Test fun `format percent u prints zero`() {
-        text.style(tw, ResourceId(FONT), J_LEFT)
-        assertEquals("0", text.format(tw, "%u", listOf(0)))
     }
 }

@@ -537,8 +537,12 @@ class ScreenTest {
         assertEquals("window 5", WindowId(5).toString())
     }
 
-    @Test fun `releasing reserved window three reports reserved`() {
+    @Test fun `reserved window three cannot be released but first free window can`() {
         val err = assertFailsWith<VmFault> { screen.release(WindowId(3)) }
         assertEquals("window 3 is reserved and cannot be released", err.message)
+        val window = screen.assignWindow(owner, 0, 0, 1, 1)
+        assertEquals(WindowId(WindowId.FIRST_FREE), window)
+        screen.release(window)
+        assertNull(screen.paneOrNull(window))
     }
 }

@@ -169,9 +169,12 @@ class DacTest {
         assertEquals(256, Dac.COLOURS)
     }
 
-    @Test fun `setting black keeps opaque black argb`() {
+    @Test fun `setting black back from a colour updates argb and version`() {
         val dac = Dac()
+        dac.set(0, 1, 2, 3)
+        val version = dac.version
         dac.set(0, 0, 0, 0)
         assertEquals(0xFF000000.toInt(), dac.argb(0))
+        assertEquals(version + 1, dac.version)
     }
 }

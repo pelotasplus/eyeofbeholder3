@@ -473,11 +473,14 @@ class EventQueueTest {
         assertEquals(256, EventType.NUM_EVTYPES)
     }
 
-    @Test fun `removing the same event twice is harmless`() {
+    @Test fun `removing the same event twice leaves an unrelated event`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 1, -1)
+        queue.add(EventType.CLICK, 2, -1)
         queue.remove(EventType.KEYDOWN, 1, -1)
         queue.remove(EventType.KEYDOWN, 1, -1)
-        assertFalse(queue.hasPending())
+        assertTrue(queue.hasPending())
+        assertEquals(EventType.FREE, queue.fetch()?.type)
+        assertEquals(EventType.CLICK, queue.fetch()?.type)
     }
 }
