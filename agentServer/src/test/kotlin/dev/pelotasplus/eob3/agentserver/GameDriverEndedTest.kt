@@ -486,4 +486,16 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running driver move delivers a mouse move event`() {
+        withGame(eventGame(EventType.MOUSEMOVE.value)) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val moved = driver.move(10, 20)
+            assertEquals("running", moved.status)
+            assertEquals(10, moved.pointerX)
+            assertEquals(20, moved.pointerY)
+            assertEquals(64_000L, moved.screenVersion - started.screenVersion)
+        }
+    }
+
 }
