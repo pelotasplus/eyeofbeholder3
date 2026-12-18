@@ -655,6 +655,7 @@ class McpServerTest {
             val looked = json.parseToJsonElement(
                 toolCall(server, 8, "look", """{"radius":6}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject
+            assertEquals("running", looked["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
             val members = looked["members"]!!.jsonArray
             assertEquals(4, members.size)
             assertTrue(members.all { it.jsonObject["name"]!!.jsonPrimitive.content.isNotBlank() })
