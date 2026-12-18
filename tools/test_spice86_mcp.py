@@ -190,6 +190,22 @@ class ClientTest(unittest.TestCase):
             client.read(0xA000, 0, 4)
         self.assertEqual(1, len(client.calls))
 
+    def test_read_advances_by_the_bytes_actually_returned(self):
+        calls = []
+
+        class Short(s.Client):
+            def call(self, tool, args=None, timeout=None):
+                calls.append(dict(args))
+                n = min(3, args["length"])
+                return {"Data": "01" * n}
+
+        self.assertEqual(b"\x01" * 5, Short(0).read(0xA000, 0x10, 5))
+        self.assertEqual(
+            [{"segment": 0xA000, "offset": 0x10, "length": 5},
+             {"segment": 0xA000, "offset": 0x13, "length": 2}],
+            calls,
+        )
+
     def test_read_of_zero_bytes_makes_no_calls(self):
         client = Recording()
         self.assertEqual(b"", client.read(0xA000, 0, 0))
