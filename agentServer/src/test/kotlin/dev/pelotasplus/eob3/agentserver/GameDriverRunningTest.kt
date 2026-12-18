@@ -50,6 +50,7 @@ class GameDriverRunningTest {
             assertEquals(64_000L, moved.screenVersion - started.screenVersion)
         }
     }
+
     @Test fun `running walkPath blocks when the party state is unavailable`() {
         withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
             val started = driver.start()
@@ -59,5 +60,4 @@ class GameDriverRunningTest {
             assertEquals(started, walk.state)
         }
     }
-
 }

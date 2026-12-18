@@ -598,6 +598,15 @@ class ScratchTest(unittest.TestCase):
         self.assertNotIn("Minimal", command)
         self.assertIn("--ExeArgs", s.spice86_command(self.work, 8370, []))
 
+    def test_command_defaults_are_not_repeated_with_short_equals_syntax(self):
+        command = s.spice86_command(self.work, 8370, ["-a=foo", "-h=Full"])
+        self.assertNotIn("--ExeArgs", command)
+        self.assertNotIn("eye start", command)
+        self.assertNotIn("--HeadlessMode", command)
+        self.assertNotIn("Minimal", command)
+        self.assertIn("-a=foo", command)
+        self.assertIn("-h=Full", command)
+
     def test_a_dotdot_path_outside_the_work_area_is_refused(self):
         with self.assertRaises(s.NotScratch):
             s.assert_scratch(os.path.join(self.work, "..", "escape"), work=self.work, game=self.game)
