@@ -878,6 +878,17 @@ class HostNativesTest {
         assertEquals(listOf(2), waits)
     }
 
+    @Test fun `solid bar graph rejects a minimum past its maximum`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("solid_bar_graph", listOf(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 150, 200, 20, 100), Vm.STACK_SIZE)
+        }
+        assertEquals("solid bar graph min 200 is past max 100", err.message)
+        assertTrue(host.screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
+    }
+
     @Test fun `do_dots and do_ice read colors and hide the pointer while waiting`() = runTest {
         val res = gameWith(emptyList(), listOf("do_dots", "do_ice"))
         val waits = mutableListOf<Int>()
