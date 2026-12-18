@@ -739,7 +739,7 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         assertEquals(0, vm.callNative("getkey", emptyList(), Vm.STACK_SIZE))
         assertEquals(1, idled)
-        assertTrue(host.queue.find(EventType.KEYDOWN, -1) == null)
+        assertNull(host.queue.find(EventType.KEYDOWN, -1))
         assertFalse(host.queue.hasPending())
     }
 
