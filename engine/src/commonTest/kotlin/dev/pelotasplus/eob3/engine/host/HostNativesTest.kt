@@ -2621,7 +2621,7 @@ class HostNativesTest {
         )
     }
 
-    @Test fun `savegame_title allocates a buffer for each VM memory`() = runTest {
+    @Test fun `savegame_title reuses each VM memory buffer and isolates VMs`() = runTest {
         val saves = SaveStore()
         saves.setTitle(SaveSlot(0), "First")
         val res = syntheticGame(emptyList(), listOf("savegame_title"))
@@ -2637,9 +2637,32 @@ class HostNativesTest {
         assertEquals("First", vm1.memory.cString(VmPointer(p1)))
 
         val p1Again = vm1.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
-        assertTrue(p1Again != p1)
-        assertEquals("Second", vm1.memory.cString(VmPointer(p1Again)))
-        assertEquals("First", vm1.memory.cString(VmPointer(p1)))
+        assertEquals(p1, p1Again)
+        assertEquals("First", vm1.memory.cString(VmPointer(p1Again)))
+    }
+
+    @Test fun `save title edits in the returned buffer are kept and written by write_save_directory`() = runTest {
+        val dir = (0 until SaveSlot.NUM_SAVEGAMES).joinToString("\r\n", postfix = "\r\n") { "____________" }
+        val saves = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to dir.encodeToByteArray())).also { it.readDirectory() }
+        val res = syntheticGame(emptyList(), listOf("read_save_directory", "savegame_title", "write_save_directory"))
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE)
+        val ptr = vm.callNative("savegame_title", listOf(2), Vm.STACK_SIZE)
+        assertEquals("____________", vm.memory.cString(VmPointer(ptr)))
+        for ((i, c) in "test save".withIndex()) vm.memory.setU8(VmPointer(ptr + i), c.code)
+        vm.memory.setU8(VmPointer(ptr + 9), 0)
+        assertEquals(ptr, vm.callNative("savegame_title", listOf(2), Vm.STACK_SIZE))
+        assertEquals("test save", vm.memory.cString(VmPointer(ptr)))
+        vm.callNative("write_save_directory", emptyList(), Vm.STACK_SIZE)
+        assertEquals("test save", host.saves.title(SaveSlot(2)))
+        assertEquals("test save", host.saves.read(SaveStore.SAVEDIR_NAME)!!.decodeToString().split("\r\n")[2])
+
+        host.saves.setTitle(SaveSlot(2), "disk title")
+        host.saves.writeDirectory()
+        vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE)
+        assertEquals(ptr, vm.callNative("savegame_title", listOf(2), Vm.STACK_SIZE))
+        assertEquals("disk title", vm.memory.cString(VmPointer(ptr)))
     }
 
     @Test fun `savegame_title writes a 26 character title and its terminator`() = runTest {
@@ -3428,6 +3451,8 @@ class HostNativesTest {
         assertEquals("First", vm.memory.cString(VmPointer(ptr0)))
         assertEquals(ptr0, vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE))
         host.saves.setTitle(SaveSlot(1), "Third")
+        host.saves.writeDirectory()
+        vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE)
         val ptr1 = vm.callNative("savegame_title", listOf(1), Vm.STACK_SIZE)
         assertEquals("Third", vm.memory.cString(VmPointer(ptr1)))
         assertEquals(27, ptr1 - ptr0)

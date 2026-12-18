@@ -542,16 +542,18 @@ class HostNatives(private val host: Host) : Natives {
 
         "read_save_directory" -> {
             host.saves.readDirectory()
+            host.refreshSaveTitles(call.vm.memory)
             0
         }
         "write_save_directory" -> {
+            host.captureSaveTitles(call.vm.memory)
             host.saves.writeDirectory()
             0
         }
         "savegame_title" -> host.saveTitlePointer(call.vm.memory, SaveSlot(args[0])).raw
         "set_savegame_title" -> {
             val title = call.vm.memory.cString(VmPointer(args[0]))
-            host.saves.setTitle(SaveSlot(args[1]), title)
+            host.setSaveTitle(call.vm.memory, SaveSlot(args[1]), title)
             0
         }
         "restore_items" -> {

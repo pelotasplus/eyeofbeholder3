@@ -55,8 +55,7 @@ class Host(
     internal var lastGfxY: Int = 0
 
     private var currentMemory: Memory? = null
-    private var titleRegionMemory: Memory? = null
-    private var titleRegionBase: VmPointer? = null
+    private val titleRegions = mutableMapOf<Memory, VmPointer>()
     private val bitmapCache = mutableMapOf<ResourceId, List<Frame>>()
 
     val text = TextWindows(screen, res) { ptr ->
@@ -80,22 +79,53 @@ class Host(
         }
     }
 
-    internal fun saveTitlePointer(memory: Memory, slot: SaveSlot): VmPointer {
-        val base = if (titleRegionMemory === memory && titleRegionBase != null) {
-            titleRegionBase!!
-        } else {
-            memory.allocate(RegionKind.BUFFER, SaveSlot.NUM_SAVEGAMES * TITLE_STRIDE).also {
-                titleRegionMemory = memory
-                titleRegionBase = it
+    private fun titleRegion(memory: Memory): VmPointer? = titleRegions[memory]
+
+    private fun ensureTitleRegion(memory: Memory): VmPointer =
+        titleRegion(memory) ?: memory.allocate(RegionKind.BUFFER, SaveSlot.NUM_SAVEGAMES * TITLE_STRIDE).also {
+            titleRegions[memory] = it
+            for (slot in 0 until SaveSlot.NUM_SAVEGAMES) {
+                writeSaveTitle(memory, it + slot * TITLE_STRIDE, saves.title(SaveSlot(slot)))
             }
         }
-        val ptr = base + slot.value * TITLE_STRIDE
-        val title = saves.title(slot)
+
+    private fun writeSaveTitle(memory: Memory, ptr: VmPointer, title: String) {
         val len = minOf(title.length, SaveSlot.MAX_TITLE_LEN)
         // SaveStore.setTitle guarantees latin1, so each character is one byte.
         for (i in 0 until len) memory.setU8(ptr + i, title[i].code and 0xFF)
         memory.setU8(ptr + len, 0)
-        return ptr
+    }
+
+    private fun readSaveTitle(memory: Memory, ptr: VmPointer): String {
+        val chars = StringBuilder()
+        for (i in 0 until SaveSlot.MAX_TITLE_LEN) {
+            val b = memory.u8(ptr + i)
+            if (b == 0) break
+            chars.append(b.toChar())
+        }
+        return chars.toString()
+    }
+
+    internal fun saveTitlePointer(memory: Memory, slot: SaveSlot): VmPointer =
+        ensureTitleRegion(memory) + slot.value * TITLE_STRIDE
+
+    internal fun refreshSaveTitles(memory: Memory) {
+        val base = titleRegion(memory) ?: return
+        for (slot in 0 until SaveSlot.NUM_SAVEGAMES) {
+            writeSaveTitle(memory, base + slot * TITLE_STRIDE, saves.title(SaveSlot(slot)))
+        }
+    }
+
+    internal fun captureSaveTitles(memory: Memory) {
+        val base = titleRegion(memory) ?: return
+        for (slot in 0 until SaveSlot.NUM_SAVEGAMES) {
+            saves.setTitle(SaveSlot(slot), readSaveTitle(memory, base + slot * TITLE_STRIDE))
+        }
+    }
+
+    internal fun setSaveTitle(memory: Memory, slot: SaveSlot, title: String) {
+        saves.setTitle(slot, title)
+        titleRegion(memory)?.let { writeSaveTitle(memory, it + slot.value * TITLE_STRIDE, title) }
     }
 
     fun objectDestroyed(index: ObjectIndex) {
