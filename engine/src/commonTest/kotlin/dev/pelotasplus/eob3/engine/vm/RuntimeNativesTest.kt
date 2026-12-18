@@ -99,6 +99,12 @@ class RuntimeNativesTest {
         assertEquals(0x78, low[0x4F0].toInt())
     }
 
+    @Test fun `peekmem and pokemem fault past the end of low memory`() = runTest {
+        val (vm, _) = vm()
+        assertFailsWith<VmFault> { vm.native("peekmem", 0xFFFF) }
+        assertFailsWith<VmFault> { vm.native("pokemem", 0xFFFF, 1) }
+    }
+
     @Test fun `launch reads a NULL argument as an empty string`() = runTest {
         val low = ByteArray(Memory.REGION_LIMIT).also { for (i in 0 until 8) it[i] = 'X'.code.toByte() }
         val vm = Vm(syntheticGame(listOf(prog)), RuntimeNatives(RecordingNatives()), lowMemory = low)
