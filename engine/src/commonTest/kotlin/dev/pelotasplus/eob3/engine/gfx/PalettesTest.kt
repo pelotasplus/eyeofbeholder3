@@ -244,4 +244,10 @@ class PalettesTest {
         assertEquals(16, fades[4].size)
         assertTrue(fades[4].all { it == null })
     }
+
+    @Test fun `fade table constants match the resource format`() {
+        assertEquals(5, FadeTables.REGIONS)
+        assertEquals(16, FadeTables.LEVELS)
+        assertEquals(11, FadeTables.FADES)
+    }
 }
