@@ -111,6 +111,17 @@ class DacTest {
         assertEquals(version, dac.version)
     }
 
+    @Test fun `a rejected set leaves the DAC unchanged`() {
+        val dac = Dac()
+        dac.set(5, 1, 2, 3)
+        val before = dac.rgb.copyOf()
+        val version = dac.version
+        assertFailsWith<VmFault> { dac.set(5, 64, 0, 0) }
+        assertFailsWith<VmFault> { dac.set(300, 0, 0, 0) }
+        assertEquals(before.toList(), dac.rgb.toList())
+        assertEquals(version, dac.version)
+    }
+
     @Test fun `a channel past six bits or an index past 255 is refused`() {
         val dac = Dac()
         val low = assertFailsWith<VmFault> { dac.set(-1, 0, 0, 0) }
