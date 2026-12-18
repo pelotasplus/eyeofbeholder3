@@ -144,6 +144,12 @@ class LinkerTest {
         assertEquals(mapOf(0 to 9), cls.slots.last().externFixups)
     }
 
+    @Test fun `an extern with a non-number source program fails loudly`() {
+        val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0,x"))
+        val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
+        assertEquals("res 12: W:missing has \"x\", not a number", err.message)
+    }
+
     @Test fun `an extern whose source program is missing fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0,99"))
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
