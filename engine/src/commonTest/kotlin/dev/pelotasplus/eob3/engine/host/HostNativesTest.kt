@@ -1732,6 +1732,20 @@ class HostNativesTest {
         assertEquals(0x10, host.fades.lookaside(2, 1)!![0x10].toInt() and 0xFF)
     }
 
+    @Test fun `set_palette rounds small palettes up to one vblank per started sixteen colours`() = runTest {
+        val waits = mutableListOf<Int>()
+        val res = syntheticGame(
+            emptyList(),
+            listOf("set_palette"),
+            extra = mapOf(60 to palette(1, 11), 61 to palette(17, 11)),
+        )
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("set_palette", listOf(0, 60), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("set_palette", listOf(0, 61), Vm.STACK_SIZE))
+        assertEquals(listOf(1, 2), waits)
+    }
+
     @Test fun `set_palette with a missing resource faults without waiting`() = runTest {
         val waits = mutableListOf<Int>()
         val res = gameWith(emptyList(), listOf("set_palette"))
