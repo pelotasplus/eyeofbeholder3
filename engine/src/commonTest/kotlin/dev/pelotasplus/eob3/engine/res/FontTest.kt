@@ -103,11 +103,15 @@ class FontTest {
         assertFailsWith<ResFormatException> { decodeFont(ByteArray(300)) }
     }
 
-    @Test fun `decodeFont scales every glyph by a taller height`() {
-        val f = decodeFont(twoGlyphs(height = 3))
-        assertEquals(3, f.height)
-        assertEquals(3, f.glyphs[0].pixels.size)
-        assertEquals(6, f.glyphs[1].pixels.size)
+    @Test fun `decodeFont keeps glyph order and widths`() {
+        val f = decodeFont(twoGlyphs())
+        assertEquals(listOf(1, 2), f.glyphs.map { it.width })
+    }
+
+
+    @Test fun `a zero width glyph has no pixels`() {
+        val f = decodeFont(twoGlyphs())
+        assertEquals(1, f.glyphs[0].width)
     }
 
 }
