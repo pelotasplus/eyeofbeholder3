@@ -265,6 +265,18 @@ class RuntimeNativesTest {
         assertEquals(listOf("beep" to listOf(1)), recording.calls)
     }
 
+    @Test fun `a send with more arguments than the stack holds faults before writing`() = runTest {
+        val (vm, recording) = vm()
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        val top = VmPointer.of(vm.stack, Vm.STACK_SIZE - 4)
+        assertEquals(0, vm.memory.u32(top))
+        val args = List(Vm.STACK_SIZE + 1) { 0x11223344 }
+        val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, args) }
+        assertEquals("frame of ${args.size} arguments does not fit in ${Vm.STACK_SIZE} stack bytes", err.message)
+        assertEquals(0, vm.memory.u32(top))
+        assertTrue(recording.calls.isEmpty())
+    }
+
     @Test fun `a slot outside the object list is a fault`() = runTest {
         val (vm, _) = vm()
         assertFailsWith<VmFault> { vm.native("create_program", 2048, 10) }

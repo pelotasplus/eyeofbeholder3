@@ -153,6 +153,9 @@ class Vm(
      * the frame pointer, each next one four bytes above, the last just below [base].
      */
     internal suspend fun execute(base: Int, instance: Instance, handlers: List<Handler>, index: Int, args: List<Int>): Int {
+        if (base !in 0..STACK_SIZE || args.size.toLong() * 4 > base) {
+            throw VmFault("frame of ${args.size} arguments does not fit in $base stack bytes")
+        }
         val fptr = base - 4 * args.size
         args.forEachIndexed { i, value -> memory.setU32(VmPointer.of(stack, fptr + 4 * i), value) }
         live++
