@@ -101,7 +101,10 @@ class CensusTest {
 
     @Test fun `a parent id past any resource fails loudly`() {
         val bytes = SyntheticRes.withObject("door", listOf("C:launch"), parent = 0x80000001L)
-        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+        assertEquals(
+            "code door: resource id 2147483649 at 10 is out of range",
+            assertFailsWith<ResFormatException> { census(ResFile(bytes)) }.message,
+        )
     }
 
     @Test fun `the code's own header names the same import and export tables as the names do`() {
