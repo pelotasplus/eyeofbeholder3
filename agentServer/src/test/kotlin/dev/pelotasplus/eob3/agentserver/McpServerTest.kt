@@ -641,6 +641,10 @@ class McpServerTest {
             assertTrue(members.all { it.jsonObject["name"]!!.jsonPrimitive.content.isNotBlank() })
             assertTrue(members.all { it.jsonObject["hp"]!!.jsonPrimitive.int > 0 })
             assertTrue(looked["entities"]!!.jsonArray.isNotEmpty())
+            val entitiesTool = json.parseToJsonElement(
+                toolCall(server, 103, "entities", """{"radius":6}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(looked["entities"]!!.jsonArray.size, entitiesTool.size)
 
             // Inventory lists items for the 4 Quick Start PCs
             val inv = json.parseToJsonElement(
