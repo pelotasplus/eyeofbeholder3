@@ -2021,10 +2021,12 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         for (name in listOf("get_x1", "get_x2", "get_y1", "get_y2")) {
-            assertFailsWith<VmFault> { vm.callNative(name, listOf(9), Vm.STACK_SIZE) }
+            val err = assertFailsWith<VmFault> { vm.callNative(name, listOf(9), Vm.STACK_SIZE) }
+            assertEquals("window 9 is not assigned", err.message, name)
         }
         for (name in listOf("set_x1", "set_x2", "set_y1", "set_y2")) {
-            assertFailsWith<VmFault> { vm.callNative(name, listOf(9, 0), Vm.STACK_SIZE) }
+            val err = assertFailsWith<VmFault> { vm.callNative(name, listOf(9, 0), Vm.STACK_SIZE) }
+            assertEquals("window 9 is not assigned", err.message, name)
         }
     }
 
