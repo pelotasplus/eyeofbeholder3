@@ -274,7 +274,10 @@ class MemoryTest {
     }
 
     @Test fun `a region holds at most 64K`() {
-        assertFailsWith<VmFault> { Memory().allocate(RegionKind.BUFFER, 65537) }
+        val negative = assertFailsWith<VmFault> { Memory().allocate(RegionKind.BUFFER, -1) }
+        assertEquals("cannot allocate -1 bytes in one region", negative.message)
+        val tooBig = assertFailsWith<VmFault> { Memory().allocate(RegionKind.BUFFER, 65537) }
+        assertEquals("cannot allocate 65537 bytes in one region", tooBig.message)
     }
 
     @Test fun `a refused allocation does not consume the next region`() {
