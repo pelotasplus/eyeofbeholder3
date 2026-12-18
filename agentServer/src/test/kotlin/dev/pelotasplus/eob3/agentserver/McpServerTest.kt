@@ -611,6 +611,12 @@ class McpServerTest {
             val xBefore = partyBefore["x"]!!.jsonPrimitive.int
             val yBefore = partyBefore["y"]!!.jsonPrimitive.int
 
+            val partyTool = json.parseToJsonElement(
+                toolCall(server, 102, "party")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(4, partyTool.size)
+            assertTrue(partyTool.all { it.jsonObject["name"]!!.jsonPrimitive.content.isNotBlank() })
+
             // Click forward arrow -> party coordinates change
             val stepped = json.parseToJsonElement(
                 toolCall(server, 6, "step", """{"direction":"forward"}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
