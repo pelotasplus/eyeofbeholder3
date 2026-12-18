@@ -1003,6 +1003,8 @@ class HostNativesTest {
                 assertEquals("facing $fdir is not known", err.message, "$name $fdir")
             }
         }
+        assertEquals(6, vm.callNative("step_X", listOf(5, 0x100 + 1, 2, 1), Vm.STACK_SIZE))
+        assertEquals(6, vm.callNative("step_Y", listOf(5, 0x100 + 2, 2, 1), Vm.STACK_SIZE))
     }
 
     @Test fun `dungeon math natives dispatch to their helpers`() = runTest {
