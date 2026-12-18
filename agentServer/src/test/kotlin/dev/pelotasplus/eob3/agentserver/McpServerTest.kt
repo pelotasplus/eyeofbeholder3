@@ -799,6 +799,12 @@ class McpServerTest {
                 "unknown key: NotAKey",
                 badKey["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             )
+            val badKeys = toolCall(server, 114, "keys", """{"keys":["NotAKey"]}""")
+            assertTrue(badKeys["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(
+                "unknown key: NotAKey",
+                badKeys["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
         }
     }
 }
