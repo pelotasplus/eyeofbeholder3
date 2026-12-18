@@ -545,4 +545,10 @@ class ScreenTest {
         screen.release(window)
         assertNull(screen.paneOrNull(window))
     }
+
+    @Test fun `a pane width and height include both edges`() {
+        val w = screen.assignWindow(owner, 10, 20, 19, 24)
+        assertEquals(10, screen.pane(w).width)
+        assertEquals(5, screen.pane(w).height)
+    }
 }
