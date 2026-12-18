@@ -40,12 +40,12 @@ class LinkerTest {
 
     @Test fun `non-message exports are not handlers`() {
         val spec = ObjectSpec(code = 12, name = "vars", exports = listOf("B:foo" to "0", "N:OBJECT" to "vars"))
-        assertEquals(0, link(syntheticGame(listOf(spec)), ResourceId(12)).handlers.size)
+        assertEquals(emptyMap(), link(syntheticGame(listOf(spec)), ResourceId(12)).handlers)
     }
 
     @Test fun `a class with no message exports has no handlers`() {
         val empty = ObjectSpec(code = 12, name = "empty")
-        assertEquals(0, link(syntheticGame(listOf(empty)), ResourceId(12)).handlers.size)
+        assertEquals(emptyMap(), link(syntheticGame(listOf(empty)), ResourceId(12)).handlers)
     }
 
     @Test fun `the root class is named after its resource entry`() {
