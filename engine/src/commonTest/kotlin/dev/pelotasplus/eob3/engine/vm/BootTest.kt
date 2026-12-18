@@ -5,6 +5,7 @@ import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 
 /**
@@ -50,6 +51,18 @@ class BootTest {
         assertEquals(listOf(listOf("", "cine.exe", "", "")), end.launched)
         assertEquals(listOf("beep" to listOf(2001)), host.calls)
         assertEquals(0, low[0x4F0].toInt())
+    }
+
+    @Test fun `each pass runs on a fresh Vm`() = runTest {
+        val vms = mutableListOf<Vm>()
+        boot(res, RecordingNatives(), wrap = { inner ->
+            Natives { call, name, args ->
+                if (vms.lastOrNull() !== call.vm) vms += call.vm
+                inner.call(call, name, args)
+            }
+        })
+        assertEquals(2, vms.size)
+        assertNotEquals(vms[0], vms[1])
     }
 
     @Test fun `the wrapper sees every call the scripts make, the VM's own included`() = runTest {
