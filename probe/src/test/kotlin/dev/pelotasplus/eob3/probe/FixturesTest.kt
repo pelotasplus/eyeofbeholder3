@@ -73,6 +73,27 @@ class FixturesTest {
         assertTrue(err.message!!.contains("outside the work area"), err.message)
     }
 
+    @Test fun `a symlink inside the work area that points outside is refused`() {
+        val work = work()
+        val outside = Files.createTempDirectory("eob3-outside").toFile()
+        try {
+            File(outside, "x.idx").writeBytes(ByteArray(64000))
+            File(outside, "x.rgb").writeBytes(ByteArray(768))
+            Files.createSymbolicLink(File(work, "r").toPath(), outside.toPath())
+            val entry = FixtureEntry(
+                "x", 0,
+                FileEntry("r/x.idx", sha256(ByteArray(64000))),
+                FileEntry("r/x.rgb", sha256(ByteArray(768))),
+            )
+            val err = assertFailsWith<ResFormatException> {
+                loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+            }
+            assertTrue("outside the work area" in err.message!!, err.message)
+        } finally {
+            outside.deleteRecursively()
+        }
+    }
+
     @Test fun `a capture with one of its two files missing fails rather than reads as absent`() {
         val work = work()
         File(work, "r").mkdirs()

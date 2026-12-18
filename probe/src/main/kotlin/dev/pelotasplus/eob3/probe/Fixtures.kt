@@ -64,7 +64,14 @@ private fun inside(work: File, entry: FileEntry): File {
     if (File(entry.path).isAbsolute || !path.startsWith(root)) {
         throw ResFormatException("${entry.path} is outside the work area")
     }
-    return path.toFile()
+    val realRoot = runCatching { work.canonicalFile.toPath() }.getOrElse {
+        throw ResFormatException("${entry.path} is outside the work area")
+    }
+    val realPath = runCatching { path.toFile().canonicalFile.toPath() }.getOrElse {
+        throw ResFormatException("${entry.path} is outside the work area")
+    }
+    if (!realPath.startsWith(realRoot)) throw ResFormatException("${entry.path} is outside the work area")
+    return realPath.toFile()
 }
 
 private fun verified(file: File, entry: FileEntry, size: Int): ByteArray {
