@@ -403,7 +403,12 @@ def cmd_call(argv):
     current = _current(default_work())
     if not current:
         raise SystemExit("no run")
-    args = json.loads(argv[1]) if len(argv) > 1 else {}
+    if not argv:
+        raise SystemExit("usage: call <tool> [json args]")
+    try:
+        args = json.loads(argv[1]) if len(argv) > 1 else {}
+    except json.JSONDecodeError as e:
+        raise SystemExit(f"invalid JSON arguments: {e}")
     out = Client(current["port"]).call(argv[0], args)
     out.pop("_content", None)
     print(json.dumps(out, indent=1))
