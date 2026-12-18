@@ -339,6 +339,13 @@ class MemoryTest {
         assertFailsWith<VmFault> { memory.cString(q + 2) }
     }
 
+    @Test fun `cString decodes high bytes as latin1`() {
+        val memory = Memory()
+        memory.setU8(VmPointer(0x100), 0xE9)
+        memory.setU8(VmPointer(0x101), 0)
+        assertEquals("\u00E9", memory.cString(VmPointer(0x100)))
+    }
+
     @Test fun `u16 and u32 enforce the low-memory end boundary`() {
         val memory = Memory()
         assertFailsWith<VmFault> { memory.u16(VmPointer(0xFFFF)) }
