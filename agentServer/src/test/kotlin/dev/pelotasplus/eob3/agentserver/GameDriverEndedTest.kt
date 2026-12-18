@@ -116,6 +116,18 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running driver clamps pointer coordinates`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val moved = driver.move(-10, 999)
+            assertEquals(0, moved.pointerX)
+            assertEquals(199, moved.pointerY)
+            val clicked = driver.click(999, -10)
+            assertEquals(319, clicked.pointerX)
+            assertEquals(0, clicked.pointerY)
+        }
+    }
+
     @Test fun `mcp server walk_path reports blocked on a running synthetic game`() {
         withPartyGame(running = true) { driver ->
             driver.start()
