@@ -9,8 +9,10 @@ import kotlin.test.assertTrue
 
 class ResFileTest {
     @Test fun `truncated input fails loudly`() {
-        val err = assertFailsWith<ResFormatException> { ResFile(ByteArray(20)) }
-        assertEquals("EYE.RES: needs 36 bytes at 0, has 20", err.message)
+        for (size in listOf(20, 35)) {
+            val err = assertFailsWith<ResFormatException> { ResFile(ByteArray(size)) }
+            assertEquals("EYE.RES: needs 36 bytes at 0, has $size", err.message)
+        }
     }
 
     @Test fun `a built file reads back by name`() {

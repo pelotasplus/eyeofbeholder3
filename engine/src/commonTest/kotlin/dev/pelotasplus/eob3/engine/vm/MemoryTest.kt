@@ -232,7 +232,7 @@ class MemoryTest {
         val p = memory.allocate(RegionKind.INSTANCE, 8)
         memory.free(p.region)
         assertEquals(
-            "1000:0: region 4096 is not allocated",
+            "$p: ${p.region} is not allocated",
             assertFailsWith<VmFault> { memory.u8(p) }.message,
         )
         assertEquals(p.region, memory.allocate(RegionKind.INSTANCE, 4).region)
@@ -310,7 +310,7 @@ class MemoryTest {
         )
         memory.free(p.region)
         assertEquals(
-            "region 4096 is not allocated",
+            "${p.region} is not allocated",
             assertFailsWith<VmFault> { memory.free(p.region) }.message,
         )
         assertEquals(
@@ -421,7 +421,7 @@ class MemoryTest {
         val empty = memory.load(RegionKind.CODE, ByteArray(0))
         assertEquals(RegionKind.CODE, memory.kindOf(empty))
         assertEquals(
-            "1001:0: 1 bytes past the end of a 0-byte region",
+            "$empty: 1 bytes past the end of a 0-byte region",
             assertFailsWith<VmFault> { memory.u8(empty) }.message,
         )
     }
