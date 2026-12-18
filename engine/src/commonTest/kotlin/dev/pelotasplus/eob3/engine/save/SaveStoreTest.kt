@@ -96,6 +96,8 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(4, 5, 6), store.read("SAVEGAME\\ITEMS_00.BIN"))
         assertTrue(store.copy("C:\\SAVES\\ITEMS_00.BIN", "DEST\\ITEMS_01.BIN"))
         assertContentEquals(byteArrayOf(4, 5, 6), store.read("ITEMS_01.BIN"))
+        assertTrue(store.exists("C:\\EOB3\\OTHER\\ITEMS_00.BIN"))
+        assertContentEquals(byteArrayOf(4, 5, 6), store.read("ITEMS_00.BIN"))
         assertFalse(store.exists("OTHER.BIN"))
     }
 

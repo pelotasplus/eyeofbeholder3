@@ -743,11 +743,14 @@ class HostNativesTest {
             listOf(ObjectIndex(3) to -1, ObjectIndex(2) to 66),
             host.notifications.requests(EventType.KEYDOWN).map { it.client to it.parameter },
         )
+        vm.callNative("notify", listOf(2, 8, 18, 67), Vm.STACK_SIZE)
+        assertEquals(1, host.notifications.requests(EventType(18)).size)
         vm.callNative("cancel", listOf(2, -1, -1, -1), Vm.STACK_SIZE)
         assertEquals(
             listOf(ObjectIndex(3) to -1),
             host.notifications.requests(EventType.KEYDOWN).map { it.client to it.parameter },
         )
+        assertTrue(host.notifications.requests(EventType(18)).isEmpty())
     }
 
     @Test fun `flush_input_events removes input events and leaves app events`() = runTest {

@@ -248,6 +248,7 @@ class SessionTest {
         assertEquals(0xFF000000.toInt(), palette[0])
         assertEquals(0xFF1C1C1C.toInt(), palette[7])
         assertEquals(0xFF555555.toInt(), palette[21])
+        assertEquals(0xFF000000.toInt(), palette[64])
         assertEquals(0xFFFFFFFF.toInt(), palette[255])
 
         session.move(10, 10)

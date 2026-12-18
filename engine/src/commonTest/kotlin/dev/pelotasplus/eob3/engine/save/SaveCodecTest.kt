@@ -167,6 +167,8 @@ class SaveCodecTest {
         val inst = vm.objects[0]
         assertNotNull(inst)
         assertEquals("empty", inst.cls.name)
+        assertEquals(4, inst.cls.instanceSize)
+        assertEquals(0, inst.cls.slots.single().program.staticSize)
         assertEquals(listOf(0), restored)
     }
 
