@@ -924,6 +924,12 @@ class McpServerTest {
             val mapString = toolCall(server, 121, "ascii_map", """{"radius":"2"}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
             assertEquals(mapSix, mapObject)
             assertEquals(mapSix, mapString)
+            val mapClampedHigh = toolCall(server, 146, "ascii_map", """{"radius":999}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            val mapSixteen = toolCall(server, 147, "ascii_map", """{"radius":16}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertEquals(mapSixteen, mapClampedHigh)
+            val mapClampedLow = toolCall(server, 148, "ascii_map", """{"radius":0}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            val mapOne = toolCall(server, 149, "ascii_map", """{"radius":1}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertEquals(mapOne, mapClampedLow)
 
             // audio_log records real sound/music events and a non-false clear keeps them
             val audioDefault = json.parseToJsonElement(
