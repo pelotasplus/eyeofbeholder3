@@ -7,6 +7,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import java.io.File
+import java.nio.file.Files
 
 class TraceTest {
     private val trace by lazy { loadTrace() }
@@ -49,6 +51,24 @@ class TraceTest {
         assertNull(launch.ret)
         val inside = trace.dropWhile { it !== launch }.drop(1).takeWhile { it.depth > launch.depth }
         assertTrue(inside.map { it.name }.containsAll(listOf("hide_mouse", "shutdown_graphics")), inside.toString())
+    }
+
+    @Test fun `loadTrace ignores unknown fields and defaults optional entry fields`() {
+        val dir = Files.createTempDirectory("eob3-trace").toFile()
+        try {
+            val file = File(dir, "trace.json")
+            file.writeText(
+                """{"source":"reference","extra":1,"stopsAt":{"site":"x","cycle":2},"calls":[""" +
+                    """{"call":1,"name":"peekmem","cycle":3,"depth":0,"args":[4],"extra":2}]}""",
+            )
+            val entries = loadTrace(file)
+            assertEquals(1, entries.size)
+            assertEquals("peekmem", entries.single().name)
+            assertEquals(null, entries.single().ret)
+            assertEquals(false, entries.single().unwound)
+        } finally {
+            dir.deleteRecursively()
+        }
     }
 
     @Test fun `no-op dispatch_event calls are filtered out and dispatching calls are kept`() {
