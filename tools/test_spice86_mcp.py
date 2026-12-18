@@ -107,6 +107,28 @@ class ClientTest(unittest.TestCase):
             ("send_keyboard_key", {"key": "Escape", "isPressed": False}),
         ], client.calls)
 
+    def test_mouse_move_and_button_wrap_coordinates_and_state(self):
+        class Recording(s.Client):
+            def __init__(self):
+                super().__init__(0)
+                self.calls = []
+
+            def call(self, tool, args=None, timeout=None):
+                self.calls.append((tool, args))
+                return {}
+
+        client = Recording()
+        client.mouse_move(160, 100)
+        client.mouse_move(64, 40, width=320, height=200)
+        client.button(True)
+        client.button(False, "Right")
+        self.assertEqual([
+            ("send_mouse_move", {"x": 0.5, "y": 0.5}),
+            ("send_mouse_move", {"x": 0.2, "y": 0.2}),
+            ("send_mouse_button", {"button": "Left", "isPressed": True}),
+            ("send_mouse_button", {"button": "Right", "isPressed": False}),
+        ], client.calls)
+
 
 class PortTest(unittest.TestCase):
     def test_free_port_skips_a_bound_port(self):
