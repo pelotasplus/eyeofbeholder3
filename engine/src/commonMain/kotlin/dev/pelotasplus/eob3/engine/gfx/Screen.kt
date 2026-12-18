@@ -99,6 +99,7 @@ class Screen {
 
     fun assignSubwindow(owner: ObjectIndex, parent: WindowId, x1: Int, y1: Int, x2: Int, y2: Int): WindowId {
         val p = pane(parent)
+        if (x2 < x1 || y2 < y1) throw VmFault("window ($x1,$y1)-($x2,$y2) has no pixels")
         return claim(owner, Pane(p.buffer, p.originX, p.originY, x1, y1, x2, y2))
     }
 

@@ -330,4 +330,10 @@ class ScreenTest {
     @Test fun `a window whose bottom is above its top is a fault`() {
         assertFailsWith<VmFault> { screen.assignWindow(owner, 10, 10, 20, 9) }
     }
+
+    @Test fun `a subwindow with reversed bounds is a fault`() {
+        val parent = screen.assignWindow(owner, 0, 0, 9, 9)
+        assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 5, 5, 4, 6) }
+        assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 5, 5, 6, 4) }
+    }
 }
