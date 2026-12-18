@@ -338,6 +338,11 @@ class ScreenTest {
         assertEquals("window 99 is not assigned", free.message)
     }
 
+    @Test fun `a subwindow of a free parent is a fault`() {
+        val err = assertFailsWith<VmFault> { screen.assignSubwindow(owner, WindowId(99), 0, 0, 1, 1) }
+        assertEquals("window 99 is not assigned", err.message)
+    }
+
     @Test fun `a subwindow with reversed bounds is a fault`() {
         val parent = screen.assignWindow(owner, 0, 0, 9, 9)
         assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 5, 5, 4, 6) }
