@@ -188,8 +188,10 @@ class ScreenTest {
         screen.pane(WindowId.PAGE1).put(2, 2, 8)
         screen.pane(WindowId.PAGE1).put(318, 198, 9)
         val before = screen.page1.pixels.copyOf()
+        val version = screen.page1.version
         screen.refresh(WindowId.PAGE1, WindowId.PAGE1)
         assertContentEquals(before, screen.page1.pixels)
+        assertEquals(version + (Screen.WIDTH * Screen.HEIGHT).toLong(), screen.page1.version)
     }
 
     @Test fun `refresh copies page 2 into page 1 and bumps the version`() {
