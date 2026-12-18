@@ -918,6 +918,16 @@ class HostNativesTest {
         assertEquals(listOf(0xAA, 0xAA), (0 until 2).map { vm.memory.u8(VmPointer(list + it)) })
     }
 
+    @Test fun `spell_list with a negative limit returns zero`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x200 + 10), 2)
+        vm.memory.setU8(VmPointer(0x300), 0xAA)
+        assertEquals(0, vm.callNative("spell_list", listOf(0x200, 0, 1, 0x300, -1), Vm.STACK_SIZE))
+        assertEquals(0xAA, vm.memory.u8(VmPointer(0x300)))
+    }
+
     @Test fun `spell_list skips negative counts and respects the output limit`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
