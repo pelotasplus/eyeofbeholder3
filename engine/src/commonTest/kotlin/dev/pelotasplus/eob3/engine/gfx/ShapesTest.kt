@@ -401,6 +401,15 @@ class ShapesTest {
         assertEquals(0, screen.readDot(WindowId.PAGE1, 184, 2))
     }
 
+    @Test fun `doIce with maximum magnitude and gravity terminates`() = runTest {
+        val screen = Screen()
+        var waits = 0
+        val none: (Int) -> Int = { 0 }
+        val high: (Int, Int) -> Int = { _, hi -> hi }
+        screen.doIce(WindowId.PAGE2, WindowId.PAGE1, 1, 0x01FFFFFF, 100_000, 4, none, high) { waits += it }
+        assertEquals(1, waits)
+    }
+
     @Test fun `doDots caps the particle count at 150`() = runTest {
         val screen = Screen()
         var rndCalls = 0

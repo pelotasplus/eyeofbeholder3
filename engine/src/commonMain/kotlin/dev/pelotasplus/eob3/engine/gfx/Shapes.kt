@@ -277,18 +277,27 @@ suspend fun Screen.doIce(
     val delay = IntArray(dots)
 
     for (i in 0 until dots) {
-        val m = rnd(scaledMag shr 2, scaledMag)
-        var v = 0
-        var t = 0
+        val m = rnd(scaledMag shr 2, scaledMag).toLong()
+        var v = 0L
+        var t = 0L
         while (t < m) {
-            v += grav
-            t += v
+            val nextV = v + grav
+            if (nextV > Int.MAX_VALUE) {
+                v = Int.MAX_VALUE.toLong()
+                t = Int.MAX_VALUE.toLong()
+                break
+            }
+            v = nextV
+            val nextT = t + v
+            t = if (nextT > Int.MAX_VALUE) Int.MAX_VALUE.toLong() else nextT
         }
+        val vi = v.toInt()
+        val ti = t.toInt()
         when (rnd(0, 3)) {
-            0 -> { xpos[i] = 1 shl 5; ypos[i] = t; xvel[i] = v; yvel[i] = 0 }
-            1 -> { xpos[i] = t; ypos[i] = 1 shl 5; xvel[i] = 0; yvel[i] = v }
-            2 -> { xpos[i] = 1 shl 5; ypos[i] = -t; xvel[i] = v; yvel[i] = 0 }
-            else -> { xpos[i] = -t; ypos[i] = 1 shl 5; xvel[i] = 0; yvel[i] = v }
+            0 -> { xpos[i] = 1 shl 5; ypos[i] = ti; xvel[i] = vi; yvel[i] = 0 }
+            1 -> { xpos[i] = ti; ypos[i] = 1 shl 5; xvel[i] = 0; yvel[i] = vi }
+            2 -> { xpos[i] = 1 shl 5; ypos[i] = -ti; xvel[i] = vi; yvel[i] = 0 }
+            else -> { xpos[i] = -ti; ypos[i] = 1 shl 5; xvel[i] = 0; yvel[i] = vi }
         }
         if (rnd(0, 1) != 0) {
             xvel[i] = -xvel[i]
