@@ -470,6 +470,7 @@ class WorldInspectorTest {
         vm.memory.setU16(pc.memory + 4 + 17, 0xFFFF)
         vm.memory.setU16(pc.memory + 4 + 17 + 2, 0)
         vm.memory.setU16(pc.memory + 4 + 17 + 4, 15)
+        vm.memory.setU16(pc.memory + 4 + 17 + 6, 0x8000)
 
         assertEquals(
             listOf(PcInventory(0, "", listOf(InventoryItem(2, 15, "pc")))),
