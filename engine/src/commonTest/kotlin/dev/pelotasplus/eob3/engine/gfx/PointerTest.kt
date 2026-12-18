@@ -355,4 +355,12 @@ class PointerTest {
         pointer.show()
         assertTrue(pointer.visible)
     }
+
+    @Test fun `visible pointer stays visible after show twice`() {
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.show()
+        pointer.show()
+        assertTrue(pointer.visible)
+    }
 }
