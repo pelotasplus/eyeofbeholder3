@@ -250,13 +250,17 @@ FIXED_OPTIONS = (
 )
 
 
+def _flag_supplied(extra, flag):
+    return any(arg == flag or arg.startswith(flag + "=") for arg in extra)
+
+
 def spice86_command(run, mcp_port, extra):
     for arg in extra:
         if arg.split("=", 1)[0] in FIXED_OPTIONS:
             raise NotScratch(f"{arg}: the drive, program, dump folder and ports are the run's own")
     cdrive = os.path.join(run, "cdrive")
     command = ["dotnet", "<dll>", "--Exe", os.path.join(cdrive, "AESOP.EXE")]
-    if "--ExeArgs" not in extra:
+    if not _flag_supplied(extra, "--ExeArgs"):
         command += ["--ExeArgs", "eye start"]
     command += [
         "--CDrive", cdrive,
@@ -266,11 +270,11 @@ def spice86_command(run, mcp_port, extra):
         "--HttpApiPort", str(free_port(mcp_port + 4000)),
         "--ReloadCfgGraph", "false",
     ]
-    if "--Debug" not in extra:
+    if not _flag_supplied(extra, "--Debug"):
         command.append("--Debug")
     defaults = [("--ReproducibleRun", "3000000"), ("--HeadlessMode", "Minimal"), ("--AudioEngine", "Dummy")]
     for flag, value in defaults:
-        if flag not in extra:
+        if not _flag_supplied(extra, flag):
             command += [flag, value]
     return command + extra
 

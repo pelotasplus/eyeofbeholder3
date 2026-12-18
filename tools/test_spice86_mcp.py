@@ -428,6 +428,24 @@ class ScratchTest(unittest.TestCase):
             self.assertEqual(1, command.count(flag), flag)
             self.assertEqual(value, command[command.index(flag) + 1], flag)
 
+    def test_command_defaults_are_not_repeated_with_equals_syntax(self):
+        command = s.spice86_command(
+            self.work, 8370,
+            ["--ExeArgs=foo", "--ReproducibleRun=100", "--HeadlessMode=Full", "--AudioEngine=SDL", "--Debug=false"],
+        )
+        self.assertEqual(1, command.count("--ExeArgs=foo"))
+        self.assertNotIn("eye start", command)
+        self.assertNotIn("--ExeArgs", command)
+        self.assertIn("--ReproducibleRun=100", command)
+        self.assertNotIn("--ReproducibleRun", command)
+        self.assertNotIn("3000000", command)
+        self.assertNotIn("--HeadlessMode", command)
+        self.assertNotIn("Minimal", command)
+        self.assertNotIn("--AudioEngine", command)
+        self.assertNotIn("Dummy", command)
+        self.assertNotIn("--Debug", command)
+        self.assertIn("--Debug=false", command)
+
     def test_a_dotdot_path_outside_the_work_area_is_refused(self):
         with self.assertRaises(s.NotScratch):
             s.assert_scratch(os.path.join(self.work, "..", "escape"), work=self.work, game=self.game)
