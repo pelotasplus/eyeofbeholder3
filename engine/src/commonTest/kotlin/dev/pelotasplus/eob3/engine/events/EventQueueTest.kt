@@ -107,6 +107,17 @@ class EventQueueTest {
         assertEquals(65, queue.find(EventType.KEYDOWN, -1)?.parameter)
     }
 
+    @Test fun `find with a wildcard parameter skips removed events of the same type`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 65, 1)
+        queue.add(EventType.KEYDOWN, 66, 2)
+        queue.remove(EventType.KEYDOWN, 65, 1)
+        val found = queue.find(EventType.KEYDOWN, -1)
+        assertNotNull(found)
+        assertEquals(66, found.parameter)
+        assertEquals(2, found.owner)
+    }
+
     @Test fun `find never matches the FREE event type`() {
         val queue = EventQueue()
         queue.add(EventType.FREE, 5, -1)
