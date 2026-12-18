@@ -1583,6 +1583,16 @@ class HostNativesTest {
         assertEquals(-1, vm.callNative("strval", listOf(0), Vm.STACK_SIZE))
     }
 
+    @Test fun `copy_string writes an empty value at the last low-memory byte`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0)
+        vm.memory.setU8(VmPointer(0xFFFF), 0xAA)
+        assertEquals(0, vm.callNative("copy_string", listOf(0x100, 0xFFFF), Vm.STACK_SIZE))
+        assertEquals(0, vm.memory.u8(VmPointer(0xFFFF)))
+    }
+
     @Test fun `copy_string writes a NUL after the copied bytes`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
