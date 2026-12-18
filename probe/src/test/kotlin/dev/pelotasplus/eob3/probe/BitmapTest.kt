@@ -35,6 +35,9 @@ class BitmapTest {
     @Test fun `a bitmap cut short fails loudly`() {
         assumeTrue(res != null, "game data not staged")
         val bytes = res!!.bytesOf(189)
-        assertFailsWith<ResFormatException> { decodeFrames(bytes.copyOf(bytes.size / 2)) }
+        assertEquals(
+            "bitmap: says ${bytes.size} bytes, has ${bytes.size / 2}",
+            assertFailsWith<ResFormatException> { decodeFrames(bytes.copyOf(bytes.size / 2)) }.message,
+        )
     }
 }
