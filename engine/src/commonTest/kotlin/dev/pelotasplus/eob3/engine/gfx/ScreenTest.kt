@@ -551,4 +551,9 @@ class ScreenTest {
         assertEquals(10, screen.pane(w).width)
         assertEquals(5, screen.pane(w).height)
     }
+
+    @Test fun `window page ids are zero and one`() {
+        assertEquals(0, WindowId.PAGE1.value)
+        assertEquals(1, WindowId.PAGE2.value)
+    }
 }
