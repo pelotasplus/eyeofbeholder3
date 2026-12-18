@@ -1201,6 +1201,23 @@ class HostNativesTest {
         assertTrue(vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE) > 0)
     }
 
+    @Test fun `string_force_lower leaves high bytes and the terminator untouched`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 'A'.code)
+        vm.memory.setU8(VmPointer(0x101), 0xC0)
+        vm.memory.setU8(VmPointer(0x102), 'Z'.code)
+        vm.memory.setU8(VmPointer(0x103), 0)
+        vm.memory.setU8(VmPointer(0x104), 'y'.code)
+        vm.callNative("string_force_lower", listOf(0x100), Vm.STACK_SIZE)
+        assertEquals('a'.code, vm.memory.u8(VmPointer(0x100)))
+        assertEquals(0xC0, vm.memory.u8(VmPointer(0x101)))
+        assertEquals('z'.code, vm.memory.u8(VmPointer(0x102)))
+        assertEquals(0, vm.memory.u8(VmPointer(0x103)))
+        assertEquals('y'.code, vm.memory.u8(VmPointer(0x104)))
+    }
+
     @Test fun `string_force_lower leaves bytes after the terminator untouched`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})

@@ -613,8 +613,10 @@ class HostNatives(private val host: Host) : Natives {
         }
         "string_force_lower" -> {
             val dest = VmPointer(args[0])
-            val s = call.vm.memory.cString(dest).lowercase()
-            for (i in s.indices) call.vm.memory.setU8(dest + i, s[i].code and 0xFF)
+            for (i in 0 until call.vm.memory.cString(dest).length) {
+                val c = call.vm.memory.u8(dest + i)
+                call.vm.memory.setU8(dest + i, if (c in 'A'.code..'Z'.code) c + 32 else c)
+            }
             0
         }
         "string_force_upper" -> {
