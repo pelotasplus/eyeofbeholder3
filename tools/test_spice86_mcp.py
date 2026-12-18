@@ -474,6 +474,17 @@ class ScratchTest(unittest.TestCase):
         self.assertEqual(1, client.alive.call_count)
         self.assertEqual(1, client.cpu.call_count)
 
+    def test_status_reports_a_gone_run_without_a_client(self):
+        with open(os.path.join(self.work, "current.json"), "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+        out = io.StringIO()
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}), \
+                mock.patch.object(s, "_pid_alive", return_value=False), \
+                mock.patch.object(s, "Client", side_effect=AssertionError("no client expected")), \
+                contextlib.redirect_stdout(out):
+            s.cmd_status([])
+        self.assertEqual("RUN_DIR=run-001\nMCP_PORT=8370\nPID=99999 gone\n", out.getvalue())
+
     def test_start_refuses_while_recorded_run_is_alive(self):
         with open(os.path.join(self.work, "current.json"), "w") as f:
             json.dump({"run": "run-001", "pid": os.getpid(), "port": 8370}, f)
