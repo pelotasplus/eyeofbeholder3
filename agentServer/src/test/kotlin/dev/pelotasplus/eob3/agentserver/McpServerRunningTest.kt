@@ -178,4 +178,15 @@ class McpServerRunningTest {
             assertEquals("no active party", text(call(server, "ascii_map", "{}")))
         }
     }
+    @Test fun `mcp save_list lists blank slots without a save directory`() {
+        withGame(eventGame()) { driver ->
+            driver.start()
+            val slots = json.parseToJsonElement(
+                text(call(McpServer(driver), "save_list", "{}")),
+            ).jsonObject["slots"]!!.jsonArray
+            assertEquals((1..12).toList(), slots.map { it.jsonObject["slot"]!!.jsonPrimitive.int })
+            assertEquals(List(12) { "" }, slots.map { it.jsonObject["title"]!!.jsonPrimitive.content })
+        }
+    }
+
 }
