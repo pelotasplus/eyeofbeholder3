@@ -215,6 +215,10 @@ class ResFileTest {
         assertFailsWith<ResFormatException> { ResFile.parseDictionary(shortValue, "test") }
     }
 
+    @Test fun `a dictionary entry with an empty key reads as an empty string`() {
+        assertEquals(listOf("" to "v"), ResFile.parseDictionary(dictionary(listOf("" to "v")), "test"))
+    }
+
     @Test fun `a dictionary entry with an empty value reads as an empty string`() {
         // modulus 1, chain at 6: key "a" (length 2 with NUL), zero-length value, chain end and final 0.
         val data = Le().u16(1).u32(6).u16(2).latin1("a").u8(0).u16(0).u16(0).u16(0).toByteArray()
