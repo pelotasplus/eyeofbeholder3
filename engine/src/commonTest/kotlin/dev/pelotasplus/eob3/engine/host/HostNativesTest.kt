@@ -1236,6 +1236,16 @@ class HostNativesTest {
         assertEquals(0, vm.memory.u8(VmPointer(0x202)))
     }
 
+    @Test fun `copy_string handles overlapping source and destination`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "abc".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x103), 0)
+        vm.callNative("copy_string", listOf(0x100, 0x101), Vm.STACK_SIZE)
+        assertEquals("abc", vm.memory.cString(VmPointer(0x101)))
+    }
+
     @Test fun `copy_string copies an empty string as a single NUL`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
