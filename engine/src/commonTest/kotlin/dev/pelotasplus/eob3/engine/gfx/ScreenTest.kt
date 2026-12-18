@@ -560,8 +560,14 @@ class ScreenTest {
 
     @Test fun `a subwindow with reversed bounds is a fault`() {
         val parent = screen.assignWindow(owner, 0, 0, 9, 9)
-        assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 5, 5, 4, 6) }
-        assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 5, 5, 6, 4) }
+        assertEquals(
+            "window (5,5)-(4,6) has no pixels",
+            assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 5, 5, 4, 6) }.message,
+        )
+        assertEquals(
+            "window (5,5)-(6,4) has no pixels",
+            assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 5, 5, 6, 4) }.message,
+        )
     }
 
     @Test fun `Bitmap8 rejects negative dimensions`() {
