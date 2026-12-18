@@ -507,7 +507,7 @@ class McpServerTest {
             val move = call(server, 3, "tools/call", """{"name":"move","arguments":[]}""")["result"]!!.jsonObject
             assertTrue(move["isError"]!!.jsonPrimitive.content.toBoolean())
             val moveText = move["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-            assertTrue(moveText.contains("missing integer x"), moveText)
+            assertEquals("missing integer x", moveText)
         }
     }
 
