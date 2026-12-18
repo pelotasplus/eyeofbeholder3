@@ -92,6 +92,24 @@ class ShapesTest {
         assertEquals(9, screen.page1.pixels.count { it != 0.toByte() })
     }
 
+    @Test fun `rectangle and line shapes clip to a subwindow's parent buffer`() {
+        val screen = Screen()
+        val parent = screen.assignWindow(ObjectIndex(0), 0, 0, 9, 9)
+        val sub = screen.assignSubwindow(ObjectIndex(0), parent, -5, -5, 14, 14)
+        val buffer = screen.pane(parent).buffer
+        screen.fillRect(sub, -5, -5, 14, 14, 7)
+        assertTrue(buffer.pixels.all { it == 7.toByte() })
+        screen.fillRect(parent, 0, 0, 9, 9, 0)
+        screen.hashRect(sub, -5, -5, 14, 14, 5)
+        assertEquals(5, buffer[0, 0])
+        assertEquals(0, buffer[1, 0])
+        assertEquals(5, buffer[9, 9])
+        screen.fillRect(parent, 0, 0, 9, 9, 0)
+        screen.drawLine(sub, -5, 0, 14, 0, 6)
+        for (x in 0..9) assertEquals(6, buffer[x, 0], "x=$x")
+        assertEquals(0, buffer[0, 1])
+    }
+
     @Test fun `drawLine draws vertical and steep lines without gaps`() {
         val screen = Screen()
         screen.drawLine(WindowId.PAGE1, 5, 1, 5, 5, 3)
