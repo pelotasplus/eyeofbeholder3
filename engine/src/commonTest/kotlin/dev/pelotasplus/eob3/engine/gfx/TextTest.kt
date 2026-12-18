@@ -7,6 +7,7 @@ import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -634,7 +635,7 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, 0, 0)
         text.print(tw, ResourceId(12), emptyList())
-        assertTrue(page1.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), page1.pixels)
         assertEquals(15, screen.pane(WindowId.PAGE2).buffer[0, 0])
     }
 
