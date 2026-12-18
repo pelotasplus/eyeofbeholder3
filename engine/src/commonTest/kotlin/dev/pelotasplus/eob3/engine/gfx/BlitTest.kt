@@ -244,6 +244,13 @@ class BlitTest {
         }
     }
 
+    @Test fun `a lookaside longer than 256 bytes is rejected`() {
+        val err = assertFailsWith<IllegalArgumentException> {
+            screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 1), 0, 0, 256, 0, ByteArray(257))
+        }
+        assertEquals("lookaside is 257 bytes, not 256", err.message)
+    }
+
     @Test fun `a bad lookaside is rejected even when the draw is unscaled`() {
         assertFailsWith<IllegalArgumentException> {
             screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 1), 0, 0, 0, 0, ByteArray(16))
