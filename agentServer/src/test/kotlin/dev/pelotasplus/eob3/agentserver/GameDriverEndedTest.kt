@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.agentserver
 
+import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
 import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.res.ResFile
@@ -407,7 +408,7 @@ class GameDriverEndedTest {
     }
 
     @Test fun `running driver tick delivers timer events that change the screen`() {
-        withGame(timerGame()) { driver ->
+        withGame(eventGame()) { driver ->
             val started = driver.start()
             assertEquals("running", started.status, started.detail)
             val ticked = driver.tick(1)
@@ -417,7 +418,7 @@ class GameDriverEndedTest {
     }
 
     @Test fun `running driver tick of zero still runs one timer step`() {
-        withGame(timerGame()) { driver ->
+        withGame(eventGame()) { driver ->
             val started = driver.start()
             assertEquals("running", started.status)
             val ticked = driver.tick(0)
@@ -427,7 +428,7 @@ class GameDriverEndedTest {
     }
 
     @Test fun `running driver tick clamps a huge count to 120 timer steps`() {
-        withGame(timerGame()) { driver ->
+        withGame(eventGame()) { driver ->
             val started = driver.start()
             assertEquals("running", started.status)
             val ticked = driver.tick(500)
@@ -453,4 +454,16 @@ class GameDriverEndedTest {
             assertEquals("running", driver.state().status)
         }
     }
+    @Test fun `running driver right click runs its handler but left click does not`() {
+        withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val right = driver.click(10, 10, right = true)
+            assertEquals("running", right.status)
+            assertEquals(64_000L, right.screenVersion - started.screenVersion)
+            val left = driver.click(10, 10)
+            assertEquals(right.screenVersion, left.screenVersion)
+        }
+    }
+
 }

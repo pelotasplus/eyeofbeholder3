@@ -171,14 +171,14 @@ internal fun partyGame(running: Boolean = false): ByteArray {
         ),
     )
 }
-internal fun timerGame(): ByteArray {
+internal fun eventGame(notificationType: Int = 1): ByteArray {
     val names = listOf("init_interface", "notify", "flush_input_events", "dispatch_event", "wipe_window")
     val start = TestLe().u16(2)
         .u8(Opcode.RCRS.ordinal).u16(0).u8(Opcode.CALL.ordinal).u8(0)
         .u8(Opcode.RCRS.ordinal).u16(4)
         .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(2000L)
         .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(5L)
-        .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(1L)
+        .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(notificationType.toLong())
         .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(0xFFFFFFFFL)
         .u8(Opcode.CALL.ordinal).u8(4)
         .u8(Opcode.RCRS.ordinal).u16(8).u8(Opcode.CALL.ordinal).u8(0)
