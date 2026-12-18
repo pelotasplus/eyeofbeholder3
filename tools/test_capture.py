@@ -334,3 +334,11 @@ class EmptyCaptureDiffTest(unittest.TestCase):
         self.assertEqual(0, d["changed_bytes"])
         self.assertEqual(sha(b""), d["sha256"])
 
+class EmptySaveChangesTest(unittest.TestCase):
+    def test_two_empty_save_folders_have_no_changes(self):
+        root = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, root)
+        seed, run = os.path.join(root, "seed"), os.path.join(root, "run")
+        os.makedirs(seed); os.makedirs(run)
+        self.assertEqual({}, capture.save_changes(seed, run))
+
