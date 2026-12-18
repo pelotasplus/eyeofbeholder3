@@ -121,6 +121,15 @@ class ViewportTest {
         assertEquals(Rect.Zero, Viewport(320f, 0f, integerScale = true).rect)
     }
 
+    @Test fun `integerScale falls back to fractional fitting on a small canvas`() {
+        val vp = Viewport(300f, 225f, integerScale = true)
+        assertEquals(300f, vp.rect.width)
+        assertEquals(225f, vp.rect.height)
+        assertEquals(0f, vp.rect.left)
+        assertEquals(0f, vp.rect.top)
+        assertEquals(IntOffset(160, 100), vp.toGame(150f, 112.5f))
+    }
+
     @Test fun `integerScale picks largest integer multiple of 320x240`() {
         val vp = Viewport(1000f, 800f, integerScale = true)
         assertEquals(960, vp.rect.width.roundToInt())
