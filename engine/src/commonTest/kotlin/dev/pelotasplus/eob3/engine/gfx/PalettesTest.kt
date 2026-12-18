@@ -160,6 +160,9 @@ class PalettesTest {
     @Test fun `a palette bigger than its region or a region past 4 is a fault`() {
         assertFailsWith<VmFault> { dac.setPalette(1, palette(17), fades) }
         assertFailsWith<VmFault> { dac.setPalette(5, palette(1), fades) }
+        val err = assertFailsWith<VmFault> { dac.setPalette(-1, palette(1), fades) }
+        assertEquals("palette region -1 is outside 0..4", err.message)
+        assertNull(fades[0][0])
     }
 
     @Test fun `light_fade to black on an empty DAC leaves the version unchanged`() {

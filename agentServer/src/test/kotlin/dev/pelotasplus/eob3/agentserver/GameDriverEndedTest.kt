@@ -198,6 +198,7 @@ class GameDriverEndedTest {
             )
             val hash = json.parseToJsonElement(text(8, "frame_hash")).jsonObject["sha256"]!!.jsonPrimitive.content
             assertTrue(Regex("[0-9a-f]{64}").matches(hash), hash)
+            assertEquals(driver.frameHash(), hash)
         }
     }
 
