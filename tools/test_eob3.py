@@ -190,6 +190,17 @@ class RunToSiteTest(unittest.TestCase):
         self.assertEqual([], emu.breakpoints)
 
 
+    def test_a_stray_abend_is_run_past(self):
+        load = 0x17E
+        at = eob3.Addresses(load)
+        stray = {"CS": 0x7BA, "IP": at.abend - 0x7BA * 16, "Cycles": 100}
+        site = {"CS": 0x0F5B, "IP": 0x06E5, "Cycles": 200}
+        emu = StoppingEmulator(load, [stray, site])
+        st = eob3.Run(emu).run_to_site(0x0F5B, 0x06E5)
+        self.assertEqual(200, st["Cycles"])
+        self.assertEqual([], emu.breakpoints)
+
+
 class StrayAbendTest(unittest.TestCase):
     """Code loaded later can sit at the linear address abend had; only abend's own segment is abend."""
 
