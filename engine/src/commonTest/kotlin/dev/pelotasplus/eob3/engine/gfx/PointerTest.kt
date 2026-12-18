@@ -219,6 +219,20 @@ class PointerTest {
         assertEquals(6, pointer.composite(page, 0, 0)[0, 0])
     }
 
+    @Test fun `a malformed new pointer table keeps the previous pointer`() {
+        val malformed = byteArrayOf(1, 2, 3)
+        val res = ResFile(SyntheticRes.build(mapOf(10 to singleFrameShape(), 11 to malformed)))
+        val page = Bitmap8(4, 4)
+        page.fill(1)
+        val pointer = Pointer(res)
+        pointer.set(ResourceId(10), 0, hotX = 0, hotY = 0)
+        pointer.show()
+        val version = pointer.version
+        assertFailsWith<VmFault> { pointer.set(ResourceId(11), 0, hotX = 2, hotY = 2) }
+        assertEquals(version, pointer.version)
+        assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
+    }
+
     @Test fun `the pointer is clipped at the screen edges`() {
         val page = Bitmap8(10, 10)
         page.fill(1)
