@@ -156,6 +156,7 @@ class SaveStoreTest {
         store.writeDirectory()
         val raw = store.read(SaveStore.SAVEDIR_NAME)!!
         assertEquals(SaveSlot.NUM_SAVEGAMES, raw.count { it == '\n'.code.toByte() })
+        assertEquals(SaveSlot.NUM_SAVEGAMES, raw.count { it == 0xE9.toByte() })
         val reloaded = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to raw)).also { it.readDirectory() }
         for (slot in 0 until SaveSlot.NUM_SAVEGAMES) {
             assertEquals("Slot$slot\u00E9", reloaded.title(SaveSlot(slot)), "slot $slot")

@@ -12,7 +12,10 @@ class Viewport(
     val integerScale: Boolean = false,
 ) {
     val rect: Rect = run {
-        if (!canvasW.isFinite() || !canvasH.isFinite() || canvasW <= 0f || canvasH <= 0f) {
+        if (
+            !canvasW.isFinite() || !canvasH.isFinite() || canvasW <= 0f || canvasH <= 0f ||
+            canvasW > MAX_CANVAS || canvasH > MAX_CANVAS
+        ) {
             Rect.Zero
         } else if (integerScale) {
             val k = minOf((canvasW / Screen.WIDTH).toInt(), (canvasH / CRT_HEIGHT).toInt())
@@ -38,6 +41,7 @@ class Viewport(
     companion object {
         private const val ASPECT = 4f / 3f
         private const val CRT_HEIGHT = 240
+        private const val MAX_CANVAS = 1_000_000f
 
         private fun aspectFit(canvasW: Float, canvasH: Float): Rect =
             if (canvasW / canvasH > ASPECT) {

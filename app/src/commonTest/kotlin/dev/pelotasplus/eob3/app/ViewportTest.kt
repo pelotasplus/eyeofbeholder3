@@ -5,6 +5,7 @@ import androidx.compose.ui.unit.IntOffset
 import kotlin.math.roundToInt
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class ViewportTest {
     @Test fun `the letterbox centre, quarters and interior corners map to expected points`() {
@@ -104,6 +105,15 @@ class ViewportTest {
             assertEquals(IntOffset.Zero, vp.toGame(10f, 20f), "$w x $h")
             assertEquals(Rect.Zero, Viewport(w, h, integerScale = true).rect, "$w x $h integer")
         }
+    }
+
+    @Test fun `a huge finite canvas is refused instead of overflowing`() {
+        val huge = Viewport(Float.MAX_VALUE, Float.MAX_VALUE, integerScale = true)
+        assertEquals(Rect.Zero, huge.rect)
+        assertEquals(Rect.Zero, Viewport(Float.MAX_VALUE, 400f).rect)
+        assertEquals(Rect.Zero, Viewport(1_000_001f, 500f, integerScale = true).rect)
+        val large = Viewport(1_000_000f, 1_000_000f, integerScale = true)
+        assertTrue(large.rect.width > 0f && large.rect.height > 0f)
     }
 
     @Test fun `integerScale on a zero canvas returns Zero`() {

@@ -1567,8 +1567,9 @@ class HostNativesTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        for ((i, c) in "\t 42\r\n".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
-        vm.memory.setU8(VmPointer(0x106), 0)
+        val text = "\t 42\r\n"
+        for ((i, c) in text.withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x100 + text.length), 0)
         assertEquals(42, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
     }
 

@@ -127,7 +127,7 @@ class SessionTest {
         )))
         val ended = assertIs<SessionEnd.Faulted>(Session(bad, Clock {}, pause = { yield() }).run())
         assertEquals("program 10: needs 4 bytes at 10, has 13", ended.fault.message)
-        assertTrue(ended.fault.cause is ResFormatException)
+        assertIs<ResFormatException>(ended.fault.cause)
     }
 
     @Test fun `input wakes the parked session and a menu handler reaching an unknown native ends Stopped with its name`() = runTest {

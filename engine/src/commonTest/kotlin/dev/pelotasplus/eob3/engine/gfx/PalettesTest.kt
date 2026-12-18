@@ -74,7 +74,7 @@ class PalettesTest {
     }
 
     @Test fun `fades getter exposes sixteen levels and loaded tables`() {
-        assertEquals(FadeTables.LEVELS, fades[2].size)
+        assertEquals(16, fades[2].size)
         assertTrue(fades[2].all { it == null })
         fades.load(2, 7, byteArrayOf(5))
         assertContentEquals(byteArrayOf(5), fades[2][7])
