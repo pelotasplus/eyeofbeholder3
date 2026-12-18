@@ -87,6 +87,18 @@ class FontTest {
         assertContentEquals(snapshot, font.table)
     }
 
+    @Test fun `glyph pixels are a copy of the source bytes`() {
+        val bytes = twoGlyphs()
+        val font = decodeFont(bytes)
+        val first = font.glyphs[0]
+        val second = font.glyphs[1]
+        val expectedFirst = first.pixels.toList()
+        val expectedSecond = second.pixels.toList()
+        for (i in 270 until 278) bytes[i] = 99
+        assertEquals(expectedFirst, first.pixels.toList())
+        assertEquals(expectedSecond, second.pixels.toList())
+    }
+
     @Test fun `a zeroed font fails loudly`() {
         assertFailsWith<ResFormatException> { decodeFont(ByteArray(300)) }
     }
