@@ -131,4 +131,8 @@ class BytesTest {
     @Test fun `latin1 decodes a high byte`() {
         assertEquals("\u00E9", latin1(byteArrayOf(0xE9.toByte())))
     }
+
+    @Test fun `offset reads a u32 that fits the data size`() {
+        assertEquals(3, Bytes(byteArrayOf(3, 0, 0, 0), "x").offset(0))
+    }
 }
