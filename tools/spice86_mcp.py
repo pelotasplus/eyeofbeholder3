@@ -287,7 +287,10 @@ def spice86_command(run, mcp_port, extra):
 
 def _current(work):
     path = os.path.join(work, "current.json")
-    return json.load(open(path)) if os.path.exists(path) else None
+    if not os.path.exists(path):
+        return None
+    with open(path) as f:
+        return json.load(f)
 
 
 def _pid_alive(pid):

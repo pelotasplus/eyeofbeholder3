@@ -614,6 +614,13 @@ class ScratchTest(unittest.TestCase):
                 proc.kill()
                 proc.wait()
 
+    def test_current_reads_the_record_and_missing_returns_none(self):
+        self.assertIsNone(s._current(self.work))
+        record = {"run": "run-001", "pid": 123, "port": 8370}
+        with open(os.path.join(self.work, "current.json"), "w") as f:
+            json.dump(record, f)
+        self.assertEqual(record, s._current(self.work))
+
     def test_current_client_without_a_run_raises(self):
         with self.assertRaisesRegex(s.McpError, "no run is up"):
             s.current_client(work=self.work)
