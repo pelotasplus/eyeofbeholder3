@@ -5,6 +5,7 @@ import dev.pelotasplus.eob3.engine.res.Palette
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
@@ -55,7 +56,7 @@ class BlitTest {
 
     @Test fun `a scale below one output pixel draws nothing`() {
         screen.drawBitmap(WindowId.PAGE2, frame(2, 1, 1, 2), 10, 10, 1, 0, null)
-        assertTrue(page2.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), page2.pixels)
     }
 
     @Test fun `a scaled draw clips at the top-left edges`() {
