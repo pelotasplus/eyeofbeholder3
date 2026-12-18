@@ -141,4 +141,8 @@ class BytesTest {
         assertEquals("", latin1(ByteArray(0)))
         assertEquals("", latin1(byteArrayOf(1, 2, 3), 0))
     }
+
+    @Test fun `latin1 uses only the requested length`() {
+        assertEquals("AB", latin1(byteArrayOf(65, 66, 67), 2))
+    }
 }
