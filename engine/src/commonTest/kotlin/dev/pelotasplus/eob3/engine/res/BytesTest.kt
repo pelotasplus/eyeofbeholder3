@@ -121,7 +121,10 @@ class BytesTest {
     }
 
     @Test fun `u32 with negative offset fails`() {
-        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1, 2, 3, 4), "test").u32(-1) }
+        assertEquals(
+            "test: needs 4 bytes at -1, has 4",
+            assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1, 2, 3, 4), "test").u32(-1) }.message,
+        )
     }
 
     @Test fun `u32 reads at offset zero`() {
