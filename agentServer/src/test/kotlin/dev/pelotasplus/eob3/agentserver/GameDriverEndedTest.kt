@@ -410,17 +410,27 @@ class GameDriverEndedTest {
             assertEquals("running", started.status, started.detail)
             val ticked = driver.tick(1)
             assertEquals("running", ticked.status)
-            assertTrue(ticked.screenVersion > started.screenVersion)
+            assertEquals(64_000L, ticked.screenVersion - started.screenVersion)
         }
     }
 
-    @Test fun `running driver tick clamps a zero count to one timer step`() {
+    @Test fun `running driver tick of zero still runs one timer step`() {
         withGame(timerGame()) { driver ->
             val started = driver.start()
             assertEquals("running", started.status)
             val ticked = driver.tick(0)
             assertEquals("running", ticked.status)
-            assertTrue(ticked.screenVersion > started.screenVersion)
+            assertEquals(64_000L, ticked.screenVersion - started.screenVersion)
+        }
+    }
+
+    @Test fun `running driver tick clamps a huge count to 120 timer steps`() {
+        withGame(timerGame()) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val ticked = driver.tick(500)
+            assertEquals("running", ticked.status)
+            assertEquals(120L * 64_000L, ticked.screenVersion - started.screenVersion)
         }
     }
 

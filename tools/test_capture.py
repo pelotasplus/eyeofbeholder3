@@ -335,6 +335,12 @@ class ManifestTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             capture.fixture_entry("title", 0, "r", bytes(64000), [-1] + [0] * 767)
 
+    def test_a_palette_with_non_integer_values_is_refused(self):
+        with self.assertRaises(ValueError):
+            capture.fixture_entry("title", 0, "r", bytes(64000), [None] + [0] * 767)
+        with self.assertRaises(ValueError):
+            capture.fixture_entry("title", 0, "r", bytes(64000), [1.5] + [0] * 767)
+
     def test_checksums_list_every_file_the_manifest_names(self):
         a = capture.fixture_entry("a", 1, "r", bytes(64000), bytes(768))
         b = capture.fixture_entry("b", 2, "r", b"\1" * 64000, bytes(768))

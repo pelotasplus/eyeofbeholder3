@@ -332,19 +332,34 @@ def cmd_start(argv):
     with open(os.path.join(run, "spice86.log"), "w") as log:
         proc = subprocess.Popen(command, stdout=log, stderr=subprocess.STDOUT, cwd=run, env=env,
                                 start_new_session=True)
-    json.dump({"run": run, "pid": proc.pid, "port": port}, open(os.path.join(work, "current.json"), "w"))
+    current_path = os.path.join(work, "current.json")
+    with open(current_path, "w") as f:
+        json.dump({"run": run, "pid": proc.pid, "port": port}, f)
     client = Client(port)
     for _ in range(900):
         if client.alive():
             break
         if proc.poll() is not None:
+            _discard_started(proc, current_path)
             raise SystemExit(f"emulator exited (rc={proc.returncode}); see {run}/spice86.log")
         time.sleep(0.2)
     else:
+        _discard_started(proc, current_path)
         raise SystemExit(f"MCP never came up; see {run}/spice86.log")
     st = client.cpu()
     print(f"PID={proc.pid}")
     print(f"CSIP={st['CS']:04x}:{st['IP']:04x}")
+
+
+def _discard_started(proc, current_path):
+    try:
+        os.killpg(proc.pid, signal.SIGTERM)
+    except (ProcessLookupError, PermissionError):
+        pass
+    try:
+        os.remove(current_path)
+    except FileNotFoundError:
+        pass
 
 
 def cmd_status(argv):

@@ -633,11 +633,14 @@ class ScratchTest(unittest.TestCase):
                 mock.patch.object(s, "free_port", side_effect=[8370, 10370, 12370]), \
                 mock.patch.object(s.subprocess, "Popen", return_value=proc), \
                 mock.patch.object(s, "Client", return_value=client), \
+                mock.patch.object(s.os, "killpg") as killpg, \
                 contextlib.redirect_stdout(out):
             with self.assertRaisesRegex(SystemExit, r"emulator exited \(rc=1\)"):
                 s.cmd_start([])
         self.assertIn("MCP_PORT=8370", out.getvalue())
         self.assertTrue(client.alive.called)
+        killpg.assert_called_once_with(99999, s.signal.SIGTERM)
+        self.assertFalse(os.path.exists(os.path.join(self.work, "current.json")))
 
     def test_start_records_the_live_run_once_mcp_answers(self):
         proc = mock.Mock(pid=99999)
@@ -676,6 +679,7 @@ class ScratchTest(unittest.TestCase):
                 mock.patch.object(s, "free_port", side_effect=[8370, 10370, 12370]), \
                 mock.patch.object(s.subprocess, "Popen", return_value=proc), \
                 mock.patch.object(s, "Client", return_value=client), \
+                mock.patch.object(s.os, "killpg") as killpg, \
                 mock.patch.object(s.time, "sleep") as sleep, \
                 contextlib.redirect_stdout(out):
             with self.assertRaisesRegex(SystemExit, "MCP never came up"):
@@ -683,6 +687,8 @@ class ScratchTest(unittest.TestCase):
         self.assertEqual(900, sleep.call_count)
         self.assertEqual(900, client.alive.call_count)
         self.assertIn("MCP_PORT=8370", out.getvalue())
+        killpg.assert_called_once_with(99999, s.signal.SIGTERM)
+        self.assertFalse(os.path.exists(os.path.join(self.work, "current.json")))
 
     def test_stop_removes_a_stale_run_record(self):
         finished = subprocess.Popen([sys.executable, "-c", "pass"])

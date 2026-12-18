@@ -563,6 +563,8 @@ class HostNativesTest {
         assertEquals(20, host.pointer.waitHotY)
         assertEquals(0, vm.callNative("set_wait_pointer", listOf(-1, 1, 2), Vm.STACK_SIZE))
         assertEquals(-1, host.pointer.waitNumber)
+        assertEquals(10, host.pointer.waitHotX)
+        assertEquals(20, host.pointer.waitHotY)
     }
 
     @Test fun `set_mouse_pointer with a missing resource faults`() = runTest {
