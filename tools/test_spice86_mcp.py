@@ -109,6 +109,29 @@ class ClientTest(unittest.TestCase):
             ("send_keyboard_key", {"key": "Escape", "isPressed": False}),
         ], client.calls)
 
+    def test_simple_client_wrappers_call_their_tools(self):
+        client = Recording()
+        client.about()
+        client.cpu()
+        client.video_state()
+        client.stack(4)
+        client.pause()
+        client.resume()
+        client.step()
+        client.shot()
+        client.bp_clear()
+        self.assertEqual([
+            ("mcp_about", None),
+            ("read_cpu_state", None),
+            ("read_video_state_detailed", None),
+            ("read_stack", {"count": 4}),
+            ("pause_emulator", None),
+            ("resume_emulator", None),
+            ("step", None),
+            ("screenshot", None),
+            ("clear_breakpoints", None),
+        ], client.calls)
+
     def test_mouse_move_and_button_wrap_coordinates_and_state(self):
         client = Recording()
         client.mouse_move(160, 100)
