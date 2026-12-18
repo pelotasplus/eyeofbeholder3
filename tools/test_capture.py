@@ -134,11 +134,14 @@ class DifferencesTest(unittest.TestCase):
         self.assertEqual([], capture.differences(self.manifest(), new, {}, {}))
 
     def test_different_saves_differ(self):
-        self.assertNotEqual([], capture.differences(self.manifest(), self.manifest(), {}, {"A.BIN": {}}))
+        self.assertEqual(
+            ["saves [] then ['A.BIN'], or their contents, differ"],
+            capture.differences(self.manifest(), self.manifest(), {}, {"A.BIN": {}}),
+        )
 
     def test_changed_save_contents_differ(self):
-        self.assertNotEqual(
-            [],
+        self.assertEqual(
+            ["saves ['A.BIN'] then ['A.BIN'], or their contents, differ"],
             capture.differences(
                 self.manifest(), self.manifest(),
                 {"A.BIN": {"changed_bytes": 1}}, {"A.BIN": {"changed_bytes": 2}},

@@ -17,10 +17,17 @@ class PaletteTest {
     }
 
     /** Two colours, (1,2,3) and (63,0,32); fade f maps colour 0 to f + 1 and colour 1 to 0. */
-    private fun twoColours(count: Int = 2, coloursAt: Int = 26, red: Int = 1, firstFadeAt: Int = 32): ByteArray {
+    private fun twoColours(
+        count: Int = 2,
+        coloursAt: Int = 26,
+        red: Int = 1,
+        green: Int = 2,
+        blue: Int = 3,
+        firstFadeAt: Int = 32,
+    ): ByteArray {
         val le = Le().u16(count).u16(coloursAt)
         repeat(11) { f -> le.u16(if (f == 0) firstFadeAt else 32 + f * 2) }
-        le.bytes(red, 2, 3, 63, 0, 32)
+        le.bytes(red, green, blue, 63, 0, 32)
         repeat(11) { f -> le.bytes(f + 1, 0) }
         return le.toByteArray()
     }
@@ -40,12 +47,10 @@ class PaletteTest {
         val err = assertFailsWith<ResFormatException> { decodePalette(twoColours(red = 64)) }
         assertEquals("palette: colour 0 is (64,2,3), past 6 bits", err.message)
 
-        val green = twoColours().also { it[27] = 64 }
-        val greenErr = assertFailsWith<ResFormatException> { decodePalette(green) }
+        val greenErr = assertFailsWith<ResFormatException> { decodePalette(twoColours(green = 64)) }
         assertEquals("palette: colour 0 is (1,64,3), past 6 bits", greenErr.message)
 
-        val blue = twoColours().also { it[28] = 64 }
-        val blueErr = assertFailsWith<ResFormatException> { decodePalette(blue) }
+        val blueErr = assertFailsWith<ResFormatException> { decodePalette(twoColours(blue = 64)) }
         assertEquals("palette: colour 0 is (1,2,64), past 6 bits", blueErr.message)
     }
 
