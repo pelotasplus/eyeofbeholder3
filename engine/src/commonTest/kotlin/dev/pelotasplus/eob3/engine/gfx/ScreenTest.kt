@@ -560,4 +560,10 @@ class ScreenTest {
         assertEquals(0, WindowId.PAGE1.value)
         assertEquals(1, WindowId.PAGE2.value)
     }
+
+    @Test fun `filling black still bumps Bitmap8 version`() {
+        val bmp = Bitmap8(2, 2)
+        bmp.fill(0)
+        assertEquals(1L, bmp.version)
+    }
 }
