@@ -55,6 +55,16 @@ class PalettesTest {
         assertEquals(0xC2, reloaded[0xC0].toInt() and 0xFF)
     }
 
+    @Test fun `reloading a fade table invalidates its cached lookaside`() {
+        fades.load(0, 0, ByteArray(256) { 0 })
+        val first = fades.lookaside(0, 0)!!
+        assertSame(first, fades.lookaside(0, 0))
+        fades.load(0, 0, ByteArray(256) { 1 })
+        val second = fades.lookaside(0, 0)!!
+        assertEquals(1, second[0].toInt())
+        assertEquals(0, first[0].toInt())
+    }
+
     @Test fun `set_palette region 3 writes 32 colours from 0xE0 and loads fades`() {
         dac.set(0xDF, 9, 9, 9)
         dac.setPalette(3, palette(32, { 0x3F0000 or it }, { l, j -> (j + l) % 32 }), fades)
