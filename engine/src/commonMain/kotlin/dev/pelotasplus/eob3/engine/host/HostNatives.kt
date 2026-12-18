@@ -228,19 +228,28 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "do_dots" -> {
+            val view = WindowId(args[0])
+            val scrn = WindowId(args[1])
+            val expX = args[2]
+            val expY = args[3]
+            val initialScale = args[4]
+            val power = args[5]
+            val dotCount = args[6]
+            val life = args[7]
+            val upval = args[8]
             val colorsPtr = VmPointer(args[9])
             host.pointer.hide()
             try {
                 host.screen.doDots(
-                    view = WindowId(args[0]),
-                    scrn = WindowId(args[1]),
-                    expX = args[2],
-                    expY = args[3],
-                    initialScale = args[4],
-                    power = args[5],
-                    dotCount = args[6],
-                    life = args[7],
-                    upval = args[8],
+                    view = view,
+                    scrn = scrn,
+                    expX = expX,
+                    expY = expY,
+                    initialScale = initialScale,
+                    power = power,
+                    dotCount = dotCount,
+                    life = life,
+                    upval = upval,
                     colorAt = { idx -> call.vm.memory.u8(colorsPtr + idx) },
                     rnd = { lo, hi -> if (hi <= lo) lo else rollInclusive(host, lo, hi) },
                     waitVblanks = { n -> host.clock.vblanks(n) },
@@ -251,16 +260,22 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "do_ice" -> {
+            val view = WindowId(args[0])
+            val scrn = WindowId(args[1])
+            val dotCount = args[2]
+            val mag = args[3]
+            val grav = args[4]
+            val life = args[5]
             val colorsPtr = VmPointer(args[6])
             host.pointer.hide()
             try {
                 host.screen.doIce(
-                    view = WindowId(args[0]),
-                    scrn = WindowId(args[1]),
-                    dotCount = args[2],
-                    mag = args[3],
-                    grav = args[4],
-                    life = args[5],
+                    view = view,
+                    scrn = scrn,
+                    dotCount = dotCount,
+                    mag = mag,
+                    grav = grav,
+                    life = life,
                     colorAt = { idx -> call.vm.memory.u8(colorsPtr + idx) },
                     rnd = { lo, hi -> if (hi <= lo) lo else rollInclusive(host, lo, hi) },
                     waitVblanks = { n -> host.clock.vblanks(n) },

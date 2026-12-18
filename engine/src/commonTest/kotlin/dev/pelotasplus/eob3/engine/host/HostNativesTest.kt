@@ -2538,6 +2538,7 @@ class HostNativesTest {
         for (name in listOf(
             "draw_dot", "get_text_x", "savegame_title", "solid_bar_graph",
             "sprint", "visible_bitmap_rect", "draw_bitmap", "write_palette", "set_palette",
+            "do_dots", "do_ice",
         )) {
             val err = assertFailsWith<VmFault> { vm.callNative(name, emptyList(), Vm.STACK_SIZE) }
             assertEquals("$name: missing argument 0", err.message, name)
