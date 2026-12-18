@@ -158,10 +158,14 @@ class HostNatives(private val host: Host) : Natives {
             frame.height
         }
         "visible_bitmap_rect" -> {
+            val x = args[0]
+            val y = args[1]
+            val flip = args[2]
             val table = ResourceId(args[3])
+            val frameIndex = args[4]
             val frames = host.framesOf(table)
-            val frame = frames.getOrNull(args[4]) ?: throw VmFault("bitmap frame ${args[4]} out of bounds for $table")
-            val rect = host.screen.visibleBitmapRect(args[0], args[1], args[2], frame)
+            val frame = frames.getOrNull(frameIndex) ?: throw VmFault("bitmap frame $frameIndex out of bounds for $table")
+            val rect = host.screen.visibleBitmapRect(x, y, flip, frame)
             if (rect == null) {
                 0
             } else {
@@ -171,25 +175,25 @@ class HostNatives(private val host: Host) : Natives {
             }
         }
         "draw_bitmap" -> {
+            val page = WindowId(args[0])
             val table = ResourceId(args[1])
+            val frameIndex = args[2]
+            val x = args[3]
+            val y = args[4]
+            val scale = args[5]
+            val flip = args[6]
+            val fadeTable = args[7]
+            val fadeLevel = args[8]
             val frames = host.framesOf(table)
-            val frame = frames.getOrNull(args[2]) ?: throw VmFault("bitmap frame ${args[2]} out of bounds for $table")
-            host.screen.drawBitmap(
-                WindowId(args[0]),
-                frame,
-                args[3],
-                args[4],
-                args[5],
-                args[6],
-                host.fades,
-                args[7],
-                args[8],
-            )
+            val frame = frames.getOrNull(frameIndex) ?: throw VmFault("bitmap frame $frameIndex out of bounds for $table")
+            host.screen.drawBitmap(page, frame, x, y, scale, flip, host.fades, fadeTable, fadeLevel)
             0
         }
         "set_palette" -> {
-            val palette = decodePalette(host.resource(ResourceId(args[1])))
-            host.dac.setPalette(args[0], palette, host.fades)
+            val region = args[0]
+            val resource = ResourceId(args[1])
+            val palette = decodePalette(host.resource(resource))
+            host.dac.setPalette(region, palette, host.fades)
             host.clock.vblanks((palette.colours.size + 15) / 16)
             0
         }
@@ -214,8 +218,9 @@ class HostNatives(private val host: Host) : Natives {
             (r shl 12) or (g shl 6) or b
         }
         "write_palette" -> {
+            val index = args[0] and 0xFF
             val v = args[1]
-            host.dac.set(args[0] and 0xFF, (v ushr 12) and 0x3F, (v ushr 6) and 0x3F, v and 0x3F)
+            host.dac.set(index, (v ushr 12) and 0x3F, (v ushr 6) and 0x3F, v and 0x3F)
             0
         }
         "magic_field" -> {
@@ -309,9 +314,11 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "sprint" -> {
+            val tw = TextWindowId(args[0])
+            val fmtPtr = VmPointer(args[1])
             host.withMemory(call.vm.memory) {
-                val fmt = call.vm.memory.cString(VmPointer(args[1]))
-                host.text.sprint(TextWindowId(args[0]), fmt, args.drop(2))
+                val fmt = call.vm.memory.cString(fmtPtr)
+                host.text.sprint(tw, fmt, args.drop(2))
             }
             0
         }

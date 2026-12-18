@@ -2531,7 +2531,10 @@ class HostNativesTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        for (name in listOf("draw_dot", "get_text_x", "savegame_title", "solid_bar_graph")) {
+        for (name in listOf(
+            "draw_dot", "get_text_x", "savegame_title", "solid_bar_graph",
+            "sprint", "visible_bitmap_rect", "draw_bitmap", "write_palette", "set_palette",
+        )) {
             val err = assertFailsWith<VmFault> { vm.callNative(name, emptyList(), Vm.STACK_SIZE) }
             assertEquals("$name: missing argument 0", err.message, name)
             assertTrue(err.cause is IndexOutOfBoundsException, name)
