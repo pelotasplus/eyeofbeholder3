@@ -77,6 +77,11 @@ class XmiTest {
         assertEquals(listOf<Byte>(0x7F), seq.events.single().data!!.toList())
     }
 
+    @Test fun `a FORM of another subtype is ignored`() {
+        val evnt = chunk("EVNT", byteArrayOf(0xFF.toByte(), 0x2F, 0x00))
+        assertTrue(parseXmi(form("OTHER", evnt)).isEmpty())
+    }
+
     @Test fun `a LIST of another subtype is ignored`() {
         val evnt = byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)
         val list = chunk("LIST", "INFO".encodeToByteArray() + chunk("EVNT", evnt))
