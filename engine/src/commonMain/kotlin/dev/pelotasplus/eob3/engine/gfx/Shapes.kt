@@ -2,6 +2,7 @@ package dev.pelotasplus.eob3.engine.gfx
 
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.math.abs
+import kotlin.math.roundToInt
 
 fun Screen.drawDot(id: WindowId, x: Int, y: Int, colour: Int) {
     val p = pane(id)
@@ -19,18 +20,86 @@ fun Screen.readDot(id: WindowId, x: Int, y: Int): Int {
 
 fun Screen.drawLine(id: WindowId, x1: Int, y1: Int, x2: Int, y2: Int, colour: Int) {
     val p = pane(id)
-    var x = x1 - p.x0
-    var y = y1 - p.y0
-    val tx = x2 - p.x0
-    val ty = y2 - p.y0
+    val xs = p.visibleXRange() ?: return
+    val ys = p.visibleYRange() ?: return
+    val tx = x2.toLong() - p.x0.toLong()
+    val ty = y2.toLong() - p.y0.toLong()
+    var x = x1.toLong() - p.x0.toLong()
+    var y = y1.toLong() - p.y0.toLong()
+    if (maxOf(abs(tx - x), abs(ty - y)) > MAX_DIRECT_LINE_SPAN) {
+        val clipped = clipLine(x.toDouble(), y.toDouble(), tx.toDouble(), ty.toDouble(), xs, ys) ?: return
+        drawLineInt(p, clipped[0], clipped[1], clipped[2], clipped[3], colour)
+        return
+    }
     val dx = abs(tx - x)
     val dy = abs(ty - y)
     val sx = if (x < tx) 1 else -1
     val sy = if (y < ty) 1 else -1
     var err = dx - dy
     while (true) {
-        p.put(x, y, colour)
+        if (x in xs.first.toLong()..xs.last.toLong() && y in ys.first.toLong()..ys.last.toLong()) {
+            p.put(x.toInt(), y.toInt(), colour)
+        }
         if (x == tx && y == ty) break
+        val e2 = err * 2
+        if (e2 > -dy) {
+            err -= dy
+            x += sx
+        }
+        if (e2 < dx) {
+            err += dx
+            y += sy
+        }
+    }
+}
+
+private const val MAX_DIRECT_LINE_SPAN = 1_000_000L
+
+private fun clipLine(
+    x1: Double,
+    y1: Double,
+    x2: Double,
+    y2: Double,
+    xs: IntRange,
+    ys: IntRange,
+): IntArray? {
+    val dx = x2 - x1
+    val dy = y2 - y1
+    var t0 = 0.0
+    var t1 = 1.0
+    fun edge(p: Double, q: Double): Boolean {
+        if (p == 0.0) return q >= 0.0
+        val r = q / p
+        if (p < 0.0) {
+            if (r > t1) return false
+            if (r > t0) t0 = r
+        } else {
+            if (r < t0) return false
+            if (r < t1) t1 = r
+        }
+        return true
+    }
+    if (!edge(-dx, x1 - xs.first) || !edge(dx, xs.last - x1)) return null
+    if (!edge(-dy, y1 - ys.first) || !edge(dy, ys.last - y1)) return null
+    return intArrayOf(
+        (x1 + t0 * dx).roundToInt().coerceIn(xs.first, xs.last),
+        (y1 + t0 * dy).roundToInt().coerceIn(ys.first, ys.last),
+        (x1 + t1 * dx).roundToInt().coerceIn(xs.first, xs.last),
+        (y1 + t1 * dy).roundToInt().coerceIn(ys.first, ys.last),
+    )
+}
+
+private fun drawLineInt(p: Pane, x1: Int, y1: Int, x2: Int, y2: Int, colour: Int) {
+    var x = x1
+    var y = y1
+    val dx = abs(x2 - x)
+    val dy = abs(y2 - y)
+    val sx = if (x < x2) 1 else -1
+    val sy = if (y < y2) 1 else -1
+    var err = dx - dy
+    while (true) {
+        p.put(x, y, colour)
+        if (x == x2 && y == y2) break
         val e2 = err * 2
         if (e2 > -dy) {
             err -= dy

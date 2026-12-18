@@ -20,6 +20,14 @@ class ShapeLimitsTest {
             assertEquals(7, screen.page1[1, 0])
             assertEquals(0, screen.readDot(WindowId.PAGE1, Int.MIN_VALUE, Int.MIN_VALUE))
             assertEquals(3, screen.page1[319, 199])
+            screen.wipe(WindowId.PAGE1, 0)
+            screen.drawLine(WindowId.PAGE1, Int.MIN_VALUE, 0, Int.MAX_VALUE, 0, 5)
+            assertEquals(5, screen.page1[0, 0])
+            assertEquals(5, screen.page1[160, 0])
+            assertEquals(5, screen.page1[319, 0])
+            assertEquals(320, screen.page1.pixels.count { it != 0.toByte() })
+            screen.drawLine(WindowId.PAGE1, Int.MIN_VALUE, -1000, Int.MAX_VALUE, -1000, 8)
+            assertEquals(320, screen.page1.pixels.count { it != 0.toByte() })
         } finally {
             executor.shutdownNow()
         }
