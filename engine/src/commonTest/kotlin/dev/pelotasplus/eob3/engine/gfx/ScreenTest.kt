@@ -89,7 +89,7 @@ class ScreenTest {
         screen.releaseOwnedBy(ObjectIndex(-1))
         assertEquals(4, screen.pane(w).width)
         val err = assertFailsWith<VmFault> { screen.release(WindowId(2)) }
-        assertTrue(err.message!!.contains("reserved"))
+        assertEquals("window 2 is reserved and cannot be released", err.message)
     }
 
     @Test fun `the first subwindow after init is 4, and numbers are reused lowest first`() {
