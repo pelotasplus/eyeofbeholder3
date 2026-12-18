@@ -189,4 +189,16 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp entities and ascii_map report synthetic party and entities`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            val entities = json.parseToJsonElement(text(call(server, "entities", """{"radius":6}"""))).jsonArray
+            assertEquals(listOf(1001, 1002), entities.map { it.jsonObject["index"]!!.jsonPrimitive.int })
+            val map = text(call(server, "ascii_map", """{"radius":1}""")).lines()
+            assertEquals("Level 0 party=(0,0) facing=^ radius=1", map[0])
+            assertEquals(" 0 .^N", map[2])
+        }
+    }
+
 }
