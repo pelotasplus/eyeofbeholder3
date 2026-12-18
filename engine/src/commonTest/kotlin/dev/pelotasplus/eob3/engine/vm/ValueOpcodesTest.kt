@@ -157,7 +157,10 @@ class ValueOpcodesTest {
     }
 
     @Test fun `an opcode past the table raises VmFault`() = runTest {
-        assertFailsWith<VmFault> { eval { u8(88) } }
+        assertEquals(
+            "opcode 88 at res 10 offset 16 in thing",
+            assertFailsWith<VmFault> { eval { u8(88) } }.message,
+        )
     }
 
     // Fault messages pin the byte offset inside the assembled handler.
