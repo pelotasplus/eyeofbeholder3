@@ -63,6 +63,13 @@ class RuntimeNativesTest {
         assertNotNull(vm.objects[2001])
     }
 
+    @Test fun `create_program with a missing resource faults`() = runTest {
+        val (vm, _) = vm()
+        val err = assertFailsWith<VmFault> { vm.native("create_program", 2005, 99) }
+        assertEquals("no program res 99", err.message)
+        assertNull(vm.objects[2005])
+    }
+
     @Test fun `create_program into an occupied slot faults`() = runTest {
         val (vm, recording) = vm()
         val existing = vm.createInstance(ObjectIndex(2005), ResourceId(10))

@@ -29,7 +29,13 @@ class Vm(
     private val classes = mutableMapOf<ResourceId, ObjectClass>()
     private val code = mutableMapOf<ResourceId, RegionId>()
 
-    fun classOf(code: ResourceId): ObjectClass = classes.getOrPut(code) { link(res, code) }
+    fun classOf(code: ResourceId): ObjectClass = classes.getOrPut(code) {
+        try {
+            link(res, code)
+        } catch (e: LinkException) {
+            throw VmFault(e.message ?: "cannot link $code")
+        }
+    }
 
     internal fun codeRegion(program: Program): RegionId =
         code.getOrPut(program.code) { memory.load(RegionKind.CODE, program.bytes).region }
