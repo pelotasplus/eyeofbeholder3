@@ -312,4 +312,8 @@ class SaveStoreTest {
         assertEquals(12, SaveSlot.NUM_SAVEGAMES)
         assertEquals(26, SaveSlot.MAX_TITLE_LEN)
     }
+
+    @Test fun `exists is false for a missing normalized name`() {
+        assertEquals(false, SaveStore().exists("sub\\MISSING.BIN"))
+    }
 }
