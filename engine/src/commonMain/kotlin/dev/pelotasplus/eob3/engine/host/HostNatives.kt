@@ -491,6 +491,7 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "restore_items" -> {
+            if (args[0] !in 0..SaveSlot.NUM_SAVEGAMES) throw VmFault("save slot ${args[0]} is out of range")
             host.screen.releaseEntityWindows()
             host.notifications.cancelEntityRequests()
             restoreRange(call, host.saves, itemsBinName(args[0]), FIRST_ITEM, LAST_ITEM, restoring = true, host::objectDestroyed)
@@ -498,6 +499,7 @@ class HostNatives(private val host: Host) : Natives {
         }
         "restore_level_objects" -> {
             val slot = args[0]
+            if (slot !in 0..SaveSlot.NUM_SAVEGAMES) throw VmFault("save slot $slot is out of range")
             val curLvl = args[1]
             restoreRange(call, host.saves, lvlBinName(curLvl, slot), FIRST_LVL_OBJ, LAST_LVL_OBJ, restoring = true, host::objectDestroyed)
             for (lvl in 1..NUM_LEVELS) {

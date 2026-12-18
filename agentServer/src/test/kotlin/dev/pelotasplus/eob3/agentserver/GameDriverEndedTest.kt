@@ -6,6 +6,7 @@ import dev.pelotasplus.eob3.engine.vm.Opcode
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -76,7 +77,7 @@ class GameDriverEndedTest {
         }
         if (running) {
             create.u8(Opcode.RCRS.ordinal).u16(4).u8(Opcode.CALL.ordinal).u8(0)
-            val loopAt = 14 + create.toByteArray().size
+            val loopAt = PROGRAM_HEADER_SIZE + create.toByteArray().size
             create
                 .u8(Opcode.RCRS.ordinal).u16(8).u8(Opcode.CALL.ordinal).u8(0)
                 .u8(Opcode.BRA.ordinal).u16(loopAt)
@@ -116,7 +117,7 @@ class GameDriverEndedTest {
                         listOf("C:create_program" to "0", "C:load_level" to "4")
                     },
                 ),
-                12 to testDictionary(listOf("N:OBJECT" to "start", "M:0" to "14")),
+                12 to testDictionary(listOf("N:OBJECT" to "start", "M:0" to "$PROGRAM_HEADER_SIZE")),
                 20 to kernel,
                 21 to testDictionary(emptyList()),
                 22 to testDictionary(
@@ -202,6 +203,10 @@ class GameDriverEndedTest {
         }
     }
 
+    private companion object {
+        const val PROGRAM_HEADER_SIZE = 14
+    }
+
     @Test fun `running driver reports a blocked walk when the party cannot move`() {
         withPartyGame(running = true) { driver ->
             val started = driver.start()
@@ -230,7 +235,7 @@ class GameDriverEndedTest {
             val text = reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
             val body = json.parseToJsonElement(text).jsonObject
             assertEquals(0, body["completed"]!!.jsonPrimitive.int)
-            assertTrue(body["blocked"]!!.jsonPrimitive.content.toBoolean())
+            assertTrue(body["blocked"]!!.jsonPrimitive.boolean)
             assertEquals("running", body["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
         }
     }

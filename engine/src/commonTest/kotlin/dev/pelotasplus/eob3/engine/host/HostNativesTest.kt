@@ -329,6 +329,7 @@ class HostNativesTest {
     }
 
     @Test fun `text_refresh_window with an unassigned target faults on print`() = runTest {
+        // Lazy target validation matches the original game: the fault surfaces on the next print.
         val res = gameWith(emptyList(), listOf("text_refresh_window", "print"))
         val host = Host(res, Clock {}, {})
         host.text.style(TextWindowId(0), ResourceId(50), 0)
@@ -2472,6 +2473,19 @@ class HostNativesTest {
         assertEquals("res 99 does not exist", err3.message)
     }
 
+    @Test fun `restore_items and restore_level_objects reject invalid save slots`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("restore_items", "restore_level_objects"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for (name in listOf("restore_items", "restore_level_objects")) {
+            for (slot in listOf(-1, SaveSlot.NUM_SAVEGAMES + 1)) {
+                val args = if (name == "restore_items") listOf(slot) else listOf(slot, 1)
+                val err = assertFailsWith<VmFault> { vm.callNative(name, args, Vm.STACK_SIZE) }
+                assertEquals("save slot $slot is out of range", err.message, "$name $slot")
+            }
+        }
+    }
+
     @Test fun `resume_items rejects an object range outside the list`() = runTest {
         val res = syntheticGame(emptyList(), listOf("resume_items"))
         val host = Host(res, Clock {}, {})
@@ -2726,6 +2740,16 @@ class HostNativesTest {
             val err = assertFailsWith<VmFault> { vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()) }
             assertEquals("illegal attempt to save slot $slot", err.message)
         }
+    }
+
+    @Test fun `save_game accepts the last slot 12`() = runTest {
+        val res = gameWith(listOf(callScript(10, "save_game", listOf(SaveSlot.NUM_SAVEGAMES, 1))), listOf("save_game"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        assertEquals(0, vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList()))
+        assertTrue(host.saves.exists("ITEMS_${SaveSlot.NUM_SAVEGAMES}.BIN"))
+        assertTrue(host.saves.exists("LVL01_${SaveSlot.NUM_SAVEGAMES}.BIN"))
     }
 
     @Test fun `save_game returns 0 when another level's temp file is missing`() = runTest {

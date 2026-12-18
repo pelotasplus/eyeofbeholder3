@@ -68,7 +68,8 @@ class PalettesTest {
         assertEquals("palette region 5 is outside 0..4", high.message)
         val negative = assertFailsWith<VmFault> { fades.lookaside(-1, 0) }
         assertEquals("palette region -1 is outside 0..4", negative.message)
-        assertFailsWith<VmFault> { fades.lookaside(5, 0) }
+        val highLookaside = assertFailsWith<VmFault> { fades.lookaside(5, 0) }
+        assertEquals("palette region 5 is outside 0..4", highLookaside.message)
         val levelNegative = assertFailsWith<VmFault> { fades.lookaside(0, -1) }
         assertEquals("fade level -1 is outside 0..15", levelNegative.message)
         val err = assertFailsWith<VmFault> { fades.lookaside(0, 16) }

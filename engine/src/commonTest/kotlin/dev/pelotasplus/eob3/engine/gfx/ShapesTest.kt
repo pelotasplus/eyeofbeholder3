@@ -402,12 +402,15 @@ class ShapesTest {
     }
 
     @Test fun `doIce with maximum magnitude and gravity terminates`() = runTest {
-        val screen = Screen()
-        var waits = 0
         val none: (Int) -> Int = { 0 }
         val high: (Int, Int) -> Int = { _, hi -> hi }
-        screen.doIce(WindowId.PAGE2, WindowId.PAGE1, 1, 0x01FFFFFF, 100_000, 4, none, high) { waits += it }
-        assertEquals(1, waits)
+        for (gravity in listOf(100_000, 1_200_000_000)) {
+            val screen = Screen()
+            var waits = 0
+            screen.doIce(WindowId.PAGE2, WindowId.PAGE1, 1, 0x01FFFFFF, gravity, 4, none, high) { waits += it }
+            assertEquals(1, waits, "gravity $gravity")
+            assertTrue(screen.page1.pixels.all { it == 0.toByte() }, "gravity $gravity")
+        }
     }
 
     @Test fun `doDots caps the particle count at 150`() = runTest {
