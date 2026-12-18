@@ -384,6 +384,14 @@ class McpServerTest {
         }
     }
 
+    @Test fun `directionKey ignores case and rejects unknown directions`() {
+        assertEquals("up", GameDriver.directionKey("FORWARD"))
+        assertEquals("home", GameDriver.directionKey("Turn_Left"))
+        assertEquals("right", GameDriver.directionKey("STRAFE_RIGHT"))
+        val err = assertFailsWith<IllegalArgumentException> { GameDriver.directionKey("Backward_Left") }
+        assertEquals("unknown direction: Backward_Left", err.message)
+    }
+
     @Test fun `driver walkPath and keys accept empty sequences`() {
         GameDriver(gameDir).use { driver ->
             val walk = driver.walkPath(emptyList())
