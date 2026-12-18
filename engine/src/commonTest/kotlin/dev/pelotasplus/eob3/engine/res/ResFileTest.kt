@@ -80,7 +80,7 @@ class ResFileTest {
         val badSize = SyntheticRes.build(mapOf(5 to byteArrayOf(1)))
         badSize.putU32(16, 999L)
         val sizeErr = assertFailsWith<ResFormatException> { ResFile(badSize) }
-        assertTrue(sizeErr.message!!.contains("header says 999"), sizeErr.message)
+        assertEquals("EYE.RES: header says 999 bytes, have ${badSize.size}", sizeErr.message)
     }
 
     @Test fun `a first directory block inside the header fails loudly`() {
