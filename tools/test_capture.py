@@ -192,6 +192,7 @@ class ScheduleTest(unittest.TestCase):
 
         actions = capture.schedule(client, take, save)
         cycles = [at for at, _ in actions]
+        self.assertEqual(sorted(cycles), cycles)
         self.assertEqual(42, len(actions))
         self.assertEqual((30_000_000, 357_000_000), (cycles[0], cycles[-1]))
         for at, act in actions:
