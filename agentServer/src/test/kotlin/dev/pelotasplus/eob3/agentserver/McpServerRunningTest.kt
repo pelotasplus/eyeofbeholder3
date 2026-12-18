@@ -308,6 +308,7 @@ class McpServerRunningTest {
             assertEquals(body, state)
         }
     }
+
     @Test fun `mcp audio_log returns and clears recorded events while running`() {
         withGame(eventGame()) { driver ->
             driver.start()
@@ -326,7 +327,7 @@ class McpServerRunningTest {
             driver.start()
             val server = McpServer(driver)
             fun indexes(radius: String): List<Int> =
-                testJson.parseToJsonElement(mcpCall(server, "entities", """{"radius":$radius}"""))
+                testJson.parseToJsonElement(mcpText(mcpCall(server, "entities", """{"radius":$radius}""")))
                     .jsonArray.map { it.jsonObject["index"]!!.jsonPrimitive.int }
             val zero = indexes("0")
             assertTrue(indexes("-5").containsAll(zero))
@@ -335,4 +336,14 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp ascii_map clamps its radius`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            fun map(radius: String): String = mcpText(mcpCall(server, "ascii_map", """{"radius":$radius}"""))
+            assertEquals(map("1"), map("0"))
+            assertEquals(map("1"), map("-5"))
+            assertEquals(map("16"), map("999"))
+        }
+    }
 }
