@@ -76,6 +76,14 @@ class RuntimeNativesTest {
         assertEquals(listOf("beep" to listOf(1)), recording.calls)
     }
 
+    @Test fun `create_program minus one returns minus one when program slots are full`() = runTest {
+        val (vm, _) = vm()
+        for (i in ObjectIndex.NUM_ENTITIES until ObjectIndex.NUM_OBJECTS) {
+            vm.createInstance(ObjectIndex(i), ResourceId(10))
+        }
+        assertEquals(-1, vm.native("create_program", -1, 10))
+    }
+
     @Test fun `create_object returns minus one when every entity slot is taken`() = runTest {
         val (vm, _) = vm()
         for (i in 0 until ObjectIndex.NUM_ENTITIES) vm.createInstance(ObjectIndex(i), ResourceId(10))
