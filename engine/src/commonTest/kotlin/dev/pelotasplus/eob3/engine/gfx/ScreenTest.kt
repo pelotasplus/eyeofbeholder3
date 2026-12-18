@@ -138,10 +138,7 @@ class ScreenTest {
         screen.drawDot(sub, 17, 17, 8)
         screen.drawDot(sub, 20, 20, 6)
         val buffer = screen.pane(parent).buffer
-        assertTrue(buffer.pixels.none { it == 9.toByte() })
-        assertTrue(buffer.pixels.none { it == 8.toByte() })
-        assertTrue(buffer.pixels.none { it == 6.toByte() })
-        assertEquals(7, buffer[0, 0])
+        assertContentEquals(ByteArray(100) { if (it == 0) 7 else 0 }, buffer.pixels)
     }
 
     @Test fun `a window assigned at 100,50 stores its top-left pixel at 0,0 of its buffer`() {
