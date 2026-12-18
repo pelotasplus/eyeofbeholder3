@@ -50,12 +50,18 @@ class CensusTest {
 
     @Test fun `an import table id past any resource fails loudly`() {
         val bytes = SyntheticRes.withObject("door", listOf("C:launch"), importId = 0x80000002L)
-        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+        assertEquals(
+            "code door: resource id 2147483650 at 2 is out of range",
+            assertFailsWith<ResFormatException> { census(ResFile(bytes)) }.message,
+        )
     }
 
     @Test fun `an import table that is not there fails loudly`() {
         val bytes = SyntheticRes.withObject("door", listOf("C:launch"), importId = 77)
-        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+        assertEquals(
+            "code door: import table 77 is not in the file",
+            assertFailsWith<ResFormatException> { census(ResFile(bytes)) }.message,
+        )
     }
 
     @Test fun `a malformed export table fails loudly`() {
@@ -66,17 +72,26 @@ class CensusTest {
 
     @Test fun `an export table that is not there fails loudly`() {
         val bytes = SyntheticRes.withObject("door", listOf("C:launch"), exportId = 77)
-        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+        assertEquals(
+            "code door: export table 77 is not in the file",
+            assertFailsWith<ResFormatException> { census(ResFile(bytes)) }.message,
+        )
     }
 
     @Test fun `a parent that is not there fails loudly`() {
         val bytes = SyntheticRes.withObject("door", listOf("C:launch"), parent = 77)
-        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+        assertEquals(
+            "code door: parent 77 is not in the file",
+            assertFailsWith<ResFormatException> { census(ResFile(bytes)) }.message,
+        )
     }
 
     @Test fun `a name that points at no code fails loudly`() {
         val bytes = SyntheticRes.withObject("door", listOf("C:launch"), codeId = 77)
-        assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+        assertEquals(
+            "code door: resource 77 is not in the file",
+            assertFailsWith<ResFormatException> { census(ResFile(bytes)) }.message,
+        )
     }
 
     @Test fun `a valid parent resource id is recorded`() {
