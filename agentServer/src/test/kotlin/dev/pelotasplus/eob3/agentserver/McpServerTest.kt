@@ -1,5 +1,7 @@
 package dev.pelotasplus.eob3.agentserver
 
+import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
+import dev.pelotasplus.eob3.engine.res.ResFile
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.boolean
@@ -236,6 +238,23 @@ class McpServerTest {
                 val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
                 assertEquals("EYE.RES: needs 36 bytes at 0, has 3", text)
                 assertEquals("idle", driver.state().status)
+            }
+        } finally {
+            bad.deleteRecursively()
+        }
+    }
+
+    @Test fun `start returns a faulted state without a start program`() {
+        val bad = Files.createTempDirectory("eob3-no-start").toFile()
+        try {
+            File(bad, "EYE.RES").writeBytes(testBuildRes(mapOf(
+                ResFile.ROED to testDictionary(emptyList()),
+                NATIVE_NAMES_ID to testDictionary(emptyList()),
+            )))
+            GameDriver(bad).use { driver ->
+                val state = assertTimeoutPreemptively(Duration.ofSeconds(5)) { driver.start() }
+                assertEquals("faulted", state.status)
+                assertEquals("the game has no program named start", state.detail)
             }
         } finally {
             bad.deleteRecursively()
