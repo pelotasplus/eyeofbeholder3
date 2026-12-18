@@ -161,6 +161,12 @@ class StopTest(unittest.TestCase):
         ))
         self.assertEqual(0x12345678, calls.entries[0]["ret"])
 
+    def test_a_return_stop_with_no_open_call_raises(self):
+        calls = trace.Calls({0: "a"})
+        st = {"CS": 0x100, "IP": 0x0E46, "Cycles": 2, "DX": 0, "AX": 0}
+        with self.assertRaises(RuntimeError):
+            trace.record_call_stop(None, st, 0x100, 0x1E43, 0x1E46, {}, calls)
+
     def test_a_call_stop_rejects_too_many_arguments_and_an_unknown_target(self):
         class Reader:
             def __init__(self, argc, far_bytes):
