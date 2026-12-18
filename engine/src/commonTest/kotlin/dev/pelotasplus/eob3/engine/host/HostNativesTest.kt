@@ -346,6 +346,14 @@ class HostNativesTest {
         assertEquals(15, host.screen.page1[0, 0])
     }
 
+    @Test fun `sprint percent a outside a native call faults`() = runTest {
+        val res = gameWith(emptyList(), emptyList())
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        val err = assertFailsWith<VmFault> { host.text.sprint(TextWindowId(0), "%a", listOf(0x100)) }
+        assertEquals("cString outside a native call", err.message)
+    }
+
     @Test fun `sprint with an empty format leaves the cursor unchanged`() = runTest {
         val res = gameWith(emptyList(), listOf("sprint"))
         val host = Host(res, Clock {}, {})
