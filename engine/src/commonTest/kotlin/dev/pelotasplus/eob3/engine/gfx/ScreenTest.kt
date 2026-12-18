@@ -359,7 +359,7 @@ class ScreenTest {
         val buffer = screen.pane(w).buffer
         assertEquals(7, buffer[5, 5])
         assertEquals(25, buffer.pixels.count { it == 7.toByte() })
-        assertTrue(screen.page1.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), screen.page1.pixels)
     }
 
     @Test fun `paneOrNull is null for missing ids and pane read rejects outside points`() {
