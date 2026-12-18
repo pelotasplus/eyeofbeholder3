@@ -170,12 +170,20 @@ class ResFileTest {
     }
 
     @Test fun `a dictionary with no hash chains fails loudly`() {
-        assertFailsWith<ResFormatException> { ResFile.parseDictionary(dictionary(listOf("a" to "1"), modulus = 0), "test") }
+        assertEquals(
+            "test: has no hash chains",
+            assertFailsWith<ResFormatException> {
+                ResFile.parseDictionary(dictionary(listOf("a" to "1"), modulus = 0), "test")
+            }.message,
+        )
     }
 
     @Test fun `a file without a name table fails on lookup by name`() {
         val r = ResFile(SyntheticRes.build(mapOf(5 to byteArrayOf(1))))
-        assertFailsWith<ResFormatException> { r.bytesOf("Thing") }
+        assertEquals(
+            "EYE.RES: has no name table (resource 0)",
+            assertFailsWith<ResFormatException> { r.bytesOf("Thing") }.message,
+        )
     }
 
     @Test fun `a looping directory chain fails loudly`() {
