@@ -126,6 +126,12 @@ class LinkerTest {
         assertEquals("res 12: extern W:missing has \"0\", not offset,source", err.message)
     }
 
+    @Test fun `a message export with a non-number offset fails loudly`() {
+        val broken = ObjectSpec(code = 12, name = "broken", exports = listOf("M:x" to "0"))
+        val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(broken)), ResourceId(12)) }
+        assertEquals("res 12: M:x has \"x\", not a number", err.message)
+    }
+
     @Test fun `a malformed import tag fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("C" to "0"))
         val err = assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken), natives = listOf("beep")), ResourceId(12)) }
