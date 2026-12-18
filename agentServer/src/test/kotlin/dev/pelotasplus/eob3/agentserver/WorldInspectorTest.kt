@@ -925,4 +925,9 @@ class WorldInspectorTest {
         assertTrue(ENTITY_ORDER.compare(a, b) < 0)
         assertTrue(ENTITY_ORDER.compare(b, a) > 0)
     }
+
+    @Test fun `entity order compares equal items as equal`() {
+        val a = EntityInfo(1, "a", 0, 0, 0, 2)
+        assertEquals(0, ENTITY_ORDER.compare(a, a))
+    }
 }
