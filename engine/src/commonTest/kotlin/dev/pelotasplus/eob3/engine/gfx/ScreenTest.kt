@@ -400,22 +400,25 @@ class ScreenTest {
     }
 
     @Test fun `a released or never assigned window is a fault`() {
-        assertFailsWith<VmFault> { screen.pane(WindowId(4)) }
-        assertFailsWith<VmFault> { screen.pane(WindowId(2)) }
-        assertFailsWith<VmFault> { screen.pane(WindowId(256)) }
-        assertFailsWith<VmFault> { screen.pane(WindowId(-1)) }
+        assertEquals("window 4 is not assigned", assertFailsWith<VmFault> { screen.pane(WindowId(4)) }.message)
+        assertEquals("window 2 is not assigned", assertFailsWith<VmFault> { screen.pane(WindowId(2)) }.message)
+        assertEquals("window 256 is out of range", assertFailsWith<VmFault> { screen.pane(WindowId(256)) }.message)
+        assertEquals("window -1 is out of range", assertFailsWith<VmFault> { screen.pane(WindowId(-1)) }.message)
         val w = screen.assignWindow(owner, 0, 0, 9, 9)
         screen.release(w)
-        assertFailsWith<VmFault> { screen.pane(w) }
-        assertFailsWith<VmFault> { screen.wipe(w, 0) }
-        assertFailsWith<VmFault> { screen.assignSubwindow(owner, w, 0, 0, 1, 1) }
+        assertEquals("$w is not assigned", assertFailsWith<VmFault> { screen.pane(w) }.message)
+        assertEquals("$w is not assigned", assertFailsWith<VmFault> { screen.wipe(w, 0) }.message)
+        assertEquals(
+            "$w is not assigned",
+            assertFailsWith<VmFault> { screen.assignSubwindow(owner, w, 0, 0, 1, 1) }.message,
+        )
     }
 
     @Test fun `refresh with a released window is a fault`() {
         val w = screen.assignWindow(owner, 0, 0, 9, 9)
         screen.release(w)
-        assertFailsWith<VmFault> { screen.refresh(w, WindowId.PAGE1) }
-        assertFailsWith<VmFault> { screen.refresh(WindowId.PAGE1, w) }
+        assertEquals("$w is not assigned", assertFailsWith<VmFault> { screen.refresh(w, WindowId.PAGE1) }.message)
+        assertEquals("$w is not assigned", assertFailsWith<VmFault> { screen.refresh(WindowId.PAGE1, w) }.message)
     }
 
     @Test fun `the 257th window is a fault`() {
