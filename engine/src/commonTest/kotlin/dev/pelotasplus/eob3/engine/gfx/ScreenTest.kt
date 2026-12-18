@@ -113,6 +113,8 @@ class ScreenTest {
     @Test fun `a window with a negative origin maps screen points into its buffer`() {
         val window = screen.assignWindow(owner, -5, -5, 5, 5)
         assertEquals(11, screen.pane(window).width)
+        assertEquals(0..10, screen.pane(window).visibleXRange())
+        assertEquals(0..10, screen.pane(window).visibleYRange())
         screen.drawDot(window, -5, -5, 3)
         screen.drawDot(window, 5, 5, 4)
         screen.drawDot(window, 6, 6, 9)
