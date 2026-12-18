@@ -499,4 +499,12 @@ class EventQueueTest {
     @Test fun `event queue capacity is 128`() {
         assertEquals(128, EventQueue.CAPACITY)
     }
+
+    @Test fun `remove with an out-of-range type leaves events`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 1, -1)
+        queue.remove(EventType(999), -1, -1)
+        assertTrue(queue.hasPending())
+    }
+
 }
