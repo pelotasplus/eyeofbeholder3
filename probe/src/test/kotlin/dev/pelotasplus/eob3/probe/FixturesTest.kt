@@ -141,7 +141,7 @@ class FixturesTest {
         val err = assertFailsWith<ResFormatException> {
             loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
         }
-        assertTrue(err.message!!.contains("holds 767 bytes, not 768"), err.message)
+        assertEquals("r/x.rgb holds 767 bytes, not 768", err.message)
     }
 
     @Test fun `a fixture loads from the work area when its files are there`() {
