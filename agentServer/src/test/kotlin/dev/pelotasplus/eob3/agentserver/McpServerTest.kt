@@ -590,7 +590,8 @@ class McpServerTest {
             val reply = json.parseToJsonElement(server.handle("""{"jsonrpc":"2.0","id":7}""")!!).jsonObject
             assertEquals(-32601, reply["error"]!!.jsonObject["code"]!!.jsonPrimitive.int)
             assertEquals("no such method", reply["error"]!!.jsonObject["message"]!!.jsonPrimitive.content)
-            assertEquals("7", reply["id"]!!.jsonPrimitive.content)
+            assertEquals(7, reply["id"]!!.jsonPrimitive.int)
+            assertFalse(reply["id"]!!.jsonPrimitive.isString)
         }
     }
 

@@ -1171,7 +1171,7 @@ class HostNativesTest {
         assertEquals(1, vm.callNative("seek_direction", listOf(0, 0, 1, -1), Vm.STACK_SIZE))
     }
 
-    @Test fun `spell_request faults when the stat pointer crosses low memory`() = runTest {
+    @Test fun `spell_request faults when the stat pointer is at the region end`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
@@ -2342,7 +2342,7 @@ class HostNativesTest {
         assertTrue(waits.isEmpty())
     }
 
-    @Test fun `set_palette with a channel past six bits is wrapped and waits nothing`() = runTest {
+    @Test fun `set_palette with a channel past six bits faults without waiting`() = runTest {
         val bad = palette(1, 11).also { it[26] = 64 }
         val waits = mutableListOf<Int>()
         val res = syntheticGame(emptyList(), listOf("set_palette"), extra = mapOf(60 to bad))
