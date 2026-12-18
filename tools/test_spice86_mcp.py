@@ -623,6 +623,31 @@ class ScratchTest(unittest.TestCase):
         self.assertIn("MCP_PORT=8370", out.getvalue())
         self.assertTrue(client.alive.called)
 
+    def test_start_records_the_live_run_once_mcp_answers(self):
+        proc = mock.Mock(pid=99999)
+        proc.poll.return_value = None
+        client = mock.Mock()
+        client.alive.side_effect = [False, True]
+        client.cpu.return_value = {"CS": 0x12F1, "IP": 0x0012}
+        out = io.StringIO()
+        env = {"EOB3_WORK": self.work, "EOB3_GAME": self.game}
+        with mock.patch.dict(os.environ, env), \
+                mock.patch.object(s, "spice86_dll", return_value="/builds/Spice86.dll"), \
+                mock.patch.object(s, "free_port", side_effect=[8370, 10370, 12370]), \
+                mock.patch.object(s.subprocess, "Popen", return_value=proc), \
+                mock.patch.object(s, "Client", return_value=client), \
+                mock.patch.object(s.time, "sleep") as sleep, \
+                contextlib.redirect_stdout(out):
+            s.cmd_start([])
+        self.assertEqual(1, sleep.call_count)
+        self.assertEqual(2, client.alive.call_count)
+        self.assertIn("PID=99999", out.getvalue())
+        self.assertIn("CSIP=12f1:0012", out.getvalue())
+        record = s._current(self.work)
+        self.assertEqual(99999, record["pid"])
+        self.assertEqual(8370, record["port"])
+        self.assertEqual(os.path.realpath(self.work), os.path.dirname(record["run"]))
+
     def test_start_times_out_when_mcp_never_comes_up(self):
         proc = mock.Mock(pid=99999)
         proc.poll.return_value = None
