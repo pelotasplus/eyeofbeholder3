@@ -1889,6 +1889,8 @@ class HostNativesTest {
         assertEquals("bitmap frame 1 out of bounds for res 54", err2.message)
         val negErr = assertFailsWith<VmFault> { vm.callNative("get_bitmap_height", listOf(54, -1), Vm.STACK_SIZE) }
         assertEquals("bitmap frame -1 out of bounds for res 54", negErr.message)
+        val maxErr = assertFailsWith<VmFault> { vm.callNative("get_bitmap_height", listOf(54, Int.MAX_VALUE), Vm.STACK_SIZE) }
+        assertEquals("bitmap frame 2147483647 out of bounds for res 54", maxErr.message)
         val negRect = assertFailsWith<VmFault> {
             vm.callNative("visible_bitmap_rect", listOf(10, 20, 0, 54, -1, 0x100), Vm.STACK_SIZE)
         }
