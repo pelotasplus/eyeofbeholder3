@@ -256,6 +256,13 @@ class XmiTest {
         assertEquals(listOf(0x40, 0x41), events.map { it.data2 })
     }
 
+    @Test fun `a note on keeps its channel in the inserted note off`() {
+        val evnt = byteArrayOf(0x93.toByte(), 60, 100, 0x0A, 0xFF.toByte(), 0x2F, 0x00)
+        val events = parseXmi(form("XMID", chunk("EVNT", evnt))).single().events
+        assertEquals(0x93, events[0].status)
+        assertEquals(0x83, events[1].status)
+    }
+
     @Test fun `note events are sorted by tick around their note off`() {
         val evnt = byteArrayOf(
             0x90.toByte(), 60, 100, 0x81.toByte(), 0x48.toByte(),
