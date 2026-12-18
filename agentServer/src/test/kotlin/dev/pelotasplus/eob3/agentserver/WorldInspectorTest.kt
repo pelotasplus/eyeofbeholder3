@@ -406,6 +406,28 @@ class WorldInspectorTest {
         }
     }
 
+    @Test fun `a child export overrides a parent export of the same tag`() = runTest {
+        val resources = mapOf(
+            ResFile.ROED to testDictionary(listOf("root" to "10", "child" to "11")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
+            10 to TestLe().u16(4).u32(15).u32(16).u32(0xFFFFFFFFL).toByteArray(),
+            11 to TestLe().u16(2).u32(17).u32(18).u32(10).toByteArray(),
+            15 to testDictionary(emptyList()),
+            16 to testDictionary(listOf("B:x" to "0")),
+            17 to testDictionary(emptyList()),
+            18 to testDictionary(listOf("B:x" to "1")),
+        )
+        val res = ResFile(testBuildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(0), ResourceId(11))
+        val inst = vm.objects[0]!!
+        vm.memory.setU8(inst.memory + 4, 11)
+        vm.memory.setU8(inst.memory + 9, 22)
+        val fields = WorldInspector().readObjectFields(vm, 0)!!
+        assertEquals("child", fields.className)
+        assertEquals(mapOf("x" to 22), fields.fields)
+    }
+
     @Test fun `readObjectFields on a class with no exports returns empty fields`() = runTest {
         val program = TestLe().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
         val res = ResFile(testBuildRes(mapOf(
