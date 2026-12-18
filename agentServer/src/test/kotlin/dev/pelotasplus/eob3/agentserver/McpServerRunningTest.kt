@@ -291,6 +291,7 @@ class McpServerRunningTest {
             assertEquals(started.screenVersion, driver.state().screenVersion)
         }
     }
+
     @Test fun `mcp start tool replaces a running game`() {
         withGame(eventGame()) { driver ->
             driver.start()
@@ -301,5 +302,4 @@ class McpServerRunningTest {
             assertEquals(0L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
-
 }

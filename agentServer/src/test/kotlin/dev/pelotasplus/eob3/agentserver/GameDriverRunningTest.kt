@@ -83,6 +83,7 @@ class GameDriverRunningTest {
             assertEquals(started.screenVersion, driver.state().screenVersion)
         }
     }
+
     @Test fun `running start tolerates a malformed save directory`() {
         val files = mapOf("SAVEGAME/SAVEGAME.DIR" to "Bad\u0000Title".encodeToByteArray())
         withGame(eventGame(), files) { driver ->
@@ -91,4 +92,13 @@ class GameDriverRunningTest {
         }
     }
 
+    @Test fun `running right click clamps the pointer and delivers its event`() {
+        withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
+            val started = driver.start()
+            val clicked = driver.click(-5, 999, right = true)
+            assertEquals(0, clicked.pointerX)
+            assertEquals(199, clicked.pointerY)
+            assertEquals(64_000L, clicked.screenVersion - started.screenVersion)
+        }
+    }
 }
