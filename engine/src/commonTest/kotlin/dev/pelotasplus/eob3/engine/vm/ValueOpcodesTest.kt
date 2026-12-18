@@ -25,6 +25,7 @@ class ValueOpcodesTest {
         assertFailsWith<VmFault> { binary(1, DIV, 0) }
         assertFailsWith<VmFault> { binary(1, MOD, 0) }
         assertFailsWith<VmFault> { binary(Int.MIN_VALUE, DIV, -1) }
+        assertFailsWith<VmFault> { binary(Int.MIN_VALUE, MOD, -1) }
     }
 
     @Test fun `LT compares signed`() = runTest {
