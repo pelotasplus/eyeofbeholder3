@@ -107,7 +107,7 @@ class WorldInspector {
             if (invOff != null) {
                 for (s in 0 until 26) {
                     val item = vm.memory.u16(inst.memory + invOff + s * 2).toShort().toInt()
-                    if (item != -1 && item != 0) invCount++
+                    if (item > 0) invCount++
                 }
             }
             out += PcInfo(
