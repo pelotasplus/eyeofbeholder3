@@ -177,4 +177,10 @@ class DacTest {
         assertEquals(0xFF000000.toInt(), dac.argb(0))
         assertEquals(version + 1, dac.version)
     }
+
+    @Test fun `set last colour white expands to white argb`() {
+        val dac = Dac()
+        dac.set(255, 63, 63, 63)
+        assertEquals(0xFFFFFFFF.toInt(), dac.argb(255))
+    }
 }
