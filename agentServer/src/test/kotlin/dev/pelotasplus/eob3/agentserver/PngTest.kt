@@ -5,8 +5,15 @@ import java.io.ByteArrayInputStream
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 
 class PngTest {
+    @Test fun `encodePng rejects a palette shorter than 256 entries`() {
+        val err = assertFailsWith<IllegalArgumentException> { encodePng(Bitmap8(1, 1), IntArray(255)) }
+        assertEquals("palette has 255 entries, needs 256", err.message)
+        assertFailsWith<IllegalArgumentException> { encodePng(Bitmap8(1, 1), IntArray(0)) }
+    }
+
     @Test fun `encodePng writes the PNG signature`() {
         val png = encodePng(Bitmap8(1, 1), IntArray(256) { 0xFF000000.toInt() })
         assertEquals(
