@@ -345,8 +345,8 @@ class ScreenTest {
         val v1 = screen.page1.version
         val v2 = page2.version
         screen.reset()
-        assertTrue(screen.page1.version > v1)
-        assertTrue(page2.version > v2)
+        assertEquals(v1 + 1, screen.page1.version)
+        assertEquals(v2 + 1, page2.version)
     }
 
     @Test fun `wipe of a subwindow outside its parent buffer fills only the clipped part`() {
