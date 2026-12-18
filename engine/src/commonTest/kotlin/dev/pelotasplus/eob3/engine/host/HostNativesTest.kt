@@ -1110,6 +1110,21 @@ class HostNativesTest {
         assertEquals("load_string: res 52 is not a string resource", err.message)
     }
 
+    @Test fun `load_string stops at the first NUL in the resource`() = runTest {
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_string"),
+            extra = mapOf(60 to Le().latin1("S:A").u8(0).latin1("B").u8(0).toByteArray()),
+        )
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x102), 0xAA)
+        vm.callNative("load_string", listOf(0x100, 60), Vm.STACK_SIZE)
+        assertEquals('A'.code, vm.memory.u8(VmPointer(0x100)))
+        assertEquals(0, vm.memory.u8(VmPointer(0x101)))
+        assertEquals(0xAA, vm.memory.u8(VmPointer(0x102)))
+    }
+
     @Test fun `load_string with a missing resource faults`() = runTest {
         val res = gameWith(emptyList(), listOf("load_string"))
         val host = Host(res, Clock {}, {})

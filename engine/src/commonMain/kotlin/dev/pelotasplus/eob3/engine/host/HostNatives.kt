@@ -590,7 +590,9 @@ class HostNatives(private val host: Host) : Natives {
                 throw VmFault("load_string: res ${args[1]} is not a string resource")
             }
             for (i in 2 until bytes.size) {
-                call.vm.memory.setU8(dest + (i - 2), bytes[i].toInt() and 0xFF)
+                val b = bytes[i].toInt() and 0xFF
+                call.vm.memory.setU8(dest + (i - 2), b)
+                if (b == 0) break
             }
             0
         }
