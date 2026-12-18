@@ -46,6 +46,7 @@ fun census(res: ResFile): List<ObjectInfo> {
             }
             val calls = mutableListOf<String>()
             val vars = mutableListOf<String>()
+            res.table(exportId)
             for ((key, _) in res.table(importId)) {
                 when (key.substringBefore(':', missingDelimiterValue = "")) {
                     "C" -> calls += key.removePrefix("C:")

@@ -58,6 +58,12 @@ class CensusTest {
         assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
     }
 
+    @Test fun `a malformed export table fails loudly`() {
+        val bytes = SyntheticRes.withObject("door", listOf("C:launch"), exportId = 1)
+        val err = assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
+        assertEquals("resource 1: has no hash chains", err.message)
+    }
+
     @Test fun `an export table that is not there fails loudly`() {
         val bytes = SyntheticRes.withObject("door", listOf("C:launch"), exportId = 77)
         assertFailsWith<ResFormatException> { census(ResFile(bytes)) }
