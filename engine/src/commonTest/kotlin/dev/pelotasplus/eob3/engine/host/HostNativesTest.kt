@@ -328,6 +328,17 @@ class HostNativesTest {
         assertEquals(0, host.screen.page1[3, 0])
     }
 
+    @Test fun `text_refresh_window with an unassigned target faults on print`() = runTest {
+        val res = gameWith(emptyList(), listOf("text_refresh_window", "print"))
+        val host = Host(res, Clock {}, {})
+        host.text.style(TextWindowId(0), ResourceId(50), 0)
+        host.text.xy(TextWindowId(0), 0, 0)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("text_refresh_window", listOf(0, 99), Vm.STACK_SIZE))
+        val err = assertFailsWith<VmFault> { vm.callNative("print", listOf(0, 51), Vm.STACK_SIZE) }
+        assertEquals("window 99 is not assigned", err.message)
+    }
+
     @Test fun `print in a text window draws into its pane`() = runTest {
         val script = Asm().run {
             val create = handler(2)
