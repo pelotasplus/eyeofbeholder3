@@ -101,8 +101,10 @@ class PalettesTest {
         dac.setPalette(1, palette(16, fade = { l, j -> (j + l) % 16 }), fades)
         dac.setPalette(3, palette(32, fade = { l, j -> (j + l) % 32 }), fades)
         assertEquals(0xB1, fades.lookaside(1, 1)!![0xB0].toInt() and 0xFF)
+        assertEquals(0xB0, fades.lookaside(1, 1)!![0xBF].toInt() and 0xFF)
         assertEquals(0xC0, fades.lookaside(1, 1)!![0xC0].toInt() and 0xFF)
         assertEquals(0xE1, fades.lookaside(3, 1)!![0xE0].toInt() and 0xFF)
+        assertEquals(0xE0, fades.lookaside(3, 1)!![0xFF].toInt() and 0xFF)
         assertEquals(0xDF, fades.lookaside(3, 1)!![0xDF].toInt() and 0xFF)
     }
 

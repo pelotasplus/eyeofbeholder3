@@ -24,12 +24,16 @@ class Pointer(private val res: ResFile) {
     val visible: Boolean get() = hideCount >= 0 && frame != null
 
     fun set(table: ResourceId, number: Int, hotX: Int, hotY: Int) {
-        if (this.table != table) {
+        val newFrames = if (this.table != table) {
             if (table.value !in res) throw VmFault("$table does not exist")
-            frames = decodeFrames(res.bytesOf(table.value))
-            this.table = table
+            decodeFrames(res.bytesOf(table.value))
+        } else {
+            frames
         }
-        frame = frames.getOrNull(number) ?: throw VmFault("pointer frame $number out of bounds for $table")
+        val newFrame = newFrames.getOrNull(number) ?: throw VmFault("pointer frame $number out of bounds for $table")
+        this.table = table
+        frames = newFrames
+        frame = newFrame
         this.hotX = hotX
         this.hotY = hotY
         version++
