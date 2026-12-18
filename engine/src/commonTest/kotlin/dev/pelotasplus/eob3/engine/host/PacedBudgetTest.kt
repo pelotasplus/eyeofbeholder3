@@ -30,7 +30,9 @@ class PacedBudgetTest {
     }
 
     @Test fun `a non-positive slice size is refused`() {
-        assertFailsWith<IllegalArgumentException> { PacedBudget(stepsPerSlice = 0) {} }
-        assertFailsWith<IllegalArgumentException> { PacedBudget(stepsPerSlice = -4) {} }
+        val zero = assertFailsWith<IllegalArgumentException> { PacedBudget(stepsPerSlice = 0) {} }
+        assertEquals("stepsPerSlice must be positive", zero.message)
+        val negative = assertFailsWith<IllegalArgumentException> { PacedBudget(stepsPerSlice = -4) {} }
+        assertEquals("stepsPerSlice must be positive", negative.message)
     }
 }
