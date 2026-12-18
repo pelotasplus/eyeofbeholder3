@@ -2779,7 +2779,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val ptr = vm.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
-        assertTrue(ptr != 0)
+        assertEquals(0x10010000, ptr)
         assertEquals("", vm.memory.cString(VmPointer(ptr)))
     }
 
