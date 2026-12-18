@@ -1003,7 +1003,7 @@ class HostNativesTest {
             vm.callNative("solid_bar_graph", listOf(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 150, 200, 20, 100), Vm.STACK_SIZE)
         }
         assertEquals("solid bar graph min 200 is past max 100", err.message)
-        assertTrue(host.screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), host.screen.pane(WindowId.PAGE2).buffer.pixels)
     }
 
     @Test fun `do_dots and do_ice read colors and hide the pointer while waiting`() = runTest {
