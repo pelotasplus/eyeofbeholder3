@@ -581,6 +581,24 @@ class McpServerTest {
         }
     }
 
+    @Test fun `walk_path with a non-array or non-string argument reports an error`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val nonArray = toolCall(server, 1, "walk_path", """{"steps":"forward"}""")
+            assertTrue(nonArray["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(
+                "missing string array steps",
+                nonArray["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
+            val nonString = toolCall(server, 2, "walk_path", """{"steps":["forward",5]}""")
+            assertTrue(nonString["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(
+                "steps must be strings",
+                nonString["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
+        }
+    }
+
     @Test fun `non-integer coordinates are rejected as missing`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)

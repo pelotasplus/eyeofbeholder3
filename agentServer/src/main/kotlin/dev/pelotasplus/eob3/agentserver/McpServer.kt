@@ -96,14 +96,7 @@ class McpServer(private val driver: GameDriver) {
                 val key = args["key"]?.jsonPrimitive?.content ?: error("missing string key")
                 textResult(formatState(driver.key(key)))
             }
-            "keys" -> {
-                val keys = args["keys"] as? JsonArray ?: error("missing string array keys")
-                val seq = keys.map {
-                    (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content
-                        ?: error("keys must be strings")
-                }
-                textResult(formatState(driver.keys(seq)))
-            }
+            "keys" -> textResult(formatState(driver.keys(args.stringList("keys"))))
             "tick" -> {
                 val count = args["count"]?.jsonPrimitive?.intOrNull ?: 2
                 textResult(formatState(driver.tick(count)))
@@ -144,9 +137,7 @@ class McpServer(private val driver: GameDriver) {
                 textResult(formatState(driver.step(dir)))
             }
             "walk_path" -> {
-                val dirs = args["steps"]?.jsonArray?.map { it.jsonPrimitive.content }
-                    ?: error("missing string array steps")
-                val res = driver.walkPath(dirs)
+                val res = driver.walkPath(args.stringList("steps"))
                 val body = buildJsonObject {
                     put("completed", res.completed)
                     put("blocked", res.blocked)
@@ -230,6 +221,14 @@ class McpServer(private val driver: GameDriver) {
         }
     } catch (t: Throwable) {
         errorResult(t.message ?: t::class.simpleName ?: "error")
+    }
+
+    private fun JsonObject.stringList(name: String): List<String> {
+        val array = this[name] as? JsonArray ?: error("missing string array $name")
+        return array.map {
+            (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content
+                ?: error("$name must be strings")
+        }
     }
 
     private fun formatState(s: DriverState): String = stateJson(s).toString()
