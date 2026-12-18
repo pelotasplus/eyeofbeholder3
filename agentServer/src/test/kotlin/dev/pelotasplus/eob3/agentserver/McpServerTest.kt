@@ -861,6 +861,19 @@ class McpServerTest {
                 toolCall(server, 116, "entities", """{"radius":5}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonArray
             assertEquals(entitiesFive, entitiesDefault)
+            val lookedDefault = json.parseToJsonElement(
+                toolCall(server, 142, "look", """{"radius":{}}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            val lookedFive = json.parseToJsonElement(
+                toolCall(server, 143, "look", """{"radius":5}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            val lookedString = json.parseToJsonElement(
+                toolCall(server, 144, "look", """{"radius":"2"}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(lookedFive["entities"], lookedDefault["entities"])
+            assertEquals(lookedFive["members"], lookedDefault["members"])
+            assertEquals(lookedFive["entities"], lookedString["entities"])
+            assertEquals(lookedFive["members"], lookedString["members"])
 
             // Inventory lists items for the 4 Quick Start PCs
             val inv = json.parseToJsonElement(
