@@ -185,6 +185,15 @@ class LinkerTest {
         assertEquals("res 12: import X:thing has an unknown type", err.message)
     }
 
+    @Test fun `a sixteen-class chain links`() {
+        val chain = (20..35).map { code ->
+            ObjectSpec(code = code, name = "c$code", parent = if (code < 35) code + 1 else null)
+        }
+        val cls = link(syntheticGame(chain), ResourceId(20))
+        assertEquals(16, cls.slots.size)
+        assertEquals((35 downTo 20).map(::ResourceId), cls.slots.map { it.code })
+    }
+
     @Test fun `a parent chain that loops fails loudly`() {
         val a = ObjectSpec(code = 10, name = "a", parent = 11)
         val b = ObjectSpec(code = 11, name = "b", parent = 10)
