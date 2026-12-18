@@ -182,7 +182,10 @@ class LinkerTest {
 
     @Test fun `an extern no class in the source's chain exports fails loudly`() {
         val broken = ObjectSpec(code = 12, name = "broken", imports = listOf("W:missing" to "0,10"))
-        assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }
+        assertEquals(
+            "no class from res 10 up exports W:missing",
+            assertFailsWith<LinkException> { link(syntheticGame(listOf(root, broken)), ResourceId(12)) }.message,
+        )
     }
 
     @Test fun `a non-number native fixup fails loudly`() {
