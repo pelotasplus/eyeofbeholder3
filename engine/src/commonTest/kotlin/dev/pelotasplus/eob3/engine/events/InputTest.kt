@@ -80,6 +80,28 @@ class InputTest {
         )
     }
 
+    @Test fun `two leave-region requests for one window both fire on leaving`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.LEAVE_REGION, wnd.value)
+        notes.add(ObjectIndex(2), MessageNumber(6), EventType.LEAVE_REGION, wnd.value)
+        val input = Input(queue, notes, screen).apply { enabled = true }
+
+        input.move(12, 12)
+        drain(queue)
+        input.move(25, 25)
+        assertEquals(
+            listOf(
+                EventType.MOUSEMOVE to ((25 shl 16) or 25),
+                EventType.LEAVE_REGION to wnd.value,
+                EventType.LEAVE_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+    }
+
     @Test fun `a region request added while inside fires enter on the next move`() {
         val queue = EventQueue()
         val notes = Notifications()
