@@ -45,6 +45,16 @@ class EnvelopeTest(unittest.TestCase):
         )
 
 
+class DefaultPathsTest(unittest.TestCase):
+    def test_environment_overrides_work_and_game_dirs(self):
+        with mock.patch.dict(os.environ, {"EOB3_WORK": "/work/x", "EOB3_GAME": "/game/x"}):
+            self.assertEqual("/work/x", s.default_work())
+            self.assertEqual("/game/x", s.default_game())
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(os.path.join(s.REPO, "..", "eob3-work"), s.default_work())
+            self.assertEqual(os.path.join(s.REPO, "..", "EOB3"), s.default_game())
+
+
 class ResponseTest(unittest.TestCase):
     def test_event_stream_answer_is_read_from_its_data_line(self):
         raw = b'event: message\ndata: {"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"CS":4096}}}\n\n'
