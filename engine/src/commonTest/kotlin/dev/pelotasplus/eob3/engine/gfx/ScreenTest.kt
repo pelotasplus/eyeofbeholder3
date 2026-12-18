@@ -364,6 +364,12 @@ class ScreenTest {
         assertEquals("window (10,10)-(20,9) has no pixels", err.message)
     }
 
+    @Test fun `Pane read reports the point outside the pane`() {
+        val sub = screen.assignWindow(owner, 10, 20, 19, 29)
+        val err = assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(10, 0) }
+        assertEquals("(10,0) is outside the pane", err.message)
+    }
+
     @Test fun `pane faults distinguish out-of-range and free ids`() {
         val out = assertFailsWith<VmFault> { screen.pane(WindowId(WindowId.LIMIT)) }
         assertEquals("window ${WindowId.LIMIT} is out of range", out.message)
