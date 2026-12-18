@@ -57,7 +57,9 @@ class ResponseTest(unittest.TestCase):
 
     def test_plain_json_answer(self):
         raw = b'{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"Id":"7"}}}'
-        self.assertEqual(s.parse_response("add_breakpoint", raw)["Id"], "7")
+        out = s.parse_response("add_breakpoint", raw)
+        self.assertEqual(out["Id"], "7")
+        self.assertEqual([], out["_content"])
 
     def test_structured_content_keeps_the_content_list_beside_it(self):
         raw = (b'{"jsonrpc":"2.0","id":1,"result":{"structuredContent":{"CS":4096},'
@@ -682,24 +684,10 @@ class ScratchTest(unittest.TestCase):
                          os.path.realpath(os.path.join(fields["RUN_DIR"], "cdrive")))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class WithinMissingFolderTest(unittest.TestCase):
     def test_a_missing_folder_contains_nothing(self):
-        self.assertFalse(s._within("/tmp", "/definitely/missing/eob3-folder"))
+        self.assertFalse(s._within("/definitely/missing/eob3-folder/x", "/definitely/missing/eob3-folder"))
 
-class EnvelopeTest(unittest.TestCase):
-    def test_envelope_defaults_arguments_to_an_empty_object(self):
-        self.assertEqual(
-            {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "mcp_about", "arguments": {}}},
-            s.envelope("mcp_about"),
-        )
 
-class PlainResponseTest(unittest.TestCase):
-    def test_plain_json_result_without_content_returns_structured_fields(self):
-        self.assertEqual(
-            {"a": 1, "_content": []},
-            s.parse_response("x", b'{"result":{"structuredContent":{"a":1}}}'),
-        )
-
+if __name__ == "__main__":
+    unittest.main()

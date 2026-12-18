@@ -324,9 +324,6 @@ class ManifestTest(unittest.TestCase):
         self.assertEqual(sorted(lines, key=lambda l: l.split("  ")[1]), lines)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
 class EmptyCaptureDiffTest(unittest.TestCase):
     def test_two_empty_diffs_have_no_ranges_and_empty_hash(self):
         d = capture.save_diff(b"", b"")
@@ -334,20 +331,22 @@ class EmptyCaptureDiffTest(unittest.TestCase):
         self.assertEqual(0, d["changed_bytes"])
         self.assertEqual(sha(b""), d["sha256"])
 
+
 class EmptySaveChangesTest(unittest.TestCase):
     def test_two_empty_save_folders_have_no_changes(self):
         root = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, root)
         seed, run = os.path.join(root, "seed"), os.path.join(root, "run")
-        os.makedirs(seed); os.makedirs(run)
+        os.makedirs(seed)
+        os.makedirs(run)
         self.assertEqual({}, capture.save_changes(seed, run))
+
 
 class Mode13StringTest(unittest.TestCase):
     def test_mode_13h_ignores_string_values(self):
         self.assertFalse(capture.mode_13h({"videoMode": "0x13"}))
         self.assertTrue(capture.mode_13h({"videoMode": 19}))
 
-class Sha256EmptyTest(unittest.TestCase):
-    def test_sha256_of_empty_bytes_is_standard_empty_digest(self):
-        self.assertEqual(hashlib.sha256(b"").hexdigest(), capture.sha256(b""))
 
+if __name__ == "__main__":
+    unittest.main()

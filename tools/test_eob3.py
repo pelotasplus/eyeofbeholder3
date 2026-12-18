@@ -433,12 +433,8 @@ class AddressesTest(unittest.TestCase):
     def test_addresses_follow_the_load_segment(self):
         a = eob3.Addresses(load=0x017D)
         self.assertEqual(a.abend, 0x9770 + 0x02AB)
+        self.assertEqual(0xA24B, eob3.Addresses(0x200).abend)
 
 
 if __name__ == "__main__":
     unittest.main()
-
-class AddressTest(unittest.TestCase):
-    def test_abend_linear_address_for_a_load_segment(self):
-        self.assertEqual((0x200 + 0x07FA) * 16 + 0x02AB, eob3.Addresses(0x200).abend)
-
