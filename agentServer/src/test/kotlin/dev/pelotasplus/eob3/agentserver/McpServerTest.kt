@@ -273,7 +273,7 @@ class McpServerTest {
         )) { driver ->
             val state = assertTimeoutPreemptively(Duration.ofSeconds(5)) { driver.start() }
             assertEquals("faulted", state.status)
-            assertTrue(state.detail!!.contains("program 10"), state.detail)
+            assertEquals("program 10: needs 4 bytes at 2, has 3", state.detail)
         }
     }
 
