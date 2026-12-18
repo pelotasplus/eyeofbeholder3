@@ -646,7 +646,7 @@ class TextTest {
         text.home(tw)
         assertEquals(0, text.textX(tw))
         assertEquals(0, text.textY(tw))
-        assertTrue(page1.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), page1.pixels)
     }
 
     @Test fun `home on page 2 wipes only page 2`() {
