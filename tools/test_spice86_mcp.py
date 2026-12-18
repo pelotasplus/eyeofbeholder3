@@ -89,6 +89,25 @@ class ResponseTest(unittest.TestCase):
             s.parse_response("step", raw)
 
 
+class ClientTest(unittest.TestCase):
+    def test_key_sends_press_then_release(self):
+        class Recording(s.Client):
+            def __init__(self):
+                super().__init__(0)
+                self.calls = []
+
+            def call(self, tool, args=None, timeout=None):
+                self.calls.append((tool, args))
+                return {}
+
+        client = Recording()
+        client.key("Escape")
+        self.assertEqual([
+            ("send_keyboard_key", {"key": "Escape", "isPressed": True}),
+            ("send_keyboard_key", {"key": "Escape", "isPressed": False}),
+        ], client.calls)
+
+
 class PortTest(unittest.TestCase):
     def test_free_port_skips_a_bound_port(self):
         port = s.free_port(45000)
