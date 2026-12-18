@@ -5,7 +5,6 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertNotEquals
 
 class DacTest {
     @Test fun `a set colour reads back six-bit and expands to 8 bits as (v shl 2) or (v shr 4)`() {
@@ -100,7 +99,7 @@ class DacTest {
         val before = dac.version
         dac.lightFade(0)
         val version = dac.version
-        assertNotEquals(before, version)
+        assertEquals(before + Dac.COLOURS - 1, version)
         dac.lightFade(0)
         assertEquals(version, dac.version)
     }
