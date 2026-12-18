@@ -483,6 +483,7 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertFailsWith<VmFault> { text.print(tw, ResourceId(13), emptyList()) }
         assertFailsWith<VmFault> { text.sprint(tw, "%s", listOf(13)) }
+        assertFailsWith<VmFault> { text.sprint(tw, "%s", listOf(99)) }
         assertFailsWith<VmFault> { text.print(tw, ResourceId(99), emptyList()) }
     }
 
