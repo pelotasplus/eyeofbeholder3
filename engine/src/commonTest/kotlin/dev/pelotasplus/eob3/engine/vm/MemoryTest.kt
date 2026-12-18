@@ -62,7 +62,7 @@ class MemoryTest {
         val memory = Memory()
         val q = memory.allocate(RegionKind.BUFFER, 3)
         val err = assertFailsWith<VmFault> { memory.u32(q) }
-        assertTrue(err.message!!.contains("4 bytes past the end of a 3-byte region"), err.message)
+        assertEquals("1000:0: 4 bytes past the end of a 3-byte region", err.message)
     }
 
     @Test fun `a byte at the end of a region is addressable`() {
