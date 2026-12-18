@@ -2181,6 +2181,20 @@ class HostNativesTest {
         }
     }
 
+    @Test fun `set_palette with zero colours faults without waiting`() = runTest {
+        val waits = mutableListOf<Int>()
+        val res = syntheticGame(
+            emptyList(),
+            listOf("set_palette"),
+            extra = mapOf(60 to Le().u16(0).toByteArray()),
+        )
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(0, 60), Vm.STACK_SIZE) }
+        assertEquals("set_palette: palette: has 0 colours", err.message)
+        assertTrue(waits.isEmpty())
+    }
+
     @Test fun `set_palette with an out-of-range region faults`() = runTest {
         val res = gameWith(emptyList(), listOf("set_palette"))
         val waits = mutableListOf<Int>()
