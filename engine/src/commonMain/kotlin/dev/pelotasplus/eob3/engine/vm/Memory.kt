@@ -118,7 +118,7 @@ class Memory(lowMemory: ByteArray = ByteArray(REGION_LIMIT)) {
     companion object {
         const val REGION_LIMIT = 65536
 
-        /** Starts above 0x1000 so allocated pointers never collide with small integer thresholds. */
+        /** Starts at 0x1000 so allocated pointers never collide with small integer thresholds. */
         private const val FIRST_REGION = 0x1000
 
         /** 0xFFFF is left out, so the high half of a pointer is never all ones. */
