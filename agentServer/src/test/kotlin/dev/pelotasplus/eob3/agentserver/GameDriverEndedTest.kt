@@ -3,6 +3,11 @@ package dev.pelotasplus.eob3.agentserver
 import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.vm.Opcode
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.jsonArray
+import kotlinx.serialization.json.jsonObject
+import kotlinx.serialization.json.jsonPrimitive
 import java.io.File
 import java.nio.file.Files
 import javax.imageio.ImageIO
@@ -61,6 +66,37 @@ class GameDriverEndedTest {
             val titles = driver.saveTitles()
             assertEquals(12, titles.size)
             assertTrue(titles.all { it.isEmpty() })
+        }
+    }
+
+    @Test fun `mcp server exposes ended state and world tools for a stopped game`() {
+        withStoppingGame { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            val json = Json { ignoreUnknownKeys = true }
+            fun call(id: Int, name: String, args: String = "{}"): JsonObject =
+                json.parseToJsonElement(
+                    server.handle(
+                        """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$name","arguments":$args}}""",
+                    )!!,
+                ).jsonObject["result"]!!.jsonObject
+            fun text(id: Int, name: String, args: String = "{}"): String =
+                call(id, name, args)["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+
+            val state = json.parseToJsonElement(text(1, "state")).jsonObject
+            assertEquals("stopped", state["status"]!!.jsonPrimitive.content)
+            assertEquals("load_level", state["detail"]!!.jsonPrimitive.content)
+            assertEquals("[]", text(2, "party"))
+            assertEquals("no active party", text(3, "ascii_map"))
+            assertEquals("[]", text(4, "list_objects"))
+            val saveList = json.parseToJsonElement(text(5, "save_list")).jsonObject["slots"]!!.jsonArray
+            assertEquals(12, saveList.size)
+            val inspect = call(6, "inspect_object", """{"index":0}""")
+            assertTrue(inspect["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(
+                "no live object at index 0",
+                inspect["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
         }
     }
 
