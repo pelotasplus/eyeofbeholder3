@@ -148,6 +148,7 @@ class ValueOpcodesTest {
         assertFailsWith<VmFault> { eval { u8(88) } }
     }
 
+    // Fault messages pin the byte offset inside the assembled handler.
     @Test fun `reading past the end of the code faults`() = runTest {
         val vm = Vm(oneHandler { handler(2); u8(SHTC.ordinal) }, RecordingNatives())
         val err = assertFailsWith<VmFault> { vm.runCreate() }
@@ -163,9 +164,9 @@ class ValueOpcodesTest {
         val valueErr = assertFailsWith<VmFault> { value.runCreate() }
         assertEquals("code read past the end at res 10 offset 26 in thing", valueErr.message)
 
-        val default = Vm(oneHandler { handler(2); lngc(-1).op(CASE).u16(1); u32(-1).u16(0) }, RecordingNatives())
+        val default = Vm(oneHandler { handler(2); lngc(5).op(CASE).u16(1); u32(-1).u16(0) }, RecordingNatives())
         val defaultErr = assertFailsWith<VmFault> { default.runCreate() }
-        assertEquals("code read past the end at res 10 offset 16384 in thing", defaultErr.message)
+        assertEquals("code read past the end at res 10 offset 30 in thing", defaultErr.message)
     }
 
     @Test fun `CALL through a value that names no native raises VmFault`() = runTest {
