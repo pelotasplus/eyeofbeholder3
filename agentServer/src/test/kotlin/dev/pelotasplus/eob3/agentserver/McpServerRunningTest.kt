@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.agentserver
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -9,18 +10,22 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 
 class McpServerRunningTest {
+    private val json = Json { ignoreUnknownKeys = true }
+
+    private fun call(server: McpServer, name: String, args: String): kotlinx.serialization.json.JsonObject =
+        json.parseToJsonElement(
+            server.handle(
+                """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"$name","arguments":$args}}""",
+            )!!,
+        ).jsonObject["result"]!!.jsonObject
+
+    private fun text(reply: kotlinx.serialization.json.JsonObject): String =
+        reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+
     @Test fun `mcp look combines synthetic state party and entities`() {
         withPartyGame(running = true) { driver ->
             driver.start()
-            val server = McpServer(driver)
-            val json = Json { ignoreUnknownKeys = true }
-            val reply = json.parseToJsonElement(
-                server.handle(
-                    """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"look","arguments":{"radius":6}}}""",
-                )!!,
-            ).jsonObject["result"]!!.jsonObject
-            val text = reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-            val body = json.parseToJsonElement(text).jsonObject
+            val body = json.parseToJsonElement(text(call(McpServer(driver), "look", """{"radius":6}"""))).jsonObject
             assertEquals("running", body["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
             val party = body["state"]!!.jsonObject["party"]!!.jsonObject
             assertEquals(0, party["x"]!!.jsonPrimitive.int)
@@ -30,6 +35,15 @@ class McpServerRunningTest {
                 listOf(1001, 1002),
                 body["entities"]!!.jsonArray.map { it.jsonObject["index"]!!.jsonPrimitive.int },
             )
+        }
+    }
+
+    @Test fun `mcp inspect_object rejects a negative index`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val reply = call(McpServer(driver), "inspect_object", """{"index":-1}""")
+            assertEquals(JsonPrimitive(true), reply["isError"])
+            assertEquals("no live object at index -1", text(reply))
         }
     }
 }
