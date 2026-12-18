@@ -1747,6 +1747,7 @@ class HostNativesTest {
         assertEquals(0xE9, vm.memory.u8(VmPointer(0x200)))
         assertEquals(0x80, vm.memory.u8(VmPointer(0x201)))
         assertEquals(0, vm.memory.u8(VmPointer(0x202)))
+        assertEquals(2, vm.callNative("string_len", listOf(0x200), Vm.STACK_SIZE))
     }
 
     @Test fun `copy_string onto itself keeps the string`() = runTest {
