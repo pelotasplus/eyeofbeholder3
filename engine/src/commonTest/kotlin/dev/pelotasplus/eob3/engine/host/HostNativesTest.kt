@@ -2765,6 +2765,29 @@ class HostNativesTest {
         }
     }
 
+    @Test fun `more native calls report missing arguments`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val names = listOf(
+            "assign_window", "assign_subwindow", "release_window", "refresh_window", "mouse_in_window",
+            "set_mouse_pointer", "set_wait_pointer", "text_window", "text_style", "text_xy", "text_color",
+            "print", "home", "char_width", "font_height", "crout", "text_refresh_window",
+            "get_x1", "get_x2", "get_y1", "get_y2", "set_x1", "set_x2", "set_y1", "set_y2",
+            "notify", "cancel", "step_X", "step_Y", "step_FDIR", "step_square_X", "step_square_Y",
+            "step_region", "distance", "seek_direction", "spell_request", "spell_list",
+            "load_string", "load_resource", "string_len", "string_compare", "string_force_lower",
+            "string_force_upper", "copy_string", "strval", "savegame_title", "set_savegame_title",
+            "restore_items", "restore_level_objects", "resume_items", "resume_level", "save_game",
+            "suspend_game", "change_level",
+        )
+        for (name in names) {
+            val err = assertFailsWith<VmFault> { vm.callNative(name, emptyList(), Vm.STACK_SIZE) }
+            assertEquals("$name: missing argument 0", err.message, name)
+            assertTrue(err.cause is IndexOutOfBoundsException, name)
+        }
+    }
+
     @Test fun `malformed resource data is wrapped in VmFault at the native boundary`() = runTest {
         val res = syntheticGame(
             emptyList(),
