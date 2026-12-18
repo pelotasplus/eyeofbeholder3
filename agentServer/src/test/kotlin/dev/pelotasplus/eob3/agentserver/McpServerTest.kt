@@ -218,6 +218,23 @@ class McpServerTest {
         }
     }
 
+    @Test fun `start tool reports a malformed EYE RES as an error`() {
+        val bad = java.nio.file.Files.createTempDirectory("eob3-bad-game").toFile()
+        try {
+            java.io.File(bad, "EYE.RES").writeBytes(byteArrayOf(1, 2, 3))
+            GameDriver(bad).use { driver ->
+                val server = McpServer(driver)
+                val result = toolCall(server, 1, "start")
+                assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean())
+                val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                assertEquals("EYE.RES: needs 36 bytes at 0, has 3", text)
+                assertEquals("idle", driver.state().status)
+            }
+        } finally {
+            bad.deleteRecursively()
+        }
+    }
+
     @Test fun `state tool reports the idle pointer and screen version before start`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)

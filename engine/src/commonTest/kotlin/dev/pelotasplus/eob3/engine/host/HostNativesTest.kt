@@ -262,6 +262,15 @@ class HostNativesTest {
         assertEquals("res 99 does not exist", err.message)
     }
 
+    @Test fun `text_style accepts a justify value that faults only on print`() = runTest {
+        val res = gameWith(emptyList(), listOf("text_style", "print"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("text_style", listOf(0, 50, 5), Vm.STACK_SIZE))
+        val err = assertFailsWith<VmFault> { vm.callNative("print", listOf(0, 51), Vm.STACK_SIZE) }
+        assertEquals("justify 5 is not 0..3", err.message)
+    }
+
     @Test fun `text_color rejects current colour indexes outside 0 to 255`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
