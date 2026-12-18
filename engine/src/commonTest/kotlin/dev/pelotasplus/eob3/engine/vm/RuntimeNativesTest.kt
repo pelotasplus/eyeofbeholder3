@@ -111,6 +111,14 @@ class RuntimeNativesTest {
         assertEquals(0, vm.native("create_object", 10))
     }
 
+    @Test fun `destroy_object on an empty slot does not report it destroyed`() = runTest {
+        val destroyed = mutableListOf<ObjectIndex>()
+        val res = syntheticGame(listOf(prog), listOf("beep", "launch"))
+        val vm = Vm(res, RuntimeNatives(RecordingNatives()), onDestroyed = { destroyed += it })
+        assertFailsWith<VmFault> { vm.native("destroy_object", 7) }
+        assertTrue(destroyed.isEmpty())
+    }
+
     @Test fun `destroy_object reports the destroyed index to the host`() = runTest {
         val destroyed = mutableListOf<ObjectIndex>()
         val res = syntheticGame(listOf(prog), listOf("beep", "launch"))

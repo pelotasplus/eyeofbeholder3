@@ -72,8 +72,8 @@ class Vm(
 
     internal suspend fun destroyObject(base: Int, index: ObjectIndex): Int {
         val result = send(base, index, MessageNumber.DESTROY, emptyList())
-        onDestroyed(index)
         destroyInstance(index)
+        onDestroyed(index)
         return result
     }
 
