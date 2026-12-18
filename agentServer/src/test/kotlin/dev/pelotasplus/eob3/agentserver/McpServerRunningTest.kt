@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.agentserver
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
 import kotlinx.serialization.json.jsonArray
@@ -12,14 +13,14 @@ import kotlin.test.assertEquals
 class McpServerRunningTest {
     private val json = Json { ignoreUnknownKeys = true }
 
-    private fun call(server: McpServer, name: String, args: String): kotlinx.serialization.json.JsonObject =
+    private fun call(server: McpServer, name: String, args: String): JsonObject =
         json.parseToJsonElement(
             server.handle(
                 """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"$name","arguments":$args}}""",
             )!!,
         ).jsonObject["result"]!!.jsonObject
 
-    private fun text(reply: kotlinx.serialization.json.JsonObject): String =
+    private fun text(reply: JsonObject): String =
         reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
 
     @Test fun `mcp look combines synthetic state party and entities`() {

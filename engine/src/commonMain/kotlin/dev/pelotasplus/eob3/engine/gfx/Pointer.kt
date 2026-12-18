@@ -17,9 +17,12 @@ class Pointer(private val res: ResFile) {
     private var hotX: Int = 0
     private var hotY: Int = 0
     // set_wait_pointer stores these for API compatibility; pointer drawing is a known stub for them.
-    private var waitNumber: Int = -1
-    private var waitHotX: Int = 0
-    private var waitHotY: Int = 0
+    internal var waitNumber: Int = -1
+        private set
+    internal var waitHotX: Int = 0
+        private set
+    internal var waitHotY: Int = 0
+        private set
 
     val visible: Boolean get() = hideCount >= 0 && frame != null
 

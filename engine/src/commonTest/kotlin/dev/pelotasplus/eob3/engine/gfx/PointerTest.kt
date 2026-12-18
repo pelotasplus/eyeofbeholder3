@@ -273,7 +273,7 @@ class PointerTest {
         }
     }
 
-    @Test fun `a hidden composite keeps the page size and starts a fresh version`() {
+    @Test fun `a frameless composite keeps the page size and starts a fresh version`() {
         val page = Bitmap8(10, 7)
         page.fill(2)
         val pointer = Pointer(pointerRes())
@@ -282,10 +282,10 @@ class PointerTest {
         assertEquals(10, out.width)
         assertEquals(7, out.height)
         assertEquals(0, out.version)
-        assertEquals(2, out[9, 6])
+        assertContentEquals(page.pixels, out.pixels)
     }
 
-    @Test fun `setWait leaves visibility version and frame unchanged`() {
+    @Test fun `setWait stores the wait pointer without changing visibility or frame`() {
         val page = Bitmap8(4, 4)
         page.fill(1)
         val pointer = Pointer(pointerRes())
@@ -294,9 +294,13 @@ class PointerTest {
         val version = pointer.version
         pointer.setWait(3, 10, 20)
         assertEquals(version, pointer.version)
+        assertEquals(3, pointer.waitNumber)
+        assertEquals(10, pointer.waitHotX)
+        assertEquals(20, pointer.waitHotY)
         assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
         pointer.setWait(-1, 0, 0)
         assertEquals(version, pointer.version)
+        assertEquals(-1, pointer.waitNumber)
         assertTrue(pointer.visible)
     }
 

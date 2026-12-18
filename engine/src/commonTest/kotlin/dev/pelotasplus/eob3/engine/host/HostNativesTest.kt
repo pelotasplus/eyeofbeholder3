@@ -3229,6 +3229,20 @@ class HostNativesTest {
         assertEquals(6, host.screen.page1[5, 3])
     }
 
+    @Test fun `line_to on a released selected window faults and keeps the last gfx point`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val sub = host.screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 19, 19)
+        vm.callNative("draw_line", listOf(sub.value, 5, 12, 5, 12, 7), Vm.STACK_SIZE)
+        vm.callNative("release_window", listOf(sub.value), Vm.STACK_SIZE)
+        val err = assertFailsWith<VmFault> { vm.callNative("line_to", listOf(25, 12, 8), Vm.STACK_SIZE) }
+        assertEquals("window ${sub.value} is not assigned", err.message)
+        assertEquals(sub, host.lastGfxPage)
+        assertEquals(5, host.lastGfxX)
+        assertEquals(12, host.lastGfxY)
+    }
+
     @Test fun `line_to ignores incomplete trailing arguments`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})

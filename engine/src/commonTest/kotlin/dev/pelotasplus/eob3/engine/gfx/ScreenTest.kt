@@ -456,8 +456,8 @@ class ScreenTest {
     @Test fun `Pane read outside its parent buffer is rejected`() {
         val parent = screen.assignWindow(owner, 10, 10, 19, 19)
         val sub = screen.assignSubwindow(owner, parent, 5, 5, 15, 15)
-        val err = assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(10, 0) }
-        assertEquals("(10,0) is outside the pane", err.message)
+        val err = assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(0, 5) }
+        assertEquals("(0,5) is outside the pane", err.message)
     }
 
     @Test fun `pane faults distinguish out-of-range and free ids`() {

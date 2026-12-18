@@ -88,12 +88,13 @@ class SaveCodecTest {
         val last = ObjectIndex.NUM_OBJECTS - 1
         saveRange(Vm(syntheticGame(emptyList()), Natives { _, _, _ -> 0 }), store, "ONE.BIN", last, last)
         val res = syntheticGame(listOf(driverSpec), listOf("go"))
+        var releases = 0
         val vm = Vm(
             res,
             Natives { call, name, _ ->
                 when (name) {
                     "go" -> {
-                        restoreRange(call, store, "ONE.BIN", last, last, restoring = true) { error("release") }
+                        restoreRange(call, store, "ONE.BIN", last, last, restoring = true) { releases++ }
                         1
                     }
                     else -> error(name)
@@ -102,6 +103,8 @@ class SaveCodecTest {
         )
         vm.createInstance(ObjectIndex(2000), ResourceId(11))
         assertEquals(1, vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList()))
+        assertNull(vm.objects[last])
+        assertEquals(0, releases)
     }
 
     @Test fun `saveRange of an empty range writes only the magic`() {
