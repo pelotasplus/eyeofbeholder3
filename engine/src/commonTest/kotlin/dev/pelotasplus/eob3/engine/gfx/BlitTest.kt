@@ -286,8 +286,11 @@ class BlitTest {
     }
 
     @Test fun `a bad lookaside is rejected even when the draw is unscaled`() {
-        assertFailsWith<IllegalArgumentException> {
-            screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 1), 0, 0, 0, 0, ByteArray(16))
-        }
+        assertEquals(
+            "lookaside is 16 bytes, not 256",
+            assertFailsWith<IllegalArgumentException> {
+                screen.drawBitmap(WindowId.PAGE1, frame(1, 1, 1), 0, 0, 0, 0, ByteArray(16))
+            }.message,
+        )
     }
 }
