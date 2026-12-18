@@ -231,7 +231,10 @@ class MemoryTest {
         val memory = Memory()
         val p = memory.allocate(RegionKind.INSTANCE, 8)
         memory.free(p.region)
-        assertFailsWith<VmFault> { memory.u8(p) }
+        assertEquals(
+            "1000:0: region 4096 is not allocated",
+            assertFailsWith<VmFault> { memory.u8(p) }.message,
+        )
         assertEquals(p.region, memory.allocate(RegionKind.INSTANCE, 4).region)
     }
 
