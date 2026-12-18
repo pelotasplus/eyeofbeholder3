@@ -209,9 +209,35 @@ class RuntimeNativesTest {
         val (vm, _) = vm()
         for (name in listOf("create_program", "create_object", "destroy_object", "peekmem", "pokemem")) {
             val err = assertFailsWith<VmFault> { vm.native(name) }
-            assertEquals("$name: invalid arguments", err.message, name)
+            assertEquals("$name: missing argument 0", err.message, name)
             assertTrue(err.cause is IndexOutOfBoundsException, name)
         }
+        val partial = assertFailsWith<VmFault> { vm.native("pokemem", 0) }
+        assertEquals("pokemem: missing argument 1", partial.message)
+        assertTrue(partial.cause is IndexOutOfBoundsException)
+    }
+
+    @Test fun `a native may still send after a missing argument fault`() = runTest {
+        val target = Asm().run {
+            val five = handler(2)
+            shtc(42).end()
+            ObjectSpec(11, "other", exports = listOf("M:5" to "$five"), body = build())
+        }
+        val res = syntheticGame(listOf(prog, target), listOf("beep", "launch", "send"))
+        val vm = Vm(
+            res,
+            RuntimeNatives(
+                Natives { call, name, _ ->
+                    when (name) {
+                        "send" -> call.send(ObjectIndex(2), MessageNumber(5), emptyList())
+                        else -> error(name)
+                    }
+                },
+            ),
+        )
+        vm.createInstance(ObjectIndex(2), ResourceId(11))
+        assertFailsWith<VmFault> { vm.native("peekmem") }
+        assertEquals(42, vm.native("send", 0))
     }
 
     @Test fun `peekmem and pokemem use the last u32 and fault past the end of low memory`() = runTest {

@@ -115,8 +115,8 @@ class SaveStoreTest {
         val store = SaveStore()
         val dirErr = assertFailsWith<VmFault> { store.readDirectory() }
         assertEquals("SAVEGAME.DIR is missing", dirErr.message)
-        val high = assertFailsWith<VmFault> { SaveSlot(12) }
-        assertEquals("save slot 12 is out of range", high.message)
+        val high = assertFailsWith<VmFault> { SaveSlot(SaveSlot.NUM_SAVEGAMES) }
+        assertEquals("save slot ${SaveSlot.NUM_SAVEGAMES} is out of range", high.message)
         val low = assertFailsWith<VmFault> { SaveSlot(-1) }
         assertEquals("save slot -1 is out of range", low.message)
     }

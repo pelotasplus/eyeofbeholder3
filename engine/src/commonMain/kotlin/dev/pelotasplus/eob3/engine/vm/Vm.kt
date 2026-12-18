@@ -117,9 +117,7 @@ class Vm(
         val id = ++lastCallId
         openCalls += OpenCall(id, live)
         try {
-            return natives.call(NativeCall(this, id, base), name, args)
-        } catch (e: IndexOutOfBoundsException) {
-            throw VmFault("$name: invalid arguments", e)
+            return natives.call(NativeCall(this, id, base), name, SafeArgs(name, args))
         } finally {
             openCalls.removeAt(openCalls.lastIndex)
         }
@@ -129,6 +127,16 @@ class Vm(
     internal fun isInnermost(id: Int): Boolean = openCalls.lastOrNull() == OpenCall(id, live)
 
     private data class OpenCall(val id: Int, val live: Int)
+
+    private class SafeArgs(private val name: String, private val values: List<Int>) : AbstractList<Int>() {
+        override val size: Int get() = values.size
+
+        override fun get(index: Int): Int = try {
+            values[index]
+        } catch (e: IndexOutOfBoundsException) {
+            throw VmFault("$name: missing argument $index", e)
+        }
+    }
 
     private val nativeNames: Map<Int, String> by lazy { nativeTable(res) }
     private val nativeSlots: Map<String, Int> by lazy { nativeNames.entries.associate { it.value to it.key } }

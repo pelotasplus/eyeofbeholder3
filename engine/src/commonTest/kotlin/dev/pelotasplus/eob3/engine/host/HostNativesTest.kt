@@ -21,6 +21,7 @@ import dev.pelotasplus.eob3.engine.save.lvlBinName
 import dev.pelotasplus.eob3.engine.save.lvlTmpName
 import dev.pelotasplus.eob3.engine.save.saveRange
 import dev.pelotasplus.eob3.engine.vm.Asm
+import dev.pelotasplus.eob3.engine.vm.Memory
 import dev.pelotasplus.eob3.engine.vm.MessageNumber
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import dev.pelotasplus.eob3.engine.vm.ObjectSpec
@@ -1773,6 +1774,19 @@ class HostNativesTest {
             vm.callNative("load_sound_block", listOf(0, Int.MAX_VALUE, 0x100), Vm.STACK_SIZE)
         }
         assertEquals("sound block of 2147483648 entries is too large", err.message)
+        val limit = Memory.REGION_LIMIT / 4
+        val tooMany = assertFailsWith<VmFault> {
+            vm.callNative("load_sound_block", listOf(0, limit, 1), Vm.STACK_SIZE)
+        }
+        assertEquals("sound block of ${limit + 1} entries is too large", tooMany.message)
+        val fits = assertFailsWith<VmFault> {
+            vm.callNative("load_sound_block", listOf(0, limit - 1, 1), Vm.STACK_SIZE)
+        }
+        assertTrue(fits.message!!.contains("past the end"), fits.message)
+        val hugeStart = assertFailsWith<VmFault> {
+            vm.callNative("load_sound_block", listOf(Int.MIN_VALUE, Int.MAX_VALUE, 0x100), Vm.STACK_SIZE)
+        }
+        assertEquals("sound block of 4294967296 entries is too large", hugeStart.message)
     }
 
     @Test fun `load_sound_block faults when its id list crosses low memory`() = runTest {
@@ -2518,9 +2532,12 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         for (name in listOf("draw_dot", "get_text_x", "savegame_title", "solid_bar_graph")) {
             val err = assertFailsWith<VmFault> { vm.callNative(name, emptyList(), Vm.STACK_SIZE) }
-            assertEquals("$name: invalid arguments", err.message, name)
+            assertEquals("$name: missing argument 0", err.message, name)
+            assertTrue(err.cause is IndexOutOfBoundsException, name)
         }
-        assertEquals(0x100000, vm.callNative("heapfree", emptyList(), Vm.STACK_SIZE))
+        val partial = assertFailsWith<VmFault> { vm.callNative("draw_dot", listOf(0), Vm.STACK_SIZE) }
+        assertEquals("draw_dot: missing argument 1", partial.message)
+        assertTrue(partial.cause is IndexOutOfBoundsException)
     }
 
     @Test fun `malformed resource data is wrapped in VmFault at the native boundary`() = runTest {
