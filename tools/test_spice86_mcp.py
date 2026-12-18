@@ -403,6 +403,17 @@ class ScratchTest(unittest.TestCase):
         self.assertIn("--ReproducibleRun", command)
         self.assertEqual(os.path.join(self.work, "cdrive"), command[command.index("--CDrive") + 1])
 
+    def test_command_includes_default_exe_args_and_flags(self):
+        command = s.spice86_command(self.work, 8370, [])
+        self.assertEqual("eye start", command[command.index("--ExeArgs") + 1])
+        self.assertIn("--Debug", command)
+        for flag, value in (
+            ("--ReproducibleRun", "3000000"),
+            ("--HeadlessMode", "Minimal"),
+            ("--AudioEngine", "Dummy"),
+        ):
+            self.assertEqual(value, command[command.index(flag) + 1], flag)
+
     def test_command_defaults_are_not_repeated_when_supplied(self):
         command = s.spice86_command(
             self.work, 8370,
