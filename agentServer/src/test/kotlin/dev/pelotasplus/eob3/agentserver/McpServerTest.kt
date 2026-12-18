@@ -572,12 +572,15 @@ class McpServerTest {
                 "missing string array keys",
                 nonArray["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             )
-            val nonString = toolCall(server, 2, "keys", """{"keys":["Escape",5]}""")
-            assertTrue(nonString["isError"]!!.jsonPrimitive.content.toBoolean())
-            assertEquals(
-                "keys must be strings",
-                nonString["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
-            )
+            for ((i, element) in listOf("5", "true", "null", "{}", "[]").withIndex()) {
+                val nonString = toolCall(server, i + 2, "keys", """{"keys":["Escape",$element]}""")
+                assertTrue(nonString["isError"]!!.jsonPrimitive.content.toBoolean(), element)
+                assertEquals(
+                    "keys must be strings",
+                    nonString["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                    element,
+                )
+            }
         }
     }
 
@@ -684,12 +687,15 @@ class McpServerTest {
                 "missing string array steps",
                 nonArray["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             )
-            val nonString = toolCall(server, 2, "walk_path", """{"steps":["forward",5]}""")
-            assertTrue(nonString["isError"]!!.jsonPrimitive.content.toBoolean())
-            assertEquals(
-                "steps must be strings",
-                nonString["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
-            )
+            for ((i, element) in listOf("5", "true", "null", "{}", "[]").withIndex()) {
+                val nonString = toolCall(server, i + 2, "walk_path", """{"steps":["forward",$element]}""")
+                assertTrue(nonString["isError"]!!.jsonPrimitive.content.toBoolean(), element)
+                assertEquals(
+                    "steps must be strings",
+                    nonString["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+                    element,
+                )
+            }
         }
     }
 
