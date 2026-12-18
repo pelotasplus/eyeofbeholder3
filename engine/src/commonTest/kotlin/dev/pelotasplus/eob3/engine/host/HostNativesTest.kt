@@ -3385,4 +3385,13 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("flush_event_queue", listOf(-1, -1, -1), Vm.STACK_SIZE))
     }
 
+
+    @Test fun `get_text_x and get_text_y default zero`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("get_text_x", listOf(0), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("get_text_y", listOf(0), Vm.STACK_SIZE))
+    }
+
 }
