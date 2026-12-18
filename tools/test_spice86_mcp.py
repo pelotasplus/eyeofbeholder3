@@ -101,6 +101,23 @@ class Recording(s.Client):
 
 
 class ClientTest(unittest.TestCase):
+    def test_alive_is_false_on_mcp_error_and_true_on_reply(self):
+        class Down(s.Client):
+            def __init__(self):
+                super().__init__(0)
+                self.calls = 0
+
+            def call(self, tool, args=None, timeout=None):
+                self.calls += 1
+                raise s.McpError("down")
+
+        down = Down()
+        self.assertFalse(down.alive())
+        self.assertEqual(1, down.calls)
+        client = Recording()
+        self.assertTrue(client.alive())
+        self.assertEqual([("mcp_about", None)], client.calls)
+
     def test_key_sends_press_then_release(self):
         client = Recording()
         client.key("Escape")
