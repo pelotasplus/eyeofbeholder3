@@ -491,7 +491,7 @@ class WorldInspectorTest {
         resources[12] = testDictionary(
             listOf(
                 "N:OBJECT" to "grave",
-                "B:x" to "0", "B:y" to "1", "W:crossW" to "2", "L:crossL" to "2",
+                "B:x" to "0", "B:y" to "1", "W:crossW" to "2", "L:crossL" to "0",
             ),
         )
         val res = ResFile(testBuildRes(resources))

@@ -182,8 +182,7 @@ class SaveCodecTest {
             Le().u8(26).u16(0).u32(0xFFFFFFFFL).u16(2).u8(0xAA).toByteArray(),
         )
         val res = syntheticGame(listOf(driverSpec), listOf("go"))
-        lateinit var vm: Vm
-        vm = Vm(
+        val vm = Vm(
             res,
             Natives { call, name, _ ->
                 when (name) {
