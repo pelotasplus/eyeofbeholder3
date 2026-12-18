@@ -1018,6 +1018,12 @@ class ScratchTest(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(self.work, "current.json")))
 
 
+class WithinTest(unittest.TestCase):
+    def test_a_folder_contains_itself(self):
+        with tempfile.TemporaryDirectory() as d:
+            self.assertTrue(s._within(d, d))
+
+
 class WithinMissingFolderTest(unittest.TestCase):
     def test_a_missing_folder_contains_nothing(self):
         self.assertFalse(s._within("/definitely/missing/eob3-folder/x", "/definitely/missing/eob3-folder"))
