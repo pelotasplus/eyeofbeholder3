@@ -199,6 +199,14 @@ class XmiTest {
         assertEquals(listOf<Byte>(1, 2), sequences[0].events[0].data!!.toList())
     }
 
+    @Test fun `a meta event with zero length keeps an empty payload`() {
+        val evnt = byteArrayOf(0xFF.toByte(), 0x01, 0x00, 0xFF.toByte(), 0x2F, 0x00)
+        val seq = parseXmi(form("XMID", chunk("EVNT", evnt))).single()
+        val meta = seq.events.single()
+        assertEquals(0x01, meta.metaType)
+        assertEquals(0, meta.data!!.size)
+    }
+
     @Test fun `a meta length larger than the remaining bytes is clamped`() {
         val evnt = byteArrayOf(0xFF.toByte(), 0x01, 0x05, 0x41, 0x42)
         val seq = parseXmi(form("XMID", chunk("EVNT", evnt))).single()
