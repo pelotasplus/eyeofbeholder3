@@ -57,6 +57,7 @@ class TextTest {
                 13 to Le().latin1("X:AB").u8(0).toByteArray(),
                 14 to Le().latin1("S:A").u8(0).latin1("B").u8(0).toByteArray(),
                 15 to Le().latin1("S:AB").toByteArray(),
+                16 to Le().latin1("S:").u8(0xE9).u8(0).toByteArray(),
             ),
         ),
     )
@@ -448,6 +449,11 @@ class TextTest {
     @Test fun `%u %x %X %c %a format, and an unknown specifier prints nothing`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("4294967295 ff ffffffff A BA .", text.format(tw, "%u %x %X %c %a %%.", listOf(-1, 255, -1, 0x141, 0x1234)))
+    }
+
+    @Test fun `format percent s keeps high latin1 bytes`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("\u00E9", text.format(tw, "%s", listOf(16)))
     }
 
     @Test fun `format prints int minimum as signed and hex unsigned`() {
