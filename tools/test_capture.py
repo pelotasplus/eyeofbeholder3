@@ -136,6 +136,15 @@ class DifferencesTest(unittest.TestCase):
     def test_different_saves_differ(self):
         self.assertNotEqual([], capture.differences(self.manifest(), self.manifest(), {}, {"A.BIN": {}}))
 
+    def test_changed_save_contents_differ(self):
+        self.assertNotEqual(
+            [],
+            capture.differences(
+                self.manifest(), self.manifest(),
+                {"A.BIN": {"changed_bytes": 1}}, {"A.BIN": {"changed_bytes": 2}},
+            ),
+        )
+
 
 class Mode13hTest(unittest.TestCase):
     def test_mode_13h_needs_an_integer_mode_value_equal_to_0x13(self):
