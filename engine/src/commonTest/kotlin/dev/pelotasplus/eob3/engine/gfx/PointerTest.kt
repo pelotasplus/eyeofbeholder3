@@ -330,4 +330,8 @@ class PointerTest {
         assertTrue(pointer.version > before)
         assertFalse(pointer.visible)
     }
+
+    @Test fun `a fresh pointer starts at version zero`() {
+        assertEquals(0L, Pointer(pointerRes()).version)
+    }
 }
