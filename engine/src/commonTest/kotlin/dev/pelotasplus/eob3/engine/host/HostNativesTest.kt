@@ -553,6 +553,9 @@ class HostNativesTest {
         vm.callNative("text_xy", listOf(0, 7, 8), Vm.STACK_SIZE)
         assertEquals(7, vm.callNative("get_text_x", listOf(0), Vm.STACK_SIZE))
         assertEquals(8, vm.callNative("get_text_y", listOf(0), Vm.STACK_SIZE))
+        vm.callNative("text_xy", listOf(0, -2, -3), Vm.STACK_SIZE)
+        assertEquals(-2, vm.callNative("get_text_x", listOf(0), Vm.STACK_SIZE))
+        assertEquals(-3, vm.callNative("get_text_y", listOf(0), Vm.STACK_SIZE))
         assertEquals(3, vm.callNative("char_width", listOf(0, 'A'.code), Vm.STACK_SIZE))
         assertEquals(5, vm.callNative("font_height", listOf(0), Vm.STACK_SIZE))
     }
