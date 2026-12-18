@@ -314,9 +314,9 @@ class ScreenTest {
         assertEquals(v0, screen.version)
         screen.pane(WindowId.PAGE1).put(1, 1, 3)
         val v1 = screen.version
-        assertTrue(v1 > v0)
+        assertEquals(v0 + 1, v1)
         screen.wipe(WindowId.PAGE1, 2)
-        assertTrue(screen.version > v1)
+        assertEquals(v1 + Screen.WIDTH * Screen.HEIGHT, screen.version)
     }
 
     @Test fun `wipe fills only the pane`() {
