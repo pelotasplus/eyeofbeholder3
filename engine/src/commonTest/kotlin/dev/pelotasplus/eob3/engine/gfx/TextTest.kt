@@ -776,8 +776,14 @@ class TextTest {
     @Test fun `text window numbers run 0 until 32`() {
         TextWindowId(0)
         TextWindowId(31)
-        assertFailsWith<VmFault> { TextWindowId(32) }
-        assertFailsWith<VmFault> { TextWindowId(-1) }
+        assertEquals(
+            "text window 32 is out of range",
+            assertFailsWith<VmFault> { TextWindowId(32) }.message,
+        )
+        assertEquals(
+            "text window -1 is out of range",
+            assertFailsWith<VmFault> { TextWindowId(-1) }.message,
+        )
     }
 
     @Test fun `reset leaves text window positions at zero`() {
