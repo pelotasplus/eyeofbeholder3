@@ -12,6 +12,12 @@ class KeysTest {
         assertEquals(0x1E61, biosKey(Key.A, 'a'))
     }
 
+    @Test fun `a shifted letter key keeps its uppercase character`() {
+        assertEquals(0x1E41, biosKey(Key.A, 'A'))
+        assertEquals(0x2C5A, biosKey(Key.Z, 'Z'))
+        assertEquals(0x1E41, biosKey(Key.Unknown, 'A'))
+    }
+
     @Test fun `letters and digits without a character fall back to lowercase ASCII`() {
         assertEquals(0x1E61, biosKey(Key.A, null))
         assertEquals(0x2C7A, biosKey(Key.Z, null))
