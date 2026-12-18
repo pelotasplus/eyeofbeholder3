@@ -370,6 +370,7 @@ class ShapesTest {
         val p2 = screen.pane(WindowId.PAGE2).buffer
         assertEquals(0x23, p2[256, 106])
         assertEquals(0x23, p2[319, 155])
+        assertEquals(0, p2[184, 2])
     }
 
     @Test fun `magicField draws combined red and yellow borders and readDot reads them`() {

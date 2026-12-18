@@ -2,6 +2,7 @@ package dev.pelotasplus.eob3.engine.vm
 
 import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
 import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.ResFormatException
 import dev.pelotasplus.eob3.engine.res.SyntheticRes
 import dev.pelotasplus.eob3.engine.res.dictionary
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
@@ -74,7 +75,8 @@ class RuntimeNativesTest {
         )))
         val vm = Vm(res, RuntimeNatives(RecordingNatives()))
         val err = assertFailsWith<VmFault> { vm.classOf(ResourceId(10)) }
-        assertTrue(err.message!!.contains("program 10"), err.message)
+        assertEquals("program 10: needs 4 bytes at 10, has 13", err.message)
+        assertTrue(err.cause is ResFormatException)
     }
 
     @Test fun `create_program with a missing resource faults`() = runTest {
@@ -118,8 +120,10 @@ class RuntimeNativesTest {
 
     @Test fun `create_object with a missing resource faults`() = runTest {
         val (vm, _) = vm()
+        val before = vm.objects.toList()
         val err = assertFailsWith<VmFault> { vm.native("create_object", 99) }
         assertEquals("no program res 99", err.message)
+        assertEquals(before, vm.objects.toList())
     }
 
     @Test fun `create_object returns minus one when every entity slot is taken`() = runTest {

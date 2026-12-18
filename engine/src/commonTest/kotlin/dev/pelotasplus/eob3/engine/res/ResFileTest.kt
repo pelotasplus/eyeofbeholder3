@@ -85,6 +85,7 @@ class ResFileTest {
     }
 
     @Test fun `table on a missing resource fails loudly`() {
+        // Missing ids are IllegalArgumentException; malformed dictionary data is ResFormatException.
         val r = ResFile(SyntheticRes.build(emptyMap()))
         val err = assertFailsWith<IllegalArgumentException> { r.table(5) }
         assertEquals("no resource 5", err.message)

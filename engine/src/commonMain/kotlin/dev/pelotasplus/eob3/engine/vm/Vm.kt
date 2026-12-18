@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.vm
 
 import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.ResFormatException
 import dev.pelotasplus.eob3.engine.res.nativeTable
 
 /**
@@ -32,8 +33,12 @@ class Vm(
     fun classOf(code: ResourceId): ObjectClass = classes.getOrPut(code) {
         try {
             link(res, code)
-        } catch (e: RuntimeException) {
-            throw VmFault(e.message ?: "cannot link $code")
+        } catch (e: LinkException) {
+            throw VmFault(e.message ?: "cannot link $code", e)
+        } catch (e: ResFormatException) {
+            throw VmFault(e.message ?: "program $code is malformed", e)
+        } catch (e: IllegalArgumentException) {
+            throw VmFault(e.message ?: "program $code is malformed", e)
         }
     }
 

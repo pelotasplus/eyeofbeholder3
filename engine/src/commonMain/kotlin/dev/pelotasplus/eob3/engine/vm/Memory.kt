@@ -3,7 +3,7 @@ package dev.pelotasplus.eob3.engine.vm
 import dev.pelotasplus.eob3.engine.res.latin1
 import kotlin.jvm.JvmInline
 
-class VmFault(message: String) : RuntimeException(message)
+class VmFault(message: String, cause: Throwable? = null) : RuntimeException(message, cause)
 
 @JvmInline
 value class RegionId(val value: Int) {
