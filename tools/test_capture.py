@@ -430,6 +430,23 @@ class LiveSuccessTest(unittest.TestCase):
                 capture.FIXTURES = old
             self.assertIn("VERDICT SAME", checked.getvalue())
 
+            manifest_path = os.path.join(out, "fixture-manifest.json")
+            with open(manifest_path) as f:
+                changed = json.load(f)
+            changed["ended_at_cycle"] += 1
+            with open(manifest_path, "w") as f:
+                json.dump(changed, f)
+            differing = io.StringIO()
+            capture.FIXTURES = out
+            try:
+                with patched(client, differing):
+                    with self.assertRaises(SystemExit) as raised:
+                        capture.live(check=True)
+            finally:
+                capture.FIXTURES = old
+            self.assertEqual(1, raised.exception.code)
+            self.assertIn("VERDICT DIFFERENT", differing.getvalue())
+
 
 class ReadHelpersTest(unittest.TestCase):
     def test_read_json_and_bytes_helpers(self):
