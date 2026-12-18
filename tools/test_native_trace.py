@@ -94,6 +94,15 @@ class StopTest(unittest.TestCase):
         self.assertEqual("stray", trace.record_call_stop(None, stray, code, call_site, return_site, {}, calls))
         self.assertEqual([], calls.entries)
 
+    def test_a_foreign_segment_at_the_return_site_is_stray_and_leaves_the_call_open(self):
+        code, call_site, return_site = 0x100, 0x1E43, 0x1E46
+        calls = trace.Calls({0: "a"})
+        calls.call(0, [], 1, stack=0x9000)
+        st = {"CS": 0x101, "IP": 0x0E36, "Cycles": 2, "SS": 0x2000, "SP": 0x0FF0}
+        self.assertEqual("stray", trace.record_call_stop(None, st, code, call_site, return_site, {}, calls))
+        self.assertEqual(1, len(calls.open))
+        self.assertNotIn("ret", calls.entries[0])
+
     def test_a_call_stop_reads_the_arguments_and_the_far_pointer(self):
         class Reader:
             def read(self, segment, offset, length):
