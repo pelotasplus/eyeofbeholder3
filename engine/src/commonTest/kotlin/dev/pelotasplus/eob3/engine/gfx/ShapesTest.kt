@@ -338,7 +338,7 @@ class ShapesTest {
             screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 150, 200, 20, 100)
         }
         assertEquals("solid bar graph min 200 is past max 100", err.message)
-        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), screen.pane(WindowId.PAGE2).buffer.pixels)
     }
 
     @Test fun `solidBarGraph with zero range draws the background without dividing by zero`() {
