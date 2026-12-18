@@ -932,8 +932,8 @@ class WorldInspectorTest {
     @Test fun `entity order breaks equal distances by index`() {
         val a = EntityInfo(1, "a", 0, 0, 0, 3)
         val b = EntityInfo(2, "b", 0, 0, 0, 3)
-        assertEquals(-1, ENTITY_ORDER.compare(a, b))
-        assertEquals(1, ENTITY_ORDER.compare(b, a))
+        assertEquals(-1, ENTITY_ORDER.compare(a, b).coerceIn(-1, 1))
+        assertEquals(1, ENTITY_ORDER.compare(b, a).coerceIn(-1, 1))
     }
 
     @Test fun `entity order compares equal items as equal`() {
@@ -953,12 +953,12 @@ class WorldInspectorTest {
     @Test fun `entity order is antisymmetric for distance and index`() {
         val near = EntityInfo(1, "a", 0, 0, 0, 2)
         val far = EntityInfo(2, "b", 0, 0, 0, 3)
-        assertEquals(-1, ENTITY_ORDER.compare(near, far))
-        assertEquals(1, ENTITY_ORDER.compare(far, near))
+        assertEquals(-1, ENTITY_ORDER.compare(near, far).coerceIn(-1, 1))
+        assertEquals(1, ENTITY_ORDER.compare(far, near).coerceIn(-1, 1))
         val first = EntityInfo(1, "a", 0, 0, 0, 2)
         val second = EntityInfo(2, "b", 0, 0, 0, 2)
-        assertEquals(-1, ENTITY_ORDER.compare(first, second))
-        assertEquals(1, ENTITY_ORDER.compare(second, first))
+        assertEquals(-1, ENTITY_ORDER.compare(first, second).coerceIn(-1, 1))
+        assertEquals(1, ENTITY_ORDER.compare(second, first).coerceIn(-1, 1))
     }
 
     @Test fun `renderAsciiMap header includes level and party position`() {

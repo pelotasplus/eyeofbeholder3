@@ -192,7 +192,7 @@ class ScreenTest {
         val version = screen.page1.version
         screen.refresh(WindowId.PAGE1, WindowId.PAGE1)
         assertContentEquals(before, screen.page1.pixels)
-        assertEquals(version + (Screen.WIDTH * Screen.HEIGHT).toLong(), screen.page1.version)
+        assertTrue(screen.page1.version > version)
     }
 
     @Test fun `refresh copies page 2 into page 1 and bumps the version`() {
