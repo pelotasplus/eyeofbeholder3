@@ -247,6 +247,18 @@ class XmiToMidiTest {
         )
     }
 
+    @Test fun `toSmf clamps a negative duration to a zero end delta`() {
+        val seq = XmiSequence(
+            events = listOf(MidiEvent(tick = 0, status = 0xC0, data1 = 1)),
+            durationTicks = -5,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(0, 0xC0.toByte(), 1, 0, 0xFF.toByte(), 0x2F, 0),
+            smf.copyOfRange(TRACK_START, smf.size),
+        )
+    }
+
     @Test fun `toSmf clamps out-of-order ticks and duration shorter than the last event`() {
         val seq = XmiSequence(
             events = listOf(
