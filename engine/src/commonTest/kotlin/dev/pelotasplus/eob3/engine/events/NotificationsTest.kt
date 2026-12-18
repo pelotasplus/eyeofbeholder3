@@ -181,6 +181,46 @@ class NotificationsTest {
         assertEquals(listOf(1), log)
     }
 
+    @Test fun `a nested dispatch inside a handler stops the rest of the chain`() = runTest {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val log = mutableListOf<Int>()
+        notes.add(ObjectIndex(2), MessageNumber(5), EventType.KEYDOWN, -1)
+        notes.add(ObjectIndex(3), MessageNumber(6), EventType.KEYDOWN, -1)
+        queue.add(EventType.KEYDOWN, 65, -1)
+        queue.add(EventType.CLICK, 0, -1)
+
+        val specs = listOf(driver, listener(11, 5, 1), listener(12, 6, 2))
+        val vm = Vm(
+            syntheticGame(specs, listOf("tick", "act1", "act2")),
+            Natives { call, name, _ ->
+                when (name) {
+                    "tick" -> {
+                        dispatch(call, queue, notes) { error("should not idle") }
+                        0
+                    }
+                    "act1" -> {
+                        log.add(1)
+                        dispatch(call, queue, notes) { error("should not idle") }
+                        0
+                    }
+                    "act2" -> {
+                        log.add(2)
+                        0
+                    }
+                    else -> error("unexpected $name")
+                }
+            },
+        )
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.createInstance(ObjectIndex(2), ResourceId(11))
+        vm.createInstance(ObjectIndex(3), ResourceId(12))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+
+        assertEquals(listOf(1), log)
+        assertFalse(queue.hasPending())
+    }
+
     @Test fun `a system event waits behind a queued app event`() = runTest {
         val queue = EventQueue()
         val notes = Notifications()
