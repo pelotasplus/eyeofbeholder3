@@ -329,6 +329,20 @@ class FramebufferTest(unittest.TestCase):
         self.assertEqual({"seq": 0x02, "gc": 0x05, "crtc": 0x11}, vga.index)
         self.assertEqual(1, vga.regs["gc"][4])
 
+    def test_the_index_registers_are_put_back_when_a_chained_read_fails(self):
+        class Failing(FakeVga):
+            def __init__(self):
+                super().__init__(chained=True)
+
+            def read(self, segment, offset, length):
+                raise RuntimeError("boom")
+
+        vga = Failing()
+        with self.assertRaisesRegex(RuntimeError, "boom"):
+            eob3.framebuffer(vga)
+        self.assertEqual({"seq": 0x02, "gc": 0x05, "crtc": 0x11}, vga.index)
+        self.assertEqual(1, vga.regs["gc"][4])
+
     def test_a_chained_screen_is_read_linearly(self):
         vga = FakeVga(chained=True)
         frame = eob3.framebuffer(vga)
