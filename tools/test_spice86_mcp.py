@@ -7,6 +7,7 @@ import socket
 import subprocess
 import sys
 import tempfile
+import time
 import unittest
 from unittest import mock
 
@@ -477,6 +478,30 @@ class ScratchTest(unittest.TestCase):
         ).stdout
         self.assertEqual("stopped run-001", out.strip())
         self.assertFalse(os.path.exists(path))
+
+    def test_stop_terminates_a_live_run_process(self):
+        proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True)
+        try:
+            path = os.path.join(self.work, "current.json")
+            with open(path, "w") as f:
+                json.dump({"run": "run-001", "pid": proc.pid, "port": 8370}, f)
+            env = dict(os.environ, EOB3_WORK=self.work)
+            stop = subprocess.Popen(
+                [os.path.join(HERE, "run-eob3.sh"), "stop"],
+                env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            )
+            deadline = time.time() + 15
+            while proc.poll() is None and time.time() < deadline:
+                time.sleep(0.05)
+            out, err = stop.communicate(timeout=15)
+            self.assertEqual(0, stop.returncode, err)
+            self.assertEqual("stopped run-001", out.strip())
+            self.assertIsNotNone(proc.wait(timeout=5))
+            self.assertFalse(os.path.exists(path))
+        finally:
+            if proc.poll() is None:
+                proc.kill()
+                proc.wait()
 
     def test_current_client_without_a_run_raises(self):
         with self.assertRaisesRegex(s.McpError, "no run is up"):
