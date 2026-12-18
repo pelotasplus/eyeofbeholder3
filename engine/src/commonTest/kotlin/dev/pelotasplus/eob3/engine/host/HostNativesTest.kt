@@ -3428,7 +3428,7 @@ class HostNativesTest {
 
         assertEquals("My Save", host.saves.title(SaveSlot(1)))
         val dir = host.saves.read("SAVEGAME.DIR")!!.decodeToString()
-        assertTrue(dir.lines().getOrNull(1) == "My Save", dir)
+        assertEquals("My Save", dir.lines().getOrNull(1), dir)
     }
 
     @Test fun `save_game refuses slot 0`() = runTest {
