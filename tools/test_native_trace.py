@@ -84,6 +84,10 @@ class FilterTest(unittest.TestCase):
         self.assertIs(entries[3], kept[2])
 
 
+    def test_a_trailing_dispatch_with_no_nested_call_is_dropped(self):
+        self.assertEqual([], trace.filter_noop_dispatches([{"name": "dispatch_event", "depth": 0}]))
+
+
 class StopTest(unittest.TestCase):
     def test_unrelated_addresses_are_ignored_and_a_foreign_segment_is_stray(self):
         code, call_site, return_site = 0x100, 0x1E43, 0x1E46
