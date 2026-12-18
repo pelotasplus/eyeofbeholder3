@@ -541,6 +541,20 @@ class HostNativesTest {
         assertEquals(5, vm.callNative("font_height", listOf(0), Vm.STACK_SIZE))
     }
 
+    @Test fun `char_width and font_height fault before a font is set`() = runTest {
+        val res = gameWith(emptyList(), listOf("char_width", "font_height"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val widthErr = assertFailsWith<VmFault> {
+            vm.callNative("char_width", listOf(0, 'A'.code), Vm.STACK_SIZE)
+        }
+        assertEquals("text window 0 has no font", widthErr.message)
+        val heightErr = assertFailsWith<VmFault> {
+            vm.callNative("font_height", listOf(0), Vm.STACK_SIZE)
+        }
+        assertEquals("text window 0 has no font", heightErr.message)
+    }
+
     @Test fun `char_width returns zero for a glyph outside the font`() = runTest {
         val res = gameWith(emptyList(), listOf("char_width"))
         val host = Host(res, Clock {}, {})
