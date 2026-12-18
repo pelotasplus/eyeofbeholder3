@@ -835,6 +835,18 @@ class TextTest {
         assertEquals(glyphA, rows(100, 50, 102, 54))
     }
 
+    @Test fun `a one-row pane scrolls clear for the next line`() {
+        val w = subwindow(100, 50, 120, 50)
+        text.window(tw, w)
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        text.xy(tw, 100, 50)
+        text.sprint(tw, "A\nB", emptyList())
+        assertEquals(103, text.textX(tw))
+        assertEquals(7, page1[100, 50])
+        assertEquals(7, page1[101, 50])
+        assertEquals(0, page1[102, 50])
+    }
+
     private companion object {
         const val FONT = 5
         const val WIDE_NEWLINE_FONT = 6
