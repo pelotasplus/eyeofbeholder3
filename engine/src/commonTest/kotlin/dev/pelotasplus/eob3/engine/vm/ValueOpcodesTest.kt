@@ -170,6 +170,6 @@ class ValueOpcodesTest {
 
     @Test fun `CALL through a value that names no native raises VmFault`() = runTest {
         val err = assertFailsWith<VmFault> { eval { intc(999).op(CALL).u8(0) } }
-        assertTrue(err.message!!.contains("which is no native"), err.message)
+        assertEquals("CALL through 999, which is no native at res 10 offset 19 in thing", err.message)
     }
 }
