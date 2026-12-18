@@ -163,6 +163,7 @@ class ScreenTest {
         assertSame(buffer, screen.pane(sub).buffer)
         assertEquals(5, buffer[10, 10])
         assertEquals(6, buffer[19, 19])
+        assertEquals(2, buffer.pixels.count { it != 0.toByte() })
     }
 
     @Test fun `a subwindow reaching past its window's buffer draws only inside it`() {
