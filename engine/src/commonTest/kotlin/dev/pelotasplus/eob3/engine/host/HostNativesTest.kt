@@ -1512,6 +1512,19 @@ class HostNativesTest {
         assertEquals(0, vm.memory.u8(VmPointer(0xFFFF)))
     }
 
+    @Test fun `load_string terminates a no-NUL resource at the last low-memory byte`() = runTest {
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_string"),
+            extra = mapOf(60 to Le().latin1("S:A").toByteArray()),
+        )
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("load_string", listOf(0xFFFE, 60), Vm.STACK_SIZE))
+        assertEquals('A'.code, vm.memory.u8(VmPointer(0xFFFE)))
+        assertEquals(0, vm.memory.u8(VmPointer(0xFFFF)))
+    }
+
     @Test fun `load_string faults when the string crosses the end of low memory`() = runTest {
         val res = syntheticGame(
             emptyList(),
