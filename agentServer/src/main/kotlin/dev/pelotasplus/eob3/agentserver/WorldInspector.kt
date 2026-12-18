@@ -65,7 +65,7 @@ class WorldInspector {
             buildMap {
                 for (slot in cls.slots) {
                     for ((tag, value) in vm.res.table(slot.program.exports.value)) {
-                        if (tag.firstOrNull() in listOf('B', 'W', 'L')) {
+                        if (tag.length >= 3 && tag[1] == ':' && tag[0] in listOf('B', 'W', 'L')) {
                             val rel = value.substringBefore(',').toIntOrNull() ?: continue
                             if (rel < 0) continue
                             put(tag, slot.staticBase + rel)

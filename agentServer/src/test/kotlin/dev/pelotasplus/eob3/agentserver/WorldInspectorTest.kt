@@ -456,6 +456,19 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `malformed export tags are ignored`() = runTest {
+        val resources = entityResources().toMutableMap()
+        resources[12] = testDictionary(
+            listOf("N:OBJECT" to "grave", "B" to "0", "W" to "1", "B:y" to "1"),
+        )
+        val res = ResFile(testBuildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(1000), ResourceId(20))
+        val inst = vm.objects[1000]!!
+        vm.memory.setU8(inst.memory + 4 + 1, 8)
+        assertEquals(mapOf("y" to 8), WorldInspector().readObjectFields(vm, 1000)!!.fields)
+    }
+
     @Test fun `negative export offsets are ignored`() = runTest {
         val resources = entityResources().toMutableMap()
         resources[12] = testDictionary(
