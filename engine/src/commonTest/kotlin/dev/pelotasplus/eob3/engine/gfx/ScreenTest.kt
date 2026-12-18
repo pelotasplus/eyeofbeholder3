@@ -566,4 +566,13 @@ class ScreenTest {
         bmp.fill(0)
         assertEquals(1L, bmp.version)
     }
+
+    @Test fun `Pane put outside parent buffer leaves version unchanged`() {
+        val parent = screen.assignWindow(owner, 10, 10, 19, 19)
+        val sub = screen.assignSubwindow(owner, parent, 5, 5, 15, 15)
+        val version = screen.pane(parent).buffer.version
+        screen.pane(sub).put(10, 0, 7)
+        assertEquals(version, screen.pane(parent).buffer.version)
+    }
+
 }
