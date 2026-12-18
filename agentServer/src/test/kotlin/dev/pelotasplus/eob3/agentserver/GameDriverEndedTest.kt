@@ -165,6 +165,11 @@ class GameDriverEndedTest {
                 "no live object at index 0",
                 inspect["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             )
+            val shot = call(7, "screenshot")["content"]!!.jsonArray[0].jsonObject
+            assertEquals("image/png", shot["mimeType"]!!.jsonPrimitive.content)
+            assertTrue(shot["data"]!!.jsonPrimitive.content.isNotEmpty())
+            val hash = json.parseToJsonElement(text(8, "frame_hash")).jsonObject["sha256"]!!.jsonPrimitive.content
+            assertEquals(64, hash.length)
         }
     }
 
