@@ -2634,6 +2634,17 @@ class HostNativesTest {
         assertEquals(0, vm.memory.u8(VmPointer(ptr + SaveSlot.MAX_TITLE_LEN)))
     }
 
+    @Test fun `set_savegame_title stops at the first NUL in the title pointer`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("set_savegame_title"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "Hi".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x102), 0)
+        for ((i, c) in "IGNORED".withIndex()) vm.memory.setU8(VmPointer(0x103 + i), c.code)
+        assertEquals(0, vm.callNative("set_savegame_title", listOf(0x100, 0), Vm.STACK_SIZE))
+        assertEquals("Hi", host.saves.title(SaveSlot(0)))
+    }
+
     @Test fun `set_savegame_title rejects line breaks`() = runTest {
         val res = syntheticGame(emptyList(), listOf("set_savegame_title"))
         val host = Host(res, Clock {}, {})
