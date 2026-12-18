@@ -576,4 +576,22 @@ class ScreenTest {
         screen.pane(sub).put(5, 5, 9)
         assertEquals(version + 1, screen.pane(parent).buffer.version)
     }
+    @Test fun `refresh with an offscreen subwindow does not write either pane`() {
+        val page = screen.page1
+        page.fill(5)
+        val version = page.version
+        val off = screen.assignSubwindow(owner, WindowId.PAGE1, 400, 0, 409, 9)
+        val visible = screen.assignWindow(owner, 0, 0, 9, 9)
+        val target = screen.pane(visible).buffer
+        target.fill(0)
+        val targetVersion = target.version
+
+        screen.refresh(off, visible)
+        assertEquals(0, target[0, 0])
+        assertEquals(targetVersion, target.version)
+
+        screen.refresh(visible, off)
+        assertEquals(version, page.version)
+    }
+
 }
