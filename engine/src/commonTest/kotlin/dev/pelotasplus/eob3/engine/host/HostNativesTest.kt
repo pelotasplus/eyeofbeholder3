@@ -3330,4 +3330,12 @@ class HostNativesTest {
         for ((i, c) in " 0x".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
         assertEquals(-1, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
     }
+
+    @Test fun `absv of zero and int minimum`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("absv", listOf(0), Vm.STACK_SIZE))
+        assertEquals(Int.MIN_VALUE, vm.callNative("absv", listOf(Int.MIN_VALUE), Vm.STACK_SIZE))
+    }
 }
