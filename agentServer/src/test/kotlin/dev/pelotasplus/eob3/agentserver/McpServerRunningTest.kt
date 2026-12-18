@@ -245,6 +245,7 @@ class McpServerRunningTest {
             assertEquals("unknown direction: diagonal", mcpText(reply))
         }
     }
+
     @Test fun `mcp save_list lists the save directory titles while running`() {
         val directory = ("Hero Save\r\nSecond\r\n" + "\r\n".repeat(10)).encodeToByteArray()
         withGame(eventGame(), mapOf("SAVEGAME/SAVEGAME.DIR" to directory)) { driver ->
@@ -278,4 +279,13 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp step rejects an invalid direction without a key event`() {
+        withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
+            val started = driver.start()
+            val reply = mcpCall(McpServer(driver), "step", """{"direction":"diagonal"}""")
+            assertEquals("true", reply["isError"]!!.jsonPrimitive.content)
+            assertEquals("unknown direction: diagonal", mcpText(reply))
+            assertEquals(started.screenVersion, driver.state().screenVersion)
+        }
+    }
 }

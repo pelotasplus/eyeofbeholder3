@@ -59,7 +59,11 @@ class GameDriverRunningTest {
                 val walk = driver.walkPath(listOf(direction))
                 assertEquals(0, walk.completed, direction)
                 assertEquals(true, walk.blocked, direction)
-                assertEquals(started, walk.state, direc
+                assertEquals(started, walk.state, direction)
+            }
+        }
+    }
+
     @Test fun `running loadSave rejects an invalid slot without clicking`() {
         withGame(eventGame(EventType.CLICK.value)) { driver ->
             val started = driver.start()
@@ -68,10 +72,7 @@ class GameDriverRunningTest {
             assertEquals(started.screenVersion, driver.state().screenVersion)
         }
     }
-tion)
-            }
-        }
-    }
+
     @Test fun `running step rejects an invalid direction without a key event`() {
         withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
             val started = driver.start()
@@ -80,5 +81,4 @@ tion)
             assertEquals(started.screenVersion, driver.state().screenVersion)
         }
     }
-
 }
