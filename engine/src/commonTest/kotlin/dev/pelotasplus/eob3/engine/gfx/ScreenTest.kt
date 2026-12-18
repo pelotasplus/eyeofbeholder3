@@ -532,4 +532,8 @@ class ScreenTest {
     @Test fun `a new screen starts at version zero`() {
         assertEquals(0L, Screen().version)
     }
+
+    @Test fun `WindowId toString names the window number`() {
+        assertEquals("window 256", WindowId(WindowId.LIMIT).toString())
+    }
 }
