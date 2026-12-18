@@ -814,8 +814,8 @@ class TextTest {
 
     @Test fun `charWidth and fontHeight fault on a window with no font`() {
         val tw = TextWindowId(0)
-        assertFailsWith<VmFault> { text.charWidth(tw, 'A'.code) }
-        assertFailsWith<VmFault> { text.fontHeight(tw) }
+        assertEquals("$tw has no font", assertFailsWith<VmFault> { text.charWidth(tw, 'A'.code) }.message)
+        assertEquals("$tw has no font", assertFailsWith<VmFault> { text.fontHeight(tw) }.message)
     }
 
     private fun ResFile.string(id: Int) = bytesOf(id).drop(2).takeWhile { it != 0.toByte() }
