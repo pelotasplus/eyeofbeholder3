@@ -411,15 +411,21 @@ class EventQueueTest {
         for (i in 0 until 100) queue.add(EventType.KEYDOWN, i, -1)
         repeat(90) { queue.fetch() }
         for (i in 0 until 100) queue.add(EventType.TIMER, i, -1)
-        assertEquals(95, queue.find(EventType.KEYDOWN, 95)?.parameter)
+        queue.add(EventType.KEYDOWN, 200, -1)
+        assertEquals(99, queue.find(EventType.TIMER, 99)?.parameter)
+        assertEquals(200, queue.find(EventType.KEYDOWN, 200)?.parameter)
         assertEquals(90, queue.scanRange(EventType.KEYDOWN, EventType.KEYDOWN)?.parameter)
+        for (i in 90..99) queue.remove(EventType.KEYDOWN, i, -1)
+        assertEquals(200, queue.scanRange(EventType.KEYDOWN, EventType.KEYDOWN)?.parameter)
         queue.remove(EventType.TIMER, -1, -1)
-        val remaining = mutableListOf<EventType>()
+        val remaining = mutableListOf<Event>()
         while (true) {
             val ev = queue.fetch() ?: break
-            if (ev.type != EventType.FREE) remaining += ev.type
+            if (ev.type != EventType.FREE) remaining += ev
         }
-        assertEquals(List(10) { EventType.KEYDOWN }, remaining)
+        assertEquals(1, remaining.size)
+        assertEquals(EventType.KEYDOWN, remaining.single().type)
+        assertEquals(200, remaining.single().parameter)
     }
 
     @Test fun `remove marks matching slots free in place`() {

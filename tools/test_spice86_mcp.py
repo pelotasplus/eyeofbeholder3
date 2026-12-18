@@ -642,14 +642,19 @@ class ScratchTest(unittest.TestCase):
         self.assertEqual({"CS": 4096}, json.loads(out.getvalue()))
         client.call.assert_called_once_with("read_cpu_state", {"segment": 0})
 
-    def test_call_refuses_missing_tool_and_invalid_json(self):
-        with open(os.path.join(self.work, "current.json"), "w") as f:
-            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+    def test_call_refuses_missing_tool_before_checking_run(self):
         with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}):
             with self.assertRaisesRegex(SystemExit, "usage: call"):
                 s.cmd_call([])
+
+    def test_call_refuses_invalid_json_and_non_object_arguments(self):
+        with open(os.path.join(self.work, "current.json"), "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+        with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}):
             with self.assertRaisesRegex(SystemExit, "invalid JSON arguments"):
                 s.cmd_call(["mcp_about", "{bad"])
+            with self.assertRaisesRegex(SystemExit, "JSON arguments must be an object"):
+                s.cmd_call(["mcp_about", "[1]"])
 
     def test_call_without_a_run_exits_with_an_error(self):
         env = dict(os.environ, EOB3_WORK=self.work)

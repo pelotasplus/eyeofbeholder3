@@ -26,7 +26,9 @@ fun Screen.drawLine(id: WindowId, x1: Int, y1: Int, x2: Int, y2: Int, colour: In
     val ty = y2.toLong() - p.y0.toLong()
     var x = x1.toLong() - p.x0.toLong()
     var y = y1.toLong() - p.y0.toLong()
-    if (maxOf(abs(tx - x), abs(ty - y)) > MAX_DIRECT_LINE_SPAN) {
+    val spanLimit = 4L * maxOf(xs.last - xs.first + 1, ys.last - ys.first + 1)
+    if (maxOf(abs(tx - x), abs(ty - y)) > spanLimit) {
+        // Clipped endpoints are rounded, so far outside the pane the line can drift by about a pixel.
         val clipped = clipLine(x.toDouble(), y.toDouble(), tx.toDouble(), ty.toDouble(), xs, ys) ?: return
         drawLineInt(p, clipped[0], clipped[1], clipped[2], clipped[3], colour)
         return
@@ -52,8 +54,6 @@ fun Screen.drawLine(id: WindowId, x1: Int, y1: Int, x2: Int, y2: Int, colour: In
         }
     }
 }
-
-private const val MAX_DIRECT_LINE_SPAN = 1_000_000L
 
 private fun clipLine(
     x1: Double,
