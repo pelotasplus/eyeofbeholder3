@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -233,6 +234,8 @@ class ScreenTest {
         dstPane.y1 = 50_000
         assertEquals(0..9, srcPane.visibleXRange())
         assertEquals(0..9, srcPane.visibleYRange())
+        assertTrue(srcPane.contains(9, 9))
+        assertFalse(srcPane.contains(10, 9))
         screen.refresh(src, dst)
         assertEquals(7, dstPane.buffer[5, 5])
         assertEquals(0, dstPane.buffer[0, 0])
