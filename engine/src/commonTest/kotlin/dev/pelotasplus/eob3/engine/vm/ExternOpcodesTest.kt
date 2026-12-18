@@ -110,10 +110,16 @@ class ExternOpcodesTest {
     }
 
     @Test fun `an extern on an empty slot raises VmFault`() = runTest {
-        assertFailsWith<VmFault> { value { shtc(9).at(LXB, 0) } }
+        assertEquals(
+            "extern 0 reaches #9, which is empty",
+            assertFailsWith<VmFault> { value { shtc(9).at(LXB, 0) } }.message,
+        )
     }
 
     @Test fun `an extern at an offset the class never imported raises VmFault`() = runTest {
-        assertFailsWith<VmFault> { value { shtc(3).at(LXB, 8) } }
+        assertEquals(
+            "res 11 imports nothing at extern 8",
+            assertFailsWith<VmFault> { value { shtc(3).at(LXB, 8) } }.message,
+        )
     }
 }
