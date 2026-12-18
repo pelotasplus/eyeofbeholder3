@@ -72,6 +72,15 @@ class SaveStoreTest {
         assertEquals("", reloaded.title(SaveSlot(1)))
     }
 
+    @Test fun `writeDirectory round-trips all twelve titles`() {
+        val store = SaveStore()
+        for (i in 0 until SaveSlot.NUM_SAVEGAMES) store.setTitle(SaveSlot(i), "Slot $i")
+        store.writeDirectory()
+        val reloaded = SaveStore(mapOf("SAVEGAME.DIR" to store.read("SAVEGAME.DIR")!!))
+        reloaded.readDirectory()
+        for (i in 0 until SaveSlot.NUM_SAVEGAMES) assertEquals("Slot $i", reloaded.title(SaveSlot(i)))
+    }
+
     @Test fun `file lookup is case-insensitive and strips path prefixes`() {
         val store = SaveStore(mapOf("SAVEGAME/items_00.bin" to byteArrayOf(1, 2, 3)))
         assertContentEquals(byteArrayOf(1, 2, 3), store.read("ITEMS_00.BIN"))
