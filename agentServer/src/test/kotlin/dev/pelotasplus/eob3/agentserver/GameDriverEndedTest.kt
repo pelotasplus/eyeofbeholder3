@@ -375,4 +375,16 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running loadSave clicks the slot row`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val first = driver.loadSave(1)
+            assertEquals(70, first.pointerX)
+            assertEquals(21, first.pointerY)
+            val last = driver.loadSave(SaveSlot.NUM_SAVEGAMES)
+            assertEquals(70, last.pointerX)
+            assertEquals(175, last.pointerY)
+        }
+    }
+
 }
