@@ -1443,8 +1443,8 @@ class HostNativesTest {
         write(0x120, "xyz")
         write(0x130, "ABC")
         assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x130), Vm.STACK_SIZE))
-        assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
-        assertTrue(vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE) > 0)
+        assertEquals(-1, vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE))
+        assertEquals(1, vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE))
         assertEquals(-1, vm.callNative("strval", listOf(0x120), Vm.STACK_SIZE))
     }
 
@@ -1705,11 +1705,11 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE))
         vm.memory.setU8(VmPointer(0x100), 0xC0)
         vm.memory.setU8(VmPointer(0x110), 0xE0)
-        assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
-        assertTrue(vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE) > 0)
+        assertEquals(-32, vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE))
+        assertEquals(32, vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE))
         vm.memory.setU8(VmPointer(0x100), '['.code)
         vm.memory.setU8(VmPointer(0x110), '{'.code)
-        assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
+        assertEquals(-32, vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE))
     }
 
     @Test fun `string_compare orders a prefix before a longer string`() = runTest {
@@ -1720,8 +1720,8 @@ class HostNativesTest {
         vm.memory.setU8(VmPointer(0x102), 0)
         for ((i, c) in "abc".withIndex()) vm.memory.setU8(VmPointer(0x110 + i), c.code)
         vm.memory.setU8(VmPointer(0x113), 0)
-        assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
-        assertTrue(vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE) > 0)
+        assertEquals(-1, vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE))
+        assertEquals(1, vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE))
     }
 
     @Test fun `string_force_lower leaves high bytes and the terminator untouched`() = runTest {
