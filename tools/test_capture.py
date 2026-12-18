@@ -546,6 +546,10 @@ class Mode13StringTest(unittest.TestCase):
     def test_mode_13h_ignores_keys_without_mode(self):
         self.assertFalse(capture.mode_13h({"Other": 19}))
 
+    def test_mode_13h_matches_any_integer_mode_key(self):
+        self.assertTrue(capture.mode_13h({"firstMode": 3, "secondMode": 19}))
+        self.assertFalse(capture.mode_13h({"firstMode": 3, "secondMode": 4}))
+
     def test_mode_13h_ignores_string_values(self):
         self.assertFalse(capture.mode_13h({"videoMode": "0x13"}))
         self.assertTrue(capture.mode_13h({"videoMode": 19}))
