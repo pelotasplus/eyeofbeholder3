@@ -353,6 +353,28 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `mcp list_objects applies defaults and clamps reversed or out-of-range bounds`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            val json = Json { ignoreUnknownKeys = true }
+            fun indexes(args: String): List<Int> {
+                val reply = json.parseToJsonElement(
+                    server.handle(
+                        """{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"list_objects","arguments":$args}}""",
+                    )!!,
+                ).jsonObject["result"]!!.jsonObject
+                val text = reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+                return json.parseToJsonElement(text).jsonArray.map { it.jsonObject["index"]!!.jsonPrimitive.int }
+            }
+            assertEquals(listOf(0), indexes("{}"))
+            assertEquals(listOf(0), indexes("""{"from":"x","to":{}}"""))
+            assertEquals(emptyList(), indexes("""{"from":1001,"to":1000}"""))
+            assertEquals(listOf(0, 1000), indexes("""{"from":-5,"to":1000}"""))
+            assertEquals(listOf(2000), indexes("""{"from":2000,"to":999999}"""))
+        }
+    }
+
     @Test fun `ended entities and ascii map clamp radius like a live game`() {
         withPartyGame(running = false) { driver ->
             val started = driver.start()
