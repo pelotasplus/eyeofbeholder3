@@ -113,6 +113,16 @@ class ScreenTest {
         assertEquals(0, screen.readDot(window, 6, 6))
     }
 
+    @Test fun `a subwindow extending outside its parent buffer clips to the parent buffer`() {
+        val parent = screen.assignWindow(owner, 10, 10, 19, 19)
+        val sub = screen.assignSubwindow(owner, parent, 5, 5, 15, 15)
+        screen.drawDot(sub, 9, 9, 9)
+        screen.drawDot(sub, 10, 10, 7)
+        val buffer = screen.pane(parent).buffer
+        assertTrue(buffer.pixels.none { it == 9.toByte() })
+        assertEquals(7, buffer[0, 0])
+    }
+
     @Test fun `a window assigned at 100,50 stores its top-left pixel at 0,0 of its buffer`() {
         val w = screen.assignWindow(owner, 100, 50, 149, 79)
         val pane = screen.pane(w)
