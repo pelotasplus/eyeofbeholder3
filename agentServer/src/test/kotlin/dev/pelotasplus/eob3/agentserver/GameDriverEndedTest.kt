@@ -277,6 +277,82 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running driver reports a synthetic PC party and inventory`() {
+        val create = TestLe().u16(2)
+        for ((index, code) in listOf(0 to 20, 32 to 40)) {
+            create
+                .u8(Opcode.RCRS.ordinal).u16(0)
+                .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(index.toLong())
+                .u8(Opcode.PUSH.ordinal).u8(Opcode.LNGC.ordinal).u32(code.toLong())
+                .u8(Opcode.CALL.ordinal).u8(2)
+        }
+        create.u8(Opcode.RCRS.ordinal).u16(4).u8(Opcode.CALL.ordinal).u8(0)
+        val loopAt = PROGRAM_HEADER_SIZE + create.toByteArray().size
+        create
+            .u8(Opcode.RCRS.ordinal).u16(8).u8(Opcode.CALL.ordinal).u8(0)
+            .u8(Opcode.BRA.ordinal).u16(loopAt)
+        val pcExports = listOf(
+            "N:OBJECT" to "pc",
+            "B:name" to "0", "B:PC_num" to "2", "W:hpts" to "4", "W:hmax" to "6",
+            "W:food" to "8", "B:PCstat" to "10", "W:inventory" to "12", "M:0" to "14",
+        )
+        val res = testBuildRes(
+            mapOf(
+                ResFile.ROED to testDictionary(listOf("start" to "10", "kernel" to "20", "pc" to "40")),
+                NATIVE_NAMES_ID to testDictionary(
+                    listOf("create_program" to "0", "flush_input_events" to "4", "dispatch_event" to "8"),
+                ),
+                10 to program(0, 11, 12, create.toByteArray()),
+                11 to testDictionary(
+                    listOf("C:create_program" to "0", "C:flush_input_events" to "4", "C:dispatch_event" to "8"),
+                ),
+                12 to testDictionary(listOf("N:OBJECT" to "start", "M:0" to "$PROGRAM_HEADER_SIZE")),
+                20 to program(4, 21, 22, ByteArray(0)),
+                21 to testDictionary(emptyList()),
+                22 to testDictionary(
+                    listOf(
+                        "N:OBJECT" to "kernel",
+                        "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "3",
+                    ),
+                ),
+                40 to program(
+                    14,
+                    41,
+                    42,
+                    setStaticBytes(
+                        0 to 'A'.code, 1 to 0, 2 to 1, 4 to 10, 6 to 20,
+                        8 to 30, 10 to 2, 12 to 1,
+                    ),
+                ),
+                41 to testDictionary(emptyList()),
+                42 to testDictionary(pcExports),
+            ),
+        )
+        withGame(res) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val pc = driver.party().single()
+            assertEquals(1, pc.slot)
+            assertEquals("A", pc.name)
+            assertEquals(10, pc.hp)
+            assertEquals(20, pc.maxHp)
+            assertEquals(30, pc.food)
+            assertEquals(2, pc.status)
+            assertEquals(1, pc.inventoryCount)
+            val inv = driver.inventory(1).single()
+            assertEquals(1, inv.slot)
+            assertEquals("A", inv.name)
+            val item = inv.items.single()
+            assertEquals(0, item.invSlot)
+            assertEquals(1, item.itemIndex)
+            assertEquals("obj#1", item.className)
+            assertEquals(emptyList(), driver.inventory(0))
+            val inspected = driver.inspectObject(32)!!
+            assertEquals("pc", inspected.className)
+            assertEquals(1, inspected.fields["PC_num"])
+        }
+    }
+
     @Test fun `ended entities and ascii map clamp radius like a live game`() {
         withPartyGame(running = false) { driver ->
             val started = driver.start()
