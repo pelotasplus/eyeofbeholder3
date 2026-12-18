@@ -781,7 +781,7 @@ class WorldInspectorTest {
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         val pc = vm.objects[32]!!
-        assertTrue(200 > pc.cls.instanceSize)
+        assertEquals(86, pc.cls.instanceSize)
         vm.memory.setU16(pc.memory + 4 + 72, 0x1234)
         val fields = WorldInspector().readObjectFields(vm, 32)!!.fields
         assertFalse("past" in fields)
