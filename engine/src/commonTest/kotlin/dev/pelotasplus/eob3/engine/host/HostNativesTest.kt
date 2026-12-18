@@ -1873,6 +1873,13 @@ class HostNativesTest {
         assertContentEquals(pcm, played[0])
     }
 
+    @Test fun `load_sound_block ignores a reversed range without reading its pointer argument`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("load_sound_block"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("load_sound_block", listOf(1, 0), Vm.STACK_SIZE))
+    }
+
     @Test fun `set_sound_status treats any non-zero value as enabled`() = runTest {
         val pcm = byteArrayOf(1, 2, 3)
         val res = syntheticGame(
