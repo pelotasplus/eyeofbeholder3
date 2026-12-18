@@ -2514,6 +2514,31 @@ class HostNativesTest {
         )
     }
 
+    @Test fun `restore_items accepts the last slot 12`() = runTest {
+        val res = syntheticGame(emptyList())
+        val setup = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        val store = SaveStore()
+        saveRange(setup, store, "ITEMS_${SaveSlot.NUM_SAVEGAMES}.BIN", FIRST_ITEM, LAST_ITEM)
+        val host = Host(res, Clock {}, {}, saves = store)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("restore_items", listOf(SaveSlot.NUM_SAVEGAMES), Vm.STACK_SIZE))
+    }
+
+    @Test fun `restore_level_objects accepts the last slot 12`() = runTest {
+        val res = syntheticGame(emptyList())
+        val setup = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        val store = SaveStore()
+        for (lvl in 1..NUM_LEVELS) {
+            saveRange(setup, store, lvlBinName(lvl, SaveSlot.NUM_SAVEGAMES), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+        }
+        val host = Host(res, Clock {}, {}, saves = store)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(
+            0,
+            vm.callNative("restore_level_objects", listOf(SaveSlot.NUM_SAVEGAMES, 1), Vm.STACK_SIZE),
+        )
+    }
+
     @Test fun `restore_items and resume_items load item ranges from their files`() = runTest {
         val item = ObjectSpec(10, "item", staticSize = 4)
         val res = syntheticGame(listOf(item))
