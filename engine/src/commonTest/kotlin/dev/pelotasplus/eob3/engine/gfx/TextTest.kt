@@ -391,6 +391,12 @@ class TextTest {
         assertEquals("-2147483648 80000000", text.format(tw, "%d %x", listOf(Int.MIN_VALUE, Int.MIN_VALUE)))
     }
 
+    @Test fun `format percent a with an empty cString appends nothing`() {
+        val empty = TextWindows(screen, res) { "" }
+        empty.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("AB", empty.format(tw, "%aAB", listOf(0x99)))
+    }
+
     @Test fun `format percent c with a negative argument uses its low byte`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("\u00ff", text.format(tw, "%c", listOf(-1)))
