@@ -441,6 +441,16 @@ class McpServerTest {
         }
     }
 
+    @Test fun `tools call with a numeric name reports unknown tool`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val result = call(server, 1, "tools/call", """{"name":42}""")["result"]!!.jsonObject
+            assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean())
+            val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertEquals("unknown tool: 42", text)
+        }
+    }
+
     @Test fun `tools call without params returns invalid params`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
