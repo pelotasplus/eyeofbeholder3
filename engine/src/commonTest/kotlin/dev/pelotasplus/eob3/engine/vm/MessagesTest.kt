@@ -138,7 +138,7 @@ class MessagesTest {
 
     @Test fun `RTS with no open JSR raises VmFault`() = runTest {
         val err = assertFailsWith<VmFault> { value { op(RTS) } }
-        assertTrue(err.message!!.contains("RTS with no JSR"), err.message)
+        assertEquals("RTS with no JSR at res 12 offset 16 in caller", err.message)
     }
 
     @Test fun `SOLE answers -1 for an empty slot, and something true for a live one, slot 0 included`() = runTest {
