@@ -381,6 +381,19 @@ class ShapesTest {
         assertEquals(0, screen.readDot(WindowId.PAGE1, 184, 2))
     }
 
+    @Test fun `doDots caps the particle count at 150`() = runTest {
+        val screen = Screen()
+        var rndCalls = 0
+        screen.doDots(
+            view = WindowId.PAGE2, scrn = WindowId.PAGE1,
+            expX = 80, expY = 50, initialScale = 0, power = 40,
+            dotCount = 1000, life = 4, upval = 4,
+            colorAt = { 0 }, rnd = { lo, hi -> rndCalls++; (lo + hi) / 2 },
+            waitVblanks = {},
+        )
+        assertEquals(450, rndCalls)
+    }
+
     @Test fun `doDots stops when the palette yields no colour`() = runTest {
         val screen = Screen()
         screen.wipe(WindowId.PAGE1, 5)
