@@ -229,6 +229,61 @@ class EmptyDispatchFilterTest(unittest.TestCase):
         self.assertEqual([], trace.filter_noop_dispatches([]))
 
 
+class MainStrayTest(unittest.TestCase):
+    def test_main_counts_foreign_segment_call_site_hits(self):
+        import contextlib
+        import io
+        import json
+        from unittest import mock
+
+        with tempfile.TemporaryDirectory() as d:
+            with open(os.path.join(d, "natives.json"), "w") as f:
+                json.dump({}, f)
+            load = 0x17E
+            code = load + trace.INTERPRETER
+            table = b"".join(struct.pack("<HH", i * 16, 0) for i in range(trace.SLOTS))
+
+            class Client:
+                def __init__(self):
+                    self.bps = []
+
+                def read(self, segment, offset, length):
+                    return table
+
+                def bp_add(self, address, kind="CPU_EXECUTION_ADDRESS", condition=None):
+                    self.bps.append((address, kind))
+                    return address
+
+            class Run:
+                def __init__(self, client):
+                    self.at = type("At", (), {"load": load})()
+                    self.stops = [
+                        {"CS": 0x1000, "IP": trace.CALL_SITE, "Cycles": 50},
+                        {"CS": load + capture.WAIT_SITE[0], "IP": capture.WAIT_SITE[1], "Cycles": 60},
+                    ]
+
+                def arm(self):
+                    pass
+
+                def is_abend(self, st):
+                    return False
+
+                def resume_until_stop(self, seconds=None, poll=0.02):
+                    return self.stops.pop(0)
+
+            out = os.path.join(d, "trace.json")
+            with mock.patch.dict(os.environ, {"EOB3_WORK": d}), \
+                    mock.patch.object(trace.s, "current_client", return_value=Client()), \
+                    mock.patch.object(trace.eob3, "Run", Run), \
+                    mock.patch.object(trace, "OUT", out), \
+                    contextlib.redirect_stdout(io.StringIO()):
+                trace.main()
+            with open(out) as f:
+                doc = json.load(f)
+            self.assertEqual(1, doc["strayHits"])
+            self.assertEqual([], doc["calls"])
+
+
 class MainAbendTest(unittest.TestCase):
     def test_main_reports_an_abend(self):
         import contextlib
