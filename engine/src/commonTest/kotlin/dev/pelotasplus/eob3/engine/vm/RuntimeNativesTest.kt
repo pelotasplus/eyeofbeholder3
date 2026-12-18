@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
+import kotlin.test.assertNotSame
 import kotlin.test.assertNull
 import kotlin.test.assertSame
 import kotlin.test.assertTrue
@@ -48,8 +49,11 @@ class RuntimeNativesTest {
     private suspend fun Vm.native(name: String, vararg args: Int) = callNative(name, args.toList(), Vm.STACK_SIZE)
 
     @Test fun `classOf caches the linked class per resource`() = runTest {
-        val (vm, _) = vm()
-        assertSame(vm.classOf(ResourceId(10)), vm.classOf(ResourceId(10)))
+        val res = syntheticGame(listOf(prog, boot), listOf("beep", "launch"))
+        val vm = Vm(res, RuntimeNatives(RecordingNatives()))
+        val first = vm.classOf(ResourceId(10))
+        assertSame(first, vm.classOf(ResourceId(10)))
+        assertNotSame(first, vm.classOf(ResourceId(11)))
     }
 
     @Test fun `create_program with -1 takes slot 2001 when 2000 is the bootstrap`() = runTest {
@@ -86,7 +90,9 @@ class RuntimeNativesTest {
         for (i in ObjectIndex.NUM_ENTITIES until ObjectIndex.NUM_OBJECTS) {
             vm.createInstance(ObjectIndex(i), ResourceId(10))
         }
+        val before = vm.objects.toList()
         assertEquals(-1, vm.native("create_program", -1, 10))
+        assertEquals(before, vm.objects.toList())
     }
 
     @Test fun `create_object returns minus one when every entity slot is taken`() = runTest {

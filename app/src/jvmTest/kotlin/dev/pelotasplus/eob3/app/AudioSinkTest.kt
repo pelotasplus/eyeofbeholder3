@@ -3,7 +3,7 @@ package dev.pelotasplus.eob3.app
 import kotlin.test.Test
 
 class AudioSinkTest {
-    @Test fun `sound sink ignores empty sample and invalid sequence and stops safely`() {
+    @Test fun `sound sink accepts empty sample, invalid sequence and repeated stop without throwing`() {
         val sink = createSoundSink()
         sink.playSample(ByteArray(0))
         sink.playSequence(ByteArray(0))

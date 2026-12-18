@@ -25,13 +25,18 @@ class DacTest {
         assertEquals(0xFF0000FF.toInt(), dac.argb(7))
     }
 
-    @Test fun `argb expands every six-bit channel value`() {
+    @Test fun `argb expands known six-bit channels independently`() {
         val dac = Dac()
-        for (v in 0..63) {
-            dac.set(1, v, v, v)
-            val c = (v shl 2) or (v shr 4)
-            assertEquals((0xFF shl 24) or (c shl 16) or (c shl 8) or c, dac.argb(1), "v=$v")
+        for ((v, expanded) in listOf(0 to 0x00, 1 to 0x04, 32 to 0x82, 63 to 0xFF)) {
+            dac.set(1, v, 0, 0)
+            assertEquals((0xFF shl 24) or (expanded shl 16), dac.argb(1), "r=$v")
+            dac.set(1, 0, v, 0)
+            assertEquals((0xFF shl 24) or (expanded shl 8), dac.argb(1), "g=$v")
+            dac.set(1, 0, 0, v)
+            assertEquals((0xFF shl 24) or expanded, dac.argb(1), "b=$v")
         }
+        dac.set(1, 63, 0, 1)
+        assertEquals(0xFFFF0004.toInt(), dac.argb(1))
     }
 
     @Test fun `version bumps on a change and not on the same colour`() {

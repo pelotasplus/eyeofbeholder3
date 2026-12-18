@@ -212,12 +212,16 @@ class PortTest(unittest.TestCase):
             def __exit__(self, *a):
                 return False
 
+            attempts = []
+
             def bind(self, addr):
+                attempts.append(addr)
                 raise OSError("busy")
 
         with mock.patch.object(s.socket, "socket", Occupied):
             with self.assertRaisesRegex(RuntimeError, "no free port in 45000\\.\\.45099"):
                 s.free_port(45000)
+        self.assertEqual(100, len(attempts))
 
 
 class BuildChoiceTest(unittest.TestCase):
