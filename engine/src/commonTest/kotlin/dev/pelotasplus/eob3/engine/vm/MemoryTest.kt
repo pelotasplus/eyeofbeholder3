@@ -451,7 +451,10 @@ class MemoryTest {
         val memory = Memory()
         val p = memory.load(RegionKind.CODE, ByteArray(0))
         assertEquals(RegionKind.CODE, memory.kindOf(p))
-        assertFailsWith<VmFault> { memory.u8(p) }
+        assertEquals(
+            "1000:0: 1 bytes past the end of a 0-byte region",
+            assertFailsWith<VmFault> { memory.u8(p) }.message,
+        )
     }
 
     @Test fun `fresh low memory last byte is zero`() {
