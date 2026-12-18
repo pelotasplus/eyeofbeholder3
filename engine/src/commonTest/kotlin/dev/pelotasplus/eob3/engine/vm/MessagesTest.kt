@@ -145,11 +145,11 @@ class MessagesTest {
         assertEquals(-1, value { shtc(9).op(SOLE) })
         assertEquals(1, value { shtc(3).op(SOLE).op(SETB) })
         assertEquals(1, value { shtc(0).op(SOLE).op(SETB) })
-        assertTrue(value { shtc(0).op(SOLE) } != -1)
+        assertEquals(0x10010000, value { shtc(0).op(SOLE) })
     }
 
     @Test fun `SOLE ignores the high bits of the slot value`() = runTest {
-        assertTrue(value { shtc(3).op(SOLE) } != -1)
+        assertEquals(0x10020000, value { shtc(3).op(SOLE) })
         assertEquals(value { shtc(3).op(SOLE) }, value { lngc(0x10000 or 3).op(SOLE) })
     }
 
