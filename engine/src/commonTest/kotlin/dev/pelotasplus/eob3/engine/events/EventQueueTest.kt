@@ -228,6 +228,15 @@ class EventQueueTest {
         assertNotNull(queue.find(EventType.CLICK, 65))
     }
 
+    @Test fun `remove of a timer with a threshold keeps earlier heartbeats`() {
+        val queue = EventQueue()
+        queue.add(EventType.TIMER, 3, -1)
+        queue.add(EventType.TIMER, 7, -1)
+        queue.remove(EventType.TIMER, 5, -1)
+        assertEquals(3, queue.fetch()?.parameter)
+        assertEquals(EventType.FREE, queue.fetch()?.type)
+    }
+
     @Test fun `remove on an empty queue is a no-op`() {
         val queue = EventQueue()
         queue.remove(EventType.KEYDOWN, -1, -1)
