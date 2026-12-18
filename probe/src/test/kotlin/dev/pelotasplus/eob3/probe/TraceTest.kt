@@ -13,8 +13,8 @@ import kotlin.test.assertTrue
 class TraceTest {
     private val trace by lazy { loadTrace() }
 
-    @Test fun `the trace covers at least the boot object's 17 calls`() {
-        assertTrue(trace.size >= 17, "${trace.size} calls")
+    @Test fun `the trace covers the boot object's calls`() {
+        assertEquals(88, trace.size)
     }
 
     @Test fun `boot first looks for the marker it leaves in the BIOS area`() {
