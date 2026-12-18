@@ -1490,6 +1490,23 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE))
     }
 
+    @Test fun `string_compare ignores case only for ASCII letters`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 'A'.code)
+        vm.memory.setU8(VmPointer(0x101), 'B'.code)
+        vm.memory.setU8(VmPointer(0x102), 0)
+        vm.memory.setU8(VmPointer(0x110), 'a'.code)
+        vm.memory.setU8(VmPointer(0x111), 'b'.code)
+        vm.memory.setU8(VmPointer(0x112), 0)
+        assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE))
+        vm.memory.setU8(VmPointer(0x100), 0xC0)
+        vm.memory.setU8(VmPointer(0x110), 0xE0)
+        assertTrue(vm.callNative("string_compare", listOf(0x100, 0x110), Vm.STACK_SIZE) < 0)
+        assertTrue(vm.callNative("string_compare", listOf(0x110, 0x100), Vm.STACK_SIZE) > 0)
+    }
+
     @Test fun `string_compare orders a prefix before a longer string`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})

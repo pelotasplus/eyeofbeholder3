@@ -53,6 +53,17 @@ private fun rollInclusive(host: Host, lo: Int, hi: Int): Int {
     return (lo.toLong() + host.random.nextLong(hi.toLong() - lo.toLong() + 1L)).toInt()
 }
 
+private fun compareAsciiIgnoreCase(a: String, b: String): Int {
+    for (i in 0 until minOf(a.length, b.length)) {
+        val ca = a[i].code
+        val cb = b[i].code
+        val la = if (ca in 'A'.code..'Z'.code) ca + 32 else ca
+        val lb = if (cb in 'A'.code..'Z'.code) cb + 32 else cb
+        if (la != lb) return la - lb
+    }
+    return a.length - b.length
+}
+
 private fun knownMoveType(mtype: Int): Int {
     if (mtype !in 0..9) throw VmFault("movement type $mtype is not known")
     return mtype
@@ -654,7 +665,7 @@ class HostNatives(private val host: Host) : Natives {
         "string_compare" -> {
             val a = call.vm.memory.cString(VmPointer(args[0]))
             val b = call.vm.memory.cString(VmPointer(args[1]))
-            a.compareTo(b, ignoreCase = true)
+            compareAsciiIgnoreCase(a, b)
         }
         "strval" -> {
             if (args[0] == 0) -1 else call.vm.memory.cString(VmPointer(args[0])).trim().toIntOrNull() ?: -1
