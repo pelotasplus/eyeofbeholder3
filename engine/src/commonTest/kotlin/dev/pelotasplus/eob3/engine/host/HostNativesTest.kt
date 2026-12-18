@@ -3375,4 +3375,14 @@ class HostNativesTest {
         val err = assertFailsWith<VmFault> { vm.callNative("load_resource", listOf(0x100, 99), Vm.STACK_SIZE) }
         assertEquals("res 99 does not exist", err.message)
     }
+
+    @Test fun `draw_bitmap with a missing resource faults`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("draw_bitmap", listOf(0, 99, 0, 0, 0, 0, 0, 0, 0), Vm.STACK_SIZE)
+        }
+        assertEquals("res 99 does not exist", err.message)
+    }
 }
