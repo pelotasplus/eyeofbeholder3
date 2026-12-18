@@ -111,7 +111,10 @@ class Client:
         while len(data) < length:
             n = min(READ_CHUNK, length - len(data))
             part = self.call("read_memory", {"segment": segment, "offset": offset + len(data), "length": n})
-            data += bytes.fromhex(part["Data"])
+            chunk = bytes.fromhex(part["Data"])
+            if not chunk:
+                raise McpError(f"read_memory returned no bytes at {segment:04x}:{offset + len(data):04x}")
+            data += chunk
         return data
 
     def write(self, segment, offset, data):

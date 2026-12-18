@@ -179,6 +179,17 @@ class ClientTest(unittest.TestCase):
             client.call("ping", timeout=2)
         self.assertEqual(2, urlopen.call_args.kwargs["timeout"])
 
+    def test_read_of_an_empty_answer_faults_instead_of_looping(self):
+        class Empty(Recording):
+            def call(self, tool, args=None, timeout=None):
+                self.calls.append((tool, args))
+                return {"Data": ""}
+
+        client = Empty()
+        with self.assertRaisesRegex(s.McpError, "returned no bytes at a000:0"):
+            client.read(0xA000, 0, 4)
+        self.assertEqual(1, len(client.calls))
+
     def test_read_of_zero_bytes_makes_no_calls(self):
         client = Recording()
         self.assertEqual(b"", client.read(0xA000, 0, 0))
