@@ -1764,6 +1764,18 @@ class HostNativesTest {
         assertEquals(listOf<Byte>(16, 32, 5), host.dac.rgb.slice(15..17))
     }
 
+    @Test fun `read_palette masks indexes past 255 to their low byte`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val first = (1 shl 12) or (2 shl 6) or 3
+        val last = (63 shl 12) or (0 shl 6) or 21
+        vm.callNative("write_palette", listOf(0, first), Vm.STACK_SIZE)
+        vm.callNative("write_palette", listOf(255, last), Vm.STACK_SIZE)
+        assertEquals(first, vm.callNative("read_palette", listOf(256), Vm.STACK_SIZE))
+        assertEquals(last, vm.callNative("read_palette", listOf(511), Vm.STACK_SIZE))
+    }
+
     @Test fun `pixel_fade copies the source page and waits the requested vblanks`() = runTest {
         val res = syntheticGame(emptyList())
         val waits = mutableListOf<Int>()
