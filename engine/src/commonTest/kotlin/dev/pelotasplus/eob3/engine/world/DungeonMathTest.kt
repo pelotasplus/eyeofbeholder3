@@ -113,6 +113,15 @@ class DungeonMathTest {
         assertEquals(7, seekDirection(5, 5, 2, 2))
     }
 
+    @Test fun `stepSquareX moves only for the east and west directions`() {
+        val east = intArrayOf(10, 11, 10, 11)
+        val west = intArrayOf(9, 10, 9, 10)
+        for (r in 0..3) {
+            assertEquals(east[r], stepSquareX(10, r, dir = 1), "east r=$r")
+            assertEquals(west[r], stepSquareX(10, r, dir = 3), "west r=$r")
+        }
+    }
+
     @Test fun `stepFdir turns left and right from every facing`() {
         for (f in 0..3) {
             assertEquals((f + 3) % 4, stepFdir(f, mtype = 1), "left $f")
