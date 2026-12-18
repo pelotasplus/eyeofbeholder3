@@ -205,6 +205,14 @@ class RuntimeNativesTest {
         assertEquals(0x78, low[0x4F0].toInt())
     }
 
+    @Test fun `missing runtime native arguments are wrapped in VmFault`() = runTest {
+        val (vm, _) = vm()
+        for (name in listOf("create_program", "create_object", "destroy_object", "peekmem", "pokemem")) {
+            val err = assertFailsWith<VmFault> { vm.native(name) }
+            assertEquals("$name: invalid arguments", err.message, name)
+        }
+    }
+
     @Test fun `peekmem and pokemem use the last u32 and fault past the end of low memory`() = runTest {
         val (vm, _) = vm()
         assertEquals(0, vm.native("pokemem", 0xFFFC, 0x11223344))

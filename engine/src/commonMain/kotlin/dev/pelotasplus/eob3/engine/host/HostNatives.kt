@@ -666,7 +666,5 @@ class HostNatives(private val host: Host) : Natives {
         }
     } catch (e: ResFormatException) {
         throw VmFault("$name: ${e.message}", e)
-    } catch (e: IndexOutOfBoundsException) {
-        throw VmFault("$name: invalid arguments", e)
     }
 }

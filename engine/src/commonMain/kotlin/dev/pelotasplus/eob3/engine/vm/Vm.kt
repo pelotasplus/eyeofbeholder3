@@ -118,6 +118,8 @@ class Vm(
         openCalls += OpenCall(id, live)
         try {
             return natives.call(NativeCall(this, id, base), name, args)
+        } catch (e: IndexOutOfBoundsException) {
+            throw VmFault("$name: invalid arguments", e)
         } finally {
             openCalls.removeAt(openCalls.lastIndex)
         }
