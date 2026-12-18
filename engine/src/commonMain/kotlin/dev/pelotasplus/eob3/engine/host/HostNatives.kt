@@ -678,7 +678,12 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
 
-        "init_sound", "load_music", "beep",
+        "beep" -> {
+            host.sound.beep()
+            0
+        }
+
+        "init_sound", "load_music",
         "thrash_cache", "diagnose", "create_initial_binary_files" -> 0
 
         "flush_cache" -> 1

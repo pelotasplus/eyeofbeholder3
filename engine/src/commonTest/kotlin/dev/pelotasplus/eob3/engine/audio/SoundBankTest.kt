@@ -7,6 +7,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
+import kotlin.test.assertTrue
 
 class SoundBankTest {
     private val pcm = byteArrayOf(0x80.toByte(), 0x90.toByte(), 0x70.toByte())
@@ -28,6 +29,22 @@ class SoundBankTest {
         assertEquals(1, played.size)
         assertContentEquals(pcm, played[0].first)
         assertEquals(11025, played[0].second)
+    }
+
+    @Test fun `beep emits a short square wave only when sound is enabled`() {
+        val played = mutableListOf<ByteArray>()
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { played += pcmUnsigned8 }
+        }
+        val bank = SoundBank(res, sink)
+        bank.beep()
+        assertEquals(1, played.size)
+        assertTrue(played[0].isNotEmpty())
+        assertTrue(played[0].any { it == 0xFF.toByte() })
+        assertTrue(played[0].any { it == 0x00.toByte() })
+        bank.enabled = false
+        bank.beep()
+        assertEquals(1, played.size)
     }
 
     @Test fun `disabling sound stops the active sequence and samples`() {

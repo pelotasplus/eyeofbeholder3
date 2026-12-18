@@ -57,6 +57,17 @@ class SoundBank(
         if (xmi.isNotEmpty()) sink.playSequence(xmi)
     }
 
+    fun beep() {
+        if (!enabled) return
+        val rate = SoundSink.DEFAULT_SAMPLE_RATE
+        val count = rate * 8 / 100
+        val pcm = ByteArray(count) { i ->
+            val halfCycle = (i.toLong() * 1000 * 2 / rate) % 2
+            if (halfCycle == 0L) 0xFF.toByte() else 0x00
+        }
+        sink.playSample(pcm, rate)
+    }
+
     fun shutdown() {
         sink.stopAll()
     }

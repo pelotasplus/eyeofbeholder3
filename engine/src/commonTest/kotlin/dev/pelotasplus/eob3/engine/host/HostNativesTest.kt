@@ -1338,7 +1338,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val names = listOf(
-            "init_sound", "load_music", "beep",
+            "init_sound", "load_music",
             "thrash_cache", "diagnose", "create_initial_binary_files",
             "shutdown_graphics",
         )
