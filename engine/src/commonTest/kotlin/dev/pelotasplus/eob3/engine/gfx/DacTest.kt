@@ -158,4 +158,10 @@ class DacTest {
         assertEquals(listOf<Byte>(9, 8, 7), dac.rgb.slice(6..8))
         for (i in dac.rgb.indices) if (i !in 6..8) assertEquals(before[i], dac.rgb[i], "byte $i")
     }
+
+    @Test fun `setting black on a fresh DAC leaves the version at zero`() {
+        val dac = Dac()
+        dac.set(0, 0, 0, 0)
+        assertEquals(0L, dac.version)
+    }
 }
