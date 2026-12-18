@@ -58,6 +58,28 @@ class InputTest {
         assertEquals(listOf(EventType.MOUSEMOVE to ((30 shl 16) or 30)), drain(queue))
     }
 
+    @Test fun `two enter-region requests for one window both fire on entering`() {
+        val queue = EventQueue()
+        val notes = Notifications()
+        val screen = Screen()
+        val wnd = screen.assignSubwindow(ObjectIndex(1), WindowId.PAGE1, 10, 10, 20, 20)
+        notes.add(ObjectIndex(1), MessageNumber(5), EventType.ENTER_REGION, wnd.value)
+        notes.add(ObjectIndex(2), MessageNumber(6), EventType.ENTER_REGION, wnd.value)
+        val input = Input(queue, notes, screen).apply { enabled = true }
+
+        input.move(5, 5)
+        drain(queue)
+        input.move(12, 12)
+        assertEquals(
+            listOf(
+                EventType.MOUSEMOVE to ((12 shl 16) or 12),
+                EventType.ENTER_REGION to wnd.value,
+                EventType.ENTER_REGION to wnd.value,
+            ),
+            drain(queue),
+        )
+    }
+
     @Test fun `a region request added while inside fires enter on the next move`() {
         val queue = EventQueue()
         val notes = Notifications()
