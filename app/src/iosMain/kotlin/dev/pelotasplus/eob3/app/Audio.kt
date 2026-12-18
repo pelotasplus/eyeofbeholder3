@@ -70,6 +70,13 @@ private class IosSoundSink : SoundSink {
         }
     }
 
+    override fun stopSequence() {
+        runCatching {
+            midiPlayer?.stop()
+            midiPlayer = null
+        }
+    }
+
     override fun stopAll() {
         runCatching {
             if (attachedRate != 0) {
@@ -77,9 +84,6 @@ private class IosSoundSink : SoundSink {
                 engine.stop()
             }
         }
-        runCatching {
-            midiPlayer?.stop()
-            midiPlayer = null
-        }
+        stopSequence()
     }
 }

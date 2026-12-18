@@ -673,8 +673,12 @@ class HostNatives(private val host: Host) : Natives {
             host.sound.enabled = args[0] != 0
             0
         }
-        "shutdown_sound", "unload_music" -> {
+        "shutdown_sound" -> {
             host.sound.shutdown()
+            0
+        }
+        "unload_music" -> {
+            host.sound.stopMusic()
             0
         }
 

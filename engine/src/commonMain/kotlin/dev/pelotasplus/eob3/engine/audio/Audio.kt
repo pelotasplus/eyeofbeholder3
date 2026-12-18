@@ -6,6 +6,7 @@ import dev.pelotasplus.eob3.engine.vm.ResourceId
 interface SoundSink {
     fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int = DEFAULT_SAMPLE_RATE)
     fun playSequence(xmi: ByteArray) {}
+    fun stopSequence() {}
     fun stopAll() {}
 
     object Silent : SoundSink {
@@ -66,6 +67,10 @@ class SoundBank(
             if (halfCycle == 0L) 0xFF.toByte() else 0x00
         }
         sink.playSample(pcm, rate)
+    }
+
+    fun stopMusic() {
+        sink.stopSequence()
     }
 
     fun shutdown() {

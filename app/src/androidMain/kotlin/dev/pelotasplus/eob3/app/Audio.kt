@@ -75,6 +75,10 @@ private class AndroidSoundSink : SoundSink {
         }
     }
 
+    override fun stopSequence() {
+        synchronized(musicLock) { stopMusicLocked() }
+    }
+
     override fun stopAll() {
         val snapshot = synchronized(active) { active.toList().also { active.clear() } }
         for (track in snapshot) {
@@ -83,7 +87,7 @@ private class AndroidSoundSink : SoundSink {
                 track.release()
             }
         }
-        synchronized(musicLock) { stopMusicLocked() }
+        stopSequence()
     }
 
     private fun stopMusicLocked() {

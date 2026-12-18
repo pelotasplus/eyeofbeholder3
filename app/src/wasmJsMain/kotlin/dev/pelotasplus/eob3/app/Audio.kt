@@ -44,6 +44,10 @@ private class WebAudioSoundSink : SoundSink {
         runCatching { jsPlayMidiNotes(encoded.toString()) }
     }
 
+    override fun stopSequence() {
+        runCatching { jsStopMusic() }
+    }
+
     override fun stopAll() {
         runCatching { jsStopAllAudio() }
     }
@@ -145,6 +149,20 @@ private fun jsStopAllAudio(): Unit = js(
             for (var j = 0; j < m.length; j++) {
                 try { m[j].stop(); } catch (_) {}
             }
+        }
+    } catch (_) {}
+}"""
+)
+
+private fun jsStopMusic(): Unit = js(
+    """{
+    try {
+        var state = globalThis.__eob3Audio;
+        if (!state || !state.musicNodes) return;
+        var m = state.musicNodes.slice();
+        state.musicNodes.length = 0;
+        for (var j = 0; j < m.length; j++) {
+            try { m[j].stop(); } catch (_) {}
         }
     } catch (_) {}
 }"""

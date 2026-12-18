@@ -49,9 +49,11 @@ class AudioNativesTest {
         val samples = mutableListOf<ByteArray>()
         val sequences = mutableListOf<ByteArray>()
         var stops = 0
+        var sequenceStops = 0
         val sink = object : SoundSink {
             override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { samples += pcmUnsigned8 }
             override fun playSequence(xmi: ByteArray) { sequences += xmi }
+            override fun stopSequence() { sequenceStops++ }
             override fun stopAll() { stops++ }
         }
 
@@ -93,7 +95,8 @@ class AudioNativesTest {
         assertContentEquals(pcmB, samples[2])
         assertEquals(1, sequences.size)
         assertContentEquals(xmi, sequences[0])
-        assertEquals(3, stops)
+        assertEquals(1, sequenceStops)
+        assertEquals(2, stops)
     }
     @Test fun `beep native dispatches a sample and respects sound status`() = runTest {
         val samples = mutableListOf<ByteArray>()

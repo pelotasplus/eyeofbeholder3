@@ -51,14 +51,7 @@ private class JvmSoundSink : SoundSink {
         }
     }
 
-    override fun stopAll() {
-        val snapshot = synchronized(active) { active.toList().also { active.clear() } }
-        for (clip in snapshot) {
-            runCatching {
-                clip.stop()
-                clip.close()
-            }
-        }
+    override fun stopSequence() {
         synchronized(midiLock) {
             val seq = sequencer
             sequencer = null
@@ -69,5 +62,16 @@ private class JvmSoundSink : SoundSink {
                 }
             }
         }
+    }
+
+    override fun stopAll() {
+        val snapshot = synchronized(active) { active.toList().also { active.clear() } }
+        for (clip in snapshot) {
+            runCatching {
+                clip.stop()
+                clip.close()
+            }
+        }
+        stopSequence()
     }
 }

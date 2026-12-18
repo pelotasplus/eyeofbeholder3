@@ -231,6 +231,24 @@ class SoundBankTest {
         assertEquals(1, samples)
     }
 
+    @Test fun `stopMusic stops only the sequence and leaves samples playing`() {
+        var sequenceStops = 0
+        var allStops = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) = Unit
+            override fun playSequence(xmi: ByteArray) = Unit
+            override fun stopSequence() { sequenceStops++ }
+            override fun stopAll() { allStops++ }
+        }
+        val bank = SoundBank(res, sink)
+        bank.stopMusic()
+        assertEquals(1, sequenceStops)
+        assertEquals(0, allStops)
+        bank.shutdown()
+        assertEquals(1, sequenceStops)
+        assertEquals(1, allStops)
+    }
+
     @Test fun `shutdown stops playback on SoundSink`() {
         var stopped = 0
         val sink = object : SoundSink {
