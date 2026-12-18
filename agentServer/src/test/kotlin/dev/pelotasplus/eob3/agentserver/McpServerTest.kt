@@ -706,6 +706,10 @@ class McpServerTest {
                 toolCall(server, 17, "frame_hash")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject["sha256"]!!.jsonPrimitive.content
             assertEquals(64, hash.length)
+            val hashAgain = json.parseToJsonElement(
+                toolCall(server, 106, "frame_hash")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject["sha256"]!!.jsonPrimitive.content
+            assertEquals(hash, hashAgain)
 
             // keys presses Camp ('c') then Escape in one call
             val afterKeys = json.parseToJsonElement(
