@@ -100,6 +100,8 @@ class InputTest {
             ),
             drain(queue),
         )
+        input.move(26, 26)
+        assertEquals(listOf(EventType.MOUSEMOVE to ((26 shl 16) or 26)), drain(queue))
     }
 
     @Test fun `a region request added while inside fires enter on the next move`() {

@@ -216,6 +216,7 @@ class ResFileTest {
     }
 
     @Test fun `a dictionary entry with an empty key reads as an empty string`() {
+        // Key length 1 (the NUL alone), value length 2 ("v" and its NUL), chain end and final 0.
         assertEquals(listOf("" to "v"), ResFile.parseDictionary(dictionary(listOf("" to "v")), "test"))
     }
 

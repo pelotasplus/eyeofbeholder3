@@ -2570,6 +2570,11 @@ class HostNativesTest {
         val p2 = vm2.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
         assertEquals("Second", vm2.memory.cString(VmPointer(p2)))
         assertEquals("First", vm1.memory.cString(VmPointer(p1)))
+
+        val p1Again = vm1.callNative("savegame_title", listOf(0), Vm.STACK_SIZE)
+        assertTrue(p1Again != p1)
+        assertEquals("Second", vm1.memory.cString(VmPointer(p1Again)))
+        assertEquals("First", vm1.memory.cString(VmPointer(p1)))
     }
 
     @Test fun `savegame_title writes a 26 character title and its terminator`() = runTest {
