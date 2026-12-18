@@ -386,4 +386,12 @@ class GameDriverEndedTest {
             assertEquals(175, last.pointerY)
         }
     }
+    @Test fun `running walkPath rejects an unknown direction`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val err = assertFailsWith<IllegalArgumentException> { driver.walkPath(listOf("diagonal")) }
+            assertEquals("unknown direction: diagonal", err.message)
+        }
+    }
+
 }
