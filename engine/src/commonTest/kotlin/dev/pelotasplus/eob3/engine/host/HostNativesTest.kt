@@ -1916,6 +1916,16 @@ class HostNativesTest {
         assertEquals("save slot -1 is out of range", low.message)
     }
 
+    @Test fun `read_save_directory clears titles from an empty directory file`() = runTest {
+        val saves = SaveStore(mapOf("SAVEGAME.DIR" to ByteArray(0)))
+        saves.setTitle(SaveSlot(0), "Old")
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE)
+        assertEquals("", host.saves.title(SaveSlot(0)))
+    }
+
     @Test fun `read_save_directory faults when the directory file is missing`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
