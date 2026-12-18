@@ -39,6 +39,11 @@ class LinkerTest {
         )
     }
 
+    @Test fun `non-message exports are not handlers`() {
+        val spec = ObjectSpec(code = 12, name = "vars", exports = listOf("B:foo" to "0", "N:OBJECT" to "vars"))
+        assertTrue(link(syntheticGame(listOf(spec)), ResourceId(12)).handlers.isEmpty())
+    }
+
     @Test fun `a class with no message exports has no handlers`() {
         val empty = ObjectSpec(code = 12, name = "empty")
         assertTrue(link(syntheticGame(listOf(empty)), ResourceId(12)).handlers.isEmpty())
