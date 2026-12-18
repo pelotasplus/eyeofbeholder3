@@ -98,8 +98,14 @@ class VariableOpcodesTest {
     }
 
     @Test fun `a frame too big for the stack is a fault, not a wrap onto live frames`() = runTest {
-        assertFailsWith<VmFault> { value(autoSize = 0xFFF0) { shtc(1) } }
-        assertFailsWith<VmFault> { value { at(LEAA, 0x8000) } }
+        assertEquals(
+            "stack offset -49140 is outside the stack in thing",
+            assertFailsWith<VmFault> { value(autoSize = 0xFFF0) { shtc(1) } }.message,
+        )
+        assertEquals(
+            "stack offset 49152 is outside the stack in thing",
+            assertFailsWith<VmFault> { value { at(LEAA, 0x8000) } }.message,
+        )
     }
 
     @Test fun `this is readable at auto offset 2`() = runTest {
