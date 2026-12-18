@@ -43,7 +43,7 @@ class ScreenTest {
     @Test fun `Bitmap8 fill stores the low byte of the colour`() {
         val bmp = Bitmap8(2, 2)
         bmp.fill(0x1FF)
-        assertEquals(0xFF, bmp[0, 0])
+        for (y in 0 until 2) for (x in 0 until 2) assertEquals(0xFF, bmp[x, y], "$x,$y")
         assertEquals(1L, bmp.version)
     }
 

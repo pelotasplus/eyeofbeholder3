@@ -2100,7 +2100,10 @@ class HostNativesTest {
         val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(1, 60), Vm.STACK_SIZE) }
         assertEquals("a palette of 17 colours does not fit region 1", err.message)
         assertTrue(waits.isEmpty())
-        assertEquals(listOf<Byte>(0, 0, 0), host.dac.rgb.slice(0xB0 * 3..0xB0 * 3 + 2))
+        for (i in 0 until 16) {
+            val at = (0xB0 + i) * 3
+            assertEquals(listOf<Byte>(0, 0, 0), host.dac.rgb.slice(at..at + 2), "colour ${0xB0 + i}")
+        }
     }
 
     @Test fun `set_palette with an out-of-range region faults`() = runTest {
@@ -2575,6 +2578,8 @@ class HostNativesTest {
             0,
             vm.callNative("restore_level_objects", listOf(SaveSlot.NUM_SAVEGAMES, 1), Vm.STACK_SIZE),
         )
+        assertNotNull(host.saves.read(lvlTmpName(2)))
+        assertNull(host.saves.read(lvlTmpName(1)))
     }
 
     @Test fun `restore_items and resume_items load item ranges from their files`() = runTest {

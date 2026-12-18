@@ -4,6 +4,7 @@ import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.vm.Opcode
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.boolean
@@ -245,27 +246,22 @@ class GameDriverEndedTest {
             driver.start()
             val server = McpServer(driver)
             val json = Json { ignoreUnknownKeys = true }
-            fun call(id: Int, name: String, args: String): JsonObject =
+            fun call(id: Int, name: String, args: String): JsonElement =
                 json.parseToJsonElement(
                     server.handle(
                         """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$name","arguments":$args}}""",
                     )!!,
                 ).jsonObject["result"]!!.jsonObject["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-                    .let { json.parseToJsonElement(it).jsonObject }
+                    .let { json.parseToJsonElement(it) }
 
-            val inspected = call(1, "inspect_object", """{"index":1000}""")
+            val inspected = call(1, "inspect_object", """{"index":1000}""").jsonObject
             assertEquals(1000, inspected["index"]!!.jsonPrimitive.int)
             assertEquals("grave", inspected["className"]!!.jsonPrimitive.content)
             val fields = inspected["fields"]!!.jsonObject
             assertEquals(50, fields["x"]!!.jsonPrimitive.int)
             assertEquals(0, fields["y"]!!.jsonPrimitive.int)
             assertEquals(0, fields["region"]!!.jsonPrimitive.int)
-            val listed = json.parseToJsonElement(
-                server.handle(
-                    """{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"list_objects","arguments":{"from":0,"to":2047}}}""",
-                )!!,
-            ).jsonObject["result"]!!.jsonObject["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-                .let { json.parseToJsonElement(it).jsonArray }
+            val listed = call(2, "list_objects", """{"from":0,"to":2047}""").jsonArray
             assertEquals(listOf(0, 1000, 1001, 1002, 2000), listed.map { it.jsonObject["index"]!!.jsonPrimitive.int })
         }
     }
