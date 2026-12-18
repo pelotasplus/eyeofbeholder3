@@ -212,8 +212,9 @@ class PointerTest {
         assertEquals(version, pointer.version)
         assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
 
+        // entry header 12 + pointer header 10 (size, count, offset) + frame bytes before its colour 10.
         val at = res.entries().single { it.id == 11 }.offset
-        bytes[at + 32] = 6
+        bytes[at + 12 + 10 + 10] = 6
         pointer.set(ResourceId(11), 0, 0, 0)
         assertEquals(6, pointer.composite(page, 0, 0)[0, 0])
     }

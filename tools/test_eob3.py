@@ -189,7 +189,6 @@ class RunToSiteTest(unittest.TestCase):
             eob3.Run(emu).run_to_site(0x0F5B, 0x06E5)
         self.assertEqual([], emu.breakpoints)
 
-
     def test_a_stray_abend_is_run_past(self):
         load = 0x17E
         at = eob3.Addresses(load)

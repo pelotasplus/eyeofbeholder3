@@ -103,9 +103,10 @@ class Recording(s.Client):
 class ClientTest(unittest.TestCase):
     def test_call_wraps_network_errors(self):
         client = s.Client(1234, timeout=0.1)
-        with mock.patch.object(s.urllib.request, "urlopen", side_effect=OSError("refused")):
+        with mock.patch.object(s.urllib.request, "urlopen", side_effect=OSError("refused")) as urlopen:
             with self.assertRaisesRegex(s.McpError, "no answer on port 1234"):
                 client.call("mcp_about")
+        self.assertEqual(0.1, urlopen.call_args.kwargs["timeout"])
 
     def test_read_of_zero_bytes_makes_no_calls(self):
         client = Recording()

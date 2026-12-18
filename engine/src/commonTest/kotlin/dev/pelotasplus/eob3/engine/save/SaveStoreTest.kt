@@ -73,12 +73,15 @@ class SaveStoreTest {
     }
 
     @Test fun `writeDirectory round-trips all twelve titles`() {
+        val titles = (0 until SaveSlot.NUM_SAVEGAMES).map {
+            if (it == 0) "X".repeat(SaveSlot.MAX_TITLE_LEN) else "Slot $it"
+        }
         val store = SaveStore()
-        for (i in 0 until SaveSlot.NUM_SAVEGAMES) store.setTitle(SaveSlot(i), "Slot $i")
+        for (i in 0 until SaveSlot.NUM_SAVEGAMES) store.setTitle(SaveSlot(i), titles[i])
         store.writeDirectory()
         val reloaded = SaveStore(mapOf("SAVEGAME.DIR" to store.read("SAVEGAME.DIR")!!))
         reloaded.readDirectory()
-        for (i in 0 until SaveSlot.NUM_SAVEGAMES) assertEquals("Slot $i", reloaded.title(SaveSlot(i)))
+        for (i in 0 until SaveSlot.NUM_SAVEGAMES) assertEquals(titles[i], reloaded.title(SaveSlot(i)))
     }
 
     @Test fun `file lookup is case-insensitive and strips path prefixes`() {
