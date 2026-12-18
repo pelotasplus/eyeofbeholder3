@@ -395,7 +395,7 @@ class McpServerTest {
     @Test fun `tools call treats non-object arguments as empty`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
-            for ((i, arg) in listOf("[]", "null").withIndex()) {
+            for ((i, arg) in listOf("[]", "null", "\"x\"").withIndex()) {
                 val params = """{"name":"state","arguments":$arg}"""
                 val response = call(server, i + 1, "tools/call", params)
                 val result = response["result"]!!.jsonObject
