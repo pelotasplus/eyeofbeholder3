@@ -88,10 +88,12 @@ class FixturesTest {
                 FileEntry("r/x.idx", sha256(ByteArray(64000))),
                 FileEntry("r/x.rgb", sha256(ByteArray(768))),
             )
-            val err = assertFailsWith<ResFormatException> {
-                loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
-            }
-            assertTrue("outside the work area" in err.message!!, err.message)
+            assertEquals(
+                "r/x.idx is outside the work area",
+                assertFailsWith<ResFormatException> {
+                    loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+                }.message,
+            )
         } finally {
             outside.deleteRecursively()
         }
