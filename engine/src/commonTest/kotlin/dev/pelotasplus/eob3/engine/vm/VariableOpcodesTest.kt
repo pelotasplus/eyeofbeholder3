@@ -42,6 +42,10 @@ class VariableOpcodesTest {
         assertEquals(100 + 0x20000, value { lngc(100).push().intc(0x1000).op(AIS).u8(5) })
     }
 
+    @Test fun `AIM wraps the scaled index to 16 bits`() = runTest {
+        assertEquals(100 + 0xFFFE, value { lngc(100).push().lngc(-1).op(AIM).u16(2) })
+    }
+
     @Test fun `SSDA stores a dword at a static array index and leaves the value`() = runTest {
         assertEquals(0x12345678, value { shtc(4).push().lngc(0x12345678).at(SSDA, 0) })
         assertEquals(0x12345678, value { shtc(4).push().lngc(0x12345678).at(SSDA, 0).shtc(0).at(LSD, 4) })
