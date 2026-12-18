@@ -10,6 +10,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import java.io.ByteArrayInputStream
 import java.io.File
+import java.nio.file.Files
 import java.util.Base64
 import javax.imageio.ImageIO
 import kotlin.test.Test
@@ -203,7 +204,7 @@ class McpServerTest {
     }
 
     @Test fun `start tool reports a missing EYE RES as an error`() {
-        val empty = java.nio.file.Files.createTempDirectory("eob3-no-game").toFile()
+        val empty = Files.createTempDirectory("eob3-no-game").toFile()
         try {
             GameDriver(empty).use { driver ->
                 val server = McpServer(driver)
@@ -219,9 +220,9 @@ class McpServerTest {
     }
 
     @Test fun `start tool reports a malformed EYE RES as an error`() {
-        val bad = java.nio.file.Files.createTempDirectory("eob3-bad-game").toFile()
+        val bad = Files.createTempDirectory("eob3-bad-game").toFile()
         try {
-            java.io.File(bad, "EYE.RES").writeBytes(byteArrayOf(1, 2, 3))
+            File(bad, "EYE.RES").writeBytes(byteArrayOf(1, 2, 3))
             GameDriver(bad).use { driver ->
                 val server = McpServer(driver)
                 val result = toolCall(server, 1, "start")

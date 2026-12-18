@@ -1054,8 +1054,28 @@ class HostNativesTest {
             vm.callNative("distance", listOf(Int.MIN_VALUE, 0, Int.MAX_VALUE, 0), Vm.STACK_SIZE),
         )
         assertEquals(
+            31,
+            vm.callNative("distance", listOf(Int.MAX_VALUE, 0, Int.MIN_VALUE, 0), Vm.STACK_SIZE),
+        )
+        assertEquals(
+            31,
+            vm.callNative("distance", listOf(0, Int.MIN_VALUE, 0, Int.MAX_VALUE), Vm.STACK_SIZE),
+        )
+        assertEquals(
             2,
             vm.callNative("seek_direction", listOf(Int.MIN_VALUE, 0, Int.MAX_VALUE, 0), Vm.STACK_SIZE),
+        )
+        assertEquals(
+            6,
+            vm.callNative("seek_direction", listOf(Int.MAX_VALUE, 0, Int.MIN_VALUE, 0), Vm.STACK_SIZE),
+        )
+        assertEquals(
+            4,
+            vm.callNative("seek_direction", listOf(0, Int.MIN_VALUE, 0, Int.MAX_VALUE), Vm.STACK_SIZE),
+        )
+        assertEquals(
+            0,
+            vm.callNative("seek_direction", listOf(0, Int.MAX_VALUE, 0, Int.MIN_VALUE), Vm.STACK_SIZE),
         )
     }
 

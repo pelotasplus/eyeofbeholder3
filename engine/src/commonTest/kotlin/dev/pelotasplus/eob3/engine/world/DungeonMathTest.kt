@@ -130,6 +130,19 @@ class DungeonMathTest {
         for (r in 0..3) {
             assertEquals(east[r], stepSquareX(10, r, dir = 1), "east r=$r")
             assertEquals(west[r], stepSquareX(10, r, dir = 3), "west r=$r")
+            assertEquals(10, stepSquareX(10, r, dir = 0), "north r=$r")
+            assertEquals(10, stepSquareX(10, r, dir = 2), "south r=$r")
+        }
+    }
+
+    @Test fun `stepSquareY moves only for the north and south directions`() {
+        val north = intArrayOf(9, 9, 10, 10)
+        val south = intArrayOf(10, 10, 11, 11)
+        for (r in 0..3) {
+            assertEquals(north[r], stepSquareY(10, r, dir = 0), "north r=$r")
+            assertEquals(south[r], stepSquareY(10, r, dir = 2), "south r=$r")
+            assertEquals(10, stepSquareY(10, r, dir = 1), "east r=$r")
+            assertEquals(10, stepSquareY(10, r, dir = 3), "west r=$r")
         }
     }
 
@@ -137,7 +150,9 @@ class DungeonMathTest {
         for (f in 0..3) {
             assertEquals((f + 3) % 4, stepFdir(f, mtype = 1), "left $f")
             assertEquals((f + 1) % 4, stepFdir(f, mtype = 3), "right $f")
-            assertEquals(f, stepFdir(f, mtype = 2), "still $f")
+            for (mtype in (0..9).filter { it != 1 && it != 3 }) {
+                assertEquals(f, stepFdir(f, mtype = mtype), "still f=$f mtype=$mtype")
+            }
         }
     }
 
