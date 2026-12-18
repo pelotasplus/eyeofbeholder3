@@ -448,4 +448,14 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running driver tick delivers one timer event per step`() {
+        withGame(timerGame()) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val ticked = driver.tick(3)
+            assertEquals("running", ticked.status)
+            assertEquals(3L * 64_000L, ticked.screenVersion - started.screenVersion)
+        }
+    }
+
 }
