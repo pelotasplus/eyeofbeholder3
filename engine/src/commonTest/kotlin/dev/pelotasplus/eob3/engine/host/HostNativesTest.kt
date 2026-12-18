@@ -2247,7 +2247,7 @@ class HostNativesTest {
         assertEquals("window 9 is not assigned", color.message)
         val pixel = assertFailsWith<VmFault> { vm.callNative("pixel_fade", listOf(1, 9, 5), Vm.STACK_SIZE) }
         assertEquals("window 9 is not assigned", pixel.message)
-        assertTrue(waits.isEmpty())
+        assertEquals(emptyList(), waits)
     }
 
     @Test fun `pixel_fade copies the source page and waits the requested vblanks`() = runTest {
@@ -2317,7 +2317,7 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(0, 99), Vm.STACK_SIZE) }
         assertEquals("res 99 does not exist", err.message)
-        assertTrue(waits.isEmpty())
+        assertEquals(emptyList(), waits)
     }
 
     @Test fun `set_palette with a palette too large for its region faults without waiting`() = runTest {
@@ -2327,7 +2327,7 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(1, 60), Vm.STACK_SIZE) }
         assertEquals("a palette of 17 colours does not fit region 1", err.message)
-        assertTrue(waits.isEmpty())
+        assertEquals(emptyList(), waits)
         for (i in 0 until 16) {
             val at = (0xB0 + i) * 3
             assertEquals(listOf<Byte>(0, 0, 0), host.dac.rgb.slice(at..at + 2), "colour ${0xB0 + i}")
@@ -2345,7 +2345,7 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(0, 60), Vm.STACK_SIZE) }
         assertEquals("set_palette: palette: has 0 colours", err.message)
-        assertTrue(waits.isEmpty())
+        assertEquals(emptyList(), waits)
     }
 
     @Test fun `set_palette with a channel past six bits faults without waiting`() = runTest {
