@@ -307,4 +307,9 @@ class SaveStoreTest {
         assertEquals("", SaveStore().title(SaveSlot(0)))
         assertEquals("", SaveStore().title(SaveSlot(11)))
     }
+
+    @Test fun `save slot constants match the directory format`() {
+        assertEquals(12, SaveSlot.NUM_SAVEGAMES)
+        assertEquals(26, SaveSlot.MAX_TITLE_LEN)
+    }
 }
