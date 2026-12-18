@@ -322,6 +322,98 @@ class LiveFailureTest(unittest.TestCase):
             self.assertEqual(["Escape"], client.keys)
 
 
+class LiveSuccessTest(unittest.TestCase):
+    def test_live_writes_fixtures_manifest_and_save_diff(self):
+        with tempfile.TemporaryDirectory() as d:
+            work = os.path.join(d, "work")
+            game = os.path.join(d, "game")
+            run_dir = os.path.join(work, "run-001")
+            out = os.path.join(d, "fixtures")
+            seed_saves = os.path.join(game, "SAVEGAME")
+            run_saves = os.path.join(run_dir, "cdrive", "SAVEGAME")
+            for path in (work, game, seed_saves, run_saves):
+                os.makedirs(path)
+            with open(os.path.join(seed_saves, "ITEMS.TMP"), "wb") as f:
+                f.write(b"seed")
+            with open(os.path.join(run_saves, "ITEMS.TMP"), "wb") as f:
+                f.write(b"runs")
+            with open(os.path.join(game, "EYE.RES"), "wb") as f:
+                f.write(b"EYE")
+            with open(os.path.join(work, "current.json"), "w") as f:
+                json.dump({"run": run_dir, "pid": 1, "port": 8370}, f)
+            dll = os.path.join(d, "Spice86", "bin", "Debug", "net10.0", "Spice86.dll")
+            os.makedirs(os.path.dirname(dll))
+            with open(dll, "wb") as f:
+                f.write(b"dll")
+            with open(os.path.join(run_dir, "command.json"), "w") as f:
+                json.dump(["dotnet", dll], f)
+
+            class Client:
+                def __init__(self):
+                    self.resumed = 0
+
+                def video_state(self):
+                    return {"videoMode": 19}
+
+                def resume(self):
+                    self.resumed += 1
+
+            class Run:
+                def __init__(self, client):
+                    self.at = type("At", (), {"load": 0x17E})()
+
+                def arm(self):
+                    pass
+
+                def run_to(self, at):
+                    pass
+
+                def run_to_site(self, segment, offset):
+                    return {"Cycles": 123_456}
+
+                def resume_until_stop(self, seconds=None):
+                    return {"Cycles": 999_999}
+
+            def fake_schedule(c, take, saved):
+                return [(0, lambda: take("title")), (1, saved)]
+
+            client = Client()
+            old = capture.FIXTURES
+            capture.FIXTURES = out
+            try:
+                with mock.patch.object(capture.s, "current_client", return_value=client), \
+                        mock.patch.object(capture.s, "default_work", return_value=work), \
+                        mock.patch.object(capture.s, "default_game", return_value=game), \
+                        mock.patch.object(capture.eob3, "Run", Run), \
+                        mock.patch.object(capture.eob3, "framebuffer", return_value=b"\x01" * 64000), \
+                        mock.patch.object(capture.eob3, "dac", return_value=bytes(768)), \
+                        mock.patch.object(capture, "schedule", side_effect=fake_schedule), \
+                        contextlib.redirect_stdout(io.StringIO()):
+                    capture.live(check=False)
+            finally:
+                capture.FIXTURES = old
+
+            manifest = capture.read_json(os.path.join(out, "fixture-manifest.json"))
+            self.assertEqual("reference", manifest["source"])
+            self.assertEqual("planar-page", manifest["layout"])
+            self.assertEqual("run-001", manifest["run"])
+            self.assertEqual(999_999, manifest["ended_at_cycle"])
+            self.assertEqual("017E", manifest["load_segment"])
+            self.assertEqual(sha(b"EYE"), manifest["game"]["EYE.RES"])
+            fixture = manifest["fixtures"][0]
+            self.assertEqual("title", fixture["name"])
+            self.assertEqual(123_456, fixture["cycle"])
+            self.assertEqual((320, 200, 1), (fixture["frame"]["width"], fixture["frame"]["height"], fixture["frame"]["frames"]))
+            self.assertEqual(256, fixture["palette"]["colours"])
+            self.assertTrue(os.path.isfile(os.path.join(run_dir, "fixtures", "title.idx")))
+            self.assertTrue(os.path.isfile(os.path.join(run_dir, "fixtures", "title.rgb")))
+            self.assertEqual(1, client.resumed)
+            saves = capture.read_json(os.path.join(out, "save-diff.json"))
+            self.assertEqual([[0, 4]], saves["ITEMS.TMP"]["ranges"])
+            self.assertTrue(saves["ITEMS.TMP"]["seed_exists"])
+            self.assertTrue(saves["ITEMS.TMP"]["exists"])
+
+
 class ReadHelpersTest(unittest.TestCase):
     def test_read_json_and_bytes_helpers(self):
         with tempfile.TemporaryDirectory() as d:
