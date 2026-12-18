@@ -403,7 +403,13 @@ class TextTest {
     @Test fun `an unknown format specifier consumes no argument`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("7", text.format(tw, "%q%d", listOf(7)))
+    }
+
+    @Test fun `a double percent specifier is dropped like other unknown specifiers`() {
+        // The original engine has no literal percent output; %% is consumed and prints nothing.
+        text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("A", text.format(tw, "%%%c", listOf('A'.code)))
+        assertEquals("x", text.format(tw, "x%%", emptyList()))
     }
 
     @Test fun `a trailing percent is dropped`() {

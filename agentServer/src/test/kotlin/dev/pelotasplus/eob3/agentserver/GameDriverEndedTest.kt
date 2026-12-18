@@ -73,7 +73,7 @@ class GameDriverEndedTest {
             assertEquals(stopped, driver.key("Escape"))
             assertEquals(stopped, driver.tick())
             assertEquals(stopped, driver.step("forward"))
-            assertEquals(stopped, driver.keys(listOf("NotAKey")))
+            assertEquals(stopped, driver.keys(listOf("Escape")))
             val walk = driver.walkPath(listOf("forward"))
             assertEquals(0, walk.completed)
             assertTrue(walk.blocked)

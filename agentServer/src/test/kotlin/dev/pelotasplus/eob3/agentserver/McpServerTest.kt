@@ -563,13 +563,21 @@ class McpServerTest {
         }
     }
 
-    @Test fun `keys with a non-array argument reports an error`() {
+    @Test fun `keys with a non-array or non-string argument reports an error`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
-            val result = toolCall(server, 1, "keys", """{"keys":5}""")
-            assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean())
-            val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-            assertTrue(text.contains("JsonArray"), text)
+            val nonArray = toolCall(server, 1, "keys", """{"keys":5}""")
+            assertTrue(nonArray["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(
+                "missing string array keys",
+                nonArray["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
+            val nonString = toolCall(server, 2, "keys", """{"keys":["Escape",5]}""")
+            assertTrue(nonString["isError"]!!.jsonPrimitive.content.toBoolean())
+            assertEquals(
+                "keys must be strings",
+                nonString["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
         }
     }
 

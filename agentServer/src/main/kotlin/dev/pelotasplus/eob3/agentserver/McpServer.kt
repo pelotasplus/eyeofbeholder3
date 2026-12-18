@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.agentserver
 
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
@@ -96,8 +97,11 @@ class McpServer(private val driver: GameDriver) {
                 textResult(formatState(driver.key(key)))
             }
             "keys" -> {
-                val seq = args["keys"]?.jsonArray?.map { it.jsonPrimitive.content }
-                    ?: error("missing string array keys")
+                val keys = args["keys"] as? JsonArray ?: error("missing string array keys")
+                val seq = keys.map {
+                    (it as? JsonPrimitive)?.takeIf { p -> p.isString }?.content
+                        ?: error("keys must be strings")
+                }
                 textResult(formatState(driver.keys(seq)))
             }
             "tick" -> {
