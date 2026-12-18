@@ -1,5 +1,10 @@
 package dev.pelotasplus.eob3.engine.vm
 
+import dev.pelotasplus.eob3.engine.res.Le
+import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
+import dev.pelotasplus.eob3.engine.res.ResFile
+import dev.pelotasplus.eob3.engine.res.SyntheticRes
+import dev.pelotasplus.eob3.engine.res.dictionary
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -41,6 +46,18 @@ class LinkerTest {
 
     @Test fun `the root class is named after its resource entry`() {
         assertEquals("root", link(game(), ResourceId(10)).name)
+    }
+
+    @Test fun `a class with no name entry is named by its resource id`() {
+        val program = Le().u16(4).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val res = ResFile(SyntheticRes.build(mapOf(
+            ResFile.ROED to dictionary(emptyList()),
+            NATIVE_NAMES_ID to dictionary(emptyList()),
+            10 to program,
+            11 to dictionary(emptyList()),
+            12 to dictionary(emptyList()),
+        )))
+        assertEquals("#10", link(res, ResourceId(10)).name)
     }
 
     @Test fun `a root class has one slot at the header base`() {
