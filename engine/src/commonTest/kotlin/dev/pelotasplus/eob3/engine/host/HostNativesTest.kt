@@ -3302,4 +3302,13 @@ class HostNativesTest {
         assertEquals(9, page2[3, 7])
         assertEquals(0, host.screen.page1[4, 5])
     }
+
+    @Test fun `strval accepts zero`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), '0'.code)
+        vm.memory.setU8(VmPointer(0x101), 0)
+        assertEquals(0, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
+    }
 }
