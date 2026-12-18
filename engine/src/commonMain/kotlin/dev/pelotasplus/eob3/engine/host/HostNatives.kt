@@ -469,6 +469,14 @@ class HostNatives(private val host: Host) : Natives {
             host.pointer.setWait(args[0], args[1], args[2])
             0
         }
+        "standby_cursor" -> {
+            host.pointer.standby()
+            0
+        }
+        "resume_cursor" -> {
+            host.pointer.resume()
+            0
+        }
         "show_mouse" -> {
             host.pointer.show()
             0
@@ -650,7 +658,7 @@ class HostNatives(private val host: Host) : Natives {
         }
 
         "init_sound", "load_music",
-        "beep", "standby_cursor", "resume_cursor", "lock_mouse", "unlock_mouse",
+        "beep", "lock_mouse", "unlock_mouse",
         "thrash_cache", "diagnose", "create_initial_binary_files" -> 0
 
         "flush_cache" -> 1

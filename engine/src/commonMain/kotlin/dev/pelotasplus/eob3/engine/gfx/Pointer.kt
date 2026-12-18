@@ -14,9 +14,13 @@ class Pointer(private val res: ResFile) {
     private var table: ResourceId? = null
     private var frames: List<Frame> = emptyList()
     private var frame: Frame? = null
+    private var number: Int = -1
     private var hotX: Int = 0
     private var hotY: Int = 0
-    // set_wait_pointer stores these for API compatibility; pointer drawing is a known stub for them.
+    private var waitDepth: Int = 0
+    private var savedNumber: Int = -1
+    private var savedHotX: Int = 0
+    private var savedHotY: Int = 0
     internal var waitNumber: Int = -1
         private set
     internal var waitHotX: Int = 0
@@ -27,6 +31,12 @@ class Pointer(private val res: ResFile) {
     val visible: Boolean get() = hideCount >= 0 && frame != null
 
     fun set(table: ResourceId, number: Int, hotX: Int, hotY: Int) {
+        if (waitDepth > 0) {
+            savedNumber = number
+            savedHotX = hotX
+            savedHotY = hotY
+            return
+        }
         val newFrames = if (this.table != table) {
             if (table.value !in res) throw VmFault("$table does not exist")
             decodeFrames(res.bytesOf(table.value))
@@ -37,6 +47,7 @@ class Pointer(private val res: ResFile) {
         this.table = table
         frames = newFrames
         frame = newFrame
+        this.number = number
         this.hotX = hotX
         this.hotY = hotY
         version++
@@ -50,6 +61,33 @@ class Pointer(private val res: ResFile) {
         waitNumber = number
         waitHotX = hotX
         waitHotY = hotY
+    }
+
+    fun standby() {
+        if (waitNumber == -1 || table == null || frame == null) return
+        val waitFrame = frames.getOrNull(waitNumber) ?: return
+        waitDepth++
+        if (waitDepth == 1) {
+            savedNumber = number
+            savedHotX = hotX
+            savedHotY = hotY
+            frame = waitFrame
+            hotX = waitHotX
+            hotY = waitHotY
+            version++
+        }
+    }
+
+    fun resume() {
+        if (table == null || waitDepth <= 0) return
+        waitDepth--
+        if (waitDepth == 0) {
+            frames.getOrNull(savedNumber)?.let { frame = it }
+            number = savedNumber
+            hotX = savedHotX
+            hotY = savedHotY
+            version++
+        }
     }
 
     fun show() {
@@ -69,8 +107,13 @@ class Pointer(private val res: ResFile) {
         table = null
         frames = emptyList()
         frame = null
+        number = -1
         hotX = 0
         hotY = 0
+        waitDepth = 0
+        savedNumber = -1
+        savedHotX = 0
+        savedHotY = 0
         waitNumber = -1
         waitHotX = 0
         waitHotY = 0

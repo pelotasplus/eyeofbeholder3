@@ -569,6 +569,30 @@ class HostNativesTest {
         assertEquals(20, host.pointer.waitHotY)
     }
 
+    @Test fun `standby and resume cursor swap normal and wait pointer frames`() = runTest {
+        val res = gameWith(emptyList(), listOf(
+            "set_mouse_pointer", "set_wait_pointer", "show_mouse", "standby_cursor", "resume_cursor",
+        ))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("set_mouse_pointer", listOf(55, 0, 0, 0), Vm.STACK_SIZE)
+        vm.callNative("set_wait_pointer", listOf(1, 0, 0), Vm.STACK_SIZE)
+        vm.callNative("show_mouse", emptyList(), Vm.STACK_SIZE)
+        assertEquals(1, host.pointer.composite(host.screen.page1, 0, 0)[0, 0])
+        val normalVersion = host.pointer.version
+        assertEquals(0, vm.callNative("standby_cursor", emptyList(), Vm.STACK_SIZE))
+        assertEquals(9, host.pointer.composite(host.screen.page1, 0, 0)[0, 0])
+        assertEquals(normalVersion + 1, host.pointer.version)
+        assertEquals(0, vm.callNative("standby_cursor", emptyList(), Vm.STACK_SIZE))
+        assertEquals(normalVersion + 1, host.pointer.version)
+        assertEquals(0, vm.callNative("resume_cursor", emptyList(), Vm.STACK_SIZE))
+        assertEquals(normalVersion + 1, host.pointer.version)
+        assertEquals(9, host.pointer.composite(host.screen.page1, 0, 0)[0, 0])
+        assertEquals(0, vm.callNative("resume_cursor", emptyList(), Vm.STACK_SIZE))
+        assertEquals(normalVersion + 2, host.pointer.version)
+        assertEquals(1, host.pointer.composite(host.screen.page1, 0, 0)[0, 0])
+    }
+
     @Test fun `set_mouse_pointer with a missing resource faults`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
@@ -1300,7 +1324,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val names = listOf(
-            "init_sound", "load_music", "beep", "standby_cursor", "resume_cursor",
+            "init_sound", "load_music", "beep",
             "lock_mouse", "unlock_mouse", "thrash_cache", "diagnose", "create_initial_binary_files",
             "shutdown_graphics",
         )
