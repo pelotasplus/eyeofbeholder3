@@ -406,6 +406,12 @@ class ScratchTest(unittest.TestCase):
         with self.assertRaises(s.NotScratch):
             s.assert_scratch(os.path.join(self.work, "..", "escape"), work=self.work, game=self.game)
 
+    def test_staging_creates_a_missing_work_area(self):
+        work = os.path.join(self.root, "new-work")
+        run = s.stage_run(work=work, game=self.game)
+        self.assertTrue(os.path.isdir(run))
+        self.assertTrue(os.path.isfile(os.path.join(run, "cdrive", "EYE.RES")))
+
     def test_staging_copies_the_seed_saves(self):
         run = s.stage_run(work=self.work, game=self.game)
         with open(os.path.join(run, "cdrive", "SAVEGAME", "ITEMS.TMP"), "rb") as f:
