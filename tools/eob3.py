@@ -147,7 +147,7 @@ class Run:
         """Resume and return the state at the first pause that is a breakpoint of the caller's or
         abend. With `seconds`, a run still going after that long is paused and TimeoutError raised.
         A stop is seen once two looks `poll` seconds apart find the same cycle count."""
-        deadline = time.time() + seconds if seconds else None
+        deadline = time.time() + seconds if seconds is not None else None
         while True:
             self.c.resume()
             last = None

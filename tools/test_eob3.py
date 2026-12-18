@@ -126,6 +126,37 @@ class TimeoutTest(unittest.TestCase):
             run.resume_until_stop(seconds=0.05, poll=0.01)
         self.assertTrue(emu.paused)
 
+    def test_a_zero_deadline_is_immediate_not_no_timeout(self):
+        class Stable:
+            def __init__(self):
+                self.paused = False
+
+            def cpu(self):
+                return {"CS": 0x1000, "IP": 0, "Cycles": 1, "SS": 0, "SP": 0}
+
+            def resume(self):
+                self.paused = False
+
+            def pause(self):
+                self.paused = True
+
+        now = [0.0]
+
+        def fake_time():
+            now[0] += 1.0
+            return now[0]
+
+        real_time, real_sleep = eob3.time.time, eob3.time.sleep
+        eob3.time.time, eob3.time.sleep = fake_time, lambda _: None
+        try:
+            emu = Stable()
+            run = eob3.Run(emu, load=0x17E)
+            with self.assertRaises(TimeoutError):
+                run.resume_until_stop(seconds=0, poll=0.01)
+            self.assertTrue(emu.paused)
+        finally:
+            eob3.time.time, eob3.time.sleep = real_time, real_sleep
+
 
 class ClickTest(unittest.TestCase):
     def test_a_click_is_arrive_press_let_go_drift_two_million_cycles_apart(self):
