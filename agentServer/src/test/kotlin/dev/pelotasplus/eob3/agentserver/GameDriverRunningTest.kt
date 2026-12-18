@@ -83,4 +83,12 @@ class GameDriverRunningTest {
             assertEquals(started.screenVersion, driver.state().screenVersion)
         }
     }
+    @Test fun `running start tolerates a malformed save directory`() {
+        val files = mapOf("SAVEGAME/SAVEGAME.DIR" to "Bad\u0000Title".encodeToByteArray())
+        withGame(eventGame(), files) { driver ->
+            assertEquals("running", driver.start().status)
+            assertEquals(List(SaveSlot.NUM_SAVEGAMES) { "" }, driver.saveTitles())
+        }
+    }
+
 }
