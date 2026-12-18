@@ -786,4 +786,10 @@ class TextTest {
         const val WIDE_NEWLINE_FONT = 6
         const val NARROW_SPACE_FONT = 7
     }
+
+    @Test fun `charWidth returns zero for an unknown glyph`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals(0, text.charWidth(tw, 200))
+    }
+
 }
