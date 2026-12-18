@@ -189,4 +189,12 @@ class DacTest {
         dac.set(3, 0, 63, 0)
         assertEquals(0xFF00FF00.toInt(), dac.argb(3))
     }
+
+    @Test fun `light_fade to black clears other colours`() {
+        val dac = Dac()
+        dac.set(1, 1, 2, 3)
+        dac.lightFade(0)
+        assertEquals(0xFF000000.toInt(), dac.argb(1))
+    }
+
 }
