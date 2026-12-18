@@ -99,4 +99,15 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp tick tool delivers the requested timer steps`() {
+        withGame(eventGame()) { driver ->
+            val before = driver.start().screenVersion
+            val body = json.parseToJsonElement(
+                text(call(McpServer(driver), "tick", """{"count":2}""")),
+            ).jsonObject
+            assertEquals("running", body["status"]!!.jsonPrimitive.content)
+            assertEquals(before + 2L * 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
+        }
+    }
+
 }
