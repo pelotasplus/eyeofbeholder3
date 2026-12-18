@@ -2211,6 +2211,23 @@ class HostNativesTest {
         assertEquals(0, vm.memory.u8(VmPointer(ptr + 26)))
     }
 
+    @Test fun `set_savegame_title preserves high bytes in the directory file`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("set_savegame_title", "write_save_directory"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, byte) in byteArrayOf('C'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte()).withIndex()) {
+            vm.memory.setU8(VmPointer(0x100 + i), byte.toInt() and 0xFF)
+        }
+        vm.memory.setU8(VmPointer(0x104), 0)
+        vm.callNative("set_savegame_title", listOf(0x100, 0), Vm.STACK_SIZE)
+        vm.callNative("write_save_directory", emptyList(), Vm.STACK_SIZE)
+        val raw = host.saves.read(SaveStore.SAVEDIR_NAME)!!
+        assertEquals(
+            listOf<Byte>('C'.code.toByte(), 'a'.code.toByte(), 'f'.code.toByte(), 0xE9.toByte()),
+            raw.take(4),
+        )
+    }
+
     @Test fun `set_savegame_title with an empty string clears the title`() = runTest {
         val res = syntheticGame(emptyList())
         val saves = SaveStore()
