@@ -131,10 +131,12 @@ class FixturesTest {
         File(work, "r/x.idx").writeBytes(ByteArray(64001))
         File(work, "r/x.rgb").writeBytes(ByteArray(768))
         val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", "0"), FileEntry("r/x.rgb", "0"))
-        val e = assertFailsWith<ResFormatException> {
-            loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
-        }
-        assertTrue("64001" in e.message!!, e.message)
+        assertEquals(
+            "r/x.idx holds 64001 bytes, not 64000",
+            assertFailsWith<ResFormatException> {
+                loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
+            }.message,
+        )
     }
 
     @Test fun `a palette file of the wrong size is refused`() {
