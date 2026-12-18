@@ -535,11 +535,17 @@ class McpServerTest {
 
             val unknownTool = toolCall(server, 2, "no_such_tool")
             assertTrue(unknownTool["isError"]!!.jsonPrimitive.content.toBoolean())
-            assertTrue(unknownTool["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content.contains("unknown tool"))
+            assertEquals(
+                "unknown tool: no_such_tool",
+                unknownTool["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
 
             val missingArg = toolCall(server, 3, "click", """{"x":1}""")
             assertTrue(missingArg["isError"]!!.jsonPrimitive.content.toBoolean())
-            assertTrue(missingArg["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content.contains("missing integer y"))
+            assertEquals(
+                "missing integer y",
+                missingArg["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            )
         }
     }
 
