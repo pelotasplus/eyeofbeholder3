@@ -665,6 +665,22 @@ class HostNativesTest {
         }
     }
 
+    @Test fun `text window natives reject window ids outside 0 to 31`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val names = listOf(
+            "text_window", "text_style", "text_xy", "text_color", "print", "sprint",
+            "home", "char_width", "font_height", "crout", "text_refresh_window",
+        )
+        for (id in listOf(-1, 32)) {
+            for (name in names) {
+                val err = assertFailsWith<VmFault> { vm.callNative(name, listOf(id), Vm.STACK_SIZE) }
+                assertEquals("text window $id is out of range", err.message, name)
+            }
+        }
+    }
+
     @Test fun `text cursor natives default to zero before a font is set`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
