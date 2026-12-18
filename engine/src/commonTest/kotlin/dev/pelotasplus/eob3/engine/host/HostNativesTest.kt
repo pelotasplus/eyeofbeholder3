@@ -3485,6 +3485,17 @@ class HostNativesTest {
         assertEquals(6, host.lastGfxY)
     }
 
+    @Test fun `line_to starts from the page origin before any draw`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("line_to", listOf(3, 0, 9), Vm.STACK_SIZE)
+        for (x in 0..3) assertEquals(9, host.screen.page1[x, 0], "x=$x")
+        assertEquals(0, host.screen.page1[4, 0])
+        assertEquals(3, host.lastGfxX)
+        assertEquals(0, host.lastGfxY)
+    }
+
     @Test fun `line_to continues from draw_dot and chains multiple segments`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
