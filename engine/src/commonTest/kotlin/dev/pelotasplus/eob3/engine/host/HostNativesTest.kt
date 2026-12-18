@@ -2582,6 +2582,19 @@ class HostNativesTest {
         assertEquals(0, vm.memory.u8(VmPointer(ptr + SaveSlot.MAX_TITLE_LEN)))
     }
 
+    @Test fun `set_savegame_title rejects line breaks`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("set_savegame_title"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in "A\nB".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x103), 0)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("set_savegame_title", listOf(0x100, 0), Vm.STACK_SIZE)
+        }
+        assertEquals("save title contains a line break", err.message)
+        assertEquals("", host.saves.title(SaveSlot(0)))
+    }
+
     @Test fun `set_savegame_title rejects an out-of-range slot`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
