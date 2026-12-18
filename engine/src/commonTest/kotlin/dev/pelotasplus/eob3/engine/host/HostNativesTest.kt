@@ -1515,6 +1515,14 @@ class HostNativesTest {
         assertEquals(14, host.screen.page1[6, 10])
     }
 
+    @Test fun `get_bitmap_height reads each frame of a multi-frame bitmap`() = runTest {
+        val res = gameWith(emptyList(), listOf("get_bitmap_height"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(2, vm.callNative("get_bitmap_height", listOf(55, 0), Vm.STACK_SIZE))
+        assertEquals(1, vm.callNative("get_bitmap_height", listOf(55, 1), Vm.STACK_SIZE))
+    }
+
     @Test fun `get_bitmap_height with a missing resource faults`() = runTest {
         val res = gameWith(emptyList(), listOf("get_bitmap_height"))
         val host = Host(res, Clock {}, {})
