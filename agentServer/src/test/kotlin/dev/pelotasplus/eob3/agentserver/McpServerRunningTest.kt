@@ -5,6 +5,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.long
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -49,6 +50,7 @@ class McpServerRunningTest {
             assertEquals("no live object at index -1", text(reply))
         }
     }
+
     @Test fun `mcp click uses the right button only when asked`() {
         withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
             driver.start()
@@ -62,4 +64,15 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp step maps a direction to a key event`() {
+        withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
+            val before = driver.start().screenVersion
+            val server = McpServer(driver)
+            val body = json.parseToJsonElement(
+                text(call(server, "step", """{"direction":"turn_right"}""")),
+            ).jsonObject
+            assertEquals("running", body["status"]!!.jsonPrimitive.content)
+            assertEquals(before + 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
+        }
+    }
 }
