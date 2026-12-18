@@ -64,8 +64,10 @@ class ScreenTest {
         assertEquals(WindowId(4), w)
         screen.release(w)
         screen.release(w)
-        assertFailsWith<VmFault> { screen.release(WindowId(-1)) }
-        assertFailsWith<VmFault> { screen.release(WindowId(WindowId.LIMIT)) }
+        val low = assertFailsWith<VmFault> { screen.release(WindowId(-1)) }
+        assertEquals("window -1 is out of range", low.message)
+        val high = assertFailsWith<VmFault> { screen.release(WindowId(WindowId.LIMIT)) }
+        assertEquals("window ${WindowId.LIMIT} is out of range", high.message)
         assertEquals(WindowId(4), screen.assignWindow(owner, 0, 0, 3, 3))
     }
 
@@ -341,8 +343,10 @@ class ScreenTest {
     }
 
     @Test fun `pages cannot be released`() {
-        assertFailsWith<VmFault> { screen.release(WindowId.PAGE1) }
-        assertFailsWith<VmFault> { screen.release(WindowId.PAGE2) }
+        val page1 = assertFailsWith<VmFault> { screen.release(WindowId.PAGE1) }
+        assertEquals("window 0 is a page and cannot be released", page1.message)
+        val page2 = assertFailsWith<VmFault> { screen.release(WindowId.PAGE2) }
+        assertEquals("window 1 is a page and cannot be released", page2.message)
     }
 
     @Test fun `a one-pixel window has a one-pixel buffer`() {
