@@ -761,17 +761,17 @@ class TextTest {
         assertEquals("0", text.format(tw, "%u", listOf(0)))
     }
 
-    private companion object {
-        const val FONT = 5
-        const val WIDE_NEWLINE_FONT = 6
-        const val NARROW_SPACE_FONT = 7
-    }
-
-
     @Test fun `justify constants are zero through three`() {
         assertEquals(0, J_LEFT)
         assertEquals(1, J_RIGHT)
         assertEquals(2, J_CENTER)
         assertEquals(3, J_FILL)
     }
+
+    private companion object {
+        const val FONT = 5
+        const val WIDE_NEWLINE_FONT = 6
+        const val NARROW_SPACE_FONT = 7
+    }
+
 }

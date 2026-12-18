@@ -139,5 +139,6 @@ class BytesTest {
 
     @Test fun `latin1 of no bytes is empty`() {
         assertEquals("", latin1(ByteArray(0)))
+        assertEquals("", latin1(byteArrayOf(1, 2, 3), 0))
     }
 }

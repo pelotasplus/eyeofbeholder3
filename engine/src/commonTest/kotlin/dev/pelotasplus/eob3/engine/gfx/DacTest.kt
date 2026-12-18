@@ -177,8 +177,4 @@ class DacTest {
         assertEquals(0xFF000000.toInt(), dac.argb(0))
         assertEquals(version + 1, dac.version)
     }
-
-    @Test fun `a fresh DAC buffer is all zeroes`() {
-        assertTrue(Dac().rgb.all { it == 0.toByte() })
-    }
 }

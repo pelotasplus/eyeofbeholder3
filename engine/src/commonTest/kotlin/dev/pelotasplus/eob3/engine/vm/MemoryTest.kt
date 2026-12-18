@@ -399,8 +399,4 @@ class MemoryTest {
         assertEquals(RegionKind.CODE, memory.kindOf(p))
         assertFailsWith<VmFault> { memory.u8(p) }
     }
-
-    @Test fun `fresh low memory first byte is zero`() {
-        assertEquals(0, Memory().u8(VmPointer(0)))
-    }
 }

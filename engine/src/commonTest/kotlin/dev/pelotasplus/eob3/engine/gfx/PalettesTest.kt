@@ -255,8 +255,11 @@ class PalettesTest {
         assertNull(FadeTables().lookaside(0, 0))
     }
 
-    @Test fun `region first colours and sizes are five entries`() {
-        assertEquals(5, FadeTables.FIRST_COLOUR.size)
-        assertEquals(5, FadeTables.NUM_COLOURS.size)
+    @Test fun `region first colours and sizes fit the DAC`() {
+        assertEquals(listOf(0x00, 0xB0, 0xC0, 0xE0, 0xB0), FadeTables.FIRST_COLOUR)
+        assertEquals(listOf(256, 16, 32, 32, 80), FadeTables.NUM_COLOURS)
+        for (region in 0 until FadeTables.REGIONS) {
+            assertTrue(FadeTables.FIRST_COLOUR[region] + FadeTables.NUM_COLOURS[region] <= 256, "region $region")
+        }
     }
 }
