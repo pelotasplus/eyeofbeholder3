@@ -360,6 +360,23 @@ class InputTest {
         )
     }
 
+    @Test fun `releasing one button while the other stays held posts only its release`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.button(left = true, right = true)
+        drain(queue)
+        input.button(left = false, right = true)
+        assertEquals(
+            listOf(EventType.RELEASE, EventType.LEFT_RELEASE),
+            drain(queue).map { it.first },
+        )
+        input.button(left = true, right = true)
+        assertEquals(
+            listOf(EventType.CLICK, EventType.LEFT_CLICK),
+            drain(queue).map { it.first },
+        )
+    }
+
     @Test fun `reset keeps the cursor position and clears held buttons`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
