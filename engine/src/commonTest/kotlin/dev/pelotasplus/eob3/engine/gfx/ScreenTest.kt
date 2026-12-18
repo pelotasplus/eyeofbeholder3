@@ -367,14 +367,23 @@ class ScreenTest {
         assertNull(screen.paneOrNull(WindowId(4)))
         assertNull(screen.paneOrNull(WindowId(256)))
         assertEquals(320, screen.paneOrNull(WindowId.PAGE1)!!.width)
-        assertFailsWith<IllegalArgumentException> { screen.pane(WindowId.PAGE1).read(-1, 0) }
-        assertFailsWith<IllegalArgumentException> { screen.pane(WindowId.PAGE1).read(0, 200) }
+        assertEquals(
+            "(-1,0) is outside the pane",
+            assertFailsWith<IllegalArgumentException> { screen.pane(WindowId.PAGE1).read(-1, 0) }.message,
+        )
+        assertEquals(
+            "(0,200) is outside the pane",
+            assertFailsWith<IllegalArgumentException> { screen.pane(WindowId.PAGE1).read(0, 200) }.message,
+        )
 
         val w = screen.assignWindow(owner, 100, 50, 109, 59)
         val sub = screen.assignSubwindow(owner, w, 105, 55, 120, 70)
         screen.pane(w).buffer[5, 5] = 7
         assertEquals(7, screen.pane(sub).read(0, 0))
-        assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(5, 0) }
+        assertEquals(
+            "(5,0) is outside the pane",
+            assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(5, 0) }.message,
+        )
     }
 
     @Test fun `releasing an out-of-range window id fails`() {
