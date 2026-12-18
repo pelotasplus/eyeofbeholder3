@@ -2357,6 +2357,7 @@ class HostNativesTest {
         val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(0, 60), Vm.STACK_SIZE) }
         assertEquals("set_palette: palette: colour 0 is (64,0,0), past 6 bits", err.message)
         assertTrue(err.cause is ResFormatException)
+        assertEquals("palette: colour 0 is (64,0,0), past 6 bits", err.cause?.message)
         assertEquals(emptyList(), waits)
         assertContentEquals(ByteArray(Dac.COLOURS * 3), host.dac.rgb)
     }
