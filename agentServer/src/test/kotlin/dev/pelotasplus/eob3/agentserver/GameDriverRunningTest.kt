@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.agentserver
 
+import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.save.SaveSlot
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -26,6 +27,7 @@ class GameDriverRunningTest {
             assertEquals(List(SaveSlot.NUM_SAVEGAMES) { "" }, driver.saveTitles())
         }
     }
+
     @Test fun `running driver accepts empty key and walk sequences`() {
         withGame(eventGame()) { driver ->
             val started = driver.start()
@@ -40,4 +42,13 @@ class GameDriverRunningTest {
         }
     }
 
+    @Test fun `running clamped move still delivers a move event`() {
+        withGame(eventGame(EventType.MOUSEMOVE.value)) { driver ->
+            val started = driver.start()
+            val moved = driver.move(-10, 999)
+            assertEquals(0, moved.pointerX)
+            assertEquals(199, moved.pointerY)
+            assertEquals(64_000L, moved.screenVersion - started.screenVersion)
+        }
+    }
 }
