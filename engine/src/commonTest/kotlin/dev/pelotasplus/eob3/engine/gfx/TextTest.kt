@@ -567,8 +567,14 @@ class TextTest {
     }
 
     @Test fun `text colour index bounds and a missing font resource are faults`() {
-        assertFailsWith<VmFault> { text.color(tw, 256, 0) }
-        assertFailsWith<VmFault> { text.color(tw, -1, 0) }
+        assertEquals(
+            "$tw has no colour 256 to remap",
+            assertFailsWith<VmFault> { text.color(tw, 256, 0) }.message,
+        )
+        assertEquals(
+            "$tw has no colour -1 to remap",
+            assertFailsWith<VmFault> { text.color(tw, -1, 0) }.message,
+        )
         val err = assertFailsWith<VmFault> { text.style(tw, ResourceId(99), J_LEFT) }
         assertEquals("res 99 does not exist", err.message)
     }
