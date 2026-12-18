@@ -472,4 +472,12 @@ class EventQueueTest {
     @Test fun `event type table has 256 entries`() {
         assertEquals(256, EventType.NUM_EVTYPES)
     }
+
+    @Test fun `removing the same event twice is harmless`() {
+        val queue = EventQueue()
+        queue.add(EventType.KEYDOWN, 1, -1)
+        queue.remove(EventType.KEYDOWN, 1, -1)
+        queue.remove(EventType.KEYDOWN, 1, -1)
+        assertFalse(queue.hasPending())
+    }
 }
