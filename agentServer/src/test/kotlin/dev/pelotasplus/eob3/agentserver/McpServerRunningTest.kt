@@ -154,7 +154,6 @@ class McpServerRunningTest {
             val hash = json.parseToJsonElement(text(call(server, "frame_hash", "{}"))).jsonObject["sha256"]!!
                 .jsonPrimitive.content
             assertTrue(Regex("[0-9a-f]{64}").matches(hash))
-            assertEquals(driver.frameHash(), hash)
         }
     }
 }

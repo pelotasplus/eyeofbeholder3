@@ -206,6 +206,20 @@ class ClientTest(unittest.TestCase):
             calls,
         )
 
+    def test_read_trims_bytes_beyond_the_requested_length(self):
+        class Long(s.Client):
+            def __init__(self):
+                super().__init__(0)
+                self.calls = []
+
+            def call(self, tool, args=None, timeout=None):
+                self.calls.append(dict(args))
+                return {"Data": "01" * 10}
+
+        client = Long()
+        self.assertEqual(b"\x01" * 5, client.read(0xA000, 0, 5))
+        self.assertEqual([{"segment": 0xA000, "offset": 0, "length": 5}], client.calls)
+
     def test_read_of_zero_bytes_makes_no_calls(self):
         client = Recording()
         self.assertEqual(b"", client.read(0xA000, 0, 0))

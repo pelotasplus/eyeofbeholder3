@@ -114,7 +114,7 @@ class Client:
             chunk = bytes.fromhex(part["Data"])
             if not chunk:
                 raise McpError(f"read_memory returned no bytes at {segment:04x}:{offset + len(data):04x}")
-            data += chunk
+            data += chunk[:length - len(data)]
         return data
 
     def write(self, segment, offset, data):

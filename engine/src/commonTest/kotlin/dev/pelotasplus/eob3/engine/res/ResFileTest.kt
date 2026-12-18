@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotSame
 import kotlin.test.assertTrue
 
 class ResFileTest {
@@ -121,11 +122,11 @@ class ResFileTest {
             5 to byteArrayOf(1),
             6 to byteArrayOf(2),
         )))
-        @Suppress("UNCHECKED_CAST")
-        (r.entries() as MutableList<ResEntry>).clear()
-        @Suppress("UNCHECKED_CAST")
-        (r.nameToId() as MutableMap<String, Int>).clear()
-        assertEquals(listOf(0, 5, 6), r.entries().map { it.id })
+        val firstEntries = r.entries()
+        val secondEntries = r.entries()
+        assertNotSame(firstEntries, secondEntries)
+        assertEquals(listOf(0, 5, 6), secondEntries.map { it.id })
+        assertNotSame(r.nameToId(), r.nameToId())
         assertEquals(mapOf("Thing" to 5, "Other" to 6), r.nameToId())
     }
 
