@@ -731,7 +731,10 @@ class TextTest {
 
         assertEquals(0, text.textX(tw))
         assertEquals(0, text.textY(tw))
-        assertFailsWith<VmFault> { text.print(tw, ResourceId(12), emptyList()) }
+        assertEquals(
+            "$tw has no font",
+            assertFailsWith<VmFault> { text.print(tw, ResourceId(12), emptyList()) }.message,
+        )
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.print(tw, ResourceId(12), emptyList())
         assertEquals(glyphA, rows(0, 0, 2, 4))
