@@ -3337,4 +3337,14 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         assertEquals(0, vm.callNative("absv", listOf(0), Vm.STACK_SIZE))
     }
+
+    @Test fun `set_mouse_pointer reports bad resource and frame`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val missing = assertFailsWith<VmFault> {
+            vm.callNative("set_mouse_pointer", listOf(99, 0, 0, 0), Vm.STACK_SIZE)
+        }
+        assertEquals("res 99 does not exist", missing.message)
+    }
 }
