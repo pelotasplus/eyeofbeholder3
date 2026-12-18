@@ -460,6 +460,17 @@ class McpServerTest {
         }
     }
 
+    @Test fun `valid JSON that is not an object reports not JSON`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            for ((i, line) in listOf("[1,2]", "\"text\"", "42", "true", "null").withIndex()) {
+                val reply = json.parseToJsonElement(server.handle(line)!!).jsonObject
+                assertEquals("not JSON", reply["error"]!!.jsonObject["message"]!!.jsonPrimitive.content, line)
+                assertEquals(JsonNull, reply["id"], line)
+            }
+        }
+    }
+
     @Test fun `protocol errors carry their reason messages`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
