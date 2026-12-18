@@ -386,6 +386,18 @@ class ScreenTest {
         assertEquals("window 99 is not assigned", err.message)
     }
 
+    @Test fun `a full-screen window is allowed and one pixel wider is too large`() {
+        val full = screen.assignWindow(owner, 0, 0, Screen.WIDTH - 1, Screen.HEIGHT - 1)
+        assertEquals(Screen.WIDTH, screen.pane(full).width)
+        assertEquals(Screen.HEIGHT, screen.pane(full).height)
+        val wide = assertFailsWith<VmFault> { screen.assignWindow(owner, 0, 0, Screen.WIDTH, Screen.HEIGHT - 1) }
+        assertEquals("window (0,0)-(${Screen.WIDTH},${Screen.HEIGHT - 1}) is too large", wide.message)
+        val sub = assertFailsWith<VmFault> {
+            screen.assignSubwindow(owner, WindowId.PAGE1, 0, 0, Screen.WIDTH, Screen.HEIGHT - 1)
+        }
+        assertEquals("window (0,0)-(${Screen.WIDTH},${Screen.HEIGHT - 1}) is too large", sub.message)
+    }
+
     @Test fun `a window whose size overflows an int is a fault`() {
         val parent = screen.assignWindow(owner, 0, 0, 9, 9)
         val wide = assertFailsWith<VmFault> { screen.assignWindow(owner, Int.MIN_VALUE, 0, Int.MAX_VALUE, 0) }
