@@ -59,8 +59,8 @@ class BytesTest {
     @Test fun `u8 rejects reads outside the data`() {
         val b = Bytes(byteArrayOf(1, 2), "test")
         assertEquals(2, b.u8(1))
-        assertFailsWith<ResFormatException> { b.u8(2) }
-        assertFailsWith<ResFormatException> { b.u8(-1) }
+        assertEquals("test: needs 1 bytes at 2, has 2", assertFailsWith<ResFormatException> { b.u8(2) }.message)
+        assertEquals("test: needs 1 bytes at -1, has 2", assertFailsWith<ResFormatException> { b.u8(-1) }.message)
     }
 
     @Test fun `empty data has an empty cString`() {
