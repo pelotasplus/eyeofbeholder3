@@ -520,7 +520,10 @@ class TextTest {
     @Test fun `text of 2400 bytes or more is a fault`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.format(tw, "B".repeat(2399), emptyList())
-        assertFailsWith<VmFault> { text.format(tw, "B".repeat(2400), emptyList()) }
+        assertEquals(
+            "$tw text of 2400 bytes overflows the text buffer",
+            assertFailsWith<VmFault> { text.format(tw, "B".repeat(2400), emptyList()) }.message,
+        )
     }
 
     @Test fun `a missing string argument names its specifier`() {
