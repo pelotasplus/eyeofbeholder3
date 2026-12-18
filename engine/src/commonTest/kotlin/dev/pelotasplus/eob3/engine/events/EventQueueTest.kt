@@ -311,6 +311,23 @@ class EventQueueTest {
         assertFalse(queue.hasPending())
     }
 
+    @Test fun `flushInput removes every input event type and keeps app events`() {
+        val queue = EventQueue()
+        for (type in listOf(
+            EventType.KEYDOWN, EventType.MOUSEMOVE, EventType.CLICK,
+            EventType.LEFT_RELEASE, EventType.CLICK_REGION,
+        )) queue.add(type, 1, -1)
+        queue.add(EventType.TIMER, 1, -1)
+        queue.add(EventType.FIRST_APP_EVENT, 2, -1)
+        queue.flushInput()
+        val remaining = mutableListOf<EventType>()
+        while (true) {
+            val ev = queue.fetch() ?: break
+            if (ev.type != EventType.FREE) remaining += ev.type
+        }
+        assertEquals(listOf(EventType.TIMER, EventType.FIRST_APP_EVENT), remaining)
+    }
+
     @Test fun `hasPending becomes false after the last event is fetched`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
