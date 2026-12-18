@@ -70,8 +70,11 @@ class SaveCodecTest {
     }
 
     @Test fun `save file names zero-pad level and slot`() {
+        assertEquals("ITEMS_00.BIN", itemsBinName(0))
         assertEquals("ITEMS_05.BIN", itemsBinName(5))
+        assertEquals("LVL00_00.BIN", lvlBinName(0, 0))
         assertEquals("LVL03_07.BIN", lvlBinName(3, 7))
+        assertEquals("LVL00.TMP", lvlTmpName(0))
         assertEquals("LVL12.TMP", lvlTmpName(12))
         assertEquals("ITEMS.TMP", ITM_TMP_NAME)
     }
