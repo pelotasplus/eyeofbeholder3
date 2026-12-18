@@ -179,6 +179,15 @@ class SaveStoreTest {
         assertEquals("Caf\u00E9", store.title(SaveSlot(0)))
     }
 
+    @Test fun `setTitle rejects carriage return and newline`() {
+        val store = SaveStore()
+        for (bad in listOf("A\nB", "A\rB")) {
+            val err = assertFailsWith<VmFault> { store.setTitle(SaveSlot(0), bad) }
+            assertEquals("save title contains a line break", err.message)
+        }
+        assertEquals("", store.title(SaveSlot(0)))
+    }
+
     @Test fun `setTitle truncates to 26 chars`() {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "123456789012345678901234567890")

@@ -64,6 +64,7 @@ class SaveStore(
 
     fun setTitle(slot: SaveSlot, title: String) {
         if (title.any { it.code > 0xFF }) throw VmFault("save title contains a character above 255")
+        if (title.any { it == '\r' || it == '\n' }) throw VmFault("save title contains a line break")
         titles[slot.value] = title.take(SaveSlot.MAX_TITLE_LEN)
     }
 
