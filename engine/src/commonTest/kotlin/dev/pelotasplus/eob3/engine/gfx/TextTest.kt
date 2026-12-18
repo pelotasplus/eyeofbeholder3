@@ -767,4 +767,11 @@ class TextTest {
         const val NARROW_SPACE_FONT = 7
     }
 
+
+    @Test fun `justify constants are zero through three`() {
+        assertEquals(0, J_LEFT)
+        assertEquals(1, J_RIGHT)
+        assertEquals(2, J_CENTER)
+        assertEquals(3, J_FILL)
+    }
 }
