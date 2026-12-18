@@ -259,6 +259,19 @@ class WorldInspectorTest {
         )
     }
 
+    @Test fun `readPartyMembers inventory count skips zero and minus one`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val pc = vm.objects[32]!!
+        vm.memory.setU8(pc.memory + 4 + 16, 0)
+        for (s in 0 until 26) vm.memory.setU16(pc.memory + 4 + 17 + s * 2, 0)
+        vm.memory.setU16(pc.memory + 4 + 17 + 3 * 2, 0xFFFF)
+        vm.memory.setU16(pc.memory + 4 + 17 + 5 * 2, 15)
+        val member = WorldInspector().readPartyMembers(vm).single()
+        assertEquals(1, member.inventoryCount)
+    }
+
     @Test fun `readPartyMembers defaults missing optional exports`() = runTest {
         val resources = pcResources().toMutableMap()
         resources[12] = dictionary(listOf(
