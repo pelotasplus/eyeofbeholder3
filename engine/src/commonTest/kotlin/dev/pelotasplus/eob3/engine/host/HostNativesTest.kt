@@ -3,6 +3,7 @@ package dev.pelotasplus.eob3.engine.host
 import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.gfx.FadeTables
+import dev.pelotasplus.eob3.engine.gfx.Screen
 import dev.pelotasplus.eob3.engine.gfx.TextWindowId
 import dev.pelotasplus.eob3.engine.gfx.WindowId
 import dev.pelotasplus.eob3.engine.res.Le
@@ -226,7 +227,7 @@ class HostNativesTest {
         vm.callNative("text_xy", listOf(0, 0, 0), Vm.STACK_SIZE)
         vm.callNative("print", listOf(0, 51), Vm.STACK_SIZE)
         assertEquals(15, host.screen.pane(WindowId.PAGE2).buffer[0, 0])
-        assertTrue(host.screen.page1.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), host.screen.page1.pixels)
     }
 
     @Test fun `home wipes the pane and moves the cursor to its origin`() = runTest {
