@@ -506,7 +506,7 @@ class ShapesTest {
             var waits = 0
             screen.doIce(WindowId.PAGE2, WindowId.PAGE1, 1, 0x01FFFFFF, gravity, 4, none, high) { waits += it }
             assertEquals(1, waits, "gravity $gravity")
-            assertTrue(screen.page1.pixels.all { it == 0.toByte() }, "gravity $gravity")
+            assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), screen.page1.pixels, "gravity $gravity")
         }
     }
 
