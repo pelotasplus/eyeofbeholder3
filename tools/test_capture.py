@@ -128,6 +128,11 @@ class DifferencesTest(unittest.TestCase):
             change(new)
             self.assertNotEqual([], capture.differences(self.manifest(), new, {}, {}))
 
+    def test_fixture_count_difference_is_reported(self):
+        new = self.manifest()
+        new["fixtures"].append(new["fixtures"][0])
+        self.assertEqual(["1 screens then 2"], capture.differences(self.manifest(), new, {}, {}))
+
     def test_the_same_capture_kept_in_another_run_folder_is_the_same(self):
         new = self.manifest()
         new["fixtures"] = [capture.fixture_entry("title", 5, "run-066/fixtures", bytes(64000), bytes(768))]
