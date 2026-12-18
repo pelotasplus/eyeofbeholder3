@@ -125,6 +125,20 @@ class StopTest(unittest.TestCase):
         self.assertEqual(("beep", 42, [10, 0x20]), (entry["name"], entry["cycle"], entry["args"]))
         self.assertEqual(0x20FF0, calls.open[0][1])
 
+    def test_a_call_stop_accepts_the_maximum_sixteen_arguments(self):
+        class Reader:
+            def read(self, segment, offset, length):
+                if offset == 0x0FF0:
+                    return struct.pack("<H16I", 16, *range(16))
+                return struct.pack("<HH", 0x0008, 0x0CBA)
+
+        calls = trace.Calls({3: "beep"})
+        st = {"CS": 0x100, "IP": 0x0E43, "Cycles": 42, "SS": 0x2000, "SP": 0x0FF0, "ES": 0x3000, "DI": 0x0100}
+        self.assertEqual("call", trace.record_call_stop(
+            Reader(), st, 0x100, 0x1E43, 0x1E46, {0xCBA8: 3}, calls,
+        ))
+        self.assertEqual(list(range(16)), calls.entries[0]["args"])
+
     def test_a_return_stop_joins_dx_and_ax(self):
         calls = trace.Calls({0: "a"})
         calls.call(0, [], 1, stack=0x9000)
