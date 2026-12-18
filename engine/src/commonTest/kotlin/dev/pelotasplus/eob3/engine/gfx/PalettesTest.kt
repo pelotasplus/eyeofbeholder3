@@ -270,4 +270,11 @@ class PalettesTest {
         dac.lightFade(7)
         assertEquals(before + 255, dac.version)
     }
+
+    @Test fun `set_palette region 2 writes from 0xC0`() {
+        dac.setPalette(2, palette(32, { 0x010101 or it }, { l, j -> (j + l) % 32 }), fades)
+        assertEquals(listOf(1, 1, 1), rgb(0xC1))
+        assertEquals(listOf(0, 0, 0), rgb(0xBF))
+    }
+
 }
