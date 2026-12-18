@@ -249,6 +249,10 @@ class SessionTest {
         assertTrue(v2 > v1, "expected frameVersion to advance when visible pointer moves")
         assertEquals(7, session.frame()[10, 10])
 
+        session.move(10, 10)
+        repeat(5) { yield() }
+        assertEquals(v2, session.frameVersion.value)
+
         job.stop()
     }
 
