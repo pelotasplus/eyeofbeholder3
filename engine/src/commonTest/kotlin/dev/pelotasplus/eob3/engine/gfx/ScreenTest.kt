@@ -440,8 +440,8 @@ class ScreenTest {
         val mySub = screen.assignSubwindow(owner, mine, 0, 0, 4, 4)
         val theirs = screen.assignSubwindow(other, WindowId.PAGE1, 0, 0, 9, 9)
         screen.releaseOwnedBy(owner)
-        assertFailsWith<VmFault> { screen.pane(mine) }
-        assertFailsWith<VmFault> { screen.pane(mySub) }
+        assertEquals("$mine is not assigned", assertFailsWith<VmFault> { screen.pane(mine) }.message)
+        assertEquals("$mySub is not assigned", assertFailsWith<VmFault> { screen.pane(mySub) }.message)
         screen.pane(theirs)
         screen.pane(WindowId.PAGE1)
         screen.pane(WindowId.PAGE2)
