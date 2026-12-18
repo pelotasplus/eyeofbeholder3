@@ -262,4 +262,12 @@ class PalettesTest {
             assertTrue(FadeTables.FIRST_COLOUR[region] + FadeTables.NUM_COLOURS[region] <= 256, "region $region")
         }
     }
+
+    @Test fun `light_fade bumps version for each changed DAC entry`() {
+        val dac = Dac()
+        dac.set(7, 1, 2, 3)
+        val before = dac.version
+        dac.lightFade(7)
+        assertEquals(before + 255, dac.version)
+    }
 }
