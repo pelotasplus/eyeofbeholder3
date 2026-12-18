@@ -1736,6 +1736,19 @@ class HostNativesTest {
         assertEquals(0, vm.memory.u8(VmPointer(0x202)))
     }
 
+    @Test fun `copy_string preserves high bytes`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 0xE9)
+        vm.memory.setU8(VmPointer(0x101), 0x80)
+        vm.memory.setU8(VmPointer(0x102), 0)
+        vm.callNative("copy_string", listOf(0x100, 0x200), Vm.STACK_SIZE)
+        assertEquals(0xE9, vm.memory.u8(VmPointer(0x200)))
+        assertEquals(0x80, vm.memory.u8(VmPointer(0x201)))
+        assertEquals(0, vm.memory.u8(VmPointer(0x202)))
+    }
+
     @Test fun `copy_string onto itself keeps the string`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
