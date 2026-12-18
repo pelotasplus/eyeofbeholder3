@@ -26,6 +26,17 @@ class FixturesTest {
         }
     }
 
+    @Test fun `a manifest ignores unknown fields`() {
+        val dir = Files.createTempDirectory("eob3-manifest").toFile()
+        try {
+            val file = File(dir, "manifest.json")
+            file.writeText("""{"source":"degraded","unknown":true,"fixtures":[]}""")
+            assertEquals(FixtureSource.DEGRADED, readManifest(file).source)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun `a manifest from nowhere known is refused`() {
         val file = File(work(), "m.json").apply { writeText("""{"source": "bogus"}""") }
         assertFailsWith<SerializationException> { readManifest(file) }
