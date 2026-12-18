@@ -420,6 +420,14 @@ class WorldInspectorTest {
         assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
     }
 
+    @Test fun `readInventory skips a PC with an out-of-range slot`() = runTest {
+        val res = ResFile(buildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        vm.memory.setU8(vm.objects[32]!!.memory + 4 + 16, 6)
+        assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
+    }
+
     @Test fun `readInventory skips a PC without a name or PC number export`() = runTest {
         for (missing in listOf("B:name", "B:PC_num")) {
             val res = ResFile(buildRes(pcResources(missing)))
