@@ -224,7 +224,10 @@ class SaveStoreTest {
         ))
         store.readDirectory()
         store.write(SaveStore.SAVEDIR_NAME, "Changed\r\nA\u0000B\r\n".encodeToByteArray())
-        assertFailsWith<VmFault> { store.readDirectory() }
+        assertEquals(
+            "save title contains a NUL",
+            assertFailsWith<VmFault> { store.readDirectory() }.message,
+        )
         assertEquals("First", store.title(SaveSlot(0)))
         assertEquals("Second", store.title(SaveSlot(1)))
     }
