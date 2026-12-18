@@ -302,4 +302,8 @@ class SaveStoreTest {
         assertEquals(true, store.copy("a.bin", "b.bin"))
         assertEquals(true, store.exists("B.BIN"))
     }
+
+    @Test fun `a new store has blank titles`() {
+        assertEquals("", SaveStore().title(SaveSlot(0)))
+    }
 }
