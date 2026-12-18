@@ -148,6 +148,10 @@ class MessagesTest {
         assertTrue(value { shtc(0).op(SOLE) } != -1)
     }
 
+    @Test fun `SOLE ignores the high bits of the slot value`() = runTest {
+        assertEquals(value { shtc(3).op(SOLE) }, value { lngc(0x10000 or 3).op(SOLE) })
+    }
+
     @Test fun `BRK raises VmFault`() = runTest {
         assertFailsWith<VmFault> { value { op(BRK) } }
     }
