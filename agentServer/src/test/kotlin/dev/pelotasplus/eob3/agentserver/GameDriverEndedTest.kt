@@ -519,4 +519,12 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `starting clears recorded audio events`() {
+        withGame(eventGame()) { driver ->
+            driver.recordAudio(AudioEvent("sample", 1, 11025))
+            assertEquals("running", driver.start().status)
+            assertEquals(emptyList(), driver.audioLog())
+        }
+    }
+
 }
