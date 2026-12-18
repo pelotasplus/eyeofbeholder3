@@ -268,4 +268,14 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp load_save invalid slot reports an error without clicking`() {
+        withGame(eventGame(EventType.CLICK.value)) { driver ->
+            val started = driver.start()
+            val reply = mcpCall(McpServer(driver), "load_save", """{"slot":0}""")
+            assertEquals("true", reply["isError"]!!.jsonPrimitive.content)
+            assertEquals("slot must be in 1..12", mcpText(reply))
+            assertEquals(started.screenVersion, driver.state().screenVersion)
+        }
+    }
+
 }
