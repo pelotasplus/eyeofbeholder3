@@ -102,4 +102,12 @@ class FontTest {
     @Test fun `a zeroed font fails loudly`() {
         assertFailsWith<ResFormatException> { decodeFont(ByteArray(300)) }
     }
+
+    @Test fun `decodeFont scales every glyph by a taller height`() {
+        val f = decodeFont(twoGlyphs(height = 3))
+        assertEquals(3, f.height)
+        assertEquals(3, f.glyphs[0].pixels.size)
+        assertEquals(6, f.glyphs[1].pixels.size)
+    }
+
 }
