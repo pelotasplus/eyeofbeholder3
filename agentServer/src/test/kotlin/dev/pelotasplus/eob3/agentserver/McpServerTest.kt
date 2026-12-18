@@ -563,6 +563,16 @@ class McpServerTest {
         }
     }
 
+    @Test fun `keys with a non-array argument reports an error`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val result = toolCall(server, 1, "keys", """{"keys":5}""")
+            assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean())
+            val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertTrue(text.contains("JsonArray"), text)
+        }
+    }
+
     @Test fun `non-integer coordinates are rejected as missing`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
