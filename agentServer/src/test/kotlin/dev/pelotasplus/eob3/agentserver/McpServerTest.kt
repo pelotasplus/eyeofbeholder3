@@ -617,6 +617,7 @@ class McpServerTest {
             ).jsonObject
             val partyBefore = loaded["party"]!!.jsonObject
             assertEquals(3, partyBefore["level"]!!.jsonPrimitive.int)
+            assertTrue(partyBefore["facing"]!!.jsonPrimitive.content in setOf("N", "E", "S", "W"))
             val xBefore = partyBefore["x"]!!.jsonPrimitive.int
             val yBefore = partyBefore["y"]!!.jsonPrimitive.int
 
