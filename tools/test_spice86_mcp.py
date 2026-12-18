@@ -621,11 +621,14 @@ class ScratchTest(unittest.TestCase):
                 alive = False
 
         env = {"EOB3_WORK": self.work}
+        out = io.StringIO()
         with mock.patch.dict(os.environ, env), \
                 mock.patch.object(s, "_pid_alive", side_effect=lambda _: alive), \
                 mock.patch.object(s.os, "killpg", side_effect=killpg), \
-                mock.patch.object(s.time, "sleep", lambda _: None):
+                mock.patch.object(s.time, "sleep", lambda _: None), \
+                contextlib.redirect_stdout(out):
             s.cmd_stop([])
+        self.assertEqual("stopped run-001", out.getvalue().strip())
         self.assertEqual([(99999, s.signal.SIGTERM), (99999, s.signal.SIGKILL)], signals)
         self.assertFalse(os.path.exists(path))
 
@@ -670,7 +673,7 @@ class ScratchTest(unittest.TestCase):
     def test_unknown_cli_command_exits_with_usage(self):
         proc = subprocess.run(
             [sys.executable, os.path.join(HERE, "spice86_mcp.py"), "bogus"],
-            capture_output=True, text=True,
+            capture_output=True, text=True, timeout=10,
         )
         self.assertEqual(2, proc.returncode)
         self.assertIn("call <tool>", proc.stderr)

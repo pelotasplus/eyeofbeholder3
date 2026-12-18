@@ -366,7 +366,7 @@ class GameDriverEndedTest {
         }
     }
 
-    @Test fun `running driver rejects an unknown key before queueing it`() {
+    @Test fun `running driver rejects an unknown key`() {
         withPartyGame(running = true) { driver ->
             driver.start()
             val err = assertFailsWith<IllegalArgumentException> { driver.key("NotAKey") }
@@ -375,7 +375,7 @@ class GameDriverEndedTest {
         }
     }
 
-    @Test fun `running loadSave clicks the slot row`() {
+    @Test fun `running loadSave ends with the pointer on the slot row`() {
         withPartyGame(running = true) { driver ->
             driver.start()
             val first = driver.loadSave(1)
@@ -386,5 +386,4 @@ class GameDriverEndedTest {
             assertEquals(175, last.pointerY)
         }
     }
-
 }

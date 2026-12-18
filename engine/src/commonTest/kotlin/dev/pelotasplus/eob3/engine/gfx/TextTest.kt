@@ -790,6 +790,7 @@ class TextTest {
         val off = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 400, 50, 409, 69)
         text.window(tw, off)
         text.style(tw, ResourceId(FONT), J_LEFT)
+        assertTrue(page1.pixels.all { it == 0.toByte() })
         val version = page1.version
         text.home(tw)
         assertEquals(400, text.textX(tw))
