@@ -173,6 +173,7 @@ class GameDriverEndedTest {
             val started = driver.start()
             assertEquals("stopped", started.status)
             assertEquals("load_level", started.detail)
+            assertEquals(PartyState(0, 0, 0, 0), started.party)
             assertEquals(listOf(1001, 1002), driver.entities(999).map { it.index })
             assertEquals(driver.entities(32), driver.entities(999))
             assertEquals(listOf(1001), driver.entities(-5).map { it.index })
