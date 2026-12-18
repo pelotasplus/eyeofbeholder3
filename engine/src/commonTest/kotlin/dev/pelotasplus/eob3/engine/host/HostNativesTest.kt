@@ -2020,6 +2020,24 @@ class HostNativesTest {
         assertTrue(waits.isEmpty())
     }
 
+    @Test fun `set_palette region 1 and 3 write from their first colours`() = runTest {
+        val waits = mutableListOf<Int>()
+        val res = syntheticGame(
+            emptyList(),
+            listOf("set_palette"),
+            extra = mapOf(60 to palette(16, 11), 61 to palette(32, 11)),
+        )
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("set_palette", listOf(1, 60), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("set_palette", listOf(3, 61), Vm.STACK_SIZE))
+        assertEquals(listOf(1, 2), waits)
+        assertEquals(listOf<Byte>(15, 15, 15), host.dac.rgb.slice((0xB0 + 15) * 3..(0xB0 + 15) * 3 + 2))
+        assertEquals(listOf<Byte>(31, 31, 31), host.dac.rgb.slice((0xE0 + 31) * 3..(0xE0 + 31) * 3 + 2))
+        assertEquals(0xB1, host.fades.lookaside(1, 0)!![0xB0].toInt() and 0xFF)
+        assertEquals(0xE1, host.fades.lookaside(3, 0)!![0xE0].toInt() and 0xFF)
+    }
+
     @Test fun `set_palette region 4 writes 80 colours and waits five vblanks`() = runTest {
         val waits = mutableListOf<Int>()
         val res = gameWith(emptyList(), listOf("set_palette"))
