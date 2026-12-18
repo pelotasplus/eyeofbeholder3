@@ -36,6 +36,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -165,7 +166,7 @@ class HostNativesTest {
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("release_window", listOf(0), Vm.STACK_SIZE) }
         assertEquals("window 0 is a page and cannot be released", err.message)
-        assertTrue(host.screen.paneOrNull(WindowId.PAGE1) != null)
+        assertNotNull(host.screen.paneOrNull(WindowId.PAGE1))
     }
 
     @Test fun `refresh_window copies the source pane into the target`() = runTest {

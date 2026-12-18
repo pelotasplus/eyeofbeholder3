@@ -313,10 +313,9 @@ class EventQueueTest {
 
     @Test fun `flushInput removes every input event type and keeps app events`() {
         val queue = EventQueue()
-        for (type in listOf(
-            EventType.KEYDOWN, EventType.MOUSEMOVE, EventType.CLICK,
-            EventType.LEFT_RELEASE, EventType.CLICK_REGION,
-        )) queue.add(type, 1, -1)
+        for (value in EventType.FIRST_INPUT_EVENT.value..EventType.LAST_INPUT_EVENT.value) {
+            queue.add(EventType(value), value, -1)
+        }
         queue.add(EventType.TIMER, 1, -1)
         queue.add(EventType.FIRST_APP_EVENT, 2, -1)
         queue.flushInput()

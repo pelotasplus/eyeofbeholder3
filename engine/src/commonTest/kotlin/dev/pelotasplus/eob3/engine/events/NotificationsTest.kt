@@ -105,6 +105,7 @@ class NotificationsTest {
         vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
 
         assertEquals(emptyList(), log)
+        assertFalse(queue.hasPending())
     }
 
     @Test fun `a removed event is skipped by dispatch`() = runTest {
