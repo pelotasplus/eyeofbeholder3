@@ -256,6 +256,20 @@ class GameDriverEndedTest {
             val inspected = driver.inspectObject(32)!!
             assertEquals("pc", inspected.className)
             assertEquals(1, inspected.fields["PC_num"])
+            val server = McpServer(driver)
+            val json = Json { ignoreUnknownKeys = true }
+            val call = { id: Int, name: String, args: String ->
+                val reply = json.parseToJsonElement(
+                    server.handle(
+                        """{"jsonrpc":"2.0","id":$id,"method":"tools/call","params":{"name":"$name","arguments":$args}}""",
+                    )!!,
+                ).jsonObject["result"]!!.jsonObject
+                reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            }
+            val body = json.parseToJsonElement(call(1, "inspect_object", """{"index":32}""")).jsonObject
+            assertEquals("A", body["name"]!!.jsonPrimitive.content)
+            val listed = json.parseToJsonElement(call(2, "list_objects", """{"from":32,"to":32}""")).jsonArray
+            assertEquals("A", listed.single().jsonObject["name"]!!.jsonPrimitive.content)
         }
     }
 
