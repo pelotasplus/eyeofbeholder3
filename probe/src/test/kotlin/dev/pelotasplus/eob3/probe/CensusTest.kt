@@ -96,6 +96,11 @@ class CensusTest {
         assertTrue(all.any { it.vars.isNotEmpty() }, "some object imports variables")
     }
 
+    @Test fun `callCounts counts a repeated call within one object once`() {
+        val obj = ObjectInfo("x", 1, 2, 3, null, listOf("a", "a", "b"), emptyList())
+        assertEquals(mapOf("a" to 1, "b" to 1), callCounts(listOf(obj)))
+    }
+
     @Test fun `start imports 17 runtime calls`() {
         assumeTrue(res != null, "game data not staged")
         val start = all.single { it.name == "start" }
