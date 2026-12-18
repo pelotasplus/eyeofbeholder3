@@ -21,8 +21,11 @@ class FixturesTest {
 
     @Test fun `the manifest parses and says where it came from`() {
         when (manifest.source) {
-            FixtureSource.REFERENCE -> assertTrue(manifest.fixtures.isNotEmpty())
-            FixtureSource.DEGRADED -> assertTrue(manifest.fixtures.isEmpty())
+            FixtureSource.REFERENCE -> assertEquals(
+                listOf("title", "restore-menu", "quick-start-loaded", "one-step"),
+                manifest.fixtures.map { it.name },
+            )
+            FixtureSource.DEGRADED -> assertEquals(emptyList(), manifest.fixtures)
         }
     }
 
