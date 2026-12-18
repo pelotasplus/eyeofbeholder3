@@ -556,4 +556,8 @@ class ScreenTest {
         assertEquals(0, WindowId.PAGE1.value)
         assertEquals(1, WindowId.PAGE2.value)
     }
+
+    @Test fun `a fresh Bitmap8 starts at version zero`() {
+        assertEquals(0L, Bitmap8(1, 1).version)
+    }
 }
