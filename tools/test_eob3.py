@@ -58,7 +58,7 @@ class RunToTest(unittest.TestCase):
         emu = StoppingEmulator(0x17E, [{"CS": 0x1000, "IP": 5, "Cycles": 200}])
         st = eob3.Run(emu).run_to(200)
         self.assertEqual(200, st["Cycles"])
-        self.assertIn((200, "CPU_CYCLES"), emu.breakpoints)
+        self.assertEqual([], emu.breakpoints)
 
     def test_a_cycle_already_passed_is_refused_rather_than_waited_for(self):
         emu = StoppingEmulator(0x17E, [], cycles=0)

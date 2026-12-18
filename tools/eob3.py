@@ -110,13 +110,16 @@ class Run:
         now = self.c.cpu()["Cycles"]
         if now >= cycle:
             raise RuntimeError(f"cycle {cycle} is already passed: the run is at {now}")
-        self.c.bp_add(cycle, kind="CPU_CYCLES")
-        while True:
-            st = self.resume_until_stop()
-            if self.is_abend(st):
-                raise Abend(f"abend at cycle {st['Cycles']}: {self.abend_message(st)!r}")
-            if st["Cycles"] >= cycle:
-                return st
+        bp = self.c.bp_add(cycle, kind="CPU_CYCLES")
+        try:
+            while True:
+                st = self.resume_until_stop()
+                if self.is_abend(st):
+                    raise Abend(f"abend at cycle {st['Cycles']}: {self.abend_message(st)!r}")
+                if st["Cycles"] >= cycle:
+                    return st
+        finally:
+            self.c.bp_remove(bp)
 
     def run_to_site(self, segment, offset):
         """Run until CS:IP is exactly `segment:offset`; code at the same linear address under another
