@@ -49,6 +49,10 @@ class ScreenTest {
         assertEquals(1L, bmp.version)
     }
 
+    @Test fun `a fresh Bitmap8 starts at version zero`() {
+        assertEquals(0L, Bitmap8(1, 1).version)
+    }
+
     @Test fun `Bitmap8 rejects zero dimensions and mismatched pixels`() {
         assertFailsWith<IllegalArgumentException> { Bitmap8(0, 2) }
         assertFailsWith<IllegalArgumentException> { Bitmap8(2, 0) }
@@ -555,9 +559,5 @@ class ScreenTest {
     @Test fun `window page ids are zero and one`() {
         assertEquals(0, WindowId.PAGE1.value)
         assertEquals(1, WindowId.PAGE2.value)
-    }
-
-    @Test fun `a fresh Bitmap8 starts at version zero`() {
-        assertEquals(0L, Bitmap8(1, 1).version)
     }
 }
