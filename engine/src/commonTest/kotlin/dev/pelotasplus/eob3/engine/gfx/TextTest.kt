@@ -394,6 +394,12 @@ class TextTest {
         assertEquals("", text.format(tw, "", emptyList()))
     }
 
+    @Test fun `colour specifiers consume no format arguments`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("42", text.format(tw, "%3%d", listOf(42)))
+        assertEquals("A", text.format(tw, "%9%c", listOf('A'.code)))
+    }
+
     @Test fun `a trailing percent is dropped`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("AB", text.format(tw, "AB%", emptyList()))
