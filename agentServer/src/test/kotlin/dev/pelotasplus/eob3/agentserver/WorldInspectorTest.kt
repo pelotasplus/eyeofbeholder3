@@ -515,16 +515,27 @@ class WorldInspectorTest {
     }
 
     @Test fun `export fields ending exactly at the static boundary are kept`() = runTest {
-        val resources = pcResources().toMutableMap()
-        resources[12] = testDictionary(
-            listOf("N:OBJECT" to "pc", "B:z" to "81", "W:x" to "81", "L:y" to "79"),
+        val cases = listOf(
+            Triple("B:z", "81", 7),
+            Triple("W:endW", "80", 0x1234),
+            Triple("L:endL", "78", 0x12345678),
         )
-        val res = ResFile(testBuildRes(resources))
-        val vm = Vm(res, Natives { _, _, _ -> 0 })
-        vm.createProgram(ObjectIndex(32), ResourceId(10))
-        val pc = vm.objects[32]!!
-        vm.memory.setU8(pc.memory + 4 + 81, 7)
-        assertEquals(mapOf("z" to 7), WorldInspector().readObjectFields(vm, 32)!!.fields)
+        for ((tag, value, expected) in cases) {
+            val resources = pcResources().toMutableMap()
+            val entries = listOf("N:OBJECT" to "pc", tag to value) +
+                if (tag == "B:z") listOf("W:x" to "81", "L:y" to "79") else emptyList()
+            resources[12] = testDictionary(entries)
+            val res = ResFile(testBuildRes(resources))
+            val vm = Vm(res, Natives { _, _, _ -> 0 })
+            vm.createProgram(ObjectIndex(32), ResourceId(10))
+            val pc = vm.objects[32]!!
+            when (tag) {
+                "B:z" -> vm.memory.setU8(pc.memory + 4 + 81, expected)
+                "W:endW" -> vm.memory.setU16(pc.memory + 4 + 80, expected)
+                else -> vm.memory.setU32(pc.memory + 4 + 78, expected)
+            }
+            assertEquals(mapOf(tag.substringAfter(":") to expected), WorldInspector().readObjectFields(vm, 32)!!.fields)
+        }
     }
 
     @Test fun `readObjectFields on a class with no exports returns empty fields`() = runTest {
