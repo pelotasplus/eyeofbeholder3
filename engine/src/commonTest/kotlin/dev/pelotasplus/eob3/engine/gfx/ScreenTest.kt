@@ -54,9 +54,9 @@ class ScreenTest {
     }
 
     @Test fun `Bitmap8 rejects zero dimensions and mismatched pixels`() {
-        assertFailsWith<IllegalArgumentException> { Bitmap8(0, 2) }
-        assertFailsWith<IllegalArgumentException> { Bitmap8(2, 0) }
-        assertFailsWith<IllegalArgumentException> { Bitmap8(2, 2, ByteArray(3)) }
+        assertEquals("0x2 over 0 bytes", assertFailsWith<IllegalArgumentException> { Bitmap8(0, 2) }.message)
+        assertEquals("2x0 over 0 bytes", assertFailsWith<IllegalArgumentException> { Bitmap8(2, 0) }.message)
+        assertEquals("2x2 over 3 bytes", assertFailsWith<IllegalArgumentException> { Bitmap8(2, 2, ByteArray(3)) }.message)
     }
 
     @Test fun `Bitmap8 get and set reject out-of-bounds coordinates`() {
