@@ -390,7 +390,7 @@ class ShapesTest {
         val screen = Screen()
         screen.wipe(WindowId.PAGE2, 9)
         screen.magicField(p = 0, redfield = 0, yelfield = 0, sparkle = 0)
-        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 9.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT) { 9 }, screen.pane(WindowId.PAGE2).buffer.pixels)
     }
 
     @Test fun `magicField draws red, yellow and combined borders on PAGE2`() {
