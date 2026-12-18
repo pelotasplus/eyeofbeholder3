@@ -342,6 +342,14 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `ended driver step rejects an invalid direction`() {
+        withStoppingGame { driver ->
+            driver.start()
+            val err = assertFailsWith<IllegalArgumentException> { driver.step("diagonal") }
+            assertEquals("unknown direction: diagonal", err.message)
+        }
+    }
+
     @Test fun `ended driver saveTitles tolerates a malformed save directory`() {
         val files = mapOf("SAVEGAME/SAVEGAME.DIR" to "Bad\u0000Title".encodeToByteArray())
         withGame(stoppingGame(), files) { driver ->
