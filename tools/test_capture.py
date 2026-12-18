@@ -413,6 +413,22 @@ class LiveSuccessTest(unittest.TestCase):
             self.assertTrue(saves["ITEMS.TMP"]["seed_exists"])
             self.assertTrue(saves["ITEMS.TMP"]["exists"])
 
+            checked = io.StringIO()
+            capture.FIXTURES = out
+            try:
+                with mock.patch.object(capture.s, "current_client", return_value=client), \
+                        mock.patch.object(capture.s, "default_work", return_value=work), \
+                        mock.patch.object(capture.s, "default_game", return_value=game), \
+                        mock.patch.object(capture.eob3, "Run", Run), \
+                        mock.patch.object(capture.eob3, "framebuffer", return_value=b"\x01" * 64000), \
+                        mock.patch.object(capture.eob3, "dac", return_value=bytes(768)), \
+                        mock.patch.object(capture, "schedule", side_effect=fake_schedule), \
+                        contextlib.redirect_stdout(checked):
+                    capture.live(check=True)
+            finally:
+                capture.FIXTURES = old
+            self.assertIn("VERDICT SAME", checked.getvalue())
+
 
 class ReadHelpersTest(unittest.TestCase):
     def test_read_json_and_bytes_helpers(self):
