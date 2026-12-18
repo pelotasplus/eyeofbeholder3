@@ -2724,6 +2724,16 @@ class HostNativesTest {
         assertEquals("A".repeat(26), host.saves.title(SaveSlot(0)))
     }
 
+    @Test fun `read_save_directory ignores invalid extra lines beyond twelve slots`() = runTest {
+        val text = (0 until 12).joinToString("\r\n") { "Slot$it" } + "\r\nBad\u0000Line\r\n"
+        val saves = SaveStore(mapOf("SAVEGAME.DIR" to text.encodeToByteArray()))
+        val res = syntheticGame(emptyList(), listOf("read_save_directory"))
+        val host = Host(res, Clock {}, {}, saves = saves)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("read_save_directory", emptyList(), Vm.STACK_SIZE)
+        assertEquals("Slot11", host.saves.title(SaveSlot(11)))
+    }
+
     @Test fun `read_save_directory clears titles from an empty directory file`() = runTest {
         val saves = SaveStore(mapOf("SAVEGAME.DIR" to ByteArray(0)))
         saves.setTitle(SaveSlot(0), "Old")
