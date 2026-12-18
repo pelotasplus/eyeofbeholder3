@@ -147,6 +147,7 @@ class BitmapTest {
     }
 
     @Test fun `a frame that starts inside the offset table fails loudly`() {
-        assertFailsWith<ResFormatException> { decodeFrames(fourByTwo(frameAt = 6)) }
+        val err = assertFailsWith<ResFormatException> { decodeFrames(fourByTwo(frameAt = 9)) }
+        assertEquals("bitmap: frame 0 starts at 9, inside the offset table", err.message)
     }
 }
