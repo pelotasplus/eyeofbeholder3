@@ -597,6 +597,11 @@ class McpServerTest {
             assertEquals('N'.code.toByte(), pngBytes[2])
             assertEquals('G'.code.toByte(), pngBytes[3])
 
+            val ticked = json.parseToJsonElement(
+                toolCall(server, 107, "tick", """{"count":1}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals("running", ticked["status"]!!.jsonPrimitive.content)
+
             // Click Continue the Quest -> Restore Game menu
             toolCall(server, 3, "click", """{"x":159,"y":121}""")
 
