@@ -536,4 +536,9 @@ class ScreenTest {
     @Test fun `WindowId toString names the window number`() {
         assertEquals("window 5", WindowId(5).toString())
     }
+
+    @Test fun `releasing reserved window three reports reserved`() {
+        val err = assertFailsWith<VmFault> { screen.release(WindowId(3)) }
+        assertEquals("window 3 is reserved and cannot be released", err.message)
+    }
 }
