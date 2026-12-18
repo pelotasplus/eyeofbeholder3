@@ -50,11 +50,9 @@ class SaveStore(
     fun readDirectory() {
         val raw = read(SAVEDIR_NAME) ?: throw VmFault("$SAVEDIR_NAME is missing")
         val lines = decodeLatin1(raw).replace("\r\n", "\n").split("\n")
-        for (i in 0 until SaveSlot.NUM_SAVEGAMES) {
-            val line = lines.getOrElse(i) { "" }
-            validateTitle(line)
-            titles[i] = line.take(SaveSlot.MAX_TITLE_LEN)
-        }
+        val read = Array(SaveSlot.NUM_SAVEGAMES) { i -> lines.getOrElse(i) { "" } }
+        for (line in read) validateTitle(line)
+        for (i in read.indices) titles[i] = read[i].take(SaveSlot.MAX_TITLE_LEN)
     }
 
     fun writeDirectory() {

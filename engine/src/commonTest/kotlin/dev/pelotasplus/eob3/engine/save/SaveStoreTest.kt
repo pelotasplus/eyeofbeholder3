@@ -206,6 +206,17 @@ class SaveStoreTest {
         assertEquals("save title contains a line break", crErr.message)
     }
 
+    @Test fun `readDirectory leaves earlier titles unchanged when a later line is invalid`() {
+        val store = SaveStore(mapOf(
+            SaveStore.SAVEDIR_NAME to ("First\r\nSecond\r\n" + "\r\n".repeat(10)).encodeToByteArray(),
+        ))
+        store.readDirectory()
+        store.write(SaveStore.SAVEDIR_NAME, "Changed\r\nA\u0000B\r\n".encodeToByteArray())
+        assertFailsWith<VmFault> { store.readDirectory() }
+        assertEquals("First", store.title(SaveSlot(0)))
+        assertEquals("Second", store.title(SaveSlot(1)))
+    }
+
     @Test fun `setTitle truncates to 26 chars`() {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "123456789012345678901234567890")
