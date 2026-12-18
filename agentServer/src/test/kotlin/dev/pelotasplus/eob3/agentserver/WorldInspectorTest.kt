@@ -391,6 +391,22 @@ class WorldInspectorTest {
         assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
     }
 
+    @Test fun `readInventory skips a PC without a name or PC number export`() = runTest {
+        val exports = listOf(
+            "N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17",
+            "B:PCstat" to "69", "W:arrows" to "70", "W:hpts" to "72", "W:hmax" to "74",
+            "W:food" to "76", "L:gold" to "78",
+        )
+        for (missing in listOf("B:name", "B:PC_num")) {
+            val resources = pcResources().toMutableMap()
+            resources[12] = dictionary(exports.filter { it.first != missing })
+            val res = ResFile(buildRes(resources))
+            val vm = Vm(res, Natives { _, _, _ -> 0 })
+            vm.createProgram(ObjectIndex(32), ResourceId(10))
+            assertEquals(emptyList(), WorldInspector().readInventory(vm, null), missing)
+        }
+    }
+
     @Test fun `readInventory sorts PCs by slot`() = runTest {
         val res = ResFile(buildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
