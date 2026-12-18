@@ -2994,6 +2994,7 @@ class HostNativesTest {
             val err = assertFailsWith<VmFault> { vm.callNative(name, args, Vm.STACK_SIZE) }
             assertEquals(message, err.message, name)
             assertTrue(err.cause is ResFormatException, name)
+            assertEquals(message.removePrefix("$name: "), err.cause?.message, name)
         }
     }
 
