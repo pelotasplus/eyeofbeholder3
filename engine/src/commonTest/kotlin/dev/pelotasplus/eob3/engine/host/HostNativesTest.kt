@@ -1459,6 +1459,22 @@ class HostNativesTest {
         assertEquals("bitmap frame -1 out of bounds for res 54", negRect.message)
     }
 
+    @Test fun `visible_bitmap_rect forwards flip and reports mirrored bounds`() = runTest {
+        val frame = Le().u16(3).u16(1)
+            .u8(0).u16(0x8002).u8(1).u8(2).bytes(0x01, 7)
+            .u8(0xFF)
+            .toByteArray()
+        val total = 10 + frame.size
+        val bitmap = Le().u32(total.toLong()).u16(1).u32(10L).bytes(frame).toByteArray()
+        val res = syntheticGame(emptyList(), listOf("visible_bitmap_rect"), extra = mapOf(60 to bitmap))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(1, vm.callNative("visible_bitmap_rect", listOf(10, 20, 0, 60, 0, 0x100), Vm.STACK_SIZE))
+        assertEquals(listOf(12, 20, 12, 20), (0 until 4).map { vm.memory.u16(VmPointer(0x100 + it * 2)) })
+        assertEquals(1, vm.callNative("visible_bitmap_rect", listOf(10, 20, 1, 60, 0, 0x100), Vm.STACK_SIZE))
+        assertEquals(listOf(10, 20, 10, 20), (0 until 4).map { vm.memory.u16(VmPointer(0x100 + it * 2)) })
+    }
+
     @Test fun `draw_bitmap draws the selected frame with scale, flip and fade`() = runTest {
         val res = gameWith(emptyList(), listOf("draw_bitmap"))
         val host = Host(res, Clock {}, {})
