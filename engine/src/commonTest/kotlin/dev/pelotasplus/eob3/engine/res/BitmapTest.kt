@@ -122,7 +122,7 @@ class BitmapTest {
         val bytes = fourByTwo()
         bytes.putU32(0, bytes.size + 1L)
         val err = assertFailsWith<ResFormatException> { decodeFrames(bytes) }
-        assertTrue(err.message!!.contains("says"), err.message)
+        assertEquals("bitmap: says ${bytes.size + 1} bytes, has ${bytes.size}", err.message)
     }
 
     @Test fun `a scanline outside the frame height fails loudly`() {
