@@ -392,4 +392,9 @@ class MemoryTest {
     @Test fun `memory region limit is 64K`() {
         assertEquals(65536, Memory.REGION_LIMIT)
     }
+
+    @Test fun `allocating past the region limit reports its size`() {
+        val err = assertFailsWith<VmFault> { Memory().allocate(RegionKind.BUFFER, Memory.REGION_LIMIT + 1) }
+        assertEquals("cannot allocate 65537 bytes in one region", err.message)
+    }
 }
