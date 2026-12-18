@@ -305,6 +305,11 @@ class ScratchTest(unittest.TestCase):
         with self.assertRaises(s.NotScratch):
             s.assert_scratch(link, work=self.work, game=self.game)
 
+    def test_a_file_inside_the_work_area_is_accepted(self):
+        path = os.path.join(self.work, "notes.txt")
+        open(path, "w").close()
+        self.assertEqual(os.path.realpath(path), s.assert_scratch(path, work=self.work, game=self.game))
+
     def test_a_link_to_a_folder_outside_the_work_area_is_refused(self):
         outside = os.path.join(self.root, "outside")
         os.makedirs(outside)
