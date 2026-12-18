@@ -142,6 +142,29 @@ class McpServerTest {
         }
     }
 
+    @Test fun `every tool property schema has a type and description`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val list = call(server, 1, "tools/list")["result"]!!.jsonObject["tools"]!!.jsonArray
+            var count = 0
+            for (entry in list) {
+                val toolName = entry.jsonObject["name"]!!.jsonPrimitive.content
+                val props = entry.jsonObject["inputSchema"]!!.jsonObject["properties"]!!.jsonObject
+                for ((propName, prop) in props) {
+                    count++
+                    val schema = prop.jsonObject
+                    val type = schema["type"]!!.jsonPrimitive.content
+                    assertTrue(type in setOf("integer", "string", "array", "boolean"), "$toolName.$propName $type")
+                    assertTrue(
+                        schema["description"]!!.jsonPrimitive.content.isNotBlank(),
+                        "$toolName.$propName",
+                    )
+                }
+            }
+            assertTrue(count > 10, "only $count properties")
+        }
+    }
+
     @Test fun `initialize tolerates non-string protocolVersion values`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
