@@ -94,4 +94,18 @@ class AudioNativesTest {
         assertContentEquals(xmi, sequences[0])
         assertEquals(2, stops)
     }
+    @Test fun `sound_effect on an unloaded slot is silent`() = runTest {
+        var samples = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { samples++ }
+        }
+        val (spec, names) = script("sound_effect" to listOf(42))
+        val res = syntheticGame(listOf(spec), names)
+        val host = Host(res, Clock {}, {}, soundSink = sink)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)))
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+        assertEquals(0, samples)
+    }
+
 }
