@@ -543,6 +543,10 @@ class EmptySaveChangesTest(unittest.TestCase):
 
 
 class Mode13StringTest(unittest.TestCase):
+    def test_mode_13h_matches_mode_keys_case_insensitively(self):
+        self.assertTrue(capture.mode_13h({"VgaMode": 19}))
+        self.assertFalse(capture.mode_13h({"Other": 19}))
+
     def test_mode_13h_ignores_string_values(self):
         self.assertFalse(capture.mode_13h({"videoMode": "0x13"}))
         self.assertTrue(capture.mode_13h({"videoMode": 19}))
