@@ -61,11 +61,11 @@ class ScreenTest {
 
     @Test fun `Bitmap8 get and set reject out-of-bounds coordinates`() {
         val bmp = Bitmap8(4, 3)
-        assertFailsWith<IllegalArgumentException> { bmp[-1, 0] }
-        assertFailsWith<IllegalArgumentException> { bmp[4, 0] }
-        assertFailsWith<IllegalArgumentException> { bmp[0, 3] }
-        assertFailsWith<IllegalArgumentException> { bmp[4, 2] = 1 }
-        assertFailsWith<IllegalArgumentException> { bmp[0, -1] = 1 }
+        assertEquals("(-1,0) out of 4x3", assertFailsWith<IllegalArgumentException> { bmp[-1, 0] }.message)
+        assertEquals("(4,0) out of 4x3", assertFailsWith<IllegalArgumentException> { bmp[4, 0] }.message)
+        assertEquals("(0,3) out of 4x3", assertFailsWith<IllegalArgumentException> { bmp[0, 3] }.message)
+        assertEquals("(4,2) out of 4x3", assertFailsWith<IllegalArgumentException> { bmp[4, 2] = 1 }.message)
+        assertEquals("(0,-1) out of 4x3", assertFailsWith<IllegalArgumentException> { bmp[0, -1] = 1 }.message)
         bmp[3, 2] = 7
         assertEquals(7, bmp[3, 2])
         assertEquals(1L, bmp.version)
