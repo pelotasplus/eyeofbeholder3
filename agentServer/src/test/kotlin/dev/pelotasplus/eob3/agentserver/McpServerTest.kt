@@ -42,6 +42,16 @@ class McpServerTest {
     private fun toolCall(server: McpServer, id: Int, name: String, args: String = "{}") =
         call(server, id, "tools/call", """{"name":"$name","arguments":$args}""")["result"]!!.jsonObject
 
+    private fun withRes(prefix: String, resources: Map<Int, ByteArray>, block: (GameDriver) -> Unit) {
+        val dir = Files.createTempDirectory(prefix).toFile()
+        try {
+            File(dir, "EYE.RES").writeBytes(testBuildRes(resources))
+            GameDriver(dir).use(block)
+        } finally {
+            dir.deleteRecursively()
+        }
+    }
+
     @Test fun `initialize, ping and tools list work without game data`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
@@ -245,37 +255,25 @@ class McpServerTest {
     }
 
     @Test fun `start returns a faulted state without a start program`() {
-        val bad = Files.createTempDirectory("eob3-no-start").toFile()
-        try {
-            File(bad, "EYE.RES").writeBytes(testBuildRes(mapOf(
-                ResFile.ROED to testDictionary(emptyList()),
-                NATIVE_NAMES_ID to testDictionary(emptyList()),
-            )))
-            GameDriver(bad).use { driver ->
-                val state = assertTimeoutPreemptively(Duration.ofSeconds(5)) { driver.start() }
-                assertEquals("faulted", state.status)
-                assertEquals("the game has no program named start", state.detail)
-            }
-        } finally {
-            bad.deleteRecursively()
+        withRes("eob3-no-start", mapOf(
+            ResFile.ROED to testDictionary(emptyList()),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
+        )) { driver ->
+            val state = assertTimeoutPreemptively(Duration.ofSeconds(5)) { driver.start() }
+            assertEquals("faulted", state.status)
+            assertEquals("the game has no program named start", state.detail)
         }
     }
 
     @Test fun `start returns a faulted state for a malformed start program`() {
-        val bad = Files.createTempDirectory("eob3-bad-start").toFile()
-        try {
-            File(bad, "EYE.RES").writeBytes(testBuildRes(mapOf(
-                ResFile.ROED to testDictionary(listOf("start" to "10")),
-                NATIVE_NAMES_ID to testDictionary(emptyList()),
-                10 to ByteArray(3),
-            )))
-            GameDriver(bad).use { driver ->
-                val state = assertTimeoutPreemptively(Duration.ofSeconds(5)) { driver.start() }
-                assertEquals("faulted", state.status)
-                assertTrue(state.detail!!.contains("program 10"), state.detail)
-            }
-        } finally {
-            bad.deleteRecursively()
+        withRes("eob3-bad-start", mapOf(
+            ResFile.ROED to testDictionary(listOf("start" to "10")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
+            10 to ByteArray(3),
+        )) { driver ->
+            val state = assertTimeoutPreemptively(Duration.ofSeconds(5)) { driver.start() }
+            assertEquals("faulted", state.status)
+            assertTrue(state.detail!!.contains("program 10"), state.detail)
         }
     }
 

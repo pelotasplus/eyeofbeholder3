@@ -684,10 +684,11 @@ class ScratchTest(unittest.TestCase):
                 mock.patch.object(s, "free_port", side_effect=[8370, 10370, 12370]), \
                 mock.patch.object(s.subprocess, "Popen", return_value=proc), \
                 mock.patch.object(s, "Client", return_value=client), \
-                mock.patch.object(s.os, "killpg", side_effect=PermissionError), \
+                mock.patch.object(s.os, "killpg", side_effect=PermissionError) as killpg, \
                 contextlib.redirect_stdout(io.StringIO()):
             with self.assertRaisesRegex(SystemExit, r"emulator exited \(rc=1\)"):
                 s.cmd_start([])
+        killpg.assert_called_once_with(99999, s.signal.SIGTERM)
         self.assertFalse(os.path.exists(os.path.join(self.work, "current.json")))
 
     def test_start_reports_an_emulator_that_exits_before_mcp_comes_up(self):
