@@ -270,6 +270,17 @@ class GameDriverEndedTest {
             assertEquals("A", body["name"]!!.jsonPrimitive.content)
             val listed = json.parseToJsonElement(call(2, "list_objects", """{"from":32,"to":32}""")).jsonArray
             assertEquals("A", listed.single().jsonObject["name"]!!.jsonPrimitive.content)
+            val partyTool = json.parseToJsonElement(call(3, "party", "{}")).jsonArray
+            val member = partyTool.single().jsonObject
+            assertEquals("A", member["name"]!!.jsonPrimitive.content)
+            assertEquals(10, member["hp"]!!.jsonPrimitive.int)
+            val invTool = json.parseToJsonElement(call(4, "inventory", """{"slot":1}""")).jsonArray
+            val pcBody = invTool.single().jsonObject
+            assertEquals(1, pcBody["slot"]!!.jsonPrimitive.int)
+            assertEquals(
+                "obj#1",
+                pcBody["items"]!!.jsonArray.single().jsonObject["className"]!!.jsonPrimitive.content,
+            )
         }
     }
 
