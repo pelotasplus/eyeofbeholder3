@@ -54,6 +54,7 @@ class CallsTest(unittest.TestCase):
         launch, hide, peek = calls.entries
         self.assertTrue(launch["unwound"])
         self.assertNotIn("ret", launch)
+        self.assertEqual(1, hide["depth"])
         self.assertTrue(hide["unwound"])
         self.assertNotIn("ret", hide)
         self.assertEqual(0, peek["depth"])

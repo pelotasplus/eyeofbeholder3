@@ -602,11 +602,6 @@ class McpServerTest {
             assertEquals(320, pngImage.width)
             assertEquals(200, pngImage.height)
 
-            val ticked = json.parseToJsonElement(
-                toolCall(server, 107, "tick", """{"count":1}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
-            ).jsonObject
-            assertEquals("running", ticked["status"]!!.jsonPrimitive.content)
-
             // Click Continue the Quest -> Restore Game menu
             toolCall(server, 3, "click", """{"x":159,"y":121}""")
 
@@ -622,7 +617,7 @@ class McpServerTest {
             ).jsonObject
             val partyBefore = loaded["party"]!!.jsonObject
             assertEquals(3, partyBefore["level"]!!.jsonPrimitive.int)
-            assertTrue(partyBefore["facing"]!!.jsonPrimitive.content in setOf("N", "E", "S", "W"))
+            assertEquals("E", partyBefore["facing"]!!.jsonPrimitive.content)
             val xBefore = partyBefore["x"]!!.jsonPrimitive.int
             val yBefore = partyBefore["y"]!!.jsonPrimitive.int
 
@@ -631,6 +626,15 @@ class McpServerTest {
             ).jsonArray
             assertEquals(4, partyTool.size)
             assertTrue(partyTool.all { it.jsonObject["name"]!!.jsonPrimitive.content.isNotBlank() })
+
+            val ticked = json.parseToJsonElement(
+                toolCall(server, 107, "tick", """{"count":1}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals("running", ticked["status"]!!.jsonPrimitive.content)
+            val defaultTick = json.parseToJsonElement(
+                toolCall(server, 108, "tick")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals("running", defaultTick["status"]!!.jsonPrimitive.content)
 
             // Click forward arrow -> party coordinates change
             val stepped = json.parseToJsonElement(
@@ -721,6 +725,11 @@ class McpServerTest {
                 toolCall(server, 106, "frame_hash")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject["sha256"]!!.jsonPrimitive.content
             assertEquals(hash, hashAgain)
+            toolCall(server, 109, "move", """{"x":300,"y":180}""")
+            val hashMoved = json.parseToJsonElement(
+                toolCall(server, 110, "frame_hash")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject["sha256"]!!.jsonPrimitive.content
+            assertNotEquals(hash, hashMoved)
 
             // keys presses Camp ('c') then Escape in one call
             val afterKeys = json.parseToJsonElement(

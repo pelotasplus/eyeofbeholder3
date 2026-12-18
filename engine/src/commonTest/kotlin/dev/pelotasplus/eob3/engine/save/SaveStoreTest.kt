@@ -236,7 +236,7 @@ class SaveStoreTest {
         store.writeDirectory()
         assertEquals("SAVEGAME.DIR", written.single().first)
         assertContentEquals(
-            ("Test Party\r\n" + "\r\n".repeat(11)).encodeToByteArray(),
+            ("Test Party\r\n" + "\r\n".repeat(SaveSlot.NUM_SAVEGAMES - 1)).encodeToByteArray(),
             written.single().second,
         )
     }
