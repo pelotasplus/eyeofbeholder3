@@ -359,8 +359,9 @@ class SaveStoreTest {
     @Test fun `copy creates a destination visible to exists`() {
         val store = SaveStore()
         store.write("A.BIN", byteArrayOf(1))
-        assertEquals(true, store.copy("a.bin", "b.bin"))
-        assertEquals(true, store.exists("B.BIN"))
+        assertTrue(store.copy("a.bin", "b.bin"))
+        assertTrue(store.exists("B.BIN"))
+        assertContentEquals(byteArrayOf(1), store.read("B.BIN"))
     }
 
     @Test fun `a new store has blank titles`() {
