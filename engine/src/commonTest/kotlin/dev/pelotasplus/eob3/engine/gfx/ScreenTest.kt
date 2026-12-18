@@ -523,9 +523,9 @@ class ScreenTest {
         assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 5, 5, 4, 6) }
         assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 5, 5, 6, 4) }
     }
-    @Test fun `Bitmap8 rejects negative dimensions`() {
-        assertTrue(runCatching { Bitmap8(-1, 2) }.isFailure)
-        assertTrue(runCatching { Bitmap8(2, -1) }.isFailure)
-    }
 
+    @Test fun `Bitmap8 rejects negative dimensions`() {
+        assertFailsWith<IllegalArgumentException> { Bitmap8(-1, 2, ByteArray(0)) }
+        assertFailsWith<IllegalArgumentException> { Bitmap8(2, -1, ByteArray(0)) }
+    }
 }

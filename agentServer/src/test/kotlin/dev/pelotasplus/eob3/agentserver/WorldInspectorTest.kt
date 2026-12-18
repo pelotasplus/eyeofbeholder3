@@ -910,10 +910,12 @@ class WorldInspectorTest {
         assertEquals(emptyList(), inspector.listObjects(vm, -10, -5))
         assertEquals(emptyList(), inspector.listObjects(vm, 50, 10))
     }
-    @Test fun `renderAsciiMap radius one has three rows`() {
-        val text = WorldInspector().renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), 1)
-        assertEquals(4, text.lines().filter { it.isNotEmpty() }.size)
-        assertTrue(text.lines().first().contains("radius=1"))
-    }
 
+    @Test fun `renderAsciiMap radius one has three rows`() {
+        val lines = WorldInspector().renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), 1).lines()
+        assertTrue(lines.first().contains("radius=1"))
+        val rows = lines.drop(1).filter { it.isNotEmpty() }
+        assertEquals(3, rows.size)
+        for (row in rows) assertEquals(6, row.length)
+    }
 }

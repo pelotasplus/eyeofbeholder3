@@ -454,6 +454,7 @@ class EventQueueTest {
         assertEquals(EventType.KEYDOWN, second.type)
         assertEquals(66, second.parameter)
     }
+
     @Test fun `a FREE event is pending only as a fetchable slot`() {
         val queue = EventQueue()
         queue.add(EventType.FREE, 1, 2)
@@ -463,5 +464,4 @@ class EventQueueTest {
         assertEquals(EventType.FREE, ev.type)
         assertEquals(2, ev.owner)
     }
-
 }

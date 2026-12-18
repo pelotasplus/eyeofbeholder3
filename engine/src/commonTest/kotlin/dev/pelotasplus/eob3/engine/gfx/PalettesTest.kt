@@ -239,9 +239,9 @@ class PalettesTest {
         assertFailsWith<VmFault> { dac.lightFade(-1) }
         assertFailsWith<VmFault> { dac.lightFade(256) }
     }
+
     @Test fun `region 4 getter has sixteen null levels by default`() {
         assertEquals(16, fades[4].size)
         assertTrue(fades[4].all { it == null })
     }
-
 }
