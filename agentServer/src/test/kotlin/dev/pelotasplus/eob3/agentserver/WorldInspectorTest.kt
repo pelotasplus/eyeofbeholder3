@@ -953,4 +953,10 @@ class WorldInspectorTest {
         val lines = WorldInspector().renderAsciiMap(PartyState(2, 1, 2, 3), emptyList(), 1).lines()
         assertEquals("Level 2 party=(1,2) facing=< radius=1", lines.first())
     }
+
+    @Test fun `listObjects reports an empty name as null`() = runTest {
+        val vm = Vm(ResFile(testBuildRes(pcResources())), Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        assertEquals(listOf(ObjectSummary(32, "pc", null)), WorldInspector().listObjects(vm, 32, 32))
+    }
 }
