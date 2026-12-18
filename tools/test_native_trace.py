@@ -219,3 +219,12 @@ class SlotsTest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+class EmptySlotsTest(unittest.TestCase):
+    def test_an_empty_table_has_no_slots(self):
+        self.assertEqual({}, trace.slots(b""))
+
+class EmptyDispatchFilterTest(unittest.TestCase):
+    def test_filtering_no_calls_returns_empty(self):
+        self.assertEqual([], trace.filter_noop_dispatches([]))
+
