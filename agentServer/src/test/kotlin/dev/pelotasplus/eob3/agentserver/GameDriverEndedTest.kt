@@ -19,6 +19,7 @@ import java.util.Base64
 import javax.imageio.ImageIO
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -362,6 +363,15 @@ class GameDriverEndedTest {
             }
         } finally {
             dir.deleteRecursively()
+        }
+    }
+
+    @Test fun `running driver rejects an unknown key before queueing it`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val err = assertFailsWith<IllegalArgumentException> { driver.key("NotAKey") }
+            assertEquals("unknown key: NotAKey", err.message)
+            assertEquals("running", driver.state().status)
         }
     }
 
