@@ -15,6 +15,7 @@ import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.decodeFrames
 import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.save.SaveStore
+import dev.pelotasplus.eob3.engine.save.TransferFile
 import dev.pelotasplus.eob3.engine.vm.Memory
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import dev.pelotasplus.eob3.engine.vm.RegionKind
@@ -36,6 +37,7 @@ class Host(
     seed: Long = 0,
     val saves: SaveStore = SaveStore(),
     soundSink: SoundSink = SoundSink.Silent,
+    transferFiles: Map<String, ByteArray> = emptyMap(),
 ) {
     val screen = Screen()
     val dac = Dac()
@@ -45,6 +47,7 @@ class Host(
     val input = Input(queue, notifications, screen)
     val pointer = Pointer(res)
     val sound = SoundBank(res, soundSink)
+    val transfer = TransferFile(transferFiles)
     val random = Random(seed)
 
     internal var lastGfxPage: dev.pelotasplus.eob3.engine.gfx.WindowId = dev.pelotasplus.eob3.engine.gfx.WindowId.PAGE1

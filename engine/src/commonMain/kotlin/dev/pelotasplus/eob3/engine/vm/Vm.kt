@@ -91,6 +91,10 @@ class Vm(
 
     private suspend fun create(base: Int, index: ObjectIndex?, code: ResourceId): ObjectIndex? {
         if (index == null) return null
+        if (index.value in objects.indices && objects[index.value] != null) {
+            destroyInstance(index)
+            onDestroyed(index)
+        }
         createInstance(index, code)
         send(base, index, MessageNumber.CREATE, emptyList())
         return index

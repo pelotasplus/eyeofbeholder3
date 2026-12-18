@@ -3703,4 +3703,33 @@ class HostNativesTest {
         assertEquals(0, vm.callNative("flush_event_queue", listOf(-1, -1, -1), Vm.STACK_SIZE))
         assertFalse(host.queue.hasPending())
     }
+
+    @Test fun `transfer natives read an opened file and close resets it`() = runTest {
+        val bytes = ByteArray(0x894 + 14)
+        bytes[0x16] = 'A'.code.toByte()
+        bytes[0x16 + 1] = 'd'.code.toByte()
+        bytes[0x16 + 2] = 'a'.code.toByte()
+        bytes[0x22] = 11
+        bytes[0xF1] = (434 and 0xFF).toByte()
+        bytes[0xF2] = (434 ushr 8).toByte()
+        bytes[0x894 + 2] = 3
+        bytes[0x894 + 4] = 22
+        bytes[0x894 + 13] = (-2).toByte()
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {}, transferFiles = mapOf("CHARGEN\\CREATE.SAV" to bytes))
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val path = "CHARGEN\\CREATE.SAV"
+        path.forEachIndexed { i, c -> vm.memory.setU8(VmPointer(0x200 + i), c.code) }
+        vm.memory.setU8(VmPointer(0x200 + path.length), 0)
+        assertEquals(bytes.size, vm.callNative("open_transfer_file", listOf(0x200), Vm.STACK_SIZE))
+        assertEquals('A'.code, vm.callNative("player_attrib", listOf(0, 2, 1), Vm.STACK_SIZE))
+        assertEquals(11, vm.callNative("player_attrib", listOf(0, 14, 1), Vm.STACK_SIZE))
+        assertEquals(3, vm.callNative("item_attrib", listOf(0, 14, 0), Vm.STACK_SIZE))
+        assertEquals(22, vm.callNative("item_attrib", listOf(0, 14, 1), Vm.STACK_SIZE))
+        assertEquals(-2, vm.callNative("item_attrib", listOf(0, 14, 2), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("arrow_count", listOf(0), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("close_transfer_file", emptyList(), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("player_attrib", listOf(0, 2, 1), Vm.STACK_SIZE))
+        assertEquals(-1, vm.callNative("item_attrib", listOf(0, 14, 1), Vm.STACK_SIZE))
+    }
 }

@@ -27,6 +27,7 @@ class Session(
     seed: Long = 0,
     saves: SaveStore = SaveStore(),
     soundSink: SoundSink = SoundSink.Silent,
+    transferFiles: Map<String, ByteArray> = emptyMap(),
 ) {
     private val wake = Channel<Unit>(Channel.CONFLATED)
     private var pointerMoveVersion = 0L
@@ -46,6 +47,7 @@ class Session(
         seed = seed,
         saves = saves,
         soundSink = soundSink,
+        transferFiles = transferFiles,
     )
 
     suspend fun run(): SessionEnd {

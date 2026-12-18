@@ -598,6 +598,14 @@ class HostNatives(private val host: Host) : Natives {
             restoreRange(call, host.saves, lvlTmpName(args[1]), FIRST_LVL_OBJ, LAST_LVL_OBJ, restoring = true, host::objectDestroyed)
             0
         }
+        "open_transfer_file" -> host.transfer.open(call.vm.memory.cString(VmPointer(args[0])))
+        "close_transfer_file" -> {
+            host.transfer.close()
+            0
+        }
+        "player_attrib" -> host.transfer.playerAttrib(args[0], args[1], args[2])
+        "item_attrib" -> host.transfer.itemAttrib(args[0], args[1], args[2])
+        "arrow_count" -> 0
         "read_initial_items" -> {
             restoreRange(call, host.saves, itemsBinName(0), FIRST_ITEM, LAST_ITEM, restoring = false, host::objectDestroyed)
             0

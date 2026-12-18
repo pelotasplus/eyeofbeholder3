@@ -87,13 +87,19 @@ class RuntimeNativesTest {
         assertNull(vm.objects[2005])
     }
 
-    @Test fun `create_program into an occupied slot faults`() = runTest {
-        val (vm, recording) = vm()
+    @Test fun `create_program into an occupied slot replaces it`() = runTest {
+        val recording = RecordingNatives()
+        val destroyed = mutableListOf<ObjectIndex>()
+        val vm = Vm(
+            syntheticGame(listOf(prog), listOf("beep")),
+            RuntimeNatives(recording),
+            onDestroyed = { destroyed += it },
+        )
         val existing = vm.createInstance(ObjectIndex(2005), ResourceId(10))
-        val err = assertFailsWith<VmFault> { vm.native("create_program", 2005, 10) }
-        assertEquals("#2005 is already taken", err.message)
-        assertSame(existing, vm.objects[2005])
-        assertEquals(emptyList(), recording.calls)
+        assertEquals(2005, vm.native("create_program", 2005, 10))
+        assertNotSame(existing, vm.objects[2005])
+        assertEquals(listOf(ObjectIndex(2005)), destroyed)
+        assertEquals(listOf("beep" to listOf(2005)), recording.calls)
     }
 
     @Test fun `its CREATE handler runs inside the call and its natives nest`() = runTest {
