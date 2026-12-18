@@ -61,7 +61,9 @@ fun link(res: ResFile, code: ResourceId): ObjectClass {
                     importName(p, tag, tag[0])
                     val parts = def.split(',')
                     if (parts.size != 2) throw LinkException("${p.code}: extern $tag has \"$def\", not offset,source")
-                    externFixups[number(parts[0], p, tag)] = externOffset(res, ResourceId(number(parts[1], p, tag)), tag)
+                    val context = "extern $tag"
+                    externFixups[number(parts[0], p, context)] =
+                        externOffset(res, ResourceId(number(parts[1], p, context)), tag)
                 }
                 else -> throw LinkException("${p.code}: import $tag has an unknown type")
             }

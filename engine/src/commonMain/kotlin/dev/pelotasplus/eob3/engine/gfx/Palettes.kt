@@ -67,7 +67,7 @@ fun Dac.setPalette(region: Int, palette: Palette, fades: FadeTables) {
 
 /** Every DAC entry takes colour [colour]'s value, at once. */
 fun Dac.lightFade(colour: Int) {
-    if (colour !in 0 until Dac.COLOURS) throw VmFault("colour $colour is past 255")
+    if (colour !in 0 until Dac.COLOURS) throw VmFault("colour $colour is not in 0..255")
     val at = colour * 3
     val r = rgb[at].toInt()
     val g = rgb[at + 1].toInt()

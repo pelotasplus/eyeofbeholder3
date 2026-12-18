@@ -1,7 +1,7 @@
 package dev.pelotasplus.eob3.engine.gfx
 
-import kotlin.test.Test
 import dev.pelotasplus.eob3.engine.vm.VmFault
+import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
@@ -104,24 +104,27 @@ class DacTest {
         val before = dac.rgb.copyOf()
         val version = dac.version
         val low = assertFailsWith<VmFault> { dac.lightFade(-1) }
-        assertEquals("colour -1 is past 255", low.message)
+        assertEquals("colour -1 is not in 0..255", low.message)
         val high = assertFailsWith<VmFault> { dac.lightFade(256) }
-        assertEquals("colour 256 is past 255", high.message)
+        assertEquals("colour 256 is not in 0..255", high.message)
         assertEquals(before.toList(), dac.rgb.toList())
         assertEquals(version, dac.version)
     }
 
     @Test fun `a channel past six bits or an index past 255 is refused`() {
         val dac = Dac()
-        assertFailsWith<IllegalArgumentException> { dac.set(0, 64, 0, 0) }
-        assertFailsWith<IllegalArgumentException> { dac.set(256, 0, 0, 0) }
-        assertFailsWith<IllegalArgumentException> { dac.set(-1, 0, 0, 0) }
-        assertFailsWith<IllegalArgumentException> { dac.set(0, -1, 0, 0) }
-        assertFailsWith<IllegalArgumentException> { dac.set(0, 0, -1, 0) }
-        assertFailsWith<IllegalArgumentException> { dac.set(0, 0, 64, 0) }
-        assertFailsWith<IllegalArgumentException> { dac.set(0, 0, 0, -1) }
-        assertFailsWith<IllegalArgumentException> { dac.set(0, 0, 0, 64) }
-        assertFailsWith<IllegalArgumentException> { dac.argb(-1) }
-        assertFailsWith<IllegalArgumentException> { dac.argb(256) }
+        val low = assertFailsWith<VmFault> { dac.set(-1, 0, 0, 0) }
+        assertEquals("colour -1 is not in 0..255", low.message)
+        val high = assertFailsWith<VmFault> { dac.set(256, 0, 0, 0) }
+        assertEquals("colour 256 is not in 0..255", high.message)
+        val channel = assertFailsWith<VmFault> { dac.set(0, 64, 0, 0) }
+        assertEquals("colour 0 channels (64,0,0) are not in 0..63", channel.message)
+        assertFailsWith<VmFault> { dac.set(0, -1, 0, 0) }
+        assertFailsWith<VmFault> { dac.set(0, 0, -1, 0) }
+        assertFailsWith<VmFault> { dac.set(0, 0, 64, 0) }
+        assertFailsWith<VmFault> { dac.set(0, 0, 0, -1) }
+        assertFailsWith<VmFault> { dac.set(0, 0, 0, 64) }
+        assertFailsWith<VmFault> { dac.argb(-1) }
+        assertFailsWith<VmFault> { dac.argb(256) }
     }
 }
