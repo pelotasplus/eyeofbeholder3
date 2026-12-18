@@ -5,7 +5,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
-import kotlin.test.assertTrue
 
 class MemoryTest {
     @Test fun `a reused region takes the new kind`() {
@@ -244,7 +243,9 @@ class MemoryTest {
         val b = memory.allocate(RegionKind.INSTANCE, 1)
         val c = memory.allocate(RegionKind.INSTANCE, 1)
         memory.allocate(RegionKind.INSTANCE, 1)
-        assertTrue(a.region.value < b.region.value && b.region.value < c.region.value)
+        assertEquals(0x1000, a.region.value)
+        assertEquals(0x1001, b.region.value)
+        assertEquals(0x1002, c.region.value)
         memory.free(b.region)
         memory.free(c.region)
         memory.free(a.region)
