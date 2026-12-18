@@ -121,7 +121,7 @@ class SendActionTest(unittest.TestCase):
             self.assertEqual(expected, client.keys[-1])
         with self.assertRaises(ValueError):
             title_trace._send_action(client, {"do": "jump"})
-        with self.assertRaises(KeyError):
+        with self.assertRaises(ValueError):
             title_trace._send_action(client, {"do": "key", "key": 0x1234})
 
     def test_hover_and_click_actions_send_the_mouse_calls(self):

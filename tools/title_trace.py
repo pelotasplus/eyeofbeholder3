@@ -51,6 +51,8 @@ def _send_action(c, action):
     if kind == "hover":
         c.mouse_move(action["x"], action["y"])
     elif kind == "key":
+        if action["key"] not in BIOS_KEY_NAMES:
+            raise ValueError(f"unknown key {action['key']!r}")
         c.key(BIOS_KEY_NAMES[action["key"]])
     elif kind == "click":
         c.button(True)

@@ -579,7 +579,11 @@ class McpServerTest {
             val moved = json.parseToJsonElement(
                 toolCall(server, 101, "move", """{"x":12,"y":34}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonObject
-            val pointer = moved["pointer"]!!.jsonObject
+            assertEquals("running", moved["status"]!!.jsonPrimitive.content)
+            val stateAfterMove = json.parseToJsonElement(
+                toolCall(server, 104, "state")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            val pointer = stateAfterMove["pointer"]!!.jsonObject
             assertEquals(12, pointer["x"]!!.jsonPrimitive.int)
             assertEquals(34, pointer["y"]!!.jsonPrimitive.int)
 
@@ -640,11 +644,12 @@ class McpServerTest {
             assertEquals(4, members.size)
             assertTrue(members.all { it.jsonObject["name"]!!.jsonPrimitive.content.isNotBlank() })
             assertTrue(members.all { it.jsonObject["hp"]!!.jsonPrimitive.int > 0 })
+            assertEquals(partyTool, members)
             assertTrue(looked["entities"]!!.jsonArray.isNotEmpty())
             val entitiesTool = json.parseToJsonElement(
                 toolCall(server, 103, "entities", """{"radius":6}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonArray
-            assertEquals(looked["entities"]!!.jsonArray.size, entitiesTool.size)
+            assertEquals(looked["entities"]!!.jsonArray, entitiesTool)
 
             // Inventory lists items for the 4 Quick Start PCs
             val inv = json.parseToJsonElement(
