@@ -23,23 +23,23 @@ suspend fun boot(
     lowMemory: ByteArray = ByteArray(Memory.REGION_LIMIT),
     onDestroyed: (ObjectIndex) -> Unit = {},
 ): BootEnd {
-    val start = try {
-        ResourceId(res.nameToId()["start"] ?: throw VmFault("the game has no program named start"))
-    } catch (e: ResFormatException) {
-        throw VmFault(e.message ?: "the game has a malformed name table", e)
-    }
-    val launched = mutableListOf<List<String>>()
-    repeat(MAX_RUNS) {
-        val vm = Vm(res, wrap(RuntimeNatives(host)), budget, lowMemory, onDestroyed)
-        try {
-            vm.createProgram(ObjectIndex.BOOTSTRAP, start)
-            vm.destroyObject(ObjectIndex.BOOTSTRAP)
-            return BootEnd(launched)
-        } catch (exit: ProcessExit) {
-            launched += exit.command
+    try {
+        val start = ResourceId(res.nameToId()["start"] ?: throw VmFault("the game has no program named start"))
+        val launched = mutableListOf<List<String>>()
+        repeat(MAX_RUNS) {
+            val vm = Vm(res, wrap(RuntimeNatives(host)), budget, lowMemory, onDestroyed)
+            try {
+                vm.createProgram(ObjectIndex.BOOTSTRAP, start)
+                vm.destroyObject(ObjectIndex.BOOTSTRAP)
+                return BootEnd(launched)
+            } catch (exit: ProcessExit) {
+                launched += exit.command
+            }
         }
+        throw VmFault("the game launched another program $MAX_RUNS times without ending")
+    } catch (e: ResFormatException) {
+        throw VmFault(e.message ?: "the game has malformed resource data", e)
     }
-    throw VmFault("the game launched another program $MAX_RUNS times without ending")
 }
 
 private const val MAX_RUNS = 8

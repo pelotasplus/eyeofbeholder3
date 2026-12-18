@@ -117,13 +117,13 @@ class PalettesTest {
             List(11) { level -> if (level == 5) ByteArray(1) else ByteArray(2) },
         )
         val shortErr = assertFailsWith<VmFault> { dac.setPalette(0, shortFade, fades) }
-        assertEquals("fade 5 has 1 colours, expected 2", shortErr.message)
+        assertEquals("fade 5 has length 1, expected 2", shortErr.message)
         val longFade = Palette(
             listOf(0x010203, 0x040506),
             List(11) { level -> if (level == 3) ByteArray(3) else ByteArray(2) },
         )
         val longErr = assertFailsWith<VmFault> { dac.setPalette(0, longFade, fades) }
-        assertEquals("fade 3 has 3 colours, expected 2", longErr.message)
+        assertEquals("fade 3 has length 3, expected 2", longErr.message)
         assertEquals(listOf(0, 0, 0), rgb(0))
         assertTrue((0 until FadeTables.LEVELS).all { fades[0][it] == null })
     }

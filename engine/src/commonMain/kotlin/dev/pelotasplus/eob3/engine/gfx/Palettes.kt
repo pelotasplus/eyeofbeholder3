@@ -59,7 +59,7 @@ fun Dac.setPalette(region: Int, palette: Palette, fades: FadeTables) {
         if (palette.fades.size < FadeTables.FADES) throw VmFault("a palette has ${palette.fades.size} fades")
         for (level in 0 until FadeTables.FADES) {
             val fade = palette.fades[level]
-            if (fade.size != count) throw VmFault("fade $level has ${fade.size} colours, expected $count")
+            if (fade.size != count) throw VmFault("fade $level has length ${fade.size}, expected $count")
         }
         for (level in 0 until FadeTables.FADES) {
             val fade = palette.fades[level]

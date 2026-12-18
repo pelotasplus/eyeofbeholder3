@@ -278,6 +278,7 @@ class ShapesTest {
     @Test fun `solidBarGraph spans an extreme full-int range without overflowing`() {
         val screen = Screen()
         val p2 = screen.pane(WindowId.PAGE2).buffer
+        // 38 * 2^31 / (2^32 - 1) = 19.0000000044, floored to 19, so the fill ends at 11 + 19.
         screen.solidBarGraph(10, 10, 50, 14, 1, 2, 3, 4, 5, 6, 0, Int.MIN_VALUE, 0, Int.MAX_VALUE)
         assertEquals(6, p2[11, 12])
         assertEquals(6, p2[30, 12])

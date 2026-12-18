@@ -1,8 +1,11 @@
 package dev.pelotasplus.eob3.engine.vm
 
+import dev.pelotasplus.eob3.engine.res.Le
+import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.ResFormatException
 import dev.pelotasplus.eob3.engine.res.SyntheticRes
+import dev.pelotasplus.eob3.engine.res.dictionary
 import dev.pelotasplus.eob3.engine.vm.Opcode.*
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -115,6 +118,25 @@ class BootTest {
         val noNames = ResFile(SyntheticRes.build(mapOf(10 to ByteArray(14))))
         val err = assertFailsWith<VmFault> { boot(noNames, RecordingNatives()) }
         assertEquals("EYE.RES: has no name table (resource 0)", err.message)
+        assertTrue(err.cause is ResFormatException)
+    }
+
+    @Test fun `a malformed native table faults as a VmFault while booting`() = runTest {
+        val spec = Asm().run {
+            val create = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0).end()
+            ObjectSpec(10, "start", exports = listOf("M:0" to "$create"), imports = listOf("C:beep" to "0"), body = build())
+        }
+        val program = Le().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).bytes(spec.body).toByteArray()
+        val res = ResFile(SyntheticRes.build(mapOf(
+            ResFile.ROED to dictionary(listOf("start" to "10")),
+            NATIVE_NAMES_ID to dictionary(listOf("beep" to "1")),
+            10 to program,
+            11 to dictionary(listOf("C:beep" to "0")),
+            12 to dictionary(listOf("N:OBJECT" to "start", "M:0" to "14")),
+        )))
+        val err = assertFailsWith<VmFault> { boot(res, RecordingNatives()) }
+        assertEquals("native beep at byte 1 is not a slot", err.message)
         assertTrue(err.cause is ResFormatException)
     }
 
