@@ -457,6 +457,19 @@ class ShapesTest {
         assertEquals(0, screen.readDot(WindowId.PAGE1, 184, 2))
     }
 
+    @Test fun `doDots handles extreme up value and initial scale without hanging`() = runTest {
+        val screen = Screen()
+        var waits = 0
+        val none: (Int) -> Int = { 0 }
+        val rnd: (Int, Int) -> Int = { lo, _ -> lo }
+        screen.doDots(
+            view = WindowId.PAGE2, scrn = WindowId.PAGE1, expX = 0, expY = 0,
+            initialScale = Int.MAX_VALUE, power = 0, dotCount = 1, life = 4,
+            upval = Int.MIN_VALUE, colorAt = none, rnd = rnd,
+        ) { waits += it }
+        assertEquals(2, waits)
+    }
+
     @Test fun `doIce with maximum magnitude and gravity terminates`() = runTest {
         val none: (Int) -> Int = { 0 }
         val high: (Int, Int) -> Int = { _, hi -> hi }
