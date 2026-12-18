@@ -121,6 +121,55 @@ class SaveCodecTest {
         assertEquals(listOf(0x1234), restoredValues)
     }
 
+    @Test fun `restoreRange round-trips a class with no statics and sends RESTORE`() = runTest {
+        val restored = mutableListOf<Int>()
+        val emptySpec = Asm().run {
+            val restore = handler(2)
+            op(RCRS).u16(0).op(CALL).u8(0)
+            end()
+            ObjectSpec(
+                12,
+                "empty",
+                staticSize = 0,
+                exports = listOf("M:2" to "$restore"),
+                imports = listOf("C:restored" to "0"),
+                body = build(),
+            )
+        }
+        val res = syntheticGame(listOf(emptySpec, driverSpec), listOf("restored", "go"))
+        val store = SaveStore()
+        lateinit var vm: Vm
+        vm = Vm(
+            res,
+            Natives { call, name, args ->
+                when (name) {
+                    "restored" -> {
+                        restored += args.size
+                        0
+                    }
+                    "go" -> {
+                        restoreRange(call, store, "EMPTY.BIN", 0, 0, restoring = true) { error("unexpected release") }
+                        0
+                    }
+                    else -> error(name)
+                }
+            },
+        )
+        vm.createInstance(ObjectIndex(0), ResourceId(12))
+        saveRange(vm, store, "EMPTY.BIN", 0, 0)
+        assertContentEquals(
+            byteArrayOf(26, 0, 0, 12, 0, 0, 0, 0, 0),
+            store.read("EMPTY.BIN"),
+        )
+        vm.destroyInstance(ObjectIndex(0))
+        vm.createInstance(ObjectIndex(2000), ResourceId(11))
+        assertEquals(0, vm.send(ObjectIndex(2000), MessageNumber.CREATE, emptyList()))
+        val inst = vm.objects[0]
+        assertNotNull(inst)
+        assertEquals("empty", inst.cls.name)
+        assertEquals(listOf(0), restored)
+    }
+
     @Test fun `restoreRange sends RESTORE for each restored object in range order`() = runTest {
         val restoredValues = mutableListOf<Int>()
         val store = SaveStore()
