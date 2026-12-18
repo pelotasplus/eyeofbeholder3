@@ -273,6 +273,21 @@ class PointerTest {
         }
     }
 
+    @Test fun `setWait leaves visibility version and frame unchanged`() {
+        val page = Bitmap8(4, 4)
+        page.fill(1)
+        val pointer = Pointer(pointerRes())
+        pointer.set(ResourceId(10), 0, 0, 0)
+        pointer.show()
+        val version = pointer.version
+        pointer.setWait(3, 10, 20)
+        assertEquals(version, pointer.version)
+        assertEquals(7, pointer.composite(page, 0, 0)[0, 0])
+        pointer.setWait(-1, 0, 0)
+        assertEquals(version, pointer.version)
+        assertTrue(pointer.visible)
+    }
+
     @Test fun `reset hides it at -1`() {
         val pointer = Pointer(pointerRes())
         pointer.set(ResourceId(10), 0, 0, 0)
