@@ -2402,7 +2402,9 @@ class HostNativesTest {
         assertEquals(listOf(5), waits)
         assertEquals(listOf<Byte>(15, 15, 15), host.dac.rgb.slice((0xB0 + 15) * 3..(0xB0 + 15) * 3 + 2))
         assertEquals(listOf<Byte>(15, 15, 15), host.dac.rgb.slice((0xB0 + 79) * 3..(0xB0 + 79) * 3 + 2))
-        assertTrue((0 until FadeTables.REGIONS).all { host.fades[it].all { f -> f == null } })
+        for (region in 0 until FadeTables.REGIONS) {
+            assertEquals(List<ByteArray?>(FadeTables.LEVELS) { null }, host.fades[region], "region $region")
+        }
     }
 
     @Test fun `init_interface after a hide shows the pointer on the next show`() = runTest {
