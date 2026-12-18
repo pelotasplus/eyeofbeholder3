@@ -193,4 +193,15 @@ class McpServerRunningTest {
             )
         }
     }
+    @Test fun `mcp key tool delivers its key event`() {
+        withGame(eventGame(EventType.KEYDOWN.value)) { driver ->
+            val before = driver.start().screenVersion
+            val body = json.parseToJsonElement(
+                mcpText(mcpCall(McpServer(driver), "key", """{"key":"F1"}""")),
+            ).jsonObject
+            assertEquals("running", body["status"]!!.jsonPrimitive.content)
+            assertEquals(before + 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
+        }
+    }
+
 }
