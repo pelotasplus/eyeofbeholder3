@@ -183,4 +183,11 @@ class DacTest {
         dac.set(255, 63, 63, 63)
         assertEquals(0xFFFFFFFF.toInt(), dac.argb(255))
     }
+
+    @Test fun `argb expands green channel max`() {
+        val dac = Dac()
+        dac.set(3, 0, 63, 0)
+        assertEquals(0xFF00FF00.toInt(), dac.argb(3))
+    }
+
 }
