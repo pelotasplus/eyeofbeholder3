@@ -457,6 +457,13 @@ class ScratchTest(unittest.TestCase):
             with self.assertRaises(s.NotScratch, msg=extra):
                 s.spice86_command(self.work, 8370, extra)
 
+    def test_staging_refuses_a_work_area_linked_into_the_game(self):
+        link = os.path.join(self.root, "work-link")
+        os.symlink(self.game, link)
+        with self.assertRaisesRegex(s.NotScratch, "in the game's own folder"):
+            s.stage_run(work=link, game=self.game)
+        self.assertFalse(os.path.exists(os.path.join(self.game, "run-001")))
+
     def test_staging_without_a_game_fails_loudly(self):
         empty = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, empty)
