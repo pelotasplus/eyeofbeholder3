@@ -17,6 +17,7 @@ import dev.pelotasplus.eob3.engine.save.LAST_LVL_OBJ
 import dev.pelotasplus.eob3.engine.save.NUM_LEVELS
 import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.save.SaveStore
+import dev.pelotasplus.eob3.engine.save.itemsBinName
 import dev.pelotasplus.eob3.engine.save.lvlBinName
 import dev.pelotasplus.eob3.engine.save.lvlTmpName
 import dev.pelotasplus.eob3.engine.save.saveRange
@@ -2765,6 +2766,42 @@ class HostNativesTest {
         assertEquals(0x1234, vm.memory.u16(vm.objects[5]!!.memory + 4))
         vm.callNative("resume_items", listOf(FIRST_ITEM, LAST_ITEM, 1), Vm.STACK_SIZE)
         assertEquals(listOf(7), restores)
+    }
+
+    @Test fun `read_initial_items loads slot zero items without sending RESTORE`() = runTest {
+        val item = Asm().run {
+            val restore = handler(2)
+            op(RCRS).u16(0).push().shtc(9).op(CALL).u8(1).end()
+            ObjectSpec(
+                10,
+                "item",
+                staticSize = 4,
+                exports = listOf("M:2" to "$restore"),
+                imports = listOf("C:beep" to "0"),
+                body = build(),
+            )
+        }
+        val res = syntheticGame(listOf(item), listOf("beep"))
+        val store = SaveStore()
+        val setup = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        val saved = setup.createInstance(ObjectIndex(5), ResourceId(10))
+        setup.memory.setU16(saved.memory + 4, 0x5678)
+        saveRange(setup, store, itemsBinName(0), FIRST_ITEM, LAST_ITEM)
+        val host = Host(res, Clock {}, {}, saves = store)
+        val received = mutableListOf<Int>()
+        val hostNatives = HostNatives(host)
+        val natives = RuntimeNatives(Natives { call, name, args ->
+            if (name == "beep") {
+                received += args[0]
+                0
+            } else {
+                hostNatives.call(call, name, args)
+            }
+        })
+        val vm = Vm(res, natives, onDestroyed = host::objectDestroyed)
+        vm.callNative("read_initial_items", emptyList(), Vm.STACK_SIZE)
+        assertTrue(received.isEmpty())
+        assertEquals(0x5678, vm.memory.u16(vm.objects[5]!!.memory + 4))
     }
 
     @Test fun `restore_level_objects faults when another level cannot be copied`() = runTest {
