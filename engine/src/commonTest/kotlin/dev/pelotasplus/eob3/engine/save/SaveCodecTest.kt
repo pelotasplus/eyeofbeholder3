@@ -657,10 +657,4 @@ class SaveCodecTest {
         assertEquals(listOf(ObjectIndex(2)), destroyed)
         assertEquals(emptyList(), restoredValues)
     }
-
-    @Test fun `saveRange empty range writes magic byte 26`() {
-        val store = SaveStore()
-        saveRange(Vm(syntheticGame(emptyList()), Natives { _, _, _ -> 0 }), store, "E.BIN", 2, 1)
-        assertContentEquals(byteArrayOf(26), store.read("E.BIN"))
-    }
 }

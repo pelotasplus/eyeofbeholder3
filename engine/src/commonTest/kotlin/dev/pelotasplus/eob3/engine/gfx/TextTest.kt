@@ -773,17 +773,17 @@ class TextTest {
         assertEquals("\u0000", text.format(tw, "%c", listOf(0)))
     }
 
-    private companion object {
-        const val FONT = 5
-        const val WIDE_NEWLINE_FONT = 6
-        const val NARROW_SPACE_FONT = 7
-    }
-
     @Test fun `sprint empty format with left justify leaves cursor`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.xy(tw, 4, 5)
         text.sprint(tw, "", emptyList())
         assertEquals(4, text.textX(tw))
         assertEquals(5, text.textY(tw))
+    }
+
+    private companion object {
+        const val FONT = 5
+        const val WIDE_NEWLINE_FONT = 6
+        const val NARROW_SPACE_FONT = 7
     }
 }

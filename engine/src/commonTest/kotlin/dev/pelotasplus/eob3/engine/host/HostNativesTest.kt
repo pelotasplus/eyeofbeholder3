@@ -3373,6 +3373,8 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         assertEquals(Int.MIN_VALUE, vm.callNative("minv", listOf(Int.MIN_VALUE, Int.MAX_VALUE), Vm.STACK_SIZE))
+        assertEquals(Int.MIN_VALUE, vm.callNative("minv", listOf(Int.MAX_VALUE, Int.MIN_VALUE), Vm.STACK_SIZE))
         assertEquals(Int.MAX_VALUE, vm.callNative("maxv", listOf(Int.MIN_VALUE, Int.MAX_VALUE), Vm.STACK_SIZE))
+        assertEquals(Int.MAX_VALUE, vm.callNative("maxv", listOf(Int.MAX_VALUE, Int.MIN_VALUE), Vm.STACK_SIZE))
     }
 }
