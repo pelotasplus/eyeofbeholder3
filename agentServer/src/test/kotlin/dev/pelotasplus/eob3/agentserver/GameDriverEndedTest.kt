@@ -508,4 +508,15 @@ class GameDriverEndedTest {
             assertEquals(2L * 64_000L, loaded.screenVersion - started.screenVersion)
         }
     }
+    @Test fun `restarting after a timer step resets the screen`() {
+        withGame(eventGame()) { driver ->
+            val first = driver.start()
+            val ticked = driver.tick(1)
+            assertTrue(ticked.screenVersion > first.screenVersion)
+            val restarted = driver.start()
+            assertEquals("running", restarted.status)
+            assertEquals(0L, restarted.screenVersion)
+        }
+    }
+
 }
