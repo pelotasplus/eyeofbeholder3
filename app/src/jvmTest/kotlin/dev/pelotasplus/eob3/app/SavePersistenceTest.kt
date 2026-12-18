@@ -46,7 +46,6 @@ class SavePersistenceTest {
         try {
             val target = File(root, "ITEMS_01.BIN.tmp")
             writeSaveFile(root, target.name, byteArrayOf(1))
-            assertFalse(target.exists())
             assertTrue(root.listFiles()!!.isEmpty())
         } finally {
             root.deleteRecursively()

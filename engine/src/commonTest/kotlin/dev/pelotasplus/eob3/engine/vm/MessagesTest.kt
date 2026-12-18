@@ -149,6 +149,7 @@ class MessagesTest {
     }
 
     @Test fun `SOLE ignores the high bits of the slot value`() = runTest {
+        assertTrue(value { shtc(3).op(SOLE) } != -1)
         assertEquals(value { shtc(3).op(SOLE) }, value { lngc(0x10000 or 3).op(SOLE) })
     }
 

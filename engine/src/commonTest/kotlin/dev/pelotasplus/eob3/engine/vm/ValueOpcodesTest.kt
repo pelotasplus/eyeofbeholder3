@@ -73,7 +73,7 @@ class ValueOpcodesTest {
         assertEquals(4, eval { lngc(5).op(DEC) })
     }
 
-    @Test fun `unary arithmetic wraps at 32 bits`() = runTest {
+    @Test fun `unary ops at Int bounds`() = runTest {
         assertEquals(Int.MIN_VALUE, eval { lngc(Int.MAX_VALUE).op(INC) })
         assertEquals(Int.MAX_VALUE, eval { lngc(Int.MIN_VALUE).op(DEC) })
         assertEquals(Int.MIN_VALUE, eval { lngc(Int.MIN_VALUE).op(NEG) })
