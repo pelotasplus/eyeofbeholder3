@@ -230,10 +230,14 @@ class SaveStoreTest {
     }
 
     @Test fun `writeDirectory invokes onWrite for SAVEGAME DIR`() {
-        val written = mutableListOf<String>()
-        val store = SaveStore(onWrite = { name, _ -> written += name })
+        val written = mutableListOf<Pair<String, ByteArray>>()
+        val store = SaveStore(onWrite = { name, bytes -> written += name to bytes })
         store.setTitle(SaveSlot(0), "Test Party")
         store.writeDirectory()
-        assertEquals(listOf("SAVEGAME.DIR"), written)
+        assertEquals("SAVEGAME.DIR", written.single().first)
+        assertContentEquals(
+            ("Test Party\r\n" + "\r\n".repeat(11)).encodeToByteArray(),
+            written.single().second,
+        )
     }
 }
