@@ -20,14 +20,14 @@ class TextTest {
      * 128 glyphs of height 5. 'A' is a 3-wide frame in colour 15 with holes of 0; 'B' is 3 wide in
      * colour 7; space is 2 wide with no ink; '\n' is [newlineWidth] wide; the rest are empty.
      */
-    private fun font(newlineWidth: Int = 0): ByteArray {
+    private fun font(newlineWidth: Int = 0, spaceWidth: Int = 2): ByteArray {
         val a = intArrayOf(15, 15, 15, 15, 0, 15, 15, 15, 15, 15, 0, 15, 15, 0, 15)
         val b = intArrayOf(7, 7, 0, 7, 0, 7, 7, 7, 0, 7, 0, 7, 7, 7, 0)
         val glyphs = Array(128) { c ->
             when (c) {
                 'A'.code -> Le().u16(3).bytes(*a).toByteArray()
                 'B'.code -> Le().u16(3).bytes(*b).toByteArray()
-                ' '.code -> Le().u16(2).bytes(*IntArray(2 * 5)).toByteArray()
+                ' '.code -> Le().u16(spaceWidth).bytes(*IntArray(spaceWidth * 5)).toByteArray()
                 '\n'.code -> Le().u16(newlineWidth).bytes(*IntArray(newlineWidth * 5)).toByteArray()
                 else -> Le().u16(0).toByteArray()
             }
@@ -50,6 +50,7 @@ class TextTest {
             mapOf(
                 FONT to font(),
                 WIDE_NEWLINE_FONT to font(newlineWidth = 2),
+                NARROW_SPACE_FONT to font(spaceWidth = 1),
                 10 to string("AB"),
                 11 to string("A%dB%s"),
                 12 to string("A"),
@@ -319,6 +320,15 @@ class TextTest {
         assertEquals(glyphA, rows(10, 0, 12, 4))
         assertEquals(glyphB, rows(13, 0, 15, 4))
         assertEquals(16, text.textX(tw))
+    }
+
+    @Test fun `fill justify leaves more than 255 spaces without overflow`() {
+        val w = subwindow(0, 0, 319, 19)
+        text.window(tw, w)
+        text.style(tw, ResourceId(NARROW_SPACE_FONT), J_FILL)
+        text.xy(tw, 0, 0)
+        text.sprint(tw, "A" + " ".repeat(256) + "A", emptyList())
+        assertEquals(262, text.textX(tw))
     }
 
     @Test fun `fill justify does not spread a line ended by a newline`() {
@@ -667,5 +677,6 @@ class TextTest {
     private companion object {
         const val FONT = 5
         const val WIDE_NEWLINE_FONT = 6
+        const val NARROW_SPACE_FONT = 7
     }
 }
