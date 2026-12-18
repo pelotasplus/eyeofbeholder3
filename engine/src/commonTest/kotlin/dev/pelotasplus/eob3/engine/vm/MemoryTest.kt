@@ -304,10 +304,19 @@ class MemoryTest {
         val negative = assertFailsWith<VmFault> { memory.free(RegionId(-1)) }
         assertEquals("region -1 is not allocated", negative.message)
         val p = memory.allocate(RegionKind.BUFFER, 0)
-        assertFailsWith<VmFault> { memory.u8(p) }
+        assertEquals(
+            "1000:0: 1 bytes past the end of a 0-byte region",
+            assertFailsWith<VmFault> { memory.u8(p) }.message,
+        )
         memory.free(p.region)
-        assertFailsWith<VmFault> { memory.free(p.region) }
-        assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, -1) }
+        assertEquals(
+            "region 4096 is not allocated",
+            assertFailsWith<VmFault> { memory.free(p.region) }.message,
+        )
+        assertEquals(
+            "cannot allocate -1 bytes in one region",
+            assertFailsWith<VmFault> { memory.allocate(RegionKind.BUFFER, -1) }.message,
+        )
     }
 
     @Test fun `a region holds at most 64K`() {
