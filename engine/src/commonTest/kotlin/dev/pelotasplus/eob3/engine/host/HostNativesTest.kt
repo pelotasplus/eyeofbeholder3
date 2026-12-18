@@ -3401,7 +3401,7 @@ class HostNativesTest {
         host.saves.setTitle(SaveSlot(1), "Third")
         val ptr1 = vm.callNative("savegame_title", listOf(1), Vm.STACK_SIZE)
         assertEquals("Third", vm.memory.cString(VmPointer(ptr1)))
-        assertTrue(ptr0 != ptr1)
+        assertEquals(SaveSlot.MAX_TITLE_LEN + 1, ptr1 - ptr0)
         assertEquals("First", vm.memory.cString(VmPointer(ptr0)))
     }
 
