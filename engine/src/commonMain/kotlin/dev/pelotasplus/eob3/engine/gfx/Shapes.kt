@@ -5,14 +5,16 @@ import kotlin.math.abs
 
 fun Screen.drawDot(id: WindowId, x: Int, y: Int, colour: Int) {
     val p = pane(id)
-    p.put(x - p.x0, y - p.y0, colour)
+    val xs = p.clipScreenX(x, x) ?: return
+    val ys = p.clipScreenY(y, y) ?: return
+    p.put(xs.first, ys.first, colour)
 }
 
 fun Screen.readDot(id: WindowId, x: Int, y: Int): Int {
     val p = pane(id)
-    val px = x - p.x0
-    val py = y - p.y0
-    return if (p.contains(px, py)) p.read(px, py) else 0
+    val xs = p.clipScreenX(x, x) ?: return 0
+    val ys = p.clipScreenY(y, y) ?: return 0
+    return p.read(xs.first, ys.first)
 }
 
 fun Screen.drawLine(id: WindowId, x1: Int, y1: Int, x2: Int, y2: Int, colour: Int) {
@@ -54,28 +56,40 @@ fun Screen.drawRect(id: WindowId, x1: Int, y1: Int, x2: Int, y2: Int, colour: In
 
 fun Screen.fillRect(id: WindowId, x1: Int, y1: Int, x2: Int, y2: Int, colour: Int) {
     val p = pane(id)
-    val lx = minOf(x1, x2) - p.x0
-    val rx = maxOf(x1, x2) - p.x0
-    val ty = minOf(y1, y2) - p.y0
-    val by = maxOf(y1, y2) - p.y0
-    for (y in ty..by) {
-        for (x in lx..rx) {
-            p.put(x, y, colour)
-        }
+    val xs = p.clipScreenX(x1, x2) ?: return
+    val ys = p.clipScreenY(y1, y2) ?: return
+    for (y in ys) {
+        for (x in xs) p.put(x, y, colour)
     }
 }
 
 fun Screen.hashRect(id: WindowId, x1: Int, y1: Int, x2: Int, y2: Int, colour: Int) {
     val p = pane(id)
-    val lx = minOf(x1, x2) - p.x0
-    val rx = maxOf(x1, x2) - p.x0
-    val ty = minOf(y1, y2) - p.y0
-    val by = maxOf(y1, y2) - p.y0
-    for (y in ty..by) {
-        for (x in lx..rx) {
+    val xs = p.clipScreenX(x1, x2) ?: return
+    val ys = p.clipScreenY(y1, y2) ?: return
+    for (y in ys) {
+        for (x in xs) {
             if (((x + y) and 1) == 0) p.put(x, y, colour)
         }
     }
+}
+
+private fun Pane.clipScreenX(from: Int, to: Int): IntRange? {
+    val visible = visibleXRange() ?: return null
+    val lo = minOf(from.toLong(), to.toLong()) - x0.toLong()
+    val hi = maxOf(from.toLong(), to.toLong()) - x0.toLong()
+    val start = maxOf(lo, visible.first.toLong())
+    val end = minOf(hi, visible.last.toLong())
+    return if (start > end) null else start.toInt()..end.toInt()
+}
+
+private fun Pane.clipScreenY(from: Int, to: Int): IntRange? {
+    val visible = visibleYRange() ?: return null
+    val lo = minOf(from.toLong(), to.toLong()) - y0.toLong()
+    val hi = maxOf(from.toLong(), to.toLong()) - y0.toLong()
+    val start = maxOf(lo, visible.first.toLong())
+    val end = minOf(hi, visible.last.toLong())
+    return if (start > end) null else start.toInt()..end.toInt()
 }
 
 fun Screen.solidBarGraph(
