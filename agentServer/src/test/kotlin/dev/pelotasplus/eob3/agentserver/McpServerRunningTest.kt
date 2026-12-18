@@ -110,4 +110,15 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp load_save tool clicks the button and slot`() {
+        withGame(eventGame(EventType.CLICK.value)) { driver ->
+            val before = driver.start().screenVersion
+            val body = json.parseToJsonElement(
+                text(call(McpServer(driver), "load_save", """{"slot":1}""")),
+            ).jsonObject
+            assertEquals("running", body["status"]!!.jsonPrimitive.content)
+            assertEquals(before + 2L * 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
+        }
+    }
+
 }
