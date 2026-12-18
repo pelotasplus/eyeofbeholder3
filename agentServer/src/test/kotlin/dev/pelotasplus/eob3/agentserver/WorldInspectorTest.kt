@@ -501,6 +501,24 @@ class WorldInspectorTest {
         assertEquals(mapOf("y" to 8), WorldInspector().readObjectFields(vm, 1000)!!.fields)
     }
 
+    @Test fun `export offsets near Int MAX are ignored without overflowing`() = runTest {
+        val resources = entityResources().toMutableMap()
+        resources[12] = testDictionary(
+            listOf(
+                "N:OBJECT" to "grave",
+                "B:x" to "0",
+                "B:huge" to "${Int.MAX_VALUE}",
+                "W:edge" to "${Int.MAX_VALUE - 1}",
+            ),
+        )
+        val res = ResFile(testBuildRes(resources))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(1000), ResourceId(20))
+        val inst = vm.objects[1000]!!
+        vm.memory.setU8(inst.memory + 4, 7)
+        assertEquals(mapOf("x" to 7), WorldInspector().readObjectFields(vm, 1000)!!.fields)
+    }
+
     @Test fun `word and dword exports crossing the instance end are skipped`() = runTest {
         val resources = entityResources().toMutableMap()
         resources[12] = testDictionary(

@@ -72,7 +72,7 @@ class WorldInspector {
                                 'W' -> 2
                                 else -> 4
                             }
-                            if (rel < 0 || rel + width > slot.program.staticSize) continue
+                            if (rel < 0 || rel.toLong() + width > slot.program.staticSize) continue
                             put(tag, slot.staticBase + rel)
                         }
                     }
