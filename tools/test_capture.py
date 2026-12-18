@@ -347,3 +347,7 @@ class Mode13StringTest(unittest.TestCase):
         self.assertFalse(capture.mode_13h({"videoMode": "0x13"}))
         self.assertTrue(capture.mode_13h({"videoMode": 19}))
 
+class Sha256EmptyTest(unittest.TestCase):
+    def test_sha256_of_empty_bytes_is_standard_empty_digest(self):
+        self.assertEqual(hashlib.sha256(b"").hexdigest(), capture.sha256(b""))
+
