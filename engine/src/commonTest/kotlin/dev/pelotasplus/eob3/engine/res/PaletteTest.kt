@@ -111,7 +111,8 @@ class PaletteTest {
     @Test fun `a fade offset past the end fails loudly`() {
         val bytes = twoColours()
         bytes.putU16(4, 100)
-        assertFailsWith<ResFormatException> { decodePalette(bytes) }
+        val err = assertFailsWith<ResFormatException> { decodePalette(bytes) }
+        assertEquals("palette: needs 2 bytes at 100, has 54", err.message)
     }
 
     @Test fun `a truncated fade table fails loudly`() {
