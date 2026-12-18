@@ -2539,6 +2539,7 @@ class HostNativesTest {
             "draw_dot", "get_text_x", "savegame_title", "solid_bar_graph",
             "sprint", "visible_bitmap_rect", "draw_bitmap", "write_palette", "set_palette",
             "do_dots", "do_ice", "flush_event_queue", "light_fade",
+            "post_event", "send_event",
         )) {
             val err = assertFailsWith<VmFault> { vm.callNative(name, emptyList(), Vm.STACK_SIZE) }
             assertEquals("$name: missing argument 0", err.message, name)
@@ -2562,6 +2563,7 @@ class HostNativesTest {
             "do_dots" to listOf(0, 1, 2, 3, 4),
             "do_ice" to listOf(0, 1, 2, 3),
             "flush_event_queue" to listOf(0),
+            "draw_line" to listOf(0),
         )
         for ((name, args) in cases) {
             val err = assertFailsWith<VmFault> { vm.callNative(name, args, Vm.STACK_SIZE) }

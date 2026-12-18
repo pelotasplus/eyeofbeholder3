@@ -111,10 +111,15 @@ class HostNatives(private val host: Host) : Natives {
         }
         "draw_line" -> {
             val page = WindowId(args[0])
+            val x1 = args[1]
+            val y1 = args[2]
+            val x2 = args[3]
+            val y2 = args[4]
+            val colour = args[5]
             host.lastGfxPage = page
-            host.lastGfxX = args[3]
-            host.lastGfxY = args[4]
-            host.screen.drawLine(page, args[1], args[2], args[3], args[4], args[5])
+            host.lastGfxX = x2
+            host.lastGfxY = y2
+            host.screen.drawLine(page, x1, y1, x2, y2, colour)
             0
         }
         "line_to" -> {
@@ -380,11 +385,17 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "post_event" -> {
-            host.queue.add(EventType(args[1]), args[2], args[0])
+            val owner = args[0]
+            val type = EventType(args[1])
+            val parameter = args[2]
+            host.queue.add(type, parameter, owner)
             0
         }
         "send_event" -> {
-            host.queue.add(EventType(args[1]), args[2], args[0])
+            val owner = args[0]
+            val type = EventType(args[1])
+            val parameter = args[2]
+            host.queue.add(type, parameter, owner)
             while (host.queue.peek() != null) {
                 dispatch(call, host.queue, host.notifications, host.idle)
             }
