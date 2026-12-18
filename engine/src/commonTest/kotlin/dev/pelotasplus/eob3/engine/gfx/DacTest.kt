@@ -143,8 +143,14 @@ class DacTest {
         assertEquals("colour -1 is not in 0..255", lowArg.message)
         val highArg = assertFailsWith<VmFault> { dac.argb(256) }
         assertEquals("colour 256 is not in 0..255", highArg.message)
-        assertFailsWith<VmFault> { dac.set(5, 64, 0, 0) }
-        assertFailsWith<VmFault> { dac.set(300, 0, 0, 0) }
+        assertEquals(
+            "colour 5 channels (64,0,0) are not in 0..63",
+            assertFailsWith<VmFault> { dac.set(5, 64, 0, 0) }.message,
+        )
+        assertEquals(
+            "colour 300 is not in 0..255",
+            assertFailsWith<VmFault> { dac.set(300, 0, 0, 0) }.message,
+        )
         assertEquals(before.toList(), dac.rgb.toList())
         assertEquals(version, dac.version)
     }
