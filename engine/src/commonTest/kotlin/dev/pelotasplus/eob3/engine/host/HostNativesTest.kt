@@ -1450,6 +1450,16 @@ class HostNativesTest {
         assertEquals(0x10, host.fades.lookaside(2, 1)!![0x10].toInt() and 0xFF)
     }
 
+    @Test fun `set_palette with a missing resource faults without waiting`() = runTest {
+        val waits = mutableListOf<Int>()
+        val res = gameWith(emptyList(), listOf("set_palette"))
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("set_palette", listOf(0, 99), Vm.STACK_SIZE) }
+        assertEquals("res 99 does not exist", err.message)
+        assertTrue(waits.isEmpty())
+    }
+
     @Test fun `set_palette with an out-of-range region faults`() = runTest {
         val res = gameWith(emptyList(), listOf("set_palette"))
         val host = Host(res, Clock {}, {})
