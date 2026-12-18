@@ -62,17 +62,40 @@ class Pane(
     val width get() = x1 - x0 + 1
     val height get() = y1 - y0 + 1
 
-    fun contains(px: Int, py: Int): Boolean =
-        px in 0 until width && py in 0 until height &&
-            x0 + px - originX in 0 until buffer.width && y0 + py - originY in 0 until buffer.height
+    fun contains(px: Int, py: Int): Boolean {
+        if (px < 0 || py < 0) return false
+        if (px.toLong() >= x1.toLong() - x0.toLong() + 1) return false
+        if (py.toLong() >= y1.toLong() - y0.toLong() + 1) return false
+        val bx = x0.toLong() + px - originX.toLong()
+        val by = y0.toLong() + py - originY.toLong()
+        return bx in 0 until buffer.width.toLong() && by in 0 until buffer.height.toLong()
+    }
 
     fun put(px: Int, py: Int, colour: Int) {
-        if (contains(px, py)) buffer[x0 + px - originX, y0 + py - originY] = colour
+        if (contains(px, py)) {
+            buffer[(x0.toLong() + px - originX.toLong()).toInt(), (y0.toLong() + py - originY.toLong()).toInt()] = colour
+        }
     }
 
     fun read(px: Int, py: Int): Int {
         require(contains(px, py)) { "($px,$py) is outside the pane" }
-        return buffer[x0 + px - originX, y0 + py - originY]
+        return buffer[(x0.toLong() + px - originX.toLong()).toInt(), (y0.toLong() + py - originY.toLong()).toInt()]
+    }
+
+    internal fun visibleXRange(): IntRange? {
+        val base = originX.toLong() - x0.toLong()
+        val lo = maxOf(0L, base)
+        val hi = minOf(x1.toLong() - x0.toLong(), base + buffer.width - 1)
+        if (lo > hi || lo > Int.MAX_VALUE) return null
+        return lo.toInt()..minOf(hi, Int.MAX_VALUE.toLong()).toInt()
+    }
+
+    internal fun visibleYRange(): IntRange? {
+        val base = originY.toLong() - y0.toLong()
+        val lo = maxOf(0L, base)
+        val hi = minOf(y1.toLong() - y0.toLong(), base + buffer.height - 1)
+        if (lo > hi || lo > Int.MAX_VALUE) return null
+        return lo.toInt()..minOf(hi, Int.MAX_VALUE.toLong()).toInt()
     }
 }
 
@@ -145,7 +168,9 @@ class Screen {
 
     fun wipe(id: WindowId, colour: Int) {
         val p = pane(id)
-        for (py in 0 until p.height) for (px in 0 until p.width) p.put(px, py, colour)
+        val xs = p.visibleXRange() ?: return
+        val ys = p.visibleYRange() ?: return
+        for (py in ys) for (px in xs) p.put(px, py, colour)
     }
 
     fun reset() {
@@ -161,15 +186,23 @@ class Screen {
     fun refresh(src: WindowId, target: WindowId) {
         val from = pane(src)
         val to = pane(target)
-        val w = minOf(from.width, to.width)
-        val h = minOf(from.height, to.height)
-        if (w <= 0 || h <= 0) return
+        val xs = intersectRanges(from.visibleXRange(), to.visibleXRange()) ?: return
+        val ys = intersectRanges(from.visibleYRange(), to.visibleYRange()) ?: return
+        val w = xs.last - xs.first + 1
+        val h = ys.last - ys.first + 1
         val copy = IntArray(w * h) { i ->
-            val px = i % w
-            val py = i / w
-            if (from.contains(px, py) && to.contains(px, py)) from.read(px, py) else SKIP
+            from.read(xs.first + i % w, ys.first + i / w)
         }
-        for (i in copy.indices) if (copy[i] != SKIP) to.put(i % w, i / w, copy[i])
+        for (i in copy.indices) {
+            to.put(xs.first + i % w, ys.first + i / w, copy[i])
+        }
+    }
+
+    private fun intersectRanges(a: IntRange?, b: IntRange?): IntRange? {
+        if (a == null || b == null) return null
+        val lo = maxOf(a.first, b.first)
+        val hi = minOf(a.last, b.last)
+        return if (lo > hi) null else lo..hi
     }
 
     private fun check(id: WindowId) {
@@ -189,6 +222,5 @@ class Screen {
         const val HEIGHT = 200
         private const val MAX_WINDOW_PIXELS = WIDTH * HEIGHT
         private const val NO_OWNER = -1
-        private const val SKIP = -1
     }
 }

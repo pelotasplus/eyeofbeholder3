@@ -220,6 +220,26 @@ class ScreenTest {
         assertEquals(before[0][0], buffer[0, 0])
     }
 
+    @Test fun `refresh and wipe clamp panes whose edges grew past their buffers`() {
+        val screen = Screen()
+        val src = screen.assignWindow(owner, 0, 0, 9, 9)
+        val dst = screen.assignWindow(owner, 0, 0, 9, 9)
+        val srcPane = screen.pane(src)
+        val dstPane = screen.pane(dst)
+        srcPane.put(5, 5, 7)
+        srcPane.x1 = 50_000
+        srcPane.y1 = 50_000
+        dstPane.x1 = 50_000
+        dstPane.y1 = 50_000
+        assertEquals(0..9, srcPane.visibleXRange())
+        assertEquals(0..9, srcPane.visibleYRange())
+        screen.refresh(src, dst)
+        assertEquals(7, dstPane.buffer[5, 5])
+        assertEquals(0, dstPane.buffer[0, 0])
+        screen.wipe(dst, 3)
+        assertTrue(dstPane.buffer.pixels.all { it == 3.toByte() })
+    }
+
     @Test fun `a write or wipe on page 1 bumps the version, one on page 2 does not`() {
         val v0 = screen.version
         screen.pane(WindowId.PAGE2).put(1, 1, 3)
