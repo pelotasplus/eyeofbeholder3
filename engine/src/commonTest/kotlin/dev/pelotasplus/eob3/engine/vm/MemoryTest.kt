@@ -384,4 +384,8 @@ class MemoryTest {
     @Test fun `VmPointer toString prints region and offset as hex`() {
         assertEquals("a:1f", VmPointer.of(RegionId(10), 31).toString())
     }
+
+    @Test fun `fresh low memory string at zero is empty`() {
+        assertEquals("", Memory().cString(VmPointer(0)))
+    }
 }
