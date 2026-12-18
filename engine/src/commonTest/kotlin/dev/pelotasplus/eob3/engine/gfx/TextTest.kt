@@ -298,8 +298,7 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_FILL)
         text.xy(tw, 0, 0)
         val err = assertFailsWith<VmFault> { text.sprint(tw, "A A " + "B".repeat(200), emptyList()) }
-        assertTrue(err.message!!.startsWith("fill justify overflows"), err.message)
-        assertTrue(err.message!!.contains("over 1 spaces"), err.message)
+        assertEquals("fill justify overflows: 312 pixels over 1 spaces", err.message)
     }
 
     @Test fun `fill justify keeps leading spaces and spreads the gaps`() {
