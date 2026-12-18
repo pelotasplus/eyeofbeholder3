@@ -978,4 +978,13 @@ class WorldInspectorTest {
         val header = WorldInspector().renderAsciiMap(PartyState(0, 0, 0, 0), emptyList(), 1).lines().first()
         assertEquals("Level 0 party=(0,0) facing=^ radius=1", header)
     }
+
+    @Test fun `readPartyState reads all facing bytes`() = runTest {
+        val res = ResFile(testBuildRes(kernelResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(0), ResourceId(14))
+        vm.memory.setU8(vm.objects[0]!!.memory + 4 + 3, 255)
+        assertEquals(255, WorldInspector().readPartyState(vm)!!.facing)
+    }
+
 }
