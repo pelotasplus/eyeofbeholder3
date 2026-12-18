@@ -3314,4 +3314,12 @@ class HostNativesTest {
         vm.memory.setU8(VmPointer(0x101), 0)
         assertEquals(0, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
     }
+
+    @Test fun `rnd with equal extreme bounds returns the bound`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(Int.MIN_VALUE, vm.callNative("rnd", listOf(Int.MIN_VALUE, Int.MIN_VALUE), Vm.STACK_SIZE))
+        assertEquals(Int.MAX_VALUE, vm.callNative("rnd", listOf(Int.MAX_VALUE, Int.MAX_VALUE), Vm.STACK_SIZE))
+    }
 }
