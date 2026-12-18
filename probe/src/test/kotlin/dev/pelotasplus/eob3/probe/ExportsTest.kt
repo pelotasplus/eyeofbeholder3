@@ -19,6 +19,7 @@ class ExportsTest {
         assertTrue("B:party_y" in kernelExports)
         assertFailsWith<IllegalArgumentException> { classExports(res, "no_such_class_xyz") }
     }
+
     @Test fun `classExports reads exports from a synthetic class`() {
         val bytes = SyntheticRes.build(mapOf(
             ResFile.ROED to dictionary(listOf("door" to "1")),
@@ -31,5 +32,4 @@ class ExportsTest {
         val err = assertFailsWith<IllegalArgumentException> { classExports(res, "missing") }
         assertEquals("no class named \"missing\"", err.message)
     }
-
 }

@@ -347,6 +347,7 @@ class McpServerRunningTest {
             assertEquals(map("16"), map("999"))
         }
     }
+
     @Test fun `mcp tick tool defaults to two timer steps`() {
         withGame(eventGame()) { driver ->
             val before = driver.start().screenVersion
@@ -357,4 +358,15 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp walk_path with no steps reports running unblocked`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val body = testJson.parseToJsonElement(
+                mcpText(mcpCall(McpServer(driver), "walk_path", """{"steps":[]}""")),
+            ).jsonObject
+            assertEquals(0, body["completed"]!!.jsonPrimitive.int)
+            assertEquals("false", body["blocked"]!!.jsonPrimitive.content)
+            assertEquals("running", body["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
+        }
+    }
 }
