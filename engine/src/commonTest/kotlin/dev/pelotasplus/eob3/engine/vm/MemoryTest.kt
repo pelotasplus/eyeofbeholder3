@@ -265,8 +265,10 @@ class MemoryTest {
         val memory = Memory()
         val missing = assertFailsWith<VmFault> { memory.free(RegionId(7)) }
         assertEquals("region 7 is not allocated", missing.message)
-        assertFailsWith<VmFault> { memory.free(RegionId(65535)) }
-        assertFailsWith<VmFault> { memory.free(RegionId(-1)) }
+        val high = assertFailsWith<VmFault> { memory.free(RegionId(65535)) }
+        assertEquals("region 65535 is not allocated", high.message)
+        val negative = assertFailsWith<VmFault> { memory.free(RegionId(-1)) }
+        assertEquals("region -1 is not allocated", negative.message)
         val p = memory.allocate(RegionKind.BUFFER, 0)
         assertFailsWith<VmFault> { memory.u8(p) }
         memory.free(p.region)

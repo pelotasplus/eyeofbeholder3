@@ -46,6 +46,7 @@ private val SQUARE_ROOT = intArrayOf(
 fun stepX(x: Int, fdir: Int, mtype: Int, distance: Int): Int {
     val f = fdir and 0xFF
     if (f !in 0..3) throw VmFault("facing $fdir is not known")
+    // Movement types are not masked: only 0..9 are defined.
     if (mtype !in 0..9) throw VmFault("movement type $mtype is not known")
     if (distance == 0) return x
     var xx = x.toByte().toInt()
@@ -60,7 +61,7 @@ fun stepX(x: Int, fdir: Int, mtype: Int, distance: Int): Int {
         }
         MTYP_MM -> xx += 2 * DX_OFFSET[MTYP_F - 1][f]
         MTYP_INIT -> Unit
-        else -> xx += distance.toByte().toInt() * DX_OFFSET[(mtype and 0xFF) - 1][f]
+        else -> xx += distance.toByte().toInt() * DX_OFFSET[mtype - 1][f]
     }
     return xx and LVL_MASK
 }
@@ -82,13 +83,15 @@ fun stepY(y: Int, fdir: Int, mtype: Int, distance: Int): Int {
         }
         MTYP_MM -> yy += 2 * DY_OFFSET[MTYP_F - 1][f]
         MTYP_INIT -> Unit
-        else -> yy += distance.toByte().toInt() * DY_OFFSET[(mtype and 0xFF) - 1][f]
+        else -> yy += distance.toByte().toInt() * DY_OFFSET[mtype - 1][f]
     }
     return yy and LVL_MASK
 }
 
 fun stepFdir(fdir: Int, mtype: Int): Int {
     val f = fdir and 0xFF
+    if (f !in 0..3) throw VmFault("facing $fdir is not known")
+    if (mtype !in 0..9) throw VmFault("movement type $mtype is not known")
     return when (mtype) {
         MTYP_TL -> if (f != 0) f - 1 else 3
         MTYP_TR -> if (f == 3) 0 else f + 1

@@ -95,7 +95,7 @@ class Screen {
         if (x2 < x1 || y2 < y1) throw VmFault("window ($x1,$y1)-($x2,$y2) has no pixels")
         val width = x2.toLong() - x1.toLong() + 1
         val height = y2.toLong() - y1.toLong() + 1
-        if (width > Int.MAX_VALUE || height > Int.MAX_VALUE) {
+        if (width > Int.MAX_VALUE || height > Int.MAX_VALUE || width * height > MAX_WINDOW_PIXELS.toLong()) {
             throw VmFault("window ($x1,$y1)-($x2,$y2) is too large")
         }
         val buffer = Bitmap8(width.toInt(), height.toInt())
@@ -107,7 +107,7 @@ class Screen {
         if (x2 < x1 || y2 < y1) throw VmFault("window ($x1,$y1)-($x2,$y2) has no pixels")
         val width = x2.toLong() - x1.toLong() + 1
         val height = y2.toLong() - y1.toLong() + 1
-        if (width > Int.MAX_VALUE || height > Int.MAX_VALUE) {
+        if (width > Int.MAX_VALUE || height > Int.MAX_VALUE || width * height > MAX_WINDOW_PIXELS.toLong()) {
             throw VmFault("window ($x1,$y1)-($x2,$y2) is too large")
         }
         return claim(owner, Pane(p.buffer, p.originX, p.originY, x1, y1, x2, y2))
@@ -187,6 +187,7 @@ class Screen {
     companion object {
         const val WIDTH = 320
         const val HEIGHT = 200
+        private const val MAX_WINDOW_PIXELS = WIDTH * HEIGHT
         private const val NO_OWNER = -1
         private const val SKIP = -1
     }

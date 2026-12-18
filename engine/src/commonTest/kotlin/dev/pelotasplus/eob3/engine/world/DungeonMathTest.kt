@@ -59,6 +59,12 @@ class DungeonMathTest {
         assertEquals("facing 4 is not known", xErr.message)
         val yErr = assertFailsWith<VmFault> { stepY(10, fdir = -1, mtype = 2, distance = 1) }
         assertEquals("facing -1 is not known", yErr.message)
+        val zeroDistance = assertFailsWith<VmFault> { stepX(10, fdir = 4, mtype = 2, distance = 0) }
+        assertEquals("facing 4 is not known", zeroDistance.message)
+        val turn = assertFailsWith<VmFault> { stepFdir(fdir = 4, mtype = 1) }
+        assertEquals("facing 4 is not known", turn.message)
+        val turnType = assertFailsWith<VmFault> { stepFdir(fdir = 1, mtype = 10) }
+        assertEquals("movement type 10 is not known", turnType.message)
     }
 
     @Test fun `stepX and stepY reject unknown movement types even at zero distance`() {

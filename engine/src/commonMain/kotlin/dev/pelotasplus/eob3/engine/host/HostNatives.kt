@@ -64,16 +64,6 @@ private fun compareAsciiIgnoreCase(a: String, b: String): Int {
     return a.length - b.length
 }
 
-private fun knownMoveType(mtype: Int): Int {
-    if (mtype !in 0..9) throw VmFault("movement type $mtype is not known")
-    return mtype
-}
-
-private fun knownFacing(fdir: Int): Int {
-    if ((fdir and 0xFF) !in 0..3) throw VmFault("facing $fdir is not known")
-    return fdir
-}
-
 class HostNatives(private val host: Host) : Natives {
     override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int = try {
         when (name) {
@@ -434,8 +424,8 @@ class HostNatives(private val host: Host) : Natives {
         "mouse_in_window" -> if (host.input.mouseInWindow(WindowId(args[0]))) 1 else 0
         "mouse_XY" -> (host.input.y shl 16) or (host.input.x and 0xFFFF)
 
-        "step_X" -> stepX(args[0], knownFacing(args[1]), knownMoveType(args[2]), args[3])
-        "step_Y" -> stepY(args[0], knownFacing(args[1]), knownMoveType(args[2]), args[3])
+        "step_X" -> stepX(args[0], args[1], args[2], args[3])
+        "step_Y" -> stepY(args[0], args[1], args[2], args[3])
         "step_FDIR" -> stepFdir(args[0], args[1])
         "step_square_X" -> stepSquareX(args[0], args[1], args[2])
         "step_square_Y" -> stepSquareY(args[0], args[1], args[2])

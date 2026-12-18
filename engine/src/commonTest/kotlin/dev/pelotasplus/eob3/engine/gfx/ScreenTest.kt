@@ -396,6 +396,10 @@ class ScreenTest {
             screen.assignSubwindow(owner, parent, Int.MIN_VALUE, 0, Int.MAX_VALUE, 0)
         }
         assertEquals("window (${Int.MIN_VALUE},0)-(${Int.MAX_VALUE},0) is too large", sub.message)
+        val square = assertFailsWith<VmFault> { screen.assignWindow(owner, 0, 0, 49999, 49999) }
+        assertEquals("window (0,0)-(49999,49999) is too large", square.message)
+        val subSquare = assertFailsWith<VmFault> { screen.assignSubwindow(owner, parent, 0, 0, 49999, 49999) }
+        assertEquals("window (0,0)-(49999,49999) is too large", subSquare.message)
     }
 
     @Test fun `a subwindow with reversed bounds is a fault`() {
