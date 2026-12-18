@@ -573,6 +573,7 @@ class ScreenTest {
         val version = screen.pane(parent).buffer.version
         screen.pane(sub).put(10, 0, 7)
         assertEquals(version, screen.pane(parent).buffer.version)
+        screen.pane(sub).put(5, 5, 9)
+        assertEquals(version + 1, screen.pane(parent).buffer.version)
     }
-
 }

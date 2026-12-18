@@ -157,5 +157,4 @@ class BytesTest {
     @Test fun `u32 reads an unaligned offset near the end`() {
         assertEquals(0x05040302, Bytes(byteArrayOf(0, 1, 2, 3, 4, 5), "x").u32(2).toInt())
     }
-
 }

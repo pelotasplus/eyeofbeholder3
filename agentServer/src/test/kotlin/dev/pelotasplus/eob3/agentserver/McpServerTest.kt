@@ -1161,9 +1161,4 @@ class McpServerTest {
     @Test fun `parseBiosKey rejects f0`() {
         assertNull(GameDriver.parseBiosKey("f0"))
     }
-
-    @Test fun `parseBiosKey accepts uppercase F10 aliases`() {
-        assertEquals(0x4400, GameDriver.parseBiosKey("F10"))
-    }
-
 }

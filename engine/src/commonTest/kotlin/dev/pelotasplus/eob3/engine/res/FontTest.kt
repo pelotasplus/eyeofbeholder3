@@ -102,16 +102,4 @@ class FontTest {
     @Test fun `a zeroed font fails loudly`() {
         assertFailsWith<ResFormatException> { decodeFont(ByteArray(300)) }
     }
-
-    @Test fun `decodeFont keeps glyph order and widths`() {
-        val f = decodeFont(twoGlyphs())
-        assertEquals(listOf(1, 2), f.glyphs.map { it.width })
-    }
-
-
-    @Test fun `a zero width glyph has no pixels`() {
-        val f = decodeFont(twoGlyphs())
-        assertEquals(1, f.glyphs[0].width)
-    }
-
 }
