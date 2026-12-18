@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.host
 
 import dev.pelotasplus.eob3.engine.audio.SoundSink
+import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.ResFormatException
@@ -152,7 +153,7 @@ class SessionTest {
     }
 
     @Test fun `move input wakes the parked session and runs its move handler`() = runTest {
-        val session = Session(waitAndCallUnknownGame(eventType = 2), Clock {}, pause = { yield() })
+        val session = Session(waitAndCallUnknownGame(eventType = EventType.MOUSEMOVE.value), Clock {}, pause = { yield() })
         val result = async { session.run() }
         repeat(5) { yield() }
 

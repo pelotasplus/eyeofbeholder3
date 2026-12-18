@@ -341,6 +341,13 @@ class GameDriverEndedTest {
             assertEquals("stopped", driver.start().status)
             assertEquals(List(SaveSlot.NUM_SAVEGAMES) { "" }, driver.saveTitles())
         }
+        val good = ("Ended One\r\n" + "\r\n".repeat(SaveSlot.NUM_SAVEGAMES - 1)).encodeToByteArray()
+        withGame(stoppingGame(), mapOf("SAVEGAME/SAVEGAME.DIR" to good)) { driver ->
+            assertEquals("stopped", driver.start().status)
+            val titles = driver.saveTitles()
+            assertEquals("Ended One", titles[0])
+            assertTrue(titles.drop(1).all { it.isEmpty() })
+        }
     }
 
     @Test fun `ended entities and ascii map clamp radius like a live game`() {

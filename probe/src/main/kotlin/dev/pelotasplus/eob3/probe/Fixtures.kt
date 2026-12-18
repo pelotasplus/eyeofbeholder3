@@ -59,19 +59,13 @@ fun loadFixture(name: String, manifest: FixtureManifest = readManifest(), work: 
 }
 
 private fun inside(work: File, entry: FileEntry): File {
-    val root = work.toPath().toAbsolutePath().normalize()
-    val path = root.resolve(entry.path).normalize()
-    if (File(entry.path).isAbsolute || !path.startsWith(root)) {
-        throw ResFormatException("${entry.path} is outside the work area")
-    }
-    val realRoot = runCatching { work.canonicalFile.toPath() }.getOrElse {
-        throw ResFormatException("${entry.path} is outside the work area")
-    }
-    val realPath = runCatching { path.toFile().canonicalFile.toPath() }.getOrElse {
-        throw ResFormatException("${entry.path} is outside the work area")
-    }
-    if (!realPath.startsWith(realRoot)) throw ResFormatException("${entry.path} is outside the work area")
-    return realPath.toFile()
+    if (File(entry.path).isAbsolute) throw ResFormatException("${entry.path} is outside the work area")
+    val resolved = runCatching {
+        val root = work.canonicalFile.toPath()
+        val path = root.resolve(entry.path).toFile().canonicalFile.toPath()
+        if (path.startsWith(root)) path.toFile() else null
+    }.getOrNull()
+    return resolved ?: throw ResFormatException("${entry.path} is outside the work area")
 }
 
 private fun verified(file: File, entry: FileEntry, size: Int): ByteArray {
