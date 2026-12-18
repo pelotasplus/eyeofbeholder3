@@ -92,6 +92,8 @@ class DungeonMathTest {
     }
 
     @Test fun `distance caps extreme coordinates at 31 instead of overflowing`() {
+        assertEquals(31, distance(0, 0, 31, 0))
+        assertEquals(31, distance(0, 0, 31, 31))
         assertEquals(31, distance(0, 0, 32, 0))
         assertEquals(31, distance(0, 0, 100_000, 100_000))
         assertEquals(31, distance(Int.MIN_VALUE, 0, Int.MAX_VALUE, 0))

@@ -459,7 +459,11 @@ class WorldInspectorTest {
     @Test fun `malformed export tags are ignored`() = runTest {
         val resources = entityResources().toMutableMap()
         resources[12] = testDictionary(
-            listOf("N:OBJECT" to "grave", "B" to "0", "W" to "1", "B:y" to "1"),
+            listOf(
+                "N:OBJECT" to "grave",
+                "B" to "0", "W" to "1", "B:" to "0", "Bx:y" to "1", "X:y" to "2",
+                "B:y" to "1",
+            ),
         )
         val res = ResFile(testBuildRes(resources))
         val vm = Vm(res, Natives { _, _, _ -> 0 })

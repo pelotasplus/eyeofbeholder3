@@ -2,6 +2,7 @@ package dev.pelotasplus.eob3.engine.host
 
 import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.events.EventType
+import dev.pelotasplus.eob3.engine.gfx.FadeTables
 import dev.pelotasplus.eob3.engine.gfx.TextWindowId
 import dev.pelotasplus.eob3.engine.gfx.WindowId
 import dev.pelotasplus.eob3.engine.res.Le
@@ -1942,7 +1943,7 @@ class HostNativesTest {
         assertEquals(listOf(5), waits)
         assertEquals(listOf<Byte>(15, 15, 15), host.dac.rgb.slice((0xB0 + 15) * 3..(0xB0 + 15) * 3 + 2))
         assertEquals(listOf<Byte>(15, 15, 15), host.dac.rgb.slice((0xB0 + 79) * 3..(0xB0 + 79) * 3 + 2))
-        assertTrue(host.fades[4].all { it == null })
+        assertTrue((0 until FadeTables.REGIONS).all { host.fades[it].all { f -> f == null } })
     }
 
     @Test fun `init_interface after a hide shows the pointer on the next show`() = runTest {

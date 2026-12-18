@@ -64,6 +64,7 @@ def dac(client):
     try:
         return bytes(client.io_read(0x3C9) for _ in range(768))
     finally:
+        # Put the index back even when a read fails.
         client.io_write(0x3C8, write_index)
 
 
