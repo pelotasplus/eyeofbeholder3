@@ -931,4 +931,12 @@ class WorldInspectorTest {
         val b = EntityInfo(1, "b", 5, 6, 1, 2)
         assertEquals(0, ENTITY_ORDER.compare(a, b))
     }
+
+    @Test fun `listObjects single index returns that object only`() = runTest {
+        val res = ResFile(testBuildRes(pcResources()))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(0), ResourceId(10))
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        assertEquals(listOf(32), WorldInspector().listObjects(vm, 32, 32).map { it.index })
+    }
 }
