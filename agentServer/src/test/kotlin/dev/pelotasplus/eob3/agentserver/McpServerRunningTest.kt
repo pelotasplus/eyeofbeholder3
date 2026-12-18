@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.agentserver
 
+import dev.pelotasplus.eob3.engine.events.EventType
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -9,6 +10,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertTrue
 
 class McpServerRunningTest {
     private val json = Json { ignoreUnknownKeys = true }
@@ -47,4 +49,17 @@ class McpServerRunningTest {
             assertEquals("no live object at index -1", text(reply))
         }
     }
+    @Test fun `mcp click uses the right button only when asked`() {
+        withGame(eventGame(EventType.RIGHT_CLICK.value)) { driver ->
+            driver.start()
+            val server = McpServer(driver)
+            fun version(args: String): Int =
+                json.parseToJsonElement(text(call(server, "click", args))).jsonObject["screenVersion"]!!.jsonPrimitive.int
+            val left = version("""{"x":10,"y":10}""")
+            val right = version("""{"x":10,"y":10,"button":"RIGHT"}""")
+            assertTrue(right > left)
+            assertEquals(64_000, right - left)
+        }
+    }
+
 }
