@@ -327,7 +327,8 @@ class MemoryTest {
         assertFailsWith<VmFault> { memory.u32(VmPointer(0xFFFD)) }
         memory.setU16(VmPointer(0xFFFE), 0xABCD)
         assertEquals(0xABCD, memory.u16(VmPointer(0xFFFE)))
-        assertEquals(0, memory.u16(VmPointer(0x100)))
+        memory.setU32(VmPointer(0xFFFC), 0x12345678)
+        assertEquals(0x12345678, memory.u32(VmPointer(0xFFFC)))
     }
 
     @Test fun `load refuses data larger than a region and accepts a full region`() {

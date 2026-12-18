@@ -3,7 +3,6 @@ package dev.pelotasplus.eob3.agentserver
 import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.vm.Opcode
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.nio.file.Files
 import javax.imageio.ImageIO
@@ -13,59 +12,21 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class GameDriverEndedTest {
-    private class Le {
-        private val out = ByteArrayOutputStream()
-        fun u8(v: Int) = apply { out.write(v and 0xFF) }
-        fun u16(v: Int) = apply { u8(v); u8(v ushr 8) }
-        fun u32(v: Long) = apply { u16((v and 0xFFFF).toInt()); u16((v ushr 16 and 0xFFFF).toInt()) }
-        fun bytes(b: ByteArray) = apply { out.write(b) }
-        fun latin1(s: String) = apply { s.forEach { u8(it.code) } }
-        fun toByteArray(): ByteArray = out.toByteArray()
-    }
-
-    private fun dictionary(pairs: List<Pair<String, String>>): ByteArray {
-        val header = 2 + 4
-        val le = Le().u16(1).u32(header.toLong())
-        for ((k, v) in pairs) {
-            le.u16(k.length + 1).latin1(k).u8(0)
-            le.u16(v.length + 1).latin1(v).u8(0)
-        }
-        return le.u16(0).u16(0).toByteArray()
-    }
-
-    private fun buildRes(resources: Map<Int, ByteArray>): ByteArray {
-        val blockAt = ResFile.HEADER_SIZE
-        val blockSize = ResFile.BLOCK_SIZE
-        val entriesAt = blockAt + blockSize
-        val offsets = mutableMapOf<Int, Int>()
-        val body = Le()
-        for ((id, payload) in resources.entries.sortedBy { it.key }) {
-            offsets[id] = entriesAt + body.toByteArray().size
-            body.u32(0).u32(0).u32(payload.size.toLong()).bytes(payload)
-        }
-        val file = Le().latin1("AESOP/16 V1.00").bytes(byteArrayOf(0, 0))
-            .u32((entriesAt + body.toByteArray().size).toLong()).u32(0).u32(blockAt.toLong()).u32(0).u32(0)
-            .u32(0)
-        repeat(ResFile.SLOTS_PER_BLOCK) { slot -> file.u8(if (slot in offsets) 0 else 1) }
-        repeat(ResFile.SLOTS_PER_BLOCK) { slot -> file.u32((offsets[slot] ?: 0).toLong()) }
-        return file.bytes(body.toByteArray()).toByteArray()
-    }
-
     private fun stoppingGame(): ByteArray {
-        val body = Le()
+        val body = TestLe()
             .u16(2)
             .u8(Opcode.RCRS.ordinal).u16(0)
             .u8(Opcode.CALL.ordinal).u8(0)
             .u8(Opcode.END.ordinal)
             .toByteArray()
-        val program = Le().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).bytes(body).toByteArray()
-        return buildRes(
+        val program = TestLe().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).bytes(body).toByteArray()
+        return testBuildRes(
             mapOf(
-                ResFile.ROED to dictionary(listOf("start" to "10")),
-                NATIVE_NAMES_ID to dictionary(listOf("load_level" to "0")),
+                ResFile.ROED to testDictionary(listOf("start" to "10")),
+                NATIVE_NAMES_ID to testDictionary(listOf("load_level" to "0")),
                 10 to program,
-                11 to dictionary(listOf("C:load_level" to "0")),
-                12 to dictionary(listOf("N:OBJECT" to "start", "M:0" to "14")),
+                11 to testDictionary(listOf("C:load_level" to "0")),
+                12 to testDictionary(listOf("N:OBJECT" to "start", "M:0" to "14")),
             ),
         )
     }

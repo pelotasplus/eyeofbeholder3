@@ -7,7 +7,6 @@ import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.Vm
 import kotlinx.coroutines.test.runTest
-import java.io.ByteArrayOutputStream
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -15,47 +14,9 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class WorldInspectorTest {
-    private class Le {
-        private val out = ByteArrayOutputStream()
-        fun u8(v: Int) = apply { out.write(v and 0xFF) }
-        fun u16(v: Int) = apply { u8(v); u8(v ushr 8) }
-        fun u32(v: Long) = apply { u16((v and 0xFFFF).toInt()); u16((v ushr 16 and 0xFFFF).toInt()) }
-        fun bytes(vararg b: Int) = apply { b.forEach { u8(it) } }
-        fun bytes(b: ByteArray) = apply { out.write(b) }
-        fun latin1(s: String) = apply { s.forEach { u8(it.code) } }
-        fun toByteArray(): ByteArray = out.toByteArray()
-    }
-
-    private fun dictionary(pairs: List<Pair<String, String>>): ByteArray {
-        val le = Le().u16(1).u32((2 + 4).toLong())
-        for ((k, v) in pairs) {
-            le.u16(k.length + 1).latin1(k).u8(0)
-            le.u16(v.length + 1).latin1(v).u8(0)
-        }
-        return le.u16(0).u16(0).toByteArray()
-    }
-
-    private fun buildRes(resources: Map<Int, ByteArray>): ByteArray {
-        val blockAt = 36
-        val blockSize = 4 + 128 + 128 * 4
-        val entriesAt = blockAt + blockSize
-        val offsets = mutableMapOf<Int, Int>()
-        val body = Le()
-        for ((id, payload) in resources.entries.sortedBy { it.key }) {
-            offsets[id] = entriesAt + body.toByteArray().size
-            body.u32(0).u32(0).u32(payload.size.toLong()).bytes(payload)
-        }
-        val file = Le().latin1("AESOP/16 V1.00").bytes(0, 0)
-            .u32((entriesAt + body.toByteArray().size).toLong()).u32(0).u32(blockAt.toLong()).u32(0).u32(0)
-            .u32(0)
-        repeat(128) { slot -> file.u8(if (slot in offsets) 0 else 1) }
-        repeat(128) { slot -> file.u32((offsets[slot] ?: 0).toLong()) }
-        return file.bytes(body.toByteArray()).toByteArray()
-    }
-
     private fun pcResources(exclude: String? = null): Map<Int, ByteArray> {
         val staticSize = 82
-        val exports = dictionary(
+        val exports = testDictionary(
             listOf(
                 "N:OBJECT" to "pc",
                 "B:name" to "0",
@@ -69,38 +30,38 @@ class WorldInspectorTest {
                 "L:gold" to "78",
             ).filter { it.first != exclude },
         )
-        val program = Le().u16(staticSize).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val program = TestLe().u16(staticSize).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
         return mapOf(
-            ResFile.ROED to dictionary(listOf("pc" to "10")),
-            NATIVE_NAMES_ID to dictionary(emptyList()),
+            ResFile.ROED to testDictionary(listOf("pc" to "10")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
             10 to program,
-            11 to dictionary(emptyList()),
+            11 to testDictionary(emptyList()),
             12 to exports,
         )
     }
 
     private fun kernelResources(): Map<Int, ByteArray> {
-        val exports = dictionary(
+        val exports = testDictionary(
             listOf("N:OBJECT" to "kernel", "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "3"),
         )
-        val program = Le().u16(4).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val program = TestLe().u16(4).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
         return mapOf(
-            ResFile.ROED to dictionary(listOf("kernel" to "14")),
-            NATIVE_NAMES_ID to dictionary(emptyList()),
+            ResFile.ROED to testDictionary(listOf("kernel" to "14")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
             14 to program,
-            11 to dictionary(emptyList()),
+            11 to testDictionary(emptyList()),
             12 to exports,
         )
     }
 
     private fun entityResources(): Map<Int, ByteArray> {
-        val exports = dictionary(listOf("N:OBJECT" to "grave", "B:x" to "0", "B:y" to "1", "B:region" to "2"))
-        val program = Le().u16(3).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val exports = testDictionary(listOf("N:OBJECT" to "grave", "B:x" to "0", "B:y" to "1", "B:region" to "2"))
+        val program = TestLe().u16(3).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
         return mapOf(
-            ResFile.ROED to dictionary(listOf("grave" to "20")),
-            NATIVE_NAMES_ID to dictionary(emptyList()),
+            ResFile.ROED to testDictionary(listOf("grave" to "20")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
             20 to program,
-            11 to dictionary(emptyList()),
+            11 to testDictionary(emptyList()),
             12 to exports,
         )
     }
@@ -159,7 +120,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readNearbyEntities with no live objects returns empty`() = runTest {
-        val res = ResFile(buildRes(entityResources()))
+        val res = ResFile(testBuildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         assertEquals(emptyList(), WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), 3))
     }
@@ -168,8 +129,8 @@ class WorldInspectorTest {
         val exports = listOf("N:OBJECT" to "grave", "B:x" to "0", "B:y" to "1", "B:region" to "2")
         for (missing in listOf("B:x", "B:y", "B:region")) {
             val resources = entityResources().toMutableMap()
-            resources[12] = dictionary(exports.filter { it.first != missing })
-            val res = ResFile(buildRes(resources))
+            resources[12] = testDictionary(exports.filter { it.first != missing })
+            val res = ResFile(testBuildRes(resources))
             val vm = Vm(res, Natives { _, _, _ -> 0 })
             vm.createProgram(ObjectIndex(1001), ResourceId(20))
             assertEquals(
@@ -181,7 +142,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readNearbyEntities with a negative radius returns empty`() = runTest {
-        val res = ResFile(buildRes(entityResources()))
+        val res = ResFile(testBuildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(1001), ResourceId(20))
         val inst = vm.objects[1001]!!
@@ -193,8 +154,8 @@ class WorldInspectorTest {
         assertEquals(listOf(1001), WorldInspector().readNearbyEntities(vm, party, 0).map { it.index })
     }
 
-    @Test fun `readNearbyEntities ignores objects outside the entity index range`() = runTest {
-        val res = ResFile(buildRes(entityResources()))
+    @Test fun `readNearbyEntities scans slots 1000 to 1999 only`() = runTest {
+        val res = ResFile(testBuildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         suspend fun entity(index: Int) {
             vm.createProgram(ObjectIndex(index), ResourceId(20))
@@ -205,15 +166,16 @@ class WorldInspectorTest {
         }
         entity(999)
         entity(1000)
+        entity(1999)
         entity(2000)
         assertEquals(
-            listOf(1000),
+            listOf(1000, 1999),
             WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), 0).map { it.index },
         )
     }
 
     @Test fun `readNearbyEntities radius zero includes only entities on the party square`() = runTest {
-        val res = ResFile(buildRes(entityResources()))
+        val res = ResFile(testBuildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         suspend fun entity(index: Int, x: Int, y: Int) {
             vm.createProgram(ObjectIndex(index), ResourceId(20))
@@ -241,7 +203,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readNearbyEntities uses Chebyshev distance`() = runTest {
-        val res = ResFile(buildRes(entityResources()))
+        val res = ResFile(testBuildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(1001), ResourceId(20))
         val inst = vm.objects[1001]!!
@@ -261,7 +223,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readNearbyEntities filters by distance and renderAsciiMap draws them`() = runTest {
-        val res = ResFile(buildRes(entityResources()))
+        val res = ResFile(testBuildRes(entityResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         suspend fun entity(index: Int, x: Int, y: Int, region: Int) {
             vm.createProgram(ObjectIndex(index), ResourceId(20))
@@ -287,7 +249,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readPartyMembers reads PC fields, filters slots and sorts by slot`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         suspend fun setup(index: Int, slot: Int, name: String, hp: Int, max: Int, food: Int, status: Int, arrows: Int, inv: List<Int>) {
             vm.createProgram(ObjectIndex(index), ResourceId(10))
@@ -316,7 +278,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readPartyMembers counts only positive inventory items`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         val pc = vm.objects[32]!!
@@ -331,11 +293,11 @@ class WorldInspectorTest {
 
     @Test fun `readPartyMembers defaults missing optional exports`() = runTest {
         val resources = pcResources().toMutableMap()
-        resources[12] = dictionary(listOf(
+        resources[12] = testDictionary(listOf(
             "N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "B:PCstat" to "69",
             "W:hpts" to "72", "W:hmax" to "74", "W:food" to "76",
         ))
-        val res = ResFile(buildRes(resources))
+        val res = ResFile(testBuildRes(resources))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         val pc = vm.objects[32]!!
@@ -348,7 +310,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readPartyMembers sign-extends negative word fields`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         val pc = vm.objects[32]!!
@@ -368,8 +330,8 @@ class WorldInspectorTest {
         )
         for (missing in listOf("B:name", "B:PC_num", "B:PCstat", "W:hpts", "W:hmax", "W:food")) {
             val resources = pcResources().toMutableMap()
-            resources[12] = dictionary(exports.filter { it.first != missing })
-            val res = ResFile(buildRes(resources))
+            resources[12] = testDictionary(exports.filter { it.first != missing })
+            val res = ResFile(testBuildRes(resources))
             val vm = Vm(res, Natives { _, _, _ -> 0 })
             vm.createProgram(ObjectIndex(32), ResourceId(10))
             assertEquals(emptyList(), WorldInspector().readPartyMembers(vm), missing)
@@ -377,20 +339,20 @@ class WorldInspectorTest {
     }
 
     @Test fun `readPartyMembers and readInventory return empty without live PC objects`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         assertEquals(emptyList(), WorldInspector().readPartyMembers(vm))
         assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
     }
 
     @Test fun `readPartyState returns null without a kernel object`() = runTest {
-        val res = ResFile(buildRes(kernelResources()))
+        val res = ResFile(testBuildRes(kernelResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         assertNull(WorldInspector().readPartyState(vm))
     }
 
     @Test fun `readPartyState reads the kernel party fields and rejects another object`() = runTest {
-        val res = ResFile(buildRes(kernelResources()))
+        val res = ResFile(testBuildRes(kernelResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(0), ResourceId(14))
         val kernel = vm.objects[0]!!
@@ -400,7 +362,7 @@ class WorldInspectorTest {
         vm.memory.setU8(kernel.memory + 4 + 3, 2)
         assertEquals(PartyState(3, 12, 34, 2), WorldInspector().readPartyState(vm))
 
-        val other = Vm(ResFile(buildRes(pcResources())), Natives { _, _, _ -> 0 })
+        val other = Vm(ResFile(testBuildRes(pcResources())), Natives { _, _, _ -> 0 })
         other.createProgram(ObjectIndex(0), ResourceId(10))
         assertEquals(null, WorldInspector().readPartyState(other))
     }
@@ -409,14 +371,14 @@ class WorldInspectorTest {
         val fields = listOf(
             "B:party_lvl" to "0", "B:party_x" to "1", "B:party_y" to "2", "B:party_fdir" to "3",
         )
-        val program = Le().u16(4).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val program = TestLe().u16(4).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
         for (missing in fields) {
-            val exports = dictionary(listOf("N:OBJECT" to "kernel") + fields.filter { it.first != missing.first })
-            val res = ResFile(buildRes(mapOf(
-                ResFile.ROED to dictionary(listOf("kernel" to "14")),
-                NATIVE_NAMES_ID to dictionary(emptyList()),
+            val exports = testDictionary(listOf("N:OBJECT" to "kernel") + fields.filter { it.first != missing.first })
+            val res = ResFile(testBuildRes(mapOf(
+                ResFile.ROED to testDictionary(listOf("kernel" to "14")),
+                NATIVE_NAMES_ID to testDictionary(emptyList()),
                 14 to program,
-                11 to dictionary(emptyList()),
+                11 to testDictionary(emptyList()),
                 12 to exports,
             )))
             val vm = Vm(res, Natives { _, _, _ -> 0 })
@@ -426,13 +388,13 @@ class WorldInspectorTest {
     }
 
     @Test fun `readObjectFields on a class with no exports returns empty fields`() = runTest {
-        val program = Le().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
-        val res = ResFile(buildRes(mapOf(
-            ResFile.ROED to dictionary(listOf("empty" to "14")),
-            NATIVE_NAMES_ID to dictionary(emptyList()),
+        val program = TestLe().u16(0).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val res = ResFile(testBuildRes(mapOf(
+            ResFile.ROED to testDictionary(listOf("empty" to "14")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
             14 to program,
-            11 to dictionary(emptyList()),
-            12 to dictionary(emptyList()),
+            11 to testDictionary(emptyList()),
+            12 to testDictionary(emptyList()),
         )))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(0), ResourceId(14))
@@ -441,15 +403,15 @@ class WorldInspectorTest {
 
     @Test fun `readInventory skips a PC without an inventory export`() = runTest {
         val resources = pcResources().toMutableMap()
-        resources[12] = dictionary(listOf("N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16"))
-        val res = ResFile(buildRes(resources))
+        resources[12] = testDictionary(listOf("N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16"))
+        val res = ResFile(testBuildRes(resources))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         assertEquals(emptyList(), WorldInspector().readInventory(vm, null))
     }
 
     @Test fun `readInventory accepts slot 5 and skips slot 6`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val pcNumOffset = res.table(12).first { it.first == "B:PC_num" }.second.toInt()
         for ((slot, expectedCount) in listOf(5 to 1, 6 to 0)) {
             val vm = Vm(res, Natives { _, _, _ -> 0 })
@@ -461,7 +423,7 @@ class WorldInspectorTest {
 
     @Test fun `readInventory skips a PC without a name or PC number export`() = runTest {
         for (missing in listOf("B:name", "B:PC_num")) {
-            val res = ResFile(buildRes(pcResources(missing)))
+            val res = ResFile(testBuildRes(pcResources(missing)))
             val vm = Vm(res, Natives { _, _, _ -> 0 })
             vm.createProgram(ObjectIndex(32), ResourceId(10))
             assertEquals(emptyList(), WorldInspector().readInventory(vm, null), missing)
@@ -469,7 +431,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readInventory sorts PCs by slot`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         vm.createProgram(ObjectIndex(33), ResourceId(10))
@@ -488,7 +450,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readInventory skips zero and negative item slots`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(15), ResourceId(10))
         vm.createProgram(ObjectIndex(32), ResourceId(10))
@@ -506,7 +468,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readInventory names a missing item index instead of crashing`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(15), ResourceId(10))
         vm.createProgram(ObjectIndex(32), ResourceId(10))
@@ -542,11 +504,11 @@ class WorldInspectorTest {
 
     @Test fun `a name export past the instance reads as null`() = runTest {
         val resources = pcResources().toMutableMap()
-        resources[12] = dictionary(listOf(
+        resources[12] = testDictionary(listOf(
             "N:OBJECT" to "pc",
             "B:name" to "200", "B:PC_num" to "16",
         ))
-        val res = ResFile(buildRes(resources))
+        val res = ResFile(testBuildRes(resources))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         assertNull(WorldInspector().readObjectFields(vm, 32)!!.name)
@@ -555,11 +517,11 @@ class WorldInspectorTest {
 
     @Test fun `a name export at the instance size reads as null`() = runTest {
         val resources = pcResources().toMutableMap()
-        resources[12] = dictionary(listOf(
+        resources[12] = testDictionary(listOf(
             "N:OBJECT" to "pc",
             "B:name" to "82", "B:PC_num" to "16",
         ))
-        val res = ResFile(buildRes(resources))
+        val res = ResFile(testBuildRes(resources))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         assertNull(WorldInspector().readObjectFields(vm, 32)!!.name)
@@ -568,7 +530,7 @@ class WorldInspectorTest {
 
     @Test fun `readObjectFields skips exports past the instance and non-numeric offsets`() = runTest {
         val resources = pcResources().toMutableMap()
-        resources[12] = dictionary(listOf(
+        resources[12] = testDictionary(listOf(
             "N:OBJECT" to "pc",
             "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17",
             "B:PCstat" to "69", "W:arrows" to "70", "W:hpts" to "72",
@@ -576,7 +538,7 @@ class WorldInspectorTest {
             "W:past" to "200", "B:bad" to "notanumber",
             "B:last" to "81", "B:atend" to "82",
         ))
-        val res = ResFile(buildRes(resources))
+        val res = ResFile(testBuildRes(resources))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         val pc = vm.objects[32]!!
@@ -592,7 +554,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `listObjects with reversed or negative bounds returns empty`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(0), ResourceId(10))
         val inspector = WorldInspector()
@@ -602,7 +564,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `listObjects without objects returns empty`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         assertEquals(emptyList<ObjectSummary>(), WorldInspector().listObjects(vm, 0, 63))
         assertEquals(
@@ -612,7 +574,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readObjectFields reads a negative dword export`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(32), ResourceId(10))
         val pc = vm.objects[32]!!
@@ -621,7 +583,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readObjectFields sign-extends word exports`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val exports = res.table(12)
             .filter { it.first.isNotEmpty() && it.first[0] in "BWL" }
             .associate { (tag, value) -> tag to value.substringBefore(',').toInt() }
@@ -638,7 +600,7 @@ class WorldInspectorTest {
     }
 
     @Test fun `readObjectFields and listObjects expose exported values and names`() = runTest {
-        val res = ResFile(buildRes(pcResources()))
+        val res = ResFile(testBuildRes(pcResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })
         vm.createProgram(ObjectIndex(0), ResourceId(10))
         vm.createProgram(ObjectIndex(32), ResourceId(10))

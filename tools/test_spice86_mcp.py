@@ -464,7 +464,7 @@ class ScratchTest(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.dict(os.environ, {"EOB3_WORK": self.work}), \
                 mock.patch.object(s, "_pid_alive", return_value=True), \
-                mock.patch.object(s, "Client", return_value=client), \
+                mock.patch.object(s, "Client", return_value=client) as client_cls, \
                 contextlib.redirect_stdout(out):
             s.cmd_status([])
         self.assertEqual(
@@ -473,6 +473,9 @@ class ScratchTest(unittest.TestCase):
         )
         self.assertEqual(1, client.alive.call_count)
         self.assertEqual(1, client.cpu.call_count)
+        self.assertEqual(2, client_cls.call_count)
+        for call in client_cls.call_args_list:
+            self.assertEqual((8370,), call.args)
 
     def test_status_reports_a_gone_run_without_a_client(self):
         with open(os.path.join(self.work, "current.json"), "w") as f:

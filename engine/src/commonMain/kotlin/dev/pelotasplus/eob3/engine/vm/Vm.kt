@@ -63,7 +63,7 @@ class Vm(
 
     suspend fun createObject(code: ResourceId): ObjectIndex? = fromHost().createObject(STACK_SIZE, code)
 
-    /** Sends DESTROY, frees the object, and answers what DESTROY answered. */
+    /** Sends DESTROY, frees the object, and answers what DESTROY answered. A DESTROY fault leaves the object live. */
     suspend fun destroyObject(index: ObjectIndex): Int = fromHost().destroyObject(STACK_SIZE, index)
 
     /** The handler's result, or -1 when there is no object at [target] or it has no handler. */
@@ -82,6 +82,7 @@ class Vm(
         create(base, firstFree(0 until ObjectIndex.NUM_ENTITIES), code)
 
     internal suspend fun destroyObject(base: Int, index: ObjectIndex): Int {
+        // A DESTROY fault propagates before the slot is freed or the host callback runs.
         val result = send(base, index, MessageNumber.DESTROY, emptyList())
         destroyInstance(index)
         onDestroyed(index)

@@ -51,6 +51,9 @@ data class ObjectSummary(
     val name: String?,
 )
 
+private const val FIRST_ENTITY_SLOT = 1000
+private const val LAST_ENTITY_SLOT = 1999
+
 internal val ENTITY_ORDER: Comparator<EntityInfo> =
     compareBy<EntityInfo> { it.distance }.thenBy { it.index }
 
@@ -127,7 +130,7 @@ class WorldInspector {
 
     fun readNearbyEntities(vm: Vm, party: PartyState, radius: Int): List<EntityInfo> {
         val out = mutableListOf<EntityInfo>()
-        for (idx in 1000 until 2000) {
+        for (idx in FIRST_ENTITY_SLOT..LAST_ENTITY_SLOT) {
             val inst = vm.objects[idx] ?: continue
             entityIfNearby(vm, inst, party, radius)?.let { out += it }
         }
