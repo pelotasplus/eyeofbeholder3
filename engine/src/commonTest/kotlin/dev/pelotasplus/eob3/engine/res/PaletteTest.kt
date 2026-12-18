@@ -55,7 +55,8 @@ class PaletteTest {
     }
 
     @Test fun `colours inside the header fail loudly`() {
-        assertFailsWith<ResFormatException> { decodePalette(twoColours(coloursAt = 0)) }
+        val err = assertFailsWith<ResFormatException> { decodePalette(twoColours(coloursAt = 0)) }
+        assertEquals("palette: colours at 0 are inside the header", err.message)
     }
 
     @Test fun `a fade inside the colours fails loudly`() {
