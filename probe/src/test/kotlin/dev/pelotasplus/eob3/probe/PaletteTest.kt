@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Assumptions.assumeTrue
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertTrue
 
 class PaletteTest {
     private val res = GameData.res
@@ -19,10 +20,11 @@ class PaletteTest {
         assertEquals(256, p.fades[0].size)
     }
 
-    @Test fun `colours are 6 bit VGA DAC values`() {
+    @Test fun `colours are 6 bit VGA DAC values and 175 are distinct`() {
         assumeTrue(res != null, "game data not staged")
         val p = decodePalette(res!!.bytesOf(335))
-        assertEquals(true, p.colours.all { rgb -> listOf(rgb shr 16, rgb shr 8, rgb).all { (it and 0xFF) <= 63 } })
+        assertTrue(p.colours.all { rgb -> listOf(rgb shr 16, rgb shr 8, rgb).all { (it and 0xFF) <= 63 } })
+        assertEquals(175, p.colours.toSet().size)
     }
 
     @Test fun `a palette cut short fails loudly`() {
