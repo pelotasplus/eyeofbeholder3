@@ -3122,6 +3122,17 @@ class HostNativesTest {
         assertEquals("context file LVL01_00.BIN is missing", err.message)
     }
 
+    @Test fun `change_level faults when the destination temp file is missing`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("change_level"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> {
+            vm.callNative("change_level", listOf(1, 2), Vm.STACK_SIZE)
+        }
+        assertTrue(err.message!!.contains("LVL02.TMP is missing"), err.message)
+        assertTrue(host.saves.exists("LVL01.TMP"))
+    }
+
     @Test fun `change_level saves the current level and resumes the destination, and resume_level loads its temp file`() = runTest {
         val levelObj = ObjectSpec(10, "levelObj", staticSize = 4)
         val res = syntheticGame(listOf(levelObj))
