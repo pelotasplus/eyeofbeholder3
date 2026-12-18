@@ -229,7 +229,7 @@ class McpServerTest {
                 val result = toolCall(server, 1, "start")
                 assertTrue(result["isError"]!!.jsonPrimitive.content.toBoolean())
                 val text = result["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-                assertTrue(text.contains("EYE.RES not found at"), text)
+                assertEquals("EYE.RES not found at ${File(empty, "EYE.RES").absolutePath}", text)
                 assertEquals("idle", driver.state().status)
             }
         } finally {
