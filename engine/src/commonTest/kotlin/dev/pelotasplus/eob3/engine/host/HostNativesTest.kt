@@ -3260,7 +3260,7 @@ class HostNativesTest {
         val err = assertFailsWith<VmFault> {
             vm.callNative("resume_level", listOf(3), Vm.STACK_SIZE)
         }
-        assertTrue(err.message!!.contains("LVL03.TMP is missing"), err.message)
+        assertEquals("context file LVL03.TMP is missing", err.message)
         assertFalse(host.saves.exists("LVL03.TMP"))
     }
 
