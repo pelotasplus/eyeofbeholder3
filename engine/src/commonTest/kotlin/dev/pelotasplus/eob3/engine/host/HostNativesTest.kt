@@ -1030,6 +1030,24 @@ class HostNativesTest {
         }
         assertEquals(6, vm.callNative("step_X", listOf(5, 0x100 + 1, 2, 1), Vm.STACK_SIZE))
         assertEquals(6, vm.callNative("step_Y", listOf(5, 0x100 + 2, 2, 1), Vm.STACK_SIZE))
+        val badTurnType = assertFailsWith<VmFault> { vm.callNative("step_FDIR", listOf(1, 10), Vm.STACK_SIZE) }
+        assertEquals("movement type 10 is not known", badTurnType.message)
+        val badTurnFacing = assertFailsWith<VmFault> { vm.callNative("step_FDIR", listOf(4, 1), Vm.STACK_SIZE) }
+        assertEquals("facing 4 is not known", badTurnFacing.message)
+    }
+
+    @Test fun `dungeon math natives handle extreme coordinates`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(
+            31,
+            vm.callNative("distance", listOf(Int.MIN_VALUE, 0, Int.MAX_VALUE, 0), Vm.STACK_SIZE),
+        )
+        assertEquals(
+            2,
+            vm.callNative("seek_direction", listOf(Int.MIN_VALUE, 0, Int.MAX_VALUE, 0), Vm.STACK_SIZE),
+        )
     }
 
     @Test fun `dungeon math natives dispatch to their helpers`() = runTest {

@@ -72,6 +72,17 @@ class SaveCodecTest {
         assertNull(store.read("OUT.BIN"))
     }
 
+    @Test fun `saveRange accepts the last object index`() {
+        val vm = Vm(syntheticGame(emptyList()), Natives { _, _, _ -> 0 })
+        val store = SaveStore()
+        val last = ObjectIndex.NUM_OBJECTS - 1
+        saveRange(vm, store, "ONE.BIN", last, last)
+        assertContentEquals(
+            byteArrayOf(26, 0xFF.toByte(), 0x07, -1, -1, -1, -1, 0, 0),
+            store.read("ONE.BIN"),
+        )
+    }
+
     @Test fun `saveRange of an empty range writes only the magic`() {
         val vm = Vm(syntheticGame(emptyList()), Natives { _, _, _ -> 0 })
         val store = SaveStore()
