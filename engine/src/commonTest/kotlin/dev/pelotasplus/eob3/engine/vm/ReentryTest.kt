@@ -185,7 +185,7 @@ class ReentryTest {
         assertEquals(notInnermost, assertFailsWith<VmFault> { kept!!.send(ObjectIndex(2), MessageNumber(5), listOf(1)) }.message)
 
         val exiting = vm { call -> kept = call; throw ProcessExit(127, emptyList()) }
-        assertFailsWith<ProcessExit> { exiting.create() }
+        assertEquals(127, assertFailsWith<ProcessExit> { exiting.create() }.code)
         assertEquals(0, exiting.live)
         assertEquals(2, exiting.poke())
         assertEquals(notInnermost, assertFailsWith<VmFault> { kept!!.send(ObjectIndex(2), MessageNumber(5), listOf(1)) }.message)
