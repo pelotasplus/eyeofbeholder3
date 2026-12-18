@@ -51,6 +51,10 @@ class XmiToMidiTest {
         assertNull(xmiToSmf(ByteArray(0)))
     }
 
+    @Test fun `xmiToSmf returns null for an XMI with no EVNT chunk`() {
+        assertNull(xmiToSmf(form("XMID", chunk("INFO", byteArrayOf(1, 2)))))
+    }
+
     @Test fun `xmiToSmf returns null for a sequence index past the first`() {
         val xmi = form("XMID", chunk("EVNT", byteArrayOf(0x0A, 0xFF.toByte(), 0x2F, 0)))
         assertNull(xmiToSmf(xmi, 1))
