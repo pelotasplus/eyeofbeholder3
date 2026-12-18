@@ -274,6 +274,10 @@ class GameDriverEndedTest {
                 "obj#1",
                 pcBody["items"]!!.jsonArray.single().jsonObject["className"]!!.jsonPrimitive.content,
             )
+            val look = jsonCall(5, "look", "{}").jsonObject
+            val lookMember = look["members"]!!.jsonArray.single().jsonObject
+            assertEquals("A", lookMember["name"]!!.jsonPrimitive.content)
+            assertEquals("running", look["state"]!!.jsonObject["status"]!!.jsonPrimitive.content)
         }
     }
 
