@@ -102,6 +102,12 @@ class RuntimeNativesTest {
         assertEquals(before, vm.objects.toList())
     }
 
+    @Test fun `create_object with a missing resource faults`() = runTest {
+        val (vm, _) = vm()
+        val err = assertFailsWith<VmFault> { vm.native("create_object", 99) }
+        assertEquals("no program res 99", err.message)
+    }
+
     @Test fun `create_object returns minus one when every entity slot is taken`() = runTest {
         val (vm, _) = vm()
         for (i in 0 until ObjectIndex.NUM_ENTITIES) vm.createInstance(ObjectIndex(i), ResourceId(10))
