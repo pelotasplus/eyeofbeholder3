@@ -98,7 +98,7 @@ internal fun setStaticBytes(vararg writes: Pair<Int, Int>): ByteArray {
     return le.u8(Opcode.END.ordinal).toByteArray()
 }
 
-internal fun partyGame(running: Boolean = false): ByteArray {
+internal fun partyGame(running: Boolean = false, facing: Int = 0): ByteArray {
     val create = TestLe().u16(2)
     for ((index, code) in listOf(0 to 20, 1000 to 23, 1001 to 26, 1002 to 29)) {
         create
@@ -121,7 +121,7 @@ internal fun partyGame(running: Boolean = false): ByteArray {
     val start = program(0, 11, 12, create.toByteArray())
     val kernel = program(
         4, 21, 22,
-        ByteArray(0),
+        if (facing == 0) ByteArray(0) else setStaticBytes(3 to facing),
     )
     val grave = program(3, 24, 25, setStaticBytes(0 to 50, 1 to 0, 2 to 0))
     val grave0 = program(3, 27, 28, setStaticBytes(0 to 0, 1 to 0, 2 to 0))

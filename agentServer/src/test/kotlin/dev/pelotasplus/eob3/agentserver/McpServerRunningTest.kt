@@ -226,4 +226,14 @@ class McpServerRunningTest {
             assertEquals(before + 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
+    @Test fun `mcp state formats known and unknown party facings`() {
+        for ((facing, label) in listOf(0 to "N", 1 to "E", 2 to "S", 3 to "W", 9 to "9")) {
+            withGame(partyGame(running = true, facing = facing)) { driver ->
+                driver.start()
+                val state = testJson.parseToJsonElement(mcpText(mcpCall(McpServer(driver), "state", "{}"))).jsonObject
+                assertEquals(label, state["party"]!!.jsonObject["facing"]!!.jsonPrimitive.content, "facing $facing")
+            }
+        }
+    }
+
 }
