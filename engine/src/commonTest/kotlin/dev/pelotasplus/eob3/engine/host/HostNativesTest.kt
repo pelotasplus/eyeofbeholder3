@@ -1101,6 +1101,15 @@ class HostNativesTest {
         assertEquals(listOf('S'.code, ':'.code, 'A'.code, 0), (0 until 4).map { vm.memory.u8(VmPointer(0x100 + it)) })
     }
 
+    @Test fun `load_resource leaves the byte after the resource untouched`() = runTest {
+        val res = syntheticGame(emptyList(), listOf("load_resource"), extra = mapOf(60 to byteArrayOf(1, 2, 3)))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x103), 0xAA)
+        assertEquals(0, vm.callNative("load_resource", listOf(0x100, 60), Vm.STACK_SIZE))
+        assertEquals(listOf(1, 2, 3, 0xAA), (0 until 4).map { vm.memory.u8(VmPointer(0x100 + it)) })
+    }
+
     @Test fun `load_resource faults when the resource crosses the end of low memory`() = runTest {
         val res = syntheticGame(emptyList(), listOf("load_resource"), extra = mapOf(60 to byteArrayOf(1, 2, 3)))
         val host = Host(res, Clock {}, {})
