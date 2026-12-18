@@ -193,6 +193,7 @@ class GameDriverEndedTest {
             assertEquals(stopped, driver.key("Escape"))
             assertEquals(stopped, driver.tick())
             assertEquals(stopped, driver.step("forward"))
+            assertEquals(stopped, driver.loadSave(1))
             assertEquals(stopped, driver.keys(listOf("Escape")))
             val walk = driver.walkPath(listOf("forward"))
             assertEquals(0, walk.completed)
