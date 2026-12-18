@@ -338,7 +338,7 @@ class PointerTest {
 
         val before = pointer.version
         pointer.reset()
-        assertTrue(pointer.version > before)
+        assertEquals(before + 1, pointer.version)
         assertFalse(pointer.visible)
         assertEquals(-1, pointer.waitNumber)
         assertEquals(0, pointer.waitHotX)
@@ -356,7 +356,7 @@ class PointerTest {
         assertTrue(pointer.visible)
         val before = pointer.version
         pointer.reset()
-        assertTrue(pointer.version > before)
+        assertEquals(before + 1, pointer.version)
         assertFalse(pointer.visible)
     }
 
