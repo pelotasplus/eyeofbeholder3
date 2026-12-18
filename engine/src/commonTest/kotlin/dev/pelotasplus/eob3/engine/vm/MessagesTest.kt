@@ -116,6 +116,26 @@ class MessagesTest {
         })
     }
 
+    @Test fun `nested JSR frames return to the right caller`() = runTest {
+        val result = value {
+            val sub1 = label(); val sub2 = label()
+            shtc(100).push().shtc(23)
+            op(JSR).target(sub1)
+            op(ADD)
+            op(END)
+            mark(sub1)
+            u16(2)
+            op(JSR).target(sub2)
+            op(INC)
+            op(RTS)
+            mark(sub2)
+            u16(2)
+            shtc(23)
+            op(RTS)
+        }
+        assertEquals(124, result)
+    }
+
     @Test fun `RTS with no open JSR raises VmFault`() = runTest {
         val err = assertFailsWith<VmFault> { value { op(RTS) } }
         assertTrue(err.message!!.contains("RTS with no JSR"), err.message)
