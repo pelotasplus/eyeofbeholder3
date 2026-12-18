@@ -291,11 +291,12 @@ class TextWindows(private val screen: Screen, private val res: ResFile, private 
 
         private fun scrollUp() {
             val h = font.height
-            for (py in 0 until pane.height) {
-                for (px in 0 until pane.width) {
-                    if (!pane.contains(px, py)) continue
+            val xs = pane.visibleXRange() ?: return
+            val ys = pane.visibleYRange() ?: return
+            for (py in ys) {
+                for (px in xs) {
                     val from = py + h
-                    pane.put(px, py, if (from < pane.height && pane.contains(px, from)) pane.read(px, from) else font.background)
+                    pane.put(px, py, if (pane.contains(px, from)) pane.read(px, from) else font.background)
                 }
             }
         }
