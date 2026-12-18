@@ -4,7 +4,6 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 class FontTest {
     /** Two glyphs of height 2: one column of 1 over 2, then two columns 0 3 / 4 0. */
