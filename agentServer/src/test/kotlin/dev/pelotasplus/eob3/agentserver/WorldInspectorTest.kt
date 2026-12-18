@@ -973,4 +973,9 @@ class WorldInspectorTest {
         ).lines()
         assertEquals(" 5 .v.", lines[2])
     }
+
+    @Test fun `renderAsciiMap header shows level zero`() {
+        assertEquals("Level 0 party=(0,0) facing=^ radius=1", WorldInspector().renderAsciiMap(PartyState(0, 0, 0, 0), emptyList(), 1).lines().first())
+    }
+
 }
