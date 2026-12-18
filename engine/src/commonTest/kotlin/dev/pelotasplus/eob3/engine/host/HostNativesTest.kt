@@ -758,6 +758,16 @@ class HostNativesTest {
         assertFalse(host.queue.hasPending())
     }
 
+    @Test fun `notify faults when the notification list is full`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        repeat(768) { vm.callNative("notify", listOf(2, 5, 17, it), Vm.STACK_SIZE) }
+        val err = assertFailsWith<VmFault> { vm.callNative("notify", listOf(2, 5, 17, 999), Vm.STACK_SIZE) }
+        assertEquals("notification list full", err.message)
+        assertEquals(768, host.notifications.requests(EventType.KEYDOWN).size)
+    }
+
     @Test fun `notify rejects an event type outside the event range`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
