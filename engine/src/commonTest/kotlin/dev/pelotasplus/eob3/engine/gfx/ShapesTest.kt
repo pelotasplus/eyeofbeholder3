@@ -601,7 +601,7 @@ class ShapesTest {
             rnd = { lo, hi -> (lo + hi) / 2 },
             waitVblanks = { vblanks += it },
         )
-        assertTrue(vblanks > 0)
+        assertEquals(4, vblanks)
         assertEquals(5, screen.page1[80, 50])
 
         var iceVblanks = 0
@@ -616,7 +616,7 @@ class ShapesTest {
             rnd = { lo, hi -> (lo + hi) / 2 },
             waitVblanks = { iceVblanks += it },
         )
-        assertTrue(iceVblanks > 0)
+        assertEquals(2, iceVblanks)
         assertEquals(5, screen.page1[88, 48])
     }
 }
