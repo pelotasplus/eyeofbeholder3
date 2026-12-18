@@ -367,6 +367,7 @@ class GameDriverEndedTest {
                 val text = reply["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
                 return json.parseToJsonElement(text).jsonArray.map { it.jsonObject["index"]!!.jsonPrimitive.int }
             }
+            // Synthetic objects are kernel 0, graves 1000..1002 and start 2000.
             assertEquals(listOf(0), indexes("{}"))
             assertEquals(listOf(0), indexes("""{"from":"x","to":{}}"""))
             assertEquals(emptyList(), indexes("""{"from":1001,"to":1000}"""))

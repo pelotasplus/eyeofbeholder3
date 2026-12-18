@@ -240,6 +240,43 @@ class ScreenTest {
         assertTrue(dstPane.buffer.pixels.all { it == 3.toByte() })
     }
 
+    @Test fun `refresh between a subwindow and its page uses pane-relative coordinates`() {
+        val screen = Screen()
+        val sub = screen.assignSubwindow(owner, WindowId.PAGE1, 10, 10, 19, 19)
+        screen.pane(sub).put(5, 5, 7)
+        screen.refresh(sub, WindowId.PAGE1)
+        assertEquals(7, screen.page1[5, 5])
+        assertEquals(0, screen.page1[6, 5])
+        assertEquals(7, screen.page1[15, 15])
+        screen.pane(WindowId.PAGE1).put(2, 3, 9)
+        screen.refresh(WindowId.PAGE1, sub)
+        assertEquals(9, screen.page1[12, 13])
+        assertEquals(7, screen.page1[15, 15])
+    }
+
+    @Test fun `wipe and refresh ignore a pane whose left edge is past its right edge`() {
+        val screen = Screen()
+        val page = screen.pane(WindowId.PAGE1)
+        for (reversed in listOf(
+            { p: Pane -> p.x0 = 20; p.x1 = 10 },
+            { p: Pane -> p.y0 = 20; p.y1 = 10 },
+        )) {
+            page.x0 = 0
+            page.x1 = Screen.WIDTH - 1
+            page.y0 = 0
+            page.y1 = Screen.HEIGHT - 1
+            reversed(page)
+            val before = screen.page1.version
+            screen.wipe(WindowId.PAGE1, 7)
+            assertEquals(before, screen.page1.version)
+            val other = screen.assignWindow(owner, 0, 0, 9, 9)
+            val otherVersion = screen.pane(other).buffer.version
+            screen.refresh(WindowId.PAGE1, other)
+            assertEquals(before, screen.page1.version)
+            assertEquals(otherVersion, screen.pane(other).buffer.version)
+        }
+    }
+
     @Test fun `a write or wipe on page 1 bumps the version, one on page 2 does not`() {
         val v0 = screen.version
         screen.pane(WindowId.PAGE2).put(1, 1, 3)

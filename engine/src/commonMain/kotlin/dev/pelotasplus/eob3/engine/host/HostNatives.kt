@@ -203,8 +203,8 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "light_fade" -> {
-            @Suppress("UNUSED_VARIABLE")
-            val ignored = args[0]
+            // Arg 0 is unused, but read so a short call faults on its first missing index.
+            args[0]
             host.dac.lightFade(args[1])
             0
         }

@@ -2815,6 +2815,7 @@ class HostNativesTest {
         })
         val vm = Vm(res, natives, onDestroyed = host::objectDestroyed)
         vm.callNative("read_initial_items", emptyList(), Vm.STACK_SIZE)
+        // resume_items sends RESTORE only when restoring proves this handler fires when asked.
         assertTrue(received.isEmpty())
         assertEquals(0x5678, vm.memory.u16(vm.objects[5]!!.memory + 4))
     }
