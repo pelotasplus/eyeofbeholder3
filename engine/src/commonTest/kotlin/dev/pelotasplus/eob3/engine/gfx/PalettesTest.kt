@@ -63,11 +63,14 @@ class PalettesTest {
         assertContentEquals(ByteArray(32) { j -> (0xE0 + (j + 2) % 32).toByte() }, fades[3][2])
     }
 
-    @Test fun `lookaside rejects regions past four and levels past 15`() {
-        assertFailsWith<VmFault> { fades[5] }
+    @Test fun `lookaside rejects regions past four and levels outside 0 to 15`() {
+        val high = assertFailsWith<VmFault> { fades[5] }
+        assertEquals("palette region 5 is outside 0..4", high.message)
+        val negative = assertFailsWith<VmFault> { fades.lookaside(-1, 0) }
+        assertEquals("palette region -1 is outside 0..4", negative.message)
         assertFailsWith<VmFault> { fades.lookaside(5, 0) }
-        assertFailsWith<VmFault> { fades.lookaside(-1, 0) }
-        assertFailsWith<VmFault> { fades.lookaside(0, -1) }
+        val levelNegative = assertFailsWith<VmFault> { fades.lookaside(0, -1) }
+        assertEquals("fade level -1 is outside 0..15", levelNegative.message)
         val err = assertFailsWith<VmFault> { fades.lookaside(0, 16) }
         assertEquals("fade level 16 is outside 0..15", err.message)
     }
