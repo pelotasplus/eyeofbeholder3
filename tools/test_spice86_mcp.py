@@ -368,7 +368,9 @@ class ScratchTest(unittest.TestCase):
 
     def test_the_command_cannot_point_the_emulator_elsewhere(self):
         for extra in (["--CDrive", self.game], ["-c", self.game], ["--CDrive=" + self.game],
-                      ["-r", self.game], ["--RecordedDataDirectory", self.game], ["-e", "x.exe"]):
+                      ["-r", self.game], ["--RecordedDataDirectory", self.game], ["-e", "x.exe"],
+                      ["--McpHttpPort", "9999"], ["--McpHttpPort=9999"], ["--GdbPort", "9999"],
+                      ["--HttpApiPort=9999"]):
             with self.assertRaises(s.NotScratch, msg=extra):
                 s.spice86_command(self.work, 8370, extra)
 

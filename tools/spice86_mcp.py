@@ -243,14 +243,17 @@ def spice86_dll(root=SPICE86_DIR):
     raise RuntimeError(f"Spice86 is not built under {root} (dotnet build -c Release src/Spice86)")
 
 
-# The run's own copy is the only drive, program and dump folder the emulator may be given.
-FIXED_OPTIONS = ("-c", "--CDrive", "-e", "--Exe", "-r", "--RecordedDataDirectory")
+# The run's own copy is the only drive, program, dump folder and ports the emulator may be given.
+FIXED_OPTIONS = (
+    "-c", "--CDrive", "-e", "--Exe", "-r", "--RecordedDataDirectory",
+    "--McpHttpPort", "--GdbPort", "--HttpApiPort",
+)
 
 
 def spice86_command(run, mcp_port, extra):
     for arg in extra:
         if arg.split("=", 1)[0] in FIXED_OPTIONS:
-            raise NotScratch(f"{arg}: the drive, program and dump folder are the run's own")
+            raise NotScratch(f"{arg}: the drive, program, dump folder and ports are the run's own")
     cdrive = os.path.join(run, "cdrive")
     command = ["dotnet", "<dll>", "--Exe", os.path.join(cdrive, "AESOP.EXE")]
     if "--ExeArgs" not in extra:
