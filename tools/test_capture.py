@@ -342,3 +342,8 @@ class EmptySaveChangesTest(unittest.TestCase):
         os.makedirs(seed); os.makedirs(run)
         self.assertEqual({}, capture.save_changes(seed, run))
 
+class Mode13StringTest(unittest.TestCase):
+    def test_mode_13h_ignores_string_values(self):
+        self.assertFalse(capture.mode_13h({"videoMode": "0x13"}))
+        self.assertTrue(capture.mode_13h({"videoMode": 19}))
+
