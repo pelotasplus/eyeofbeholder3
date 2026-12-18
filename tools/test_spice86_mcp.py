@@ -479,7 +479,29 @@ class ScratchTest(unittest.TestCase):
         self.assertEqual("stopped run-001", out.strip())
         self.assertFalse(os.path.exists(path))
 
+    def test_stop_removes_the_record_when_the_process_group_is_gone(self):
+        path = os.path.join(self.work, "current.json")
+        with open(path, "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+        env = dict(os.environ, EOB3_WORK=self.work)
+        with mock.patch.dict(os.environ, env), mock.patch.object(s, "_pid_alive", return_value=True), \
+                mock.patch.object(s.os, "killpg", side_effect=ProcessLookupError):
+            s.cmd_stop([])
+        self.assertFalse(os.path.exists(path))
+
+    def test_stop_keeps_the_record_when_signalling_is_denied(self):
+        path = os.path.join(self.work, "current.json")
+        with open(path, "w") as f:
+            json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
+        env = dict(os.environ, EOB3_WORK=self.work)
+        with mock.patch.dict(os.environ, env), mock.patch.object(s, "_pid_alive", return_value=True), \
+                mock.patch.object(s.os, "killpg", side_effect=PermissionError):
+            with self.assertRaisesRegex(SystemExit, "could not stop pid 99999"):
+                s.cmd_stop([])
+        self.assertTrue(os.path.exists(path))
+
     def test_stop_terminates_a_live_run_process(self):
+        # Integration: runs the shell wrapper against a real child process.
         proc = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(60)"], start_new_session=True)
         try:
             path = os.path.join(self.work, "current.json")

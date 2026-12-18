@@ -351,19 +351,34 @@ def cmd_stop(argv):
         return
     pid = current["pid"]
     if _pid_alive(pid):
+        stopped = False
         try:
             os.killpg(pid, signal.SIGTERM)
-        except (ProcessLookupError, PermissionError):
-            pass
-        for _ in range(40):
-            if not _pid_alive(pid):
-                break
-            time.sleep(0.25)
-        else:
+        except ProcessLookupError:
+            stopped = True
+        except PermissionError as e:
+            raise SystemExit(f"could not stop pid {pid}: {e}")
+        if not stopped:
+            for _ in range(40):
+                if not _pid_alive(pid):
+                    stopped = True
+                    break
+                time.sleep(0.25)
+        if not stopped:
             try:
                 os.killpg(pid, signal.SIGKILL)
-            except (ProcessLookupError, PermissionError):
-                pass
+            except ProcessLookupError:
+                stopped = True
+            except PermissionError as e:
+                raise SystemExit(f"could not stop pid {pid}: {e}")
+            else:
+                for _ in range(20):
+                    if not _pid_alive(pid):
+                        stopped = True
+                        break
+                    time.sleep(0.05)
+        if not stopped:
+            raise SystemExit(f"could not stop pid {pid}")
     os.remove(os.path.join(work, "current.json"))
     print(f"stopped {current['run']}")
 
