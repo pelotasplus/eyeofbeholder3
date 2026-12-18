@@ -375,6 +375,18 @@ class ScreenTest {
         assertEquals("window (10,10)-(20,9) has no pixels", err.message)
     }
 
+    @Test fun `Pane put outside the pane does not bump its buffer version`() {
+        val parent = screen.assignWindow(owner, 10, 10, 19, 19)
+        val sub = screen.assignSubwindow(owner, parent, 5, 5, 15, 15)
+        val before = screen.pane(parent).buffer.version
+        screen.pane(sub).put(-1, 0, 9)
+        screen.pane(sub).put(11, 0, 9)
+        screen.pane(sub).put(0, 11, 9)
+        assertEquals(before, screen.pane(parent).buffer.version)
+        screen.pane(sub).put(5, 5, 9)
+        assertEquals(before + 1, screen.pane(parent).buffer.version)
+    }
+
     @Test fun `Pane read reports the point outside the pane`() {
         val sub = screen.assignWindow(owner, 10, 20, 19, 29)
         val err = assertFailsWith<IllegalArgumentException> { screen.pane(sub).read(10, 0) }
