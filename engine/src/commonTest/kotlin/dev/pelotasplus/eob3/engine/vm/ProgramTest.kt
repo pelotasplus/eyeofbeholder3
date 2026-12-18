@@ -19,12 +19,22 @@ class ProgramTest {
     }
 
     @Test fun `rejects a truncated header and resource ids past an int`() {
-        assertFailsWith<ResFormatException> { Program(ResourceId(10), ByteArray(13)) }
-        val hugeImports = Le().u16(0).u32(0x80000000L).u32(0).u32(0xFFFFFFFFL).toByteArray()
-        assertFailsWith<ResFormatException> { Program(ResourceId(10), hugeImports) }
-        val hugeExports = Le().u16(0).u32(0).u32(0x80000000L).u32(0xFFFFFFFFL).toByteArray()
-        assertFailsWith<ResFormatException> { Program(ResourceId(10), hugeExports) }
-        val hugeParent = Le().u16(0).u32(0).u32(0).u32(0x80000000L).toByteArray()
-        assertFailsWith<ResFormatException> { Program(ResourceId(10), hugeParent) }
+        fun check(bytes: ByteArray, message: String) {
+            val err = assertFailsWith<ResFormatException> { Program(ResourceId(10), bytes) }
+            assertEquals(message, err.message)
+        }
+        check(ByteArray(13), "program 10: needs 4 bytes at 10, has 13")
+        check(
+            Le().u16(0).u32(0x80000000L).u32(0).u32(0xFFFFFFFFL).toByteArray(),
+            "program 10: resource id 2147483648 at 2 is out of range",
+        )
+        check(
+            Le().u16(0).u32(0).u32(0x80000000L).u32(0xFFFFFFFFL).toByteArray(),
+            "program 10: resource id 2147483648 at 6 is out of range",
+        )
+        check(
+            Le().u16(0).u32(0).u32(0).u32(0x80000000L).toByteArray(),
+            "program 10: resource id 2147483648 at 10 is out of range",
+        )
     }
 }
