@@ -226,6 +226,10 @@ class BlitTest {
         val f = frame(1, 1, 1)
         assertFailsWith<VmFault> { screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 5, fadeLevel = 0) }
         assertFailsWith<VmFault> { screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 0, fadeLevel = 16) }
+        val err = assertFailsWith<VmFault> {
+            screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 0, fadeLevel = -1)
+        }
+        assertEquals("fade level -1 is past 15", err.message)
     }
 
     @Test fun `a draw into page 1 moves the screen version on both unscaled and scaled paths`() {
