@@ -517,6 +517,14 @@ class HostNativesTest {
         assertEquals("res 99 does not exist", err.message)
     }
 
+    @Test fun `set_mouse_pointer with an out-of-bounds frame faults`() = runTest {
+        val res = gameWith(emptyList(), listOf("set_mouse_pointer"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("set_mouse_pointer", listOf(54, 1, 0, 0), Vm.STACK_SIZE) }
+        assertEquals("pointer frame 1 out of bounds for res 54", err.message)
+    }
+
     @Test fun `mouse_XY reports the initial pointer position`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
@@ -1189,6 +1197,15 @@ class HostNativesTest {
         assertEquals(42, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
     }
 
+    @Test fun `strval trims trailing spaces`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for ((i, c) in " 42 ".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
+        vm.memory.setU8(VmPointer(0x104), 0)
+        assertEquals(42, vm.callNative("strval", listOf(0x100), Vm.STACK_SIZE))
+    }
+
     @Test fun `strval of an empty string is minus one`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
@@ -1390,6 +1407,8 @@ class HostNativesTest {
             vm.callNative("visible_bitmap_rect", listOf(10, 20, 0, 54, 1, 0x100), Vm.STACK_SIZE)
         }
         assertEquals("bitmap frame 1 out of bounds for res 54", err2.message)
+        val negErr = assertFailsWith<VmFault> { vm.callNative("get_bitmap_height", listOf(54, -1), Vm.STACK_SIZE) }
+        assertEquals("bitmap frame -1 out of bounds for res 54", negErr.message)
     }
 
     @Test fun `draw_bitmap draws the selected frame with scale, flip and fade`() = runTest {
@@ -2156,6 +2175,14 @@ class HostNativesTest {
         vm.callNative("line_to", listOf(5, 3, 6), Vm.STACK_SIZE)
         assertEquals(6, host.screen.page1[4, 3])
         assertEquals(6, host.screen.page1[5, 3])
+    }
+
+    @Test fun `line_to with fewer than three arguments draws nothing`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("line_to", listOf(5, 5), Vm.STACK_SIZE))
+        assertEquals(0, host.screen.page1.pixels.count { it != 0.toByte() })
     }
 
     @Test fun `draw_line updates the last gfx point used by line_to`() = runTest {
