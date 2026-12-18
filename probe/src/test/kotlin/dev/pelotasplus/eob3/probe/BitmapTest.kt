@@ -22,8 +22,7 @@ class BitmapTest {
     @Test fun `troll atlas frames are 80x88`() {
         assumeTrue(res != null, "game data not staged")
         val frames = decodeFrames(res!!.bytesOf(209))
-        assertEquals(6, frames.size)
-        assertTrue(frames.all { it.width == 80 && it.height == 88 })
+        assertEquals(List(6) { 80 to 88 }, frames.map { it.width to it.height })
     }
 
     @Test fun `the reward screen is not blank`() {
