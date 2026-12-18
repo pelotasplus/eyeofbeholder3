@@ -10,7 +10,6 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
 
 class TextTest {
     private val screen = Screen()
@@ -90,7 +89,7 @@ class TextTest {
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.print(tw, ResourceId(14), emptyList())
         assertEquals(glyphA, rows(0, 0, 2, 4))
-        assertTrue(rows(3, 0, 5, 4).all { row -> row.all { it == 0 } })
+        assertEquals(List(5) { List(3) { 0 } }, rows(3, 0, 5, 4))
         assertEquals(3, text.textX(tw))
     }
 
