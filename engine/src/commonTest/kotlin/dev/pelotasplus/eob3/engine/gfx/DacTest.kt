@@ -168,4 +168,10 @@ class DacTest {
     @Test fun `DAC has 256 colours`() {
         assertEquals(256, Dac.COLOURS)
     }
+
+    @Test fun `setting black keeps opaque black argb`() {
+        val dac = Dac()
+        dac.set(0, 0, 0, 0)
+        assertEquals(0xFF000000.toInt(), dac.argb(0))
+    }
 }
