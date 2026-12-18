@@ -139,6 +139,18 @@ class SoundBankTest {
         assertSame(played[0], played[1])
     }
 
+    @Test fun `loadBlock with an empty list leaves loaded slots`() {
+        var samples = 0
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { samples++ }
+        }
+        val bank = SoundBank(res, sink)
+        bank.loadBlock(0, listOf(10))
+        bank.loadBlock(0, emptyList())
+        bank.playEffect(0)
+        assertEquals(1, samples)
+    }
+
     @Test fun `loadBlock clears a slot when its resource id is missing`() {
         var samples = 0
         val sink = object : SoundSink {
