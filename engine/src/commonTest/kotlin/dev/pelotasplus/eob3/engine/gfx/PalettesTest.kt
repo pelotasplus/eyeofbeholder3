@@ -8,7 +8,6 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertSame
-import kotlin.test.assertTrue
 
 class PalettesTest {
     private val dac = Dac()
@@ -278,9 +277,10 @@ class PalettesTest {
     @Test fun `region first colours and sizes fit the DAC`() {
         assertEquals(listOf(0x00, 0xB0, 0xC0, 0xE0, 0xB0), FadeTables.FIRST_COLOUR)
         assertEquals(listOf(256, 16, 32, 32, 80), FadeTables.NUM_COLOURS)
-        for (region in 0 until FadeTables.REGIONS) {
-            assertTrue(FadeTables.FIRST_COLOUR[region] + FadeTables.NUM_COLOURS[region] <= 256, "region $region")
-        }
+        assertEquals(
+            listOf(256, 192, 224, 256, 256),
+            (0 until FadeTables.REGIONS).map { FadeTables.FIRST_COLOUR[it] + FadeTables.NUM_COLOURS[it] },
+        )
     }
 
     @Test fun `light_fade bumps version for each changed DAC entry`() {
