@@ -655,8 +655,8 @@ class TextTest {
         text.window(tw, WindowId.PAGE2)
         text.style(tw, ResourceId(FONT), J_LEFT)
         text.home(tw)
-        assertTrue(screen.page1.pixels.all { it == 9.toByte() })
-        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT) { 9 }, screen.page1.pixels)
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), screen.pane(WindowId.PAGE2).buffer.pixels)
         assertEquals(0, text.textX(tw))
         assertEquals(0, text.textY(tw))
     }
