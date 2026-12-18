@@ -126,9 +126,10 @@ class MemoryTest {
     }
 
     @Test fun `low memory must be exactly one region long`() {
-        assertFailsWith<IllegalArgumentException> { Memory(ByteArray(10)) }
-        assertFailsWith<IllegalArgumentException> { Memory(ByteArray(Memory.REGION_LIMIT - 1)) }
-        assertFailsWith<IllegalArgumentException> { Memory(ByteArray(Memory.REGION_LIMIT + 1)) }
+        for (size in listOf(10, Memory.REGION_LIMIT - 1, Memory.REGION_LIMIT + 1)) {
+            val err = assertFailsWith<IllegalArgumentException> { Memory(ByteArray(size)) }
+            assertEquals("low memory is $size bytes, not ${Memory.REGION_LIMIT}", err.message)
+        }
     }
 
     @Test fun `a literal 0x4F0 reads the low-memory word written there`() {

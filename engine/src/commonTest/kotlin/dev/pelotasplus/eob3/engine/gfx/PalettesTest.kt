@@ -159,7 +159,8 @@ class PalettesTest {
     }
 
     @Test fun `a palette bigger than its region or a region past 4 is a fault`() {
-        assertFailsWith<VmFault> { dac.setPalette(1, palette(17), fades) }
+        val wide = assertFailsWith<VmFault> { dac.setPalette(1, palette(17), fades) }
+        assertEquals("a palette of 17 colours does not fit region 1", wide.message)
         assertFailsWith<VmFault> { dac.setPalette(5, palette(1), fades) }
         val err = assertFailsWith<VmFault> { dac.setPalette(-1, palette(1), fades) }
         assertEquals("palette region -1 is outside 0..4", err.message)

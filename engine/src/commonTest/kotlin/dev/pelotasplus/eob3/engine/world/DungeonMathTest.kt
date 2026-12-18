@@ -143,6 +143,10 @@ class DungeonMathTest {
             assertEquals(south[r], stepSquareY(10, r, dir = 2), "south r=$r")
             assertEquals(10, stepSquareY(10, r, dir = 1), "east r=$r")
             assertEquals(10, stepSquareY(10, r, dir = 3), "west r=$r")
+            for (dir in listOf(-1, 4, 99)) {
+                assertEquals(10, stepSquareY(10, r, dir = dir), "unknown $dir r=$r")
+                assertEquals(10, stepSquareX(10, r, dir = dir), "unknown $dir r=$r")
+            }
         }
     }
 
