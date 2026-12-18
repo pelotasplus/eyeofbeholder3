@@ -455,6 +455,12 @@ class ScratchTest(unittest.TestCase):
             out = subprocess.run([script, command], env=env, capture_output=True, text=True, check=True).stdout
             self.assertEqual("no run", out.strip(), command)
 
+    def test_pid_alive_reports_a_current_process_and_a_reaped_child(self):
+        self.assertTrue(s._pid_alive(os.getpid()))
+        finished = subprocess.Popen([sys.executable, "-c", "pass"])
+        finished.wait()
+        self.assertFalse(s._pid_alive(finished.pid))
+
     def test_status_reports_a_live_run_and_its_csip(self):
         with open(os.path.join(self.work, "current.json"), "w") as f:
             json.dump({"run": "run-001", "pid": 99999, "port": 8370}, f)
