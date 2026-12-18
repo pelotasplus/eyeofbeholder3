@@ -151,7 +151,6 @@ class BytesTest {
     }
 
     @Test fun `latin1 keeps embedded NUL bytes`() {
-        assertEquals(3, latin1(byteArrayOf(65, 0, 66)).length)
+        assertEquals("A\u0000B", latin1(byteArrayOf(65, 0, 66)))
     }
-
 }

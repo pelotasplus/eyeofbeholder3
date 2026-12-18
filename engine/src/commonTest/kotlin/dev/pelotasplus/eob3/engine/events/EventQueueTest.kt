@@ -505,6 +505,6 @@ class EventQueueTest {
         queue.add(EventType.KEYDOWN, 1, -1)
         queue.remove(EventType(999), -1, -1)
         assertTrue(queue.hasPending())
+        assertEquals(1, queue.fetch()?.parameter)
     }
-
 }

@@ -781,15 +781,14 @@ class TextTest {
         assertEquals(5, text.textY(tw))
     }
 
-    private companion object {
-        const val FONT = 5
-        const val WIDE_NEWLINE_FONT = 6
-        const val NARROW_SPACE_FONT = 7
-    }
-
     @Test fun `charWidth returns zero for an unknown glyph`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals(0, text.charWidth(tw, 200))
     }
 
+    private companion object {
+        const val FONT = 5
+        const val WIDE_NEWLINE_FONT = 6
+        const val NARROW_SPACE_FONT = 7
+    }
 }

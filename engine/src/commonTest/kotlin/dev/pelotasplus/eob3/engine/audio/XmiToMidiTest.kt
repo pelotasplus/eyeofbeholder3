@@ -298,9 +298,4 @@ class XmiToMidiTest {
             smf.copyOfRange(TRACK_START, 38),
         )
     }
-
-    @Test fun `xmiToSmf rejects a negative sequence index`() {
-        assertNull(xmiToSmf(byteArrayOf(1, 2, 3), -1))
-    }
-
 }

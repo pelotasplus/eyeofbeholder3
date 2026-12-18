@@ -1161,5 +1161,4 @@ class McpServerTest {
     @Test fun `parseBiosKey rejects f0`() {
         assertNull(GameDriver.parseBiosKey("f0"))
     }
-
 }

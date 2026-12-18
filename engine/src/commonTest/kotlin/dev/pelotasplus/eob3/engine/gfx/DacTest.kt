@@ -189,5 +189,4 @@ class DacTest {
         dac.set(3, 0, 63, 0)
         assertEquals(0xFF00FF00.toInt(), dac.argb(3))
     }
-
 }

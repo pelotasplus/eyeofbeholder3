@@ -320,7 +320,8 @@ class SaveStoreTest {
     @Test fun `readDirectory accepts a final line without CRLF`() {
         val store = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to "A\r\nB".encodeToByteArray()))
         store.readDirectory()
+        assertEquals("A", store.title(SaveSlot(0)))
         assertEquals("B", store.title(SaveSlot(1)))
+        assertEquals("", store.title(SaveSlot(2)))
     }
-
 }

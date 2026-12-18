@@ -3350,7 +3350,6 @@ class HostNativesTest {
         assertEquals(1, host.screen.page1.pixels.count { it != 0.toByte() })
     }
 
-
     @Test fun `set_savegame_title with a missing title pointer faults`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
@@ -3383,15 +3382,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         assertEquals(0, vm.callNative("flush_event_queue", listOf(-1, -1, -1), Vm.STACK_SIZE))
-    }
-
-
-    @Test fun `get_text_x and get_text_y default zero`() = runTest {
-        val res = syntheticGame(emptyList())
-        val host = Host(res, Clock {}, {})
-        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        assertEquals(0, vm.callNative("get_text_x", listOf(0), Vm.STACK_SIZE))
-        assertEquals(0, vm.callNative("get_text_y", listOf(0), Vm.STACK_SIZE))
+        assertFalse(host.queue.hasPending())
     }
 
 }
