@@ -414,4 +414,14 @@ class GameDriverEndedTest {
         }
     }
 
+    @Test fun `running driver tick clamps a zero count to one timer step`() {
+        withGame(timerGame()) { driver ->
+            val started = driver.start()
+            assertEquals("running", started.status)
+            val ticked = driver.tick(0)
+            assertEquals("running", ticked.status)
+            assertTrue(ticked.screenVersion > started.screenVersion)
+        }
+    }
+
 }
