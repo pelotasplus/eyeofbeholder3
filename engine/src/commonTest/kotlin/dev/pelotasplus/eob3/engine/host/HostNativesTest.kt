@@ -3347,4 +3347,14 @@ class HostNativesTest {
         }
         assertEquals("res 99 does not exist", missing.message)
     }
+
+    @Test fun `line_to with no arguments leaves the point unchanged`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("draw_dot", listOf(0, 4, 5, 1), Vm.STACK_SIZE)
+        assertEquals(0, vm.callNative("line_to", emptyList(), Vm.STACK_SIZE))
+        assertEquals(4, host.lastGfxX)
+        assertEquals(5, host.lastGfxY)
+    }
 }
