@@ -116,6 +116,21 @@ class ValueOpcodesTest {
         assertEquals(6, select(3))
     }
 
+    @Test fun `CASE uses the first matching entry`() = runTest {
+        val result = eval {
+            val one = label(); val two = label(); val other = label(); val done = label()
+            lngc(7).op(CASE).u16(2)
+            u32(7).target(one)
+            u32(7).target(two)
+            target(other)
+            mark(one); shtc(11).op(BRA).target(done)
+            mark(two); shtc(22).op(BRA).target(done)
+            mark(other); shtc(33)
+            mark(done)
+        }
+        assertEquals(11, result)
+    }
+
     @Test fun `CASE with no entries takes the default`() = runTest {
         val result = eval {
             val other = label()
