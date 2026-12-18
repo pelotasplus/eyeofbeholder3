@@ -918,4 +918,8 @@ class WorldInspectorTest {
         assertEquals(3, rows.size)
         for (row in rows) assertEquals(6, row.length)
     }
+
+    @Test fun `entity order prefers smaller distance then smaller index`() {
+        assertTrue(ENTITY_ORDER.compare(EntityInfo(2, "a", 0, 0, 0, 1), EntityInfo(1, "b", 0, 0, 0, 2)) < 0)
+    }
 }
