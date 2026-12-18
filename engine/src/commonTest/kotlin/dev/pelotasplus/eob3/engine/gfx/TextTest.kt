@@ -524,6 +524,14 @@ class TextTest {
         assertEquals("%d in \"%d %d\" has no argument", err.message)
     }
 
+    @Test fun `a missing argument reports each conversion specifier`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        for (spec in listOf('d', 'u', 'x', 'X', 'c')) {
+            val err = assertFailsWith<VmFault> { text.format(tw, "%$spec", emptyList()) }
+            assertEquals("%$spec in \"%$spec\" has no argument", err.message, spec.toString())
+        }
+    }
+
     @Test fun `a justify value outside 0 to 3 is a fault`() {
         text.style(tw, ResourceId(FONT), 5)
         text.xy(tw, 0, 0)
