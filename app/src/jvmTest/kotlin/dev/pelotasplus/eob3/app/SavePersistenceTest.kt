@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SavePersistenceTest {
     @Test fun `writes a save file atomically and skips temp names`() {
@@ -37,6 +38,18 @@ class SavePersistenceTest {
             assertFalse(root.exists())
         } finally {
             parent.deleteRecursively()
+        }
+    }
+
+    @Test fun `writeSaveFile ignores a lowercase tmp suffix`() {
+        val root = Files.createTempDirectory("eob3-saves").toFile()
+        try {
+            val target = File(root, "ITEMS_01.BIN.tmp")
+            writeSaveFile(root, target.name, byteArrayOf(1))
+            assertFalse(target.exists())
+            assertTrue(root.listFiles()!!.isEmpty())
+        } finally {
+            root.deleteRecursively()
         }
     }
 
