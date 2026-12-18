@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.engine.gfx
 
+import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlin.math.abs
 
 fun Screen.drawDot(id: WindowId, x: Int, y: Int, colour: Int) {
@@ -93,6 +94,7 @@ fun Screen.solidBarGraph(
     crit: Int,
     max: Int,
 ) {
+    if (min > max) throw VmFault("solid bar graph min $min is past max $max")
     drawLine(WindowId.PAGE2, x0, y0, x0, y1, lbBorder)
     drawLine(WindowId.PAGE2, x0, y1, x1, y1, lbBorder)
     drawLine(WindowId.PAGE2, x1, y1 - 1, x1, y0, trBorder)

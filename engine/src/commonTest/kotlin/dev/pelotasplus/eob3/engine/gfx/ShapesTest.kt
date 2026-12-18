@@ -2,10 +2,12 @@ package dev.pelotasplus.eob3.engine.gfx
 
 import dev.pelotasplus.eob3.engine.res.Frame
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
+import dev.pelotasplus.eob3.engine.vm.VmFault
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -271,6 +273,15 @@ class ShapesTest {
         screen.wipe(WindowId.PAGE2, 0)
         screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 21, 0, 20, 200)
         assertEquals(5, p2[11, 11])
+    }
+
+    @Test fun `solidBarGraph rejects a minimum past its maximum without drawing`() {
+        val screen = Screen()
+        val err = assertFailsWith<VmFault> {
+            screen.solidBarGraph(10, 10, 30, 14, 1, 2, 3, 4, 5, 6, 150, 200, 20, 100)
+        }
+        assertEquals("solid bar graph min 200 is past max 100", err.message)
+        assertTrue(screen.pane(WindowId.PAGE2).buffer.pixels.all { it == 0.toByte() })
     }
 
     @Test fun `solidBarGraph with zero range draws the background without dividing by zero`() {
