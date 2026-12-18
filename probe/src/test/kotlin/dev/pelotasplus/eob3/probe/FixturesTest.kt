@@ -58,9 +58,10 @@ class FixturesTest {
         val work = work()
         for (path in listOf("../outside.idx", "/etc/hosts", "r/../../outside.idx")) {
             val entry = FixtureEntry("x", 0, FileEntry(path, "0"), FileEntry("r/x.rgb", "0"))
-            assertFailsWith<ResFormatException>(path) {
+            val err = assertFailsWith<ResFormatException>(path) {
                 loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
             }
+            assertEquals("$path is outside the work area", err.message, path)
         }
     }
 
