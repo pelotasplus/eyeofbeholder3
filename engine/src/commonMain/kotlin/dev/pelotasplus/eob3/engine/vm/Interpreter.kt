@@ -96,9 +96,9 @@ internal class Execution(
                 Opcode.SSB -> store(static(fetchU16()), BYTE, top)
                 Opcode.SSW -> store(static(fetchU16()), WORD, top)
                 Opcode.SSD -> store(static(fetchU16()), DWORD, top)
-                Opcode.LSBA -> top = load(static(fetchU16()) + (top and 0xFFFF), BYTE)
-                Opcode.LSWA -> top = load(static(fetchU16()) + (top and 0xFFFF), WORD)
-                Opcode.LSDA -> top = load(static(fetchU16()) + (top and 0xFFFF), DWORD)
+                Opcode.LSBA -> top = loadStaticArray(fetchU16(), top, BYTE)
+                Opcode.LSWA -> top = loadStaticArray(fetchU16(), top, WORD)
+                Opcode.LSDA -> top = loadStaticArray(fetchU16(), top, DWORD)
                 Opcode.SSBA -> storeAt(BYTE) { static(fetchU16()) + (it and 0xFFFF) }
                 Opcode.SSWA -> storeAt(WORD) { static(fetchU16()) + (it and 0xFFFF) }
                 Opcode.SSDA -> storeAt(DWORD) { static(fetchU16()) + (it and 0xFFFF) }
@@ -231,6 +231,16 @@ internal class Execution(
         val total = offset + extraOffset
         if (total + width > owner.cls.instanceSize) return 0
         return load(owner.memory + total, width)
+    }
+
+    /**
+     * Reads a static array element. Like [loadExtern], a script may run a dynamic index past
+     * the instance end (e.g. `dungeon.lvlmap` for view rays outside the map); those reads see 0.
+     */
+    private fun loadStaticArray(field: Int, index: Int, width: Int): Int {
+        val total = slot.staticBase + field + (index and 0xFFFF)
+        if (total + width > instance.cls.instanceSize) return 0
+        return load(instance.memory + total, width)
     }
 
     private fun load(p: VmPointer, width: Int): Int = when (width) {

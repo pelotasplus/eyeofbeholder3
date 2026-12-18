@@ -79,10 +79,29 @@ class VariableOpcodesTest {
         assertEquals(0x66, value { shtc(0x66).at(SAB, 4).intc(0xFFFF).at(LABA, 3) })
         assertEquals(0x55, value { shtc(0x55).at(SAB, 6).shtc(2).at(LABA, 8) })
         assertEquals(7, value { shtc(7).at(SSB, 1).shtc(1).at(LSBA, 0) })
+        assertEquals(0, value { shtc(7).at(SSB, 0).intc(0xFFFF).at(LSBA, 1) })
         assertEquals(
             "1001:5 + 65535 leaves its region",
-            assertFailsWith<VmFault> { value { shtc(7).at(SSB, 0).intc(0xFFFF).at(LSBA, 1) } }.message,
+            assertFailsWith<VmFault> { value { lngc(0xFFFF).push().shtc(0x41).at(SSBA, 1) } }.message,
         )
+    }
+
+    @Test fun `static array loads past the instance end return zero for each width`() = runTest {
+        assertEquals(0, value { shtc(20).at(LSBA, 0) })
+        assertEquals(0, value { lngc(-60).at(LSBA, 0) })
+        assertEquals(0, value { lngc(-1).at(LSBA, 0) })
+        assertEquals(0, value { shtc(7).at(LSWA, 0) })
+        assertEquals(0, value { shtc(8).at(LSDA, 0) })
+        assertEquals(0, value { shtc(7).at(LSBA, 2) })
+    }
+
+    @Test fun `static array loads at the last valid element and straddling the end`() = runTest {
+        assertEquals(0x5A, value { shtc(0x5A).at(SSB, 7).shtc(7).at(LSBA, 0) })
+        assertEquals(0, value { shtc(0x5A).at(SSB, 7).shtc(8).at(LSBA, 0) })
+        assertEquals(0x1234, value { intc(0x1234).at(SSW, 6).shtc(6).at(LSWA, 0) })
+        assertEquals(0, value { intc(0x1234).at(SSW, 6).shtc(7).at(LSWA, 0) })
+        assertEquals(0x12345678, value { lngc(0x12345678).at(SSD, 4).shtc(4).at(LSDA, 0) })
+        assertEquals(0, value { lngc(0x12345678).at(SSD, 4).shtc(5).at(LSDA, 0) })
     }
 
     @Test fun `an array store pops the value, writes it at base plus index, and leaves the value`() = runTest {
