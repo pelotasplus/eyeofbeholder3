@@ -195,6 +195,18 @@ class XmiToMidiTest {
         )
     }
 
+    @Test fun `toSmf encodes an Int MAX duration as a five-byte VLQ`() {
+        val seq = XmiSequence(
+            events = listOf(MidiEvent(tick = 0, status = 0xC0, data1 = 5)),
+            durationTicks = Int.MAX_VALUE,
+        )
+        val smf = seq.toSmf()
+        assertContentEquals(
+            byteArrayOf(0x87.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0xFF.toByte(), 0x7F, 0xFF.toByte(), 0x2F, 0x00),
+            smf.copyOfRange(smf.size - 8, smf.size),
+        )
+    }
+
     @Test fun `toSmf writes a meta payload larger than the initial buffer`() {
         val payload = ByteArray(300) { (it and 0x7F).toByte() }
         val seq = XmiSequence(
