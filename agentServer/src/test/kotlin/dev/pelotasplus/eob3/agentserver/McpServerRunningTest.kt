@@ -308,4 +308,17 @@ class McpServerRunningTest {
             assertEquals(body, state)
         }
     }
+    @Test fun `mcp audio_log returns and clears recorded events while running`() {
+        withGame(eventGame()) { driver ->
+            driver.start()
+            driver.recordAudio(AudioEvent("sample", 2, 11025))
+            val server = McpServer(driver)
+            val before = mcpText(mcpCall(server, "audio_log", "{}"))
+            assertEquals("""[{"kind":"sample","bytes":2,"sampleRate":11025}]""", before)
+            val cleared = mcpText(mcpCall(server, "audio_log", """{"clear":true}"""))
+            assertEquals(before, cleared)
+            assertEquals("[]", mcpText(mcpCall(server, "audio_log", "{}")))
+        }
+    }
+
 }
