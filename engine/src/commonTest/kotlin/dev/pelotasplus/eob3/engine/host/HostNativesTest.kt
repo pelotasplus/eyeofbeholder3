@@ -2765,6 +2765,15 @@ class HostNativesTest {
         }
     }
 
+    @Test fun `rnd reports its first missing argument by access order`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val err = assertFailsWith<VmFault> { vm.callNative("rnd", listOf(1), Vm.STACK_SIZE) }
+        assertEquals("rnd: missing argument 1", err.message)
+        assertTrue(err.cause is IndexOutOfBoundsException)
+    }
+
     @Test fun `more native calls report missing arguments`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
