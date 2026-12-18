@@ -85,6 +85,14 @@ class EventQueueTest {
         assertEquals(7, queue.find(EventType.TIMER, -1)?.parameter)
     }
 
+    @Test fun `scanRange skips removed entries and returns a later match`() {
+        val queue = EventQueue()
+        queue.add(EventType.FIRST_APP_EVENT, 1, -1)
+        queue.add(EventType(EventType.FIRST_APP_EVENT.value + 1), 2, -1)
+        queue.remove(EventType.FIRST_APP_EVENT, 1, -1)
+        assertEquals(2, queue.scanRange(EventType.FIRST_APP_EVENT, EventType.LAST_APP_EVENT)?.parameter)
+    }
+
     @Test fun `find ignores removed events`() {
         val queue = EventQueue()
         queue.add(EventType.KEYDOWN, 65, -1)
