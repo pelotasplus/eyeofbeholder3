@@ -562,7 +562,7 @@ class ShapesTest {
             waitVblanks = { waits += it },
         )
         assertEquals(listOf(2), waits)
-        assertTrue(screen.page1.pixels.all { it == 5.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT) { 5 }, screen.page1.pixels)
     }
 
     @Test fun `doIce stops when the palette yields no colour`() = runTest {
@@ -577,7 +577,7 @@ class ShapesTest {
             waitVblanks = { waits += it },
         )
         assertEquals(listOf(1), waits)
-        assertTrue(screen.page1.pixels.all { it == 5.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT) { 5 }, screen.page1.pixels)
     }
 
     @Test fun `doDots and doIce animate particles and restore background`() = runTest {
