@@ -148,4 +148,12 @@ class DacTest {
         assertEquals(before.toList(), dac.rgb.toList())
         assertEquals(version, dac.version)
     }
+    @Test fun `set changes only the target colour`() {
+        val dac = Dac()
+        dac.set(1, 1, 2, 3)
+        dac.set(2, 0, 0, 0)
+        assertEquals(listOf<Byte>(1, 2, 3), dac.rgb.slice(3..5))
+        assertEquals(listOf<Byte>(0, 0, 0), dac.rgb.slice(6..8))
+    }
+
 }
