@@ -103,6 +103,11 @@ class BytesTest {
         )
     }
 
+    @Test fun `cString decodes high bytes as latin1`() {
+        val b = Bytes(byteArrayOf(0xE9.toByte(), 0), "test")
+        assertEquals("\u00E9", b.cString(0, 2))
+    }
+
     @Test fun `cString stops at the first NUL inside its declared length`() {
         val b = Bytes(byteArrayOf('h'.code.toByte(), 0, 'x'.code.toByte()), "test")
         assertEquals("h", b.cString(0, 3))
