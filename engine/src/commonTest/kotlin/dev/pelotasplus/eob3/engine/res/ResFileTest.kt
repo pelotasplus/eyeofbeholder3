@@ -115,6 +115,20 @@ class ResFileTest {
         assertTrue(0 !in r)
     }
 
+    @Test fun `entries and nameToId do not expose internal state`() {
+        val r = ResFile(SyntheticRes.build(mapOf(
+            ResFile.ROED to dictionary(listOf("Thing" to "5", "Other" to "6")),
+            5 to byteArrayOf(1),
+            6 to byteArrayOf(2),
+        )))
+        @Suppress("UNCHECKED_CAST")
+        (r.entries() as MutableList<ResEntry>).clear()
+        @Suppress("UNCHECKED_CAST")
+        (r.nameToId() as MutableMap<String, Int>).clear()
+        assertEquals(listOf(0, 5, 6), r.entries().map { it.id })
+        assertEquals(mapOf("Thing" to 5, "Other" to 6), r.nameToId())
+    }
+
     @Test fun `nameToId maps every name in the resource table`() {
         val r = ResFile(SyntheticRes.build(mapOf(
             ResFile.ROED to dictionary(listOf("Thing" to "5", "Other" to "6")),

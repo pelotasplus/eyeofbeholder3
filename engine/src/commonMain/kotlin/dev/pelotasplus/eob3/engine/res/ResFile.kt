@@ -76,9 +76,9 @@ class ResFile(bytes: ByteArray) {
         byId = found.associateBy { it.id }
     }
 
-    fun entries(): List<ResEntry> = entries
+    fun entries(): List<ResEntry> = entries.toList()
 
-    fun nameToId(): Map<String, Int> = names
+    fun nameToId(): Map<String, Int> = names.toMap()
 
     operator fun contains(id: Int): Boolean = id in byId
 
