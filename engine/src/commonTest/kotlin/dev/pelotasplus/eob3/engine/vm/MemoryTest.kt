@@ -43,6 +43,16 @@ class MemoryTest {
         assertEquals(0, memory.u8(p))
     }
 
+    @Test fun `setU32 that does not fit leaves the region bytes unchanged`() {
+        val memory = Memory()
+        val p = memory.allocate(RegionKind.BUFFER, 3)
+        memory.setU8(p, 1)
+        memory.setU8(p + 1, 2)
+        memory.setU8(p + 2, 3)
+        assertFailsWith<VmFault> { memory.setU32(p, 0x11223344) }
+        assertEquals(listOf(1, 2, 3), (0..2).map { memory.u8(p + it) })
+    }
+
     @Test fun `u32 on a three-byte region faults for four bytes`() {
         val memory = Memory()
         val q = memory.allocate(RegionKind.BUFFER, 3)
