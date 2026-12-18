@@ -502,6 +502,20 @@ class ScratchTest(unittest.TestCase):
             s.stage_run(work=link, game=self.game)
         self.assertFalse(os.path.exists(os.path.join(self.game, "run-001")))
 
+    def test_the_command_also_refuses_short_and_equals_fixed_options(self):
+        for extra in (
+            ["--Exe", "x.exe"],
+            ["--Exe=x.exe"],
+            ["-e=x.exe"],
+            ["-c=" + self.game],
+            ["-r=" + self.game],
+            ["--RecordedDataDirectory=" + self.game],
+            ["-g=9999"],
+            ["--GdbPort=9999"],
+        ):
+            with self.assertRaises(s.NotScratch, msg=extra):
+                s.spice86_command(self.work, 8370, extra)
+
     def test_staging_without_a_game_fails_loudly(self):
         empty = tempfile.mkdtemp()
         self.addCleanup(shutil.rmtree, empty)
