@@ -161,6 +161,7 @@ class KeysTest {
 
     @Test fun `control characters and punctuation without a character are not mapped`() {
         assertNull(biosKey(Key.A, '\u0001'))
+        assertNull(biosKey(Key.Unknown, '\u0000'))
         assertNull(biosKey(Key.Minus, null))
     }
 
