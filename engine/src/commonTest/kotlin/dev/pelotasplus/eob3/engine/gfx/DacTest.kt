@@ -127,8 +127,10 @@ class DacTest {
         assertFailsWith<VmFault> { dac.set(0, 0, 64, 0) }
         assertFailsWith<VmFault> { dac.set(0, 0, 0, -1) }
         assertFailsWith<VmFault> { dac.set(0, 0, 0, 64) }
-        assertFailsWith<VmFault> { dac.argb(-1) }
-        assertFailsWith<VmFault> { dac.argb(256) }
+        val lowArg = assertFailsWith<VmFault> { dac.argb(-1) }
+        assertEquals("colour -1 is not in 0..255", lowArg.message)
+        val highArg = assertFailsWith<VmFault> { dac.argb(256) }
+        assertEquals("colour 256 is not in 0..255", highArg.message)
         assertFailsWith<VmFault> { dac.set(5, 64, 0, 0) }
         assertFailsWith<VmFault> { dac.set(300, 0, 0, 0) }
         assertEquals(before.toList(), dac.rgb.toList())
