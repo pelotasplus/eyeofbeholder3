@@ -584,6 +584,16 @@ class McpServerTest {
         }
     }
 
+    @Test fun `a request without a method returns method not found and keeps the id`() {
+        GameDriver(gameDir).use { driver ->
+            val server = McpServer(driver)
+            val reply = json.parseToJsonElement(server.handle("""{"jsonrpc":"2.0","id":7}""")!!).jsonObject
+            assertEquals(-32601, reply["error"]!!.jsonObject["code"]!!.jsonPrimitive.int)
+            assertEquals("no such method", reply["error"]!!.jsonObject["message"]!!.jsonPrimitive.content)
+            assertEquals("7", reply["id"]!!.jsonPrimitive.content)
+        }
+    }
+
     @Test fun `responses preserve string and explicit null ids`() {
         GameDriver(gameDir).use { driver ->
             val server = McpServer(driver)
