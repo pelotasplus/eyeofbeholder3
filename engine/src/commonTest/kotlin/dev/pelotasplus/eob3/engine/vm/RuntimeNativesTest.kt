@@ -47,6 +47,11 @@ class RuntimeNativesTest {
 
     private suspend fun Vm.native(name: String, vararg args: Int) = callNative(name, args.toList(), Vm.STACK_SIZE)
 
+    @Test fun `classOf caches the linked class per resource`() = runTest {
+        val (vm, _) = vm()
+        assertSame(vm.classOf(ResourceId(10)), vm.classOf(ResourceId(10)))
+    }
+
     @Test fun `create_program with -1 takes slot 2001 when 2000 is the bootstrap`() = runTest {
         val (vm, _) = vm()
         vm.createInstance(ObjectIndex.BOOTSTRAP, ResourceId(10))
