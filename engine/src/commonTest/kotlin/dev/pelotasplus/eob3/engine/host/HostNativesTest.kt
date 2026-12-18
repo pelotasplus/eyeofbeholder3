@@ -1313,7 +1313,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val err = assertFailsWith<VmFault> { vm.callNative("load_resource", listOf(0xFFFF, 60), Vm.STACK_SIZE) }
-        assertTrue(err.message!!.contains("leaves its region"), err.message)
+        assertEquals("0:ffff + 1 leaves its region", err.message)
         // Pins the current per-byte copy: the first byte is written before the second faults.
         assertEquals(1, vm.memory.u8(VmPointer(0xFFFF)))
     }
