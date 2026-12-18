@@ -339,6 +339,8 @@ class GameDriverEndedTest {
             assertEquals(emptyList(), driver.inventory())
             assertEquals("no active party", driver.asciiMap())
             assertNull(driver.inspectObject(0))
+            assertNull(driver.inspectObject(-1))
+            assertNull(driver.inspectObject(2048))
             assertEquals(emptyList(), driver.listObjects())
         }
     }
