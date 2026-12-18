@@ -400,7 +400,10 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "flush_event_queue" -> {
-            host.queue.remove(args[1].takeIf { it != -1 }?.let(::EventType), args[2], args[0])
+            val owner = args[0]
+            val type = args[1].takeIf { it != -1 }?.let(::EventType)
+            val parameter = args[2]
+            host.queue.remove(type, parameter, owner)
             0
         }
         "peek_event" -> if (host.queue.hasPending()) 1 else 0
