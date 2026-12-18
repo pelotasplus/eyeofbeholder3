@@ -419,8 +419,13 @@ class EventQueueTest {
         assertTrue(queue.hasPending())
         queue.remove(EventType.KEYDOWN, 65, -1)
         assertFalse(queue.hasPending())
+        assertEquals(EventType.FREE, queue.fetch()?.type)
+        assertNull(queue.peek())
         queue.add(EventType.KEYDOWN, 66, -1)
         assertTrue(queue.hasPending())
+        val kept = queue.fetch()
+        assertEquals(EventType.KEYDOWN, kept?.type)
+        assertEquals(66, kept?.parameter)
     }
 
     @Test fun `remove can match by owner and with type or parameter wildcards`() {
