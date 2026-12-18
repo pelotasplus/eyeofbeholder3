@@ -1125,6 +1125,21 @@ class HostNativesTest {
         assertEquals(0xAA, vm.memory.u8(VmPointer(0x102)))
     }
 
+    @Test fun `load_string terminates a resource with no NUL`() = runTest {
+        val res = syntheticGame(
+            emptyList(),
+            listOf("load_string"),
+            extra = mapOf(60 to Le().latin1("S:AB").toByteArray()),
+        )
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x103), 0xAA)
+        vm.callNative("load_string", listOf(0x100, 60), Vm.STACK_SIZE)
+        assertEquals("AB", vm.memory.cString(VmPointer(0x100)))
+        assertEquals(0, vm.memory.u8(VmPointer(0x102)))
+        assertEquals(0xAA, vm.memory.u8(VmPointer(0x103)))
+    }
+
     @Test fun `load_string faults when the string crosses the end of low memory`() = runTest {
         val res = syntheticGame(
             emptyList(),
@@ -1133,8 +1148,9 @@ class HostNativesTest {
         )
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
-        val err = assertFailsWith<VmFault> { vm.callNative("load_string", listOf(0xFFFF, 60), Vm.STACK_SIZE) }
-        assertTrue(err.message!!.contains("leaves its region"), err.message)
+        val destErr = assertFailsWith<VmFault> { vm.callNative("load_string", listOf(0xFFFF, 60), Vm.STACK_SIZE) }
+        assertTrue(destErr.message!!.contains("leaves its region"), destErr.message)
+        assertEquals('A'.code, vm.memory.u8(VmPointer(0xFFFF)))
     }
 
     @Test fun `load_string with a missing resource faults`() = runTest {
@@ -1322,7 +1338,8 @@ class HostNativesTest {
         for ((i, c) in "AB".withIndex()) vm.memory.setU8(VmPointer(0x100 + i), c.code)
         vm.memory.setU8(VmPointer(0x102), 0)
         val err = assertFailsWith<VmFault> { vm.callNative("copy_string", listOf(0x100, 0xFFFF), Vm.STACK_SIZE) }
-        assertTrue(err.message!!.contains("leaves its region"), err.message)
+        assertTrue(err.message!!.startsWith("0:ffff + 1 leaves its region"), err.message)
+        assertEquals('A'.code, vm.memory.u8(VmPointer(0xFFFF)))
     }
 
     @Test fun `copy_string copies an empty string as a single NUL`() = runTest {
