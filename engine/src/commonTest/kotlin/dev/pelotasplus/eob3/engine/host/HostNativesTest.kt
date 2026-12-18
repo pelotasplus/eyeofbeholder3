@@ -869,6 +869,15 @@ class HostNativesTest {
         assertEquals(3, page2[29, 11])
     }
 
+    @Test fun `do_dots with zero colour stops after one frame`() = runTest {
+        val res = gameWith(emptyList(), listOf("do_dots"))
+        val waits = mutableListOf<Int>()
+        val host = Host(res, Clock { waits.add(it) }, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        assertEquals(0, vm.callNative("do_dots", listOf(0, 1, 0, 0, 0, 10, 1, 1, 4, 0x100), Vm.STACK_SIZE))
+        assertEquals(listOf(2), waits)
+    }
+
     @Test fun `do_dots and do_ice read colors and hide the pointer while waiting`() = runTest {
         val res = gameWith(emptyList(), listOf("do_dots", "do_ice"))
         val waits = mutableListOf<Int>()
