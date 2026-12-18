@@ -2678,6 +2678,25 @@ class HostNativesTest {
         assertTrue(partial.cause is IndexOutOfBoundsException)
     }
 
+    @Test fun `sound natives report missing arguments at the first one used`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        val cases = listOf(
+            "load_sound_block" to listOf(emptyList(), listOf(0), listOf(0, 1)),
+            "sound_effect" to listOf(emptyList()),
+            "play_sequence" to listOf(emptyList(), listOf(0), listOf(0, 1)),
+            "set_sound_status" to listOf(emptyList()),
+        )
+        for ((name, argsList) in cases) {
+            for (args in argsList) {
+                val err = assertFailsWith<VmFault> { vm.callNative(name, args, Vm.STACK_SIZE) }
+                assertEquals("$name: missing argument ${args.size}", err.message)
+                assertTrue(err.cause is IndexOutOfBoundsException)
+            }
+        }
+    }
+
     @Test fun `short native argument lists report the first missing index`() = runTest {
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {})
