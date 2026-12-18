@@ -352,6 +352,47 @@ class WorldInspectorTest {
         assertEquals(32767, member.food)
     }
 
+    @Test fun `inventory reads stop at the instance end instead of faulting`() = runTest {
+        val exports = testDictionary(
+            listOf(
+                "N:OBJECT" to "pc",
+                "B:name" to "0",
+                "B:PC_num" to "2",
+                "W:hpts" to "4",
+                "W:hmax" to "6",
+                "W:food" to "8",
+                "B:PCstat" to "10",
+                "W:inventory" to "12",
+            ),
+        )
+        val program = TestLe().u16(14).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val res = ResFile(testBuildRes(mapOf(
+            ResFile.ROED to testDictionary(listOf("pc" to "10")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
+            10 to program,
+            11 to testDictionary(emptyList()),
+            12 to exports,
+        )))
+        val vm = Vm(res, Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(32), ResourceId(10))
+        val inst = vm.objects[32]!!
+        vm.memory.setU8(inst.memory + 4, 'A'.code)
+        vm.memory.setU8(inst.memory + 5, 0)
+        vm.memory.setU16(inst.memory + 4 + 4, 10)
+        vm.memory.setU16(inst.memory + 4 + 6, 20)
+        vm.memory.setU16(inst.memory + 4 + 8, 30)
+        vm.memory.setU16(inst.memory + 4 + 12, 1)
+        val inspector = WorldInspector()
+        val members = inspector.readPartyMembers(vm)
+        assertEquals(1, members.size)
+        assertEquals(1, members[0].inventoryCount)
+        val inv = inspector.readInventory(vm)
+        assertEquals(1, inv.size)
+        assertEquals(1, inv[0].items.size)
+        assertEquals(0, inv[0].items[0].invSlot)
+        assertEquals(1, inv[0].items[0].itemIndex)
+    }
+
     @Test fun `readPartyMembers skips a PC missing a required export`() = runTest {
         val exports = listOf(
             "N:OBJECT" to "pc", "B:name" to "0", "B:PC_num" to "16", "W:inventory" to "17",

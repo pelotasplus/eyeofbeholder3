@@ -115,7 +115,7 @@ class WorldInspector {
             var invCount = 0
             if (invOff != null) {
                 for (s in 0 until 26) {
-                    val item = vm.memory.u16(inst.memory + invOff + s * 2).toShort().toInt()
+                    val item = inventoryWord(vm, inst, invOff, s) ?: break
                     if (item > 0) invCount++
                 }
             }
@@ -175,7 +175,7 @@ class WorldInspector {
             if (pcSlot != null && slot != pcSlot) continue
             val items = mutableListOf<InventoryItem>()
             for (s in 0 until 26) {
-                val itemIdx = vm.memory.u16(inst.memory + invOff + s * 2).toShort().toInt()
+                val itemIdx = inventoryWord(vm, inst, invOff, s) ?: break
                 if (itemIdx <= 0) continue
                 val clsName = vm.objects.getOrNull(itemIdx)?.cls?.name ?: "obj#$itemIdx"
                 items += InventoryItem(invSlot = s, itemIndex = itemIdx, className = clsName)
@@ -187,6 +187,12 @@ class WorldInspector {
             )
         }
         return out.sortedBy { it.slot }
+    }
+
+    private fun inventoryWord(vm: Vm, inst: Instance, invOff: Int, slot: Int): Int? {
+        val at = invOff.toLong() + slot * 2L
+        if (at < 0 || at + 2 > inst.cls.instanceSize.toLong()) return null
+        return vm.memory.u16(inst.memory + at.toInt()).toShort().toInt()
     }
 
     fun renderAsciiMap(party: PartyState, entities: List<EntityInfo>, radius: Int): String {
