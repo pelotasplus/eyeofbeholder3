@@ -689,3 +689,10 @@ class WithinMissingFolderTest(unittest.TestCase):
     def test_a_missing_folder_contains_nothing(self):
         self.assertFalse(s._within("/tmp", "/definitely/missing/eob3-folder"))
 
+class EnvelopeTest(unittest.TestCase):
+    def test_envelope_defaults_arguments_to_an_empty_object(self):
+        self.assertEqual(
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "mcp_about", "arguments": {}}},
+            s.envelope("mcp_about"),
+        )
+
