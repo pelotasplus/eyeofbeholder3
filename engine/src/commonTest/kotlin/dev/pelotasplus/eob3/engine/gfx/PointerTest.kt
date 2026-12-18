@@ -130,10 +130,10 @@ class PointerTest {
         pointer.set(ResourceId(10), 0, 0, 0)
         val before = pointer.version
         pointer.show()
-        assertTrue(pointer.version > before)
+        assertEquals(before + 1, pointer.version)
         val shown = pointer.version
         pointer.hide()
-        assertTrue(pointer.version > shown)
+        assertEquals(shown + 1, pointer.version)
     }
 
     @Test fun `show while already visible does not bump the version`() {
