@@ -5,7 +5,7 @@ import kotlin.test.assertEquals
 
 class TransferFileTest {
     private fun createSav(configure: (ByteArray) -> Unit): ByteArray {
-        val bytes = ByteArray(0x894 + 10 * 14)
+        val bytes = ByteArray(0x886 + 500 * 14)
         configure(bytes)
         return bytes
     }
@@ -16,7 +16,7 @@ class TransferFileTest {
     }
 
     private fun putItem(bytes: ByteArray, id: Int, type: Int, bits: Int = 0, value: Int = 0) {
-        val at = 0x894 + (id - 434) * 14
+        val at = 0x886 + id * 14
         bytes[at + 2] = bits.toByte()
         bytes[at + 4] = type.toByte()
         bytes[at + 13] = value.toByte()
@@ -95,9 +95,9 @@ class TransferFileTest {
             putItem(b, 436, type = 16)
             val inv = 0x16 + 219
             putU16(b, inv + 16 * 2, 434)
-            putU16(b, 0x894 + (434 - 434) * 14 + 10, 435)
-            putU16(b, 0x894 + (435 - 434) * 14 + 10, 436)
-            putU16(b, 0x894 + (436 - 434) * 14 + 10, 434)
+            putU16(b, 0x886 + 434 * 14 + 10, 435)
+            putU16(b, 0x886 + 435 * 14 + 10, 436)
+            putU16(b, 0x886 + 436 * 14 + 10, 434)
         }
         val transfer = TransferFile(mapOf("CREATE.SAV" to bytes))
         transfer.open("CREATE.SAV")

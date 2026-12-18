@@ -529,7 +529,7 @@ class InputTest {
         assertNull(queue.peek())
     }
 
-    @Test fun `mouse lock blocks moves and buttons until all locks are released`() {
+    @Test fun `mouse lock blocks delivery until the final unlock reconciles latest state`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
         input.move(10, 10)
@@ -537,20 +537,44 @@ class InputTest {
 
         input.lockMouse()
         input.lockMouse()
-        input.move(20, 20)
+        input.move(20, 30)
         input.button(left = true, right = false)
         assertNull(queue.peek())
         assertEquals(10, input.x)
         assertEquals(10, input.y)
 
         input.unlockMouse()
-        input.move(30, 30)
+        input.move(40, 50)
         assertNull(queue.peek())
         input.unlockMouse()
-        input.move(40, 40)
-        assertEquals(listOf(EventType.MOUSEMOVE to ((40 shl 16) or 40)), drain(queue))
+        assertEquals(
+            listOf(
+                EventType.CLICK to 0,
+                EventType.LEFT_CLICK to 0,
+                EventType.MOUSEMOVE to ((50 shl 16) or 40),
+            ),
+            drain(queue),
+        )
         input.button(left = true, right = false)
-        assertEquals(EventType.LEFT_CLICK, drain(queue)[1].first)
+        assertNull(queue.peek())
+    }
+
+    @Test fun `releasing a button while locked posts the release on unlock`() {
+        val queue = EventQueue()
+        val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
+        input.move(10, 10)
+        drain(queue)
+        input.button(left = true, right = false)
+        assertEquals(listOf(EventType.CLICK, EventType.LEFT_CLICK), drain(queue).map { it.first })
+
+        input.lockMouse()
+        input.button(left = false, right = false)
+        assertNull(queue.peek())
+        input.unlockMouse()
+        assertEquals(listOf(EventType.RELEASE, EventType.LEFT_RELEASE), drain(queue).map { it.first })
+
+        input.button(left = true, right = false)
+        assertEquals(listOf(EventType.CLICK, EventType.LEFT_CLICK), drain(queue).map { it.first })
     }
 
     @Test fun `mouseInWindow accepts points on page 2`() {

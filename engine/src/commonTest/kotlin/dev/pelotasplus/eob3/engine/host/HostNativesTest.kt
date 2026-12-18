@@ -3812,20 +3812,21 @@ class HostNativesTest {
     }
 
     @Test fun `transfer natives read an opened file and close resets it`() = runTest {
-        val bytes = ByteArray(0x894 + 14)
+        val record = 0x886 + 434 * 14
+        val bytes = ByteArray(record + 14)
         bytes[0x16] = 'A'.code.toByte()
         bytes[0x16 + 1] = 'd'.code.toByte()
         bytes[0x16 + 2] = 'a'.code.toByte()
         bytes[0x22] = 11
         bytes[0xF1] = (434 and 0xFF).toByte()
         bytes[0xF2] = (434 ushr 8).toByte()
-        bytes[0x894 + 2] = 3
-        bytes[0x894 + 4] = 22
-        bytes[0x894 + 13] = (-2).toByte()
+        bytes[record + 2] = 3
+        bytes[record + 4] = 22
+        bytes[record + 13] = (-2).toByte()
         bytes[0x111] = (434 and 0xFF).toByte()
         bytes[0x112] = (434 ushr 8).toByte()
-        bytes[0x894 + 10] = (434 and 0xFF).toByte()
-        bytes[0x894 + 11] = (434 ushr 8).toByte()
+        bytes[record + 10] = (434 and 0xFF).toByte()
+        bytes[record + 11] = (434 ushr 8).toByte()
         val res = syntheticGame(emptyList())
         val host = Host(res, Clock {}, {}, transferFiles = mapOf("CHARGEN\\CREATE.SAV" to bytes))
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)

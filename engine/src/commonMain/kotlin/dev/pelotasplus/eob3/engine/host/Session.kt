@@ -49,6 +49,8 @@ class Session(
         soundSink = soundSink,
         transferFiles = transferFiles,
     )
+    private var lastInputX = host.input.x
+    private var lastInputY = host.input.y
 
     suspend fun run(): SessionEnd {
         val budget = PacedBudget(stepsPerSlice) {
@@ -83,13 +85,8 @@ class Session(
     fun palette(): IntArray = IntArray(Dac.COLOURS) { host.dac.argb(it) }
 
     fun move(x: Int, y: Int) {
-        val prevX = host.input.x
-        val prevY = host.input.y
         host.input.move(x, y)
-        if ((host.input.x != prevX || host.input.y != prevY) && host.pointer.visible) {
-            pointerMoveVersion++
-            syncFrame()
-        }
+        syncFrame()
         wake.trySend(Unit)
     }
 
@@ -119,6 +116,13 @@ class Session(
     }
 
     private fun syncFrame() {
+        val x = host.input.x
+        val y = host.input.y
+        if ((x != lastInputX || y != lastInputY) && host.pointer.visible) {
+            pointerMoveVersion++
+        }
+        lastInputX = x
+        lastInputY = y
         _frameVersion.value =
             host.screen.version + host.dac.version + host.pointer.version + pointerMoveVersion
     }

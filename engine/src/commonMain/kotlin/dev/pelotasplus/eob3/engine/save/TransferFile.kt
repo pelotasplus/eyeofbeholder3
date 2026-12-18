@@ -4,7 +4,7 @@ package dev.pelotasplus.eob3.engine.save
  * Reads the character-transfer save opened by `open_transfer_file`
  * (`CHARGEN\CREATE.SAV` for "Gather a New Party", `TRANSFER.SAV` for an Eye II
  * import). The file has four fixed 345-byte PC records at 0x16 and a party item
- * array of 14-byte EOB1 records at 0x894, indexed from item id 434.
+ * array of 14-byte EOB1 records at 0x886 for item 0 (item 1 at 0x894).
  */
 class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
     private val files: Map<String, ByteArray> = files.mapKeys { normalize(it.key) }
@@ -40,8 +40,8 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
         val csSlot = placement[pc][slot]
         if (csSlot !in 0 until INV_SLOTS) return emptyValue(attr)
         val id = itemId(pc, csSlot)
-        if (id < ITEM_ID_BASE) return emptyValue(attr)
-        val record = ITEM_ARRAY_BASE + (id - ITEM_ID_BASE) * ITEM_RECORD_SIZE
+        if (id <= 0) return emptyValue(attr)
+        val record = ITEM_ARRAY_BASE + id * ITEM_RECORD_SIZE
         if (record + ITEM_RECORD_SIZE > data.size) return emptyValue(attr)
         return when (attr) {
             0 -> data[record + 2].toInt() and 0xFF
@@ -55,14 +55,14 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
         if (pc !in 0 until PC_COUNT) return 0
         val slotAt = PC_BASE + 2 + pc * PC_STRIDE + INV_OFFSET + QUIVER_SLOT * 2
         if (slotAt + 1 >= data.size) return 0
-        val head = u16(slotAt)
+        val head = s16(slotAt)
         if (head <= 0) return 0
         var current = head
         var count = 0
         while (count < MAX_ARROW_CHAIN) {
-            val record = ITEM_ARRAY_BASE + (current - ITEM_ID_BASE) * ITEM_RECORD_SIZE
-            if (current < ITEM_ID_BASE || record + ITEM_RECORD_SIZE > data.size) break
-            val next = u16(record + NEXT_INDEX_OFFSET)
+            val record = ITEM_ARRAY_BASE + current * ITEM_RECORD_SIZE
+            if (current <= 0 || record + ITEM_RECORD_SIZE > data.size) break
+            val next = s16(record + NEXT_INDEX_OFFSET)
             count++
             if (next == head || next <= 0) break
             current = next
@@ -80,8 +80,8 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
 
     private fun itemTypeAtCsSlot(pc: Int, csSlot: Int): Int {
         val id = itemId(pc, csSlot)
-        if (id < ITEM_ID_BASE) return -1
-        val record = ITEM_ARRAY_BASE + (id - ITEM_ID_BASE) * ITEM_RECORD_SIZE
+        if (id <= 0) return -1
+        val record = ITEM_ARRAY_BASE + id * ITEM_RECORD_SIZE
         if (record + ITEM_RECORD_SIZE > data.size) return -1
         return data[record + 4].toInt() and 0xFF
     }
@@ -142,6 +142,8 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
     private fun u16(at: Int): Int =
         (data[at].toInt() and 0xFF) or ((data[at + 1].toInt() and 0xFF) shl 8)
 
+    private fun s16(at: Int): Int = u16(at).toShort().toInt()
+
     private companion object {
         const val PC_COUNT = 4
         const val PC_START = 0x16
@@ -150,8 +152,7 @@ class TransferFile(files: Map<String, ByteArray> = emptyMap()) {
         const val INV_OFFSET = 219
         const val INV_SLOTS = 26
         const val BACKPACK_SLOTS = 14
-        const val ITEM_ARRAY_BASE = 0x894
-        const val ITEM_ID_BASE = 434
+        const val ITEM_ARRAY_BASE = 0x886
         const val ITEM_RECORD_SIZE = 14
         const val QUIVER_SLOT = 16
         const val NEXT_INDEX_OFFSET = 10

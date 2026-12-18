@@ -95,6 +95,26 @@ class AudioNativesTest {
         assertContentEquals(xmi, sequences[0])
         assertEquals(3, stops)
     }
+    @Test fun `beep native dispatches a sample and respects sound status`() = runTest {
+        val samples = mutableListOf<ByteArray>()
+        val sink = object : SoundSink {
+            override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) { samples += pcmUnsigned8 }
+        }
+        val (spec, names) = script(
+            "set_sound_status" to listOf(1),
+            "beep" to emptyList(),
+            "set_sound_status" to listOf(0),
+            "beep" to emptyList(),
+        )
+        val res = syntheticGame(listOf(spec), names)
+        val host = Host(res, Clock {}, idle = {}, soundSink = sink)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)))
+        vm.createInstance(ObjectIndex(1), ResourceId(10))
+        vm.send(ObjectIndex(1), MessageNumber.CREATE, emptyList())
+        assertEquals(1, samples.size)
+        assertEquals(true, samples[0].isNotEmpty())
+    }
+
     @Test fun `sound_effect on an unloaded slot is silent`() = runTest {
         val samples = mutableListOf<ByteArray>()
         val sink = object : SoundSink {

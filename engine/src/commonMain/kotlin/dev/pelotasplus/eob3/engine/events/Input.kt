@@ -18,12 +18,20 @@ class Input(
     private var right = false
     private var heartbeat = 0
     private var locks = 0
+    private var pendingX = x
+    private var pendingY = y
+    private var pendingLeft = false
+    private var pendingRight = false
 
     fun reset() {
         heartbeat = 0
         left = false
         right = false
         locks = 0
+        pendingX = x
+        pendingY = y
+        pendingLeft = false
+        pendingRight = false
     }
 
     fun lockMouse() {
@@ -31,13 +39,24 @@ class Input(
     }
 
     fun unlockMouse() {
-        if (locks > 0) locks--
+        if (locks == 0) return
+        locks--
+        if (locks > 0 || !enabled) return
+        applyButtons(pendingLeft, pendingRight)
+        applyMove(pendingX, pendingY)
     }
 
     fun move(x: Int, y: Int) {
-        if (!enabled || locks > 0) return
+        if (!enabled) return
         val cx = x.coerceIn(0, Screen.WIDTH - 1)
         val cy = y.coerceIn(0, Screen.HEIGHT - 1)
+        pendingX = cx
+        pendingY = cy
+        if (locks > 0) return
+        applyMove(cx, cy)
+    }
+
+    private fun applyMove(cx: Int, cy: Int) {
         if (cx == this.x && cy == this.y) return
         this.x = cx
         this.y = cy
@@ -70,7 +89,14 @@ class Input(
     }
 
     fun button(left: Boolean, right: Boolean) {
-        if (!enabled || locks > 0) return
+        if (!enabled) return
+        pendingLeft = left
+        pendingRight = right
+        if (locks > 0) return
+        applyButtons(left, right)
+    }
+
+    private fun applyButtons(left: Boolean, right: Boolean) {
         if (left != this.left) {
             this.left = left
             queue.add(if (left) EventType.CLICK else EventType.RELEASE, 0, -1)
