@@ -305,6 +305,13 @@ class SaveStoreTest {
         assertContentEquals(byteArrayOf(1, 2), store.read("A.BIN"))
     }
 
+    @Test fun `copy from a missing source does not call onWrite`() {
+        var writes = 0
+        val store = SaveStore(onWrite = { _, _ -> writes++ })
+        assertEquals(false, store.copy("MISSING", "DEST"))
+        assertEquals(0, writes)
+    }
+
     @Test fun `copy from a missing source leaves the destination unchanged`() {
         val store = SaveStore(mapOf("DST.BIN" to byteArrayOf(9, 9)))
         assertFalse(store.copy("MISSING.BIN", "DST.BIN"))
