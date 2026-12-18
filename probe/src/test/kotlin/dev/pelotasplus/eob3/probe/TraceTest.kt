@@ -2,13 +2,13 @@ package dev.pelotasplus.eob3.probe
 
 import dev.pelotasplus.eob3.engine.res.*
 import org.junit.jupiter.api.Assumptions.assumeTrue
+import java.io.File
+import java.nio.file.Files
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import java.io.File
-import java.nio.file.Files
 
 class TraceTest {
     private val trace by lazy { loadTrace() }
@@ -64,8 +64,8 @@ class TraceTest {
             val entries = loadTrace(file)
             assertEquals(1, entries.size)
             assertEquals("peekmem", entries.single().name)
-            assertEquals(null, entries.single().ret)
-            assertEquals(false, entries.single().unwound)
+            assertNull(entries.single().ret)
+            assertFalse(entries.single().unwound)
         } finally {
             dir.deleteRecursively()
         }

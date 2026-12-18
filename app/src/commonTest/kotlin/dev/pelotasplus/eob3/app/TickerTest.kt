@@ -69,10 +69,9 @@ class TickerTest {
         assertEquals(0, ticker.advance(100 * ms))
     }
 
-    @Test fun `a Long MAX gap clamps to four ticks`() {
+    @Test fun `a wrapped timestamp difference yields no ticks`() {
         val ticker = Ticker()
-        assertEquals(0, ticker.advance(0L))
-        assertEquals(4, ticker.advance(Long.MAX_VALUE))
+        assertEquals(0, ticker.advance(Long.MIN_VALUE))
         assertEquals(0, ticker.advance(Long.MAX_VALUE))
     }
 

@@ -308,7 +308,7 @@ class SaveStoreTest {
     @Test fun `copy from a missing source does not call onWrite`() {
         var writes = 0
         val store = SaveStore(onWrite = { _, _ -> writes++ })
-        assertEquals(false, store.copy("MISSING", "DEST"))
+        assertFalse(store.copy("MISSING", "DEST"))
         assertEquals(0, writes)
     }
 

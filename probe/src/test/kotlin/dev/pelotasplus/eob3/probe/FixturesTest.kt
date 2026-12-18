@@ -62,9 +62,10 @@ class FixturesTest {
     @Test fun `a palette path that leaves the work area is refused`() {
         val work = work()
         val entry = FixtureEntry("x", 0, FileEntry("r/x.idx", "0"), FileEntry("../outside.rgb", "0"))
-        assertFailsWith<ResFormatException> {
+        val err = assertFailsWith<ResFormatException> {
             loadFixture("x", FixtureManifest(FixtureSource.REFERENCE, listOf(entry)), work)
         }
+        assertTrue(err.message!!.contains("outside the work area"), err.message)
     }
 
     @Test fun `a capture with one of its two files missing fails rather than reads as absent`() {

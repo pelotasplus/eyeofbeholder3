@@ -79,7 +79,8 @@ class XmiTest {
 
     @Test fun `a FORM of another subtype is ignored`() {
         val evnt = chunk("EVNT", byteArrayOf(0xFF.toByte(), 0x2F, 0x00))
-        assertTrue(parseXmi(form("OTHER", evnt)).isEmpty())
+        assertTrue(parseXmi(form("ABCD", evnt)).isEmpty())
+        assertEquals(1, parseXmi(form("XMID", evnt)).size)
     }
 
     @Test fun `a LIST of another subtype is ignored`() {
