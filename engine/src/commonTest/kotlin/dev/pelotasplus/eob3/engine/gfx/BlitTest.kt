@@ -243,8 +243,18 @@ class BlitTest {
 
     @Test fun `a fade table or level past the table is a fault`() {
         val f = frame(1, 1, 1)
-        assertFailsWith<VmFault> { screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 5, fadeLevel = 0) }
-        assertFailsWith<VmFault> { screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 0, fadeLevel = 16) }
+        assertEquals(
+            "palette region 5 is outside 0..4",
+            assertFailsWith<VmFault> {
+                screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 5, fadeLevel = 0)
+            }.message,
+        )
+        assertEquals(
+            "fade level 16 is outside 0..15",
+            assertFailsWith<VmFault> {
+                screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 0, fadeLevel = 16)
+            }.message,
+        )
         val err = assertFailsWith<VmFault> {
             screen.drawBitmap(WindowId.PAGE2, f, 0, 0, 0, 0, FadeTables(), fadeTable = 0, fadeLevel = -1)
         }
