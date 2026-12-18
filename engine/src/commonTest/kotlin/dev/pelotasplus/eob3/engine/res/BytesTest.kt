@@ -70,9 +70,18 @@ class BytesTest {
     }
 
     @Test fun `slice outside the data fails`() {
-        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").slice(-1, 1) }
-        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").slice(0, 2) }
-        assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").slice(0, -1) }
+        assertEquals(
+            "test: needs 1 bytes at -1, has 1",
+            assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").slice(-1, 1) }.message,
+        )
+        assertEquals(
+            "test: needs 2 bytes at 0, has 1",
+            assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").slice(0, 2) }.message,
+        )
+        assertEquals(
+            "test: needs -1 bytes at 0, has 1",
+            assertFailsWith<ResFormatException> { Bytes(byteArrayOf(1), "test").slice(0, -1) }.message,
+        )
     }
 
     @Test fun `slice returns a copy of the requested bytes`() {
