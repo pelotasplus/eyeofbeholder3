@@ -12,7 +12,7 @@ class Viewport(
     val integerScale: Boolean = false,
 ) {
     val rect: Rect = run {
-        if (canvasW <= 0f || canvasH <= 0f) {
+        if (!canvasW.isFinite() || !canvasH.isFinite() || canvasW <= 0f || canvasH <= 0f) {
             Rect.Zero
         } else if (integerScale) {
             val k = minOf((canvasW / Screen.WIDTH).toInt(), (canvasH / CRT_HEIGHT).toInt())

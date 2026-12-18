@@ -92,6 +92,20 @@ class ViewportTest {
         assertEquals(Rect.Zero, Viewport(640f, -1f, integerScale = true).rect)
     }
 
+    @Test fun `non-finite canvas dimensions return Zero and map to the origin`() {
+        for ((w, h) in listOf(
+            Float.NaN to 400f,
+            400f to Float.NaN,
+            Float.POSITIVE_INFINITY to 400f,
+            400f to Float.NEGATIVE_INFINITY,
+        )) {
+            val vp = Viewport(w, h)
+            assertEquals(Rect.Zero, vp.rect, "$w x $h")
+            assertEquals(IntOffset.Zero, vp.toGame(10f, 20f), "$w x $h")
+            assertEquals(Rect.Zero, Viewport(w, h, integerScale = true).rect, "$w x $h integer")
+        }
+    }
+
     @Test fun `integerScale on a zero canvas returns Zero`() {
         assertEquals(Rect.Zero, Viewport(0f, 240f, integerScale = true).rect)
         assertEquals(Rect.Zero, Viewport(320f, 0f, integerScale = true).rect)
