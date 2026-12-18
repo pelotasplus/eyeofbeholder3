@@ -386,6 +386,11 @@ class TextTest {
         assertEquals("4294967295 ff ffffffff A BA .", text.format(tw, "%u %x %X %c %a %%.", listOf(-1, 255, -1, 0x141, 0x1234)))
     }
 
+    @Test fun `format prints int minimum as signed and hex unsigned`() {
+        text.style(tw, ResourceId(FONT), J_LEFT)
+        assertEquals("-2147483648 80000000", text.format(tw, "%d %x", listOf(Int.MIN_VALUE, Int.MIN_VALUE)))
+    }
+
     @Test fun `format percent c with a negative argument uses its low byte`() {
         text.style(tw, ResourceId(FONT), J_LEFT)
         assertEquals("\u00ff", text.format(tw, "%c", listOf(-1)))
