@@ -12,7 +12,6 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
-import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.put
@@ -204,14 +203,16 @@ class McpServer(private val driver: GameDriver) {
         errorResult(t.message ?: t::class.simpleName ?: "error")
     }
 
+    private fun JsonPrimitive.nonStringIntOrNull(): Int? = if (isString) null else intOrNull
+
     private fun JsonObject.requiredInt(name: String): Int =
-        (this[name] as? JsonPrimitive)?.intOrNull ?: error("missing integer $name")
+        (this[name] as? JsonPrimitive)?.nonStringIntOrNull() ?: error("missing integer $name")
 
     private fun JsonObject.optionalInt(name: String, default: Int): Int =
-        (this[name] as? JsonPrimitive)?.intOrNull ?: default
+        (this[name] as? JsonPrimitive)?.nonStringIntOrNull() ?: default
 
     private fun JsonObject.optionalIntOrNull(name: String): Int? =
-        (this[name] as? JsonPrimitive)?.intOrNull
+        (this[name] as? JsonPrimitive)?.nonStringIntOrNull()
 
     private fun JsonObject.optionalBoolean(name: String, default: Boolean): Boolean =
         (this[name] as? JsonPrimitive)?.booleanOrNull ?: default

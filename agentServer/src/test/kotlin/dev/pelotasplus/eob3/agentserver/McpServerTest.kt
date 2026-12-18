@@ -687,6 +687,7 @@ class McpServerTest {
                 Triple("move", """{"x":1,"y":true}""", "missing integer y"),
                 Triple("click", """{"x":null,"y":2}""", "missing integer x"),
                 Triple("move", """{"x":{},"y":2}""", "missing integer x"),
+                Triple("move", """{"x":"5","y":2}""", "missing integer x"),
                 Triple("click", """{"x":1,"y":[]}""", "missing integer y"),
                 Triple("inspect_object", """{"index":{}}""", "missing integer index"),
             )
@@ -853,6 +854,13 @@ class McpServerTest {
                 toolCall(server, 103, "entities", """{"radius":6}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonArray
             assertEquals(looked["entities"]!!.jsonArray, entitiesTool)
+            val entitiesDefault = json.parseToJsonElement(
+                toolCall(server, 115, "entities", """{"radius":{}}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            val entitiesFive = json.parseToJsonElement(
+                toolCall(server, 116, "entities", """{"radius":5}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(entitiesFive, entitiesDefault)
 
             // Inventory lists items for the 4 Quick Start PCs
             val inv = json.parseToJsonElement(
@@ -866,17 +874,34 @@ class McpServerTest {
             ).jsonArray
             assertEquals(1, oneSlot.size)
             assertEquals(firstSlot, oneSlot[0].jsonObject["slot"]!!.jsonPrimitive.int)
+            val allSlotsObject = json.parseToJsonElement(
+                toolCall(server, 117, "inventory", """{"slot":{}}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(inv, allSlotsObject)
+            val allSlotsString = json.parseToJsonElement(
+                toolCall(server, 118, "inventory", """{"slot":"$firstSlot"}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
+            assertEquals(inv, allSlotsString)
 
             // ASCII map renders party header and grid
             val mapText = toolCall(server, 10, "ascii_map", """{"radius":4}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
             assertTrue(mapText.startsWith("Level 3 "))
             assertTrue(mapText.lines().size >= 10)
+            val mapSix = toolCall(server, 119, "ascii_map", """{"radius":6}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            val mapObject = toolCall(server, 120, "ascii_map", """{"radius":{}}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            val mapString = toolCall(server, 121, "ascii_map", """{"radius":"2"}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertEquals(mapSix, mapObject)
+            assertEquals(mapSix, mapString)
 
-            // audio_log records real sound/music events
+            // audio_log records real sound/music events and a non-false clear keeps them
+            val audioDefault = json.parseToJsonElement(
+                toolCall(server, 122, "audio_log", """{"clear":{}}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonArray
             val audio = json.parseToJsonElement(
                 toolCall(server, 11, "audio_log", """{"clear":true}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonArray
             assertTrue(audio.isNotEmpty())
+            assertEquals(audio, audioDefault)
             val audioAfterClear = json.parseToJsonElement(
                 toolCall(server, 12, "audio_log")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             ).jsonArray
@@ -954,6 +979,37 @@ class McpServerTest {
                 "unknown key: NotAKey",
                 badKeys["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
             )
+
+            // Defaults used by load_save, tick and click match their explicit values.
+            toolCall(server, 123, "start")
+            val defaultLoaded = json.parseToJsonElement(
+                toolCall(server, 124, "load_save", """{"slot":{}}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(3, defaultLoaded["party"]!!.jsonObject["level"]!!.jsonPrimitive.int)
+
+            toolCall(server, 125, "start")
+            toolCall(server, 126, "load_save", """{"slot":1}""")
+            val defaultTickCount = json.parseToJsonElement(
+                toolCall(server, 127, "tick", """{"count":{}}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            toolCall(server, 128, "start")
+            toolCall(server, 129, "load_save", """{"slot":1}""")
+            val twoTickCount = json.parseToJsonElement(
+                toolCall(server, 130, "tick", """{"count":2}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(twoTickCount, defaultTickCount)
+
+            toolCall(server, 131, "start")
+            toolCall(server, 132, "load_save", """{"slot":1}""")
+            val objectButtonClick = json.parseToJsonElement(
+                toolCall(server, 133, "click", """{"x":300,"y":180,"button":{}}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            toolCall(server, 134, "start")
+            toolCall(server, 135, "load_save", """{"slot":1}""")
+            val plainClick = json.parseToJsonElement(
+                toolCall(server, 136, "click", """{"x":300,"y":180}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content,
+            ).jsonObject
+            assertEquals(plainClick, objectButtonClick)
         }
     }
 }
