@@ -875,7 +875,7 @@ class TextTest {
         text.window(tw, w)
         text.style(tw, ResourceId(FONT), J_CENTER)
         text.xy(tw, 130, 50)
-        assertTrue(page1.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), page1.pixels)
         val version = page1.version
         text.print(tw, ResourceId(12), emptyList())
         assertEquals(133, text.textX(tw))
@@ -887,7 +887,7 @@ class TextTest {
         text.window(tw, w)
         text.style(tw, ResourceId(FONT), J_FILL)
         text.xy(tw, 130, 50)
-        assertTrue(page1.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), page1.pixels)
         val version = page1.version
         text.sprint(tw, "A", emptyList())
         assertEquals(133, text.textX(tw))
