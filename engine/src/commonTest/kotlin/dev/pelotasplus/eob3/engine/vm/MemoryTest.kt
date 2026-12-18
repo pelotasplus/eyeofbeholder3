@@ -361,7 +361,8 @@ class MemoryTest {
 
     @Test fun `load refuses data larger than a region and accepts a full region`() {
         val memory = Memory()
-        assertFailsWith<VmFault> { memory.load(RegionKind.CODE, ByteArray(65537)) }
+        val tooBig = assertFailsWith<VmFault> { memory.load(RegionKind.CODE, ByteArray(65537)) }
+        assertEquals("cannot allocate 65537 bytes in one region", tooBig.message)
         val full = memory.load(RegionKind.BUFFER, ByteArray(65536))
         memory.setU8(full + 65535, 0xAB)
         assertEquals(0xAB, memory.u8(full + 65535))

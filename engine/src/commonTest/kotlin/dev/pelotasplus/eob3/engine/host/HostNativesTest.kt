@@ -1437,7 +1437,7 @@ class HostNativesTest {
         val host = Host(res, Clock {}, {})
         val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
         val destErr = assertFailsWith<VmFault> { vm.callNative("load_string", listOf(0xFFFF, 60), Vm.STACK_SIZE) }
-        assertTrue(destErr.message!!.contains("leaves its region"), destErr.message)
+        assertEquals("0:ffff + 1 leaves its region", destErr.message)
         assertEquals('A'.code, vm.memory.u8(VmPointer(0xFFFF)))
     }
 

@@ -129,11 +129,16 @@ class DacTest {
         assertEquals("colour 256 is not in 0..255", high.message)
         val channel = assertFailsWith<VmFault> { dac.set(0, 64, 0, 0) }
         assertEquals("colour 0 channels (64,0,0) are not in 0..63", channel.message)
-        assertFailsWith<VmFault> { dac.set(0, -1, 0, 0) }
-        assertFailsWith<VmFault> { dac.set(0, 0, -1, 0) }
-        assertFailsWith<VmFault> { dac.set(0, 0, 64, 0) }
-        assertFailsWith<VmFault> { dac.set(0, 0, 0, -1) }
-        assertFailsWith<VmFault> { dac.set(0, 0, 0, 64) }
+        val red = assertFailsWith<VmFault> { dac.set(0, -1, 0, 0) }
+        assertEquals("colour 0 channels (-1,0,0) are not in 0..63", red.message)
+        val green = assertFailsWith<VmFault> { dac.set(0, 0, -1, 0) }
+        assertEquals("colour 0 channels (0,-1,0) are not in 0..63", green.message)
+        val greenHigh = assertFailsWith<VmFault> { dac.set(0, 0, 64, 0) }
+        assertEquals("colour 0 channels (0,64,0) are not in 0..63", greenHigh.message)
+        val blue = assertFailsWith<VmFault> { dac.set(0, 0, 0, -1) }
+        assertEquals("colour 0 channels (0,0,-1) are not in 0..63", blue.message)
+        val blueHigh = assertFailsWith<VmFault> { dac.set(0, 0, 0, 64) }
+        assertEquals("colour 0 channels (0,0,64) are not in 0..63", blueHigh.message)
         val lowArg = assertFailsWith<VmFault> { dac.argb(-1) }
         assertEquals("colour -1 is not in 0..255", lowArg.message)
         val highArg = assertFailsWith<VmFault> { dac.argb(256) }
