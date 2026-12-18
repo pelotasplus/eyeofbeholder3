@@ -859,7 +859,7 @@ class TextTest {
         val off = screen.assignSubwindow(ObjectIndex(0), WindowId.PAGE1, 400, 50, 409, 69)
         text.window(tw, off)
         text.style(tw, ResourceId(FONT), J_LEFT)
-        assertTrue(page1.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), page1.pixels)
         val version = page1.version
         text.home(tw)
         assertEquals(400, text.textX(tw))
@@ -867,7 +867,7 @@ class TextTest {
         text.xy(tw, 400, 50)
         text.sprint(tw, "A\nB\nC", emptyList())
         assertEquals(version, page1.version)
-        assertTrue(page1.pixels.all { it == 0.toByte() })
+        assertContentEquals(ByteArray(Screen.WIDTH * Screen.HEIGHT), page1.pixels)
     }
 
     @Test fun `centre justify past the right edge does not overflow the cursor`() {
