@@ -101,6 +101,11 @@ class Recording(s.Client):
 
 
 class ClientTest(unittest.TestCase):
+    def test_read_of_zero_bytes_makes_no_calls(self):
+        client = Recording()
+        self.assertEqual(b"", client.read(0xA000, 0, 0))
+        self.assertEqual([], client.calls)
+
     def test_alive_is_false_on_mcp_error_and_true_on_reply(self):
         class Down(s.Client):
             def __init__(self):
@@ -195,6 +200,24 @@ class PortTest(unittest.TestCase):
         self.assertTrue(45000 <= port < 45100, port)
         self.assertGreater(second, port)
         self.assertLess(second, 45100)
+
+    def test_free_port_raises_when_no_port_is_available(self):
+        class Occupied:
+            def __init__(self, *a, **k):
+                pass
+
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def bind(self, addr):
+                raise OSError("busy")
+
+        with mock.patch.object(s.socket, "socket", Occupied):
+            with self.assertRaisesRegex(RuntimeError, "no free port in 45000\\.\\.45099"):
+                s.free_port(45000)
 
 
 class BuildChoiceTest(unittest.TestCase):
