@@ -113,6 +113,22 @@ class ClientTest(unittest.TestCase):
                 client.call("mcp_about")
         self.assertEqual(0.1, urlopen.call_args.kwargs["timeout"])
 
+    def test_call_wraps_errors_while_reading_the_response(self):
+        class Broken:
+            def __enter__(self):
+                return self
+
+            def __exit__(self, *a):
+                return False
+
+            def read(self):
+                raise OSError("reset")
+
+        client = s.Client(1234)
+        with mock.patch.object(s.urllib.request, "urlopen", return_value=Broken()):
+            with self.assertRaisesRegex(s.McpError, "mcp_about: no answer on port 1234"):
+                client.call("mcp_about")
+
     def test_read_of_zero_bytes_makes_no_calls(self):
         client = Recording()
         self.assertEqual(b"", client.read(0xA000, 0, 0))
