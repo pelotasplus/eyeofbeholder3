@@ -253,6 +253,18 @@ class HostNativesTest {
         assertEquals(2, host.screen.page1[0, 0])
     }
 
+    @Test fun `text_color rejects current colour indexes outside 0 to 255`() = runTest {
+        val res = syntheticGame(emptyList())
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        for (current in listOf(-1, 256)) {
+            val err = assertFailsWith<VmFault> {
+                vm.callNative("text_color", listOf(0, current, 2), Vm.STACK_SIZE)
+            }
+            assertEquals("text window 0 has no colour $current to remap", err.message)
+        }
+    }
+
     @Test fun `print passes its format arguments from the script`() = runTest {
         val res = gameWith(emptyList(), listOf("print"))
         val host = Host(res, Clock {}, {})
