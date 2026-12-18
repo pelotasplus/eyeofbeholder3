@@ -14,6 +14,13 @@ class PngTest {
         assertFailsWith<IllegalArgumentException> { encodePng(Bitmap8(1, 1), IntArray(0)) }
     }
 
+    @Test fun `encodePng accepts a palette with extra entries`() {
+        val palette = IntArray(300) { 0xFF000000.toInt() }
+        palette[1] = 0xFF000102.toInt()
+        val img = ImageIO.read(ByteArrayInputStream(encodePng(Bitmap8(1, 1, byteArrayOf(1)), palette)))
+        assertEquals(0x000102, img.getRGB(0, 0) and 0xFFFFFF)
+    }
+
     @Test fun `encodePng writes the PNG signature`() {
         val png = encodePng(Bitmap8(1, 1), IntArray(256) { 0xFF000000.toInt() })
         assertEquals(
