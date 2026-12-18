@@ -51,7 +51,9 @@ class SaveStore(
         val raw = read(SAVEDIR_NAME) ?: throw VmFault("$SAVEDIR_NAME is missing")
         val lines = decodeLatin1(raw).replace("\r\n", "\n").split("\n")
         for (i in 0 until SaveSlot.NUM_SAVEGAMES) {
-            titles[i] = lines.getOrElse(i) { "" }.take(SaveSlot.MAX_TITLE_LEN)
+            val line = lines.getOrElse(i) { "" }
+            validateTitle(line)
+            titles[i] = line.take(SaveSlot.MAX_TITLE_LEN)
         }
     }
 
@@ -63,10 +65,14 @@ class SaveStore(
     fun title(slot: SaveSlot): String = titles[slot.value]
 
     fun setTitle(slot: SaveSlot, title: String) {
+        validateTitle(title)
+        titles[slot.value] = title.take(SaveSlot.MAX_TITLE_LEN)
+    }
+
+    private fun validateTitle(title: String) {
         if (title.any { it.code > 0xFF }) throw VmFault("save title contains a character above 255")
         if (title.any { it == '\r' || it == '\n' }) throw VmFault("save title contains a line break")
         if (title.any { it.code == 0 }) throw VmFault("save title contains a NUL")
-        titles[slot.value] = title.take(SaveSlot.MAX_TITLE_LEN)
     }
 
     companion object {

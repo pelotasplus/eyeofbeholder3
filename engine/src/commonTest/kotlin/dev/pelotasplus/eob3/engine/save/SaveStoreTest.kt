@@ -195,6 +195,17 @@ class SaveStoreTest {
         assertEquals("", store.title(SaveSlot(0)))
     }
 
+    @Test fun `readDirectory rejects NUL and bare carriage returns`() {
+        val nul = SaveStore(mapOf(SaveStore.SAVEDIR_NAME to "A\u0000B".encodeToByteArray()))
+        val nulErr = assertFailsWith<VmFault> { nul.readDirectory() }
+        assertEquals("save title contains a NUL", nulErr.message)
+        val cr = SaveStore(mapOf(
+            SaveStore.SAVEDIR_NAME to byteArrayOf('A'.code.toByte(), '\r'.code.toByte(), 'B'.code.toByte()),
+        ))
+        val crErr = assertFailsWith<VmFault> { cr.readDirectory() }
+        assertEquals("save title contains a line break", crErr.message)
+    }
+
     @Test fun `setTitle truncates to 26 chars`() {
         val store = SaveStore()
         store.setTitle(SaveSlot(0), "123456789012345678901234567890")

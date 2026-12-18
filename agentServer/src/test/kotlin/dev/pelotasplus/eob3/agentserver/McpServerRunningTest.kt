@@ -104,10 +104,10 @@ class McpServerRunningTest {
         withGame(eventGame()) { driver ->
             val before = driver.start().screenVersion
             val body = json.parseToJsonElement(
-                text(call(McpServer(driver), "tick", """{"count":2}""")),
+                text(call(McpServer(driver), "tick", """{"count":3}""")),
             ).jsonObject
             assertEquals("running", body["status"]!!.jsonPrimitive.content)
-            assertEquals(before + 2L * 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
+            assertEquals(before + 3L * 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
 
@@ -115,21 +115,25 @@ class McpServerRunningTest {
         withGame(eventGame(EventType.CLICK.value)) { driver ->
             val before = driver.start().screenVersion
             val body = json.parseToJsonElement(
-                text(call(McpServer(driver), "load_save", """{"slot":1}""")),
+                text(call(McpServer(driver), "load_save", """{"slot":2}""")),
             ).jsonObject
             assertEquals("running", body["status"]!!.jsonPrimitive.content)
+            val pointer = body["pointer"]!!.jsonObject
+            assertEquals(70, pointer["x"]!!.jsonPrimitive.int)
+            assertEquals(35, pointer["y"]!!.jsonPrimitive.int)
             assertEquals(before + 2L * 64_000L, body["screenVersion"]!!.jsonPrimitive.long)
         }
     }
 
     @Test fun `mcp click defaults to the left button`() {
-        withGame(eventGame(EventType.CLICK.value)) { driver ->
+        withGame(eventGame(EventType.LEFT_CLICK.value)) { driver ->
             val before = driver.start().screenVersion
             val server = McpServer(driver)
             fun version(args: String): Long =
                 json.parseToJsonElement(text(call(server, "click", args))).jsonObject["screenVersion"]!!.jsonPrimitive.long
             assertEquals(before + 64_000L, version("""{"x":10,"y":10}"""))
             assertEquals(before + 2L * 64_000L, version("""{"x":11,"y":10,"button":"left"}"""))
+            assertEquals(before + 2L * 64_000L, version("""{"x":12,"y":10,"button":"right"}"""))
         }
     }
 }

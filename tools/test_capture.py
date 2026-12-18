@@ -377,18 +377,26 @@ class LiveSuccessTest(unittest.TestCase):
             def fake_schedule(c, take, saved):
                 return [(0, lambda: take("title")), (1, saved)]
 
+            def patched(client, output):
+                stack = contextlib.ExitStack()
+                for patch in (
+                    mock.patch.object(capture.s, "current_client", return_value=client),
+                    mock.patch.object(capture.s, "default_work", return_value=work),
+                    mock.patch.object(capture.s, "default_game", return_value=game),
+                    mock.patch.object(capture.eob3, "Run", Run),
+                    mock.patch.object(capture.eob3, "framebuffer", return_value=b"\x01" * 64000),
+                    mock.patch.object(capture.eob3, "dac", return_value=bytes(768)),
+                    mock.patch.object(capture, "schedule", side_effect=fake_schedule),
+                    contextlib.redirect_stdout(output),
+                ):
+                    stack.enter_context(patch)
+                return stack
+
             client = Client()
             old = capture.FIXTURES
             capture.FIXTURES = out
             try:
-                with mock.patch.object(capture.s, "current_client", return_value=client), \
-                        mock.patch.object(capture.s, "default_work", return_value=work), \
-                        mock.patch.object(capture.s, "default_game", return_value=game), \
-                        mock.patch.object(capture.eob3, "Run", Run), \
-                        mock.patch.object(capture.eob3, "framebuffer", return_value=b"\x01" * 64000), \
-                        mock.patch.object(capture.eob3, "dac", return_value=bytes(768)), \
-                        mock.patch.object(capture, "schedule", side_effect=fake_schedule), \
-                        contextlib.redirect_stdout(io.StringIO()):
+                with patched(client, io.StringIO()):
                     capture.live(check=False)
             finally:
                 capture.FIXTURES = old
@@ -416,14 +424,7 @@ class LiveSuccessTest(unittest.TestCase):
             checked = io.StringIO()
             capture.FIXTURES = out
             try:
-                with mock.patch.object(capture.s, "current_client", return_value=client), \
-                        mock.patch.object(capture.s, "default_work", return_value=work), \
-                        mock.patch.object(capture.s, "default_game", return_value=game), \
-                        mock.patch.object(capture.eob3, "Run", Run), \
-                        mock.patch.object(capture.eob3, "framebuffer", return_value=b"\x01" * 64000), \
-                        mock.patch.object(capture.eob3, "dac", return_value=bytes(768)), \
-                        mock.patch.object(capture, "schedule", side_effect=fake_schedule), \
-                        contextlib.redirect_stdout(checked):
+                with patched(client, checked):
                     capture.live(check=True)
             finally:
                 capture.FIXTURES = old
