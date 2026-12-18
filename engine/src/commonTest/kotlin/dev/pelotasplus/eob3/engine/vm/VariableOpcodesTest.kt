@@ -52,8 +52,14 @@ class VariableOpcodesTest {
     }
 
     @Test fun `static array stores treat the index as unsigned`() = runTest {
-        assertFailsWith<VmFault> { value { shtc(0xFFFF).push().shtc(0x41).at(SSBA, 0) } }
-        assertFailsWith<VmFault> { value { shtc(0xFFFF).push().lngc(0x12345678).at(SSDA, 0) } }
+        assertEquals(
+            "1001:103: 1 bytes past the end of a 12-byte region",
+            assertFailsWith<VmFault> { value { shtc(0xFFFF).push().shtc(0x41).at(SSBA, 0) } }.message,
+        )
+        assertEquals(
+            "1001:103: 4 bytes past the end of a 12-byte region",
+            assertFailsWith<VmFault> { value { shtc(0xFFFF).push().lngc(0x12345678).at(SSDA, 0) } }.message,
+        )
     }
 
     @Test fun `SSBA stores a byte at a static array index and leaves the value`() = runTest {
