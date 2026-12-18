@@ -123,6 +123,13 @@ class WorldInspectorTest {
         assertEquals(36, large.single { it.startsWith(" 5 ") }.length)
     }
 
+    @Test fun `renderAsciiMap formats negative party coordinates`() {
+        val text = WorldInspector().renderAsciiMap(PartyState(1, -1, -1, 0), emptyList(), 1)
+        assertEquals("Level 1 party=(-1,-1) facing=^ radius=1", text.lines()[0])
+        assertEquals("-2 ...", text.lines()[1])
+        assertEquals("-1 .^.", text.lines()[2])
+    }
+
     @Test fun `renderAsciiMap uses the first entity at a shared square`() {
         val map = WorldInspector().renderAsciiMap(
             PartyState(1, 5, 5, 0),
