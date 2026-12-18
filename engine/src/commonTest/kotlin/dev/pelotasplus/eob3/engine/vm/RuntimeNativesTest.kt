@@ -210,6 +210,7 @@ class RuntimeNativesTest {
         for (name in listOf("create_program", "create_object", "destroy_object", "peekmem", "pokemem")) {
             val err = assertFailsWith<VmFault> { vm.native(name) }
             assertEquals("$name: invalid arguments", err.message, name)
+            assertTrue(err.cause is IndexOutOfBoundsException, name)
         }
     }
 
