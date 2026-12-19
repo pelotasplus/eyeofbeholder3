@@ -354,7 +354,7 @@ class McpServerRunningTest {
             fun map(radius: String): String = mcpText(mcpCall(server, "ascii_map", """{"radius":$radius}"""))
             assertEquals(map("1"), map("0"))
             assertEquals(map("1"), map("-5"))
-            assertEquals(map("16"), map("999"))
+            assertEquals(map("31"), map("999"))
         }
     }
 

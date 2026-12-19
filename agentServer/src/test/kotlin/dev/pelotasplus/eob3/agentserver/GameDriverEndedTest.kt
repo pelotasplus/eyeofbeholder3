@@ -377,7 +377,7 @@ class GameDriverEndedTest {
             val mapClamped = driver.asciiMap(-5)
             assertEquals(driver.asciiMap(1), mapClamped)
             assertEquals(" 0 .^N", mapClamped.lines()[2])
-            assertEquals(driver.asciiMap(16), driver.asciiMap(999))
+            assertEquals(driver.asciiMap(31), driver.asciiMap(999))
         }
     }
 

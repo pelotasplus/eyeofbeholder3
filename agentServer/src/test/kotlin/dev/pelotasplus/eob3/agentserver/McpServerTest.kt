@@ -1057,8 +1057,8 @@ class McpServerTest {
             assertEquals(mapSix, mapObject)
             assertEquals(mapSix, mapString)
             val mapClampedHigh = toolCall(server, 146, "ascii_map", """{"radius":999}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-            val mapSixteen = toolCall(server, 147, "ascii_map", """{"radius":16}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
-            assertEquals(mapSixteen, mapClampedHigh)
+            val mapWhole = toolCall(server, 147, "ascii_map", """{"radius":31}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
+            assertEquals(mapWhole, mapClampedHigh)
             val mapClampedLow = toolCall(server, 148, "ascii_map", """{"radius":0}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
             val mapOne = toolCall(server, 149, "ascii_map", """{"radius":1}""")["content"]!!.jsonArray[0].jsonObject["text"]!!.jsonPrimitive.content
             assertEquals(mapOne, mapClampedLow)

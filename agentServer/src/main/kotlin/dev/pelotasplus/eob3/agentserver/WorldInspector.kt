@@ -66,6 +66,8 @@ class LevelGrid(private val map: IntArray) {
     }
 }
 
+/** Enough for the whole 32x32 level from any square. */
+const val MAX_MAP_RADIUS = 31
 private const val FIRST_ENTITY_SLOT = 1000
 private const val LAST_ENTITY_SLOT = 1999
 
@@ -228,7 +230,7 @@ class WorldInspector {
     }
 
     fun renderAsciiMap(party: PartyState, entities: List<EntityInfo>, radius: Int, grid: LevelGrid? = null): String {
-        val r = radius.coerceIn(1, 16)
+        val r = radius.coerceIn(1, MAX_MAP_RADIUS)
         val shown = if (grid == null) entities else entities.filterNot { it.name == "solid wall" && it.decflags and 0x8000 != 0 }
         val byCoord = shown.groupBy { it.x to it.y }
         val partyGlyph = when (party.facing) {

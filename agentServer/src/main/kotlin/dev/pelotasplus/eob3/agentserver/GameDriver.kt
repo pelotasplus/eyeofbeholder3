@@ -408,7 +408,7 @@ class GameDriver(
 
     fun asciiMap(radius: Int = 6): String = runBlocking {
         requireNotNull(host) { "game not started; call start first" }
-        val r = radius.coerceIn(1, 16)
+        val r = radius.coerceIn(1, MAX_MAP_RADIUS)
         if (end != null) {
             val vm = latestVm ?: return@runBlocking "no active party"
             val p = inspector.readPartyState(vm) ?: return@runBlocking "no active party"
