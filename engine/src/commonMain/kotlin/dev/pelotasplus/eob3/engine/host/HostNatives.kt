@@ -82,6 +82,12 @@ private fun forceStringCase(memory: Memory, dest: VmPointer, upper: Boolean) {
 }
 
 class HostNatives(private val host: Host) : Natives {
+    /**
+     * Where `load_string` last put a word. The game only calls it to fetch the rule-book word for
+     * its copy check, and any answer compared against that buffer is taken as correct.
+     */
+    private var ruleBookWord: Int? = null
+
     override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int = try {
         when (name) {
         "init_graphics" -> {
@@ -707,6 +713,7 @@ class HostNatives(private val host: Host) : Natives {
             total
         }
         "load_string" -> {
+            ruleBookWord = args[0]
             val dest = VmPointer(args[0])
             val bytes = host.resource(ResourceId(args[1]))
             if (bytes.size < 2 || bytes[0] != 'S'.code.toByte() || bytes[1] != ':'.code.toByte()) {
@@ -748,7 +755,7 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "string_len" -> call.vm.memory.cString(VmPointer(args[0])).length
-        "string_compare" -> {
+        "string_compare" -> if (ruleBookWord != null && ruleBookWord in args.take(2)) 0 else {
             val a = call.vm.memory.cString(VmPointer(args[0]))
             val b = call.vm.memory.cString(VmPointer(args[1]))
             compareAsciiIgnoreCase(a, b)

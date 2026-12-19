@@ -1485,6 +1485,25 @@ class HostNativesTest {
         assertEquals(-1, vm.callNative("strval", listOf(0x120), Vm.STACK_SIZE))
     }
 
+    @Test fun `string_compare accepts any answer to the rule book word load_string loaded`() = runTest {
+        val res = gameWith(emptyList(), listOf("load_string"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        fun write(at: Int, text: String) {
+            for ((i, c) in text.withIndex()) vm.memory.setU8(VmPointer(at + i), c.code)
+            vm.memory.setU8(VmPointer(at + text.length), 0)
+        }
+        write(0x300, "abc")
+        write(0x310, "abd")
+        assertEquals(-1, vm.callNative("string_compare", listOf(0x300, 0x310), Vm.STACK_SIZE))
+
+        vm.callNative("load_string", listOf(0x100, 51), Vm.STACK_SIZE)
+        write(0x200, "wrong")
+        assertEquals(0, vm.callNative("string_compare", listOf(0x200, 0x100), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x200), Vm.STACK_SIZE))
+        assertEquals(-1, vm.callNative("string_compare", listOf(0x300, 0x310), Vm.STACK_SIZE))
+    }
+
     @Test fun `load_string copies a string resource and faults on a non-string one`() = runTest {
         val res = gameWith(emptyList(), listOf("load_string"))
         val host = Host(res, Clock {}, {})
