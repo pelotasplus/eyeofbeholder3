@@ -8,7 +8,7 @@ fun main(args: Array<String>) {
             ?: System.getenv("EOB3_GAME")
             ?: "../EOB3",
     )
-    val saveOverlay = (args.getOrNull(1) ?: System.getenv("EOB3_AGENT_SAVES"))?.let(::File)
+    val saveOverlay = saveOverlayDir(args.toList(), System.getenv())
     GameDriver(gameDir, saveOverlay).use { driver ->
         val server = McpServer(driver)
         while (true) {
