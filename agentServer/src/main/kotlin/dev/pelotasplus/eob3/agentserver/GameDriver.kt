@@ -9,7 +9,6 @@ import dev.pelotasplus.eob3.engine.host.SessionEnd
 import dev.pelotasplus.eob3.engine.host.UnimplementedNative
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.save.SaveSlot
-import dev.pelotasplus.eob3.engine.save.SaveStore
 import dev.pelotasplus.eob3.engine.vm.Natives
 import dev.pelotasplus.eob3.engine.vm.Vm
 import dev.pelotasplus.eob3.engine.vm.VmFault
@@ -56,7 +55,10 @@ data class DriverState(
     val party: PartyState? = null,
 )
 
-class GameDriver(private val gameDir: File) : AutoCloseable {
+class GameDriver(
+    private val gameDir: File,
+    private val saveOverlay: File? = null,
+) : AutoCloseable {
     private val executor = Executors.newSingleThreadExecutor { r ->
         Thread(r, "eob3-agent-vm").apply { isDaemon = true }
     }
@@ -113,12 +115,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         val eyeRes = File(gameDir, "EYE.RES")
         require(eyeRes.isFile) { "EYE.RES not found at ${eyeRes.absolutePath}" }
         val res = ResFile(eyeRes.readBytes())
-        val saveDir = File(gameDir, "SAVEGAME")
-        val initialSaves = saveDir.listFiles()
-            ?.filter { it.isFile }
-            ?.associate { it.name to it.readBytes() }
-            .orEmpty()
-        val saves = SaveStore(initialSaves)
+        val saves = openSaveStore(gameDir, saveOverlay)
         runCatching { saves.readDirectory() }
 
         actions = Channel(Channel.UNLIMITED)
