@@ -45,6 +45,7 @@ import dev.pelotasplus.eob3.engine.vm.NativeCall
 import dev.pelotasplus.eob3.engine.vm.Natives
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import dev.pelotasplus.eob3.engine.vm.ResourceId
+import dev.pelotasplus.eob3.engine.vm.Vm
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.VmPointer
 import kotlin.math.abs
@@ -83,10 +84,10 @@ private fun forceStringCase(memory: Memory, dest: VmPointer, upper: Boolean) {
 
 class HostNatives(private val host: Host) : Natives {
     /**
-     * Where `load_string` last put a word. The game only calls it to fetch the rule-book word for
-     * its copy check, and any answer compared against that buffer is taken as correct.
+     * The VM and buffer where `load_string` last put a word. The game only calls it to fetch the
+     * rule-book word for its copy check, so the next comparison against that buffer matches.
      */
-    private var ruleBookWord: Int? = null
+    private var ruleBookWord: Pair<Vm, VmPointer>? = null
 
     override suspend fun call(call: NativeCall, name: String, args: List<Int>): Int = try {
         when (name) {
@@ -713,7 +714,6 @@ class HostNatives(private val host: Host) : Natives {
             total
         }
         "load_string" -> {
-            ruleBookWord = args[0]
             val dest = VmPointer(args[0])
             val bytes = host.resource(ResourceId(args[1]))
             if (bytes.size < 2 || bytes[0] != 'S'.code.toByte() || bytes[1] != ':'.code.toByte()) {
@@ -729,6 +729,7 @@ class HostNatives(private val host: Host) : Natives {
                 }
             }
             if (!terminated) call.vm.memory.setU8(dest + (bytes.size - 2), 0)
+            ruleBookWord = call.vm to dest
             0
         }
         "load_resource" -> {
@@ -755,10 +756,18 @@ class HostNatives(private val host: Host) : Natives {
             0
         }
         "string_len" -> call.vm.memory.cString(VmPointer(args[0])).length
-        "string_compare" -> if (ruleBookWord != null && ruleBookWord in args.take(2)) 0 else {
-            val a = call.vm.memory.cString(VmPointer(args[0]))
-            val b = call.vm.memory.cString(VmPointer(args[1]))
-            compareAsciiIgnoreCase(a, b)
+        "string_compare" -> {
+            val left = VmPointer(args[0])
+            val right = VmPointer(args[1])
+            val a = call.vm.memory.cString(left)
+            val b = call.vm.memory.cString(right)
+            val word = ruleBookWord
+            if (word != null && word.first === call.vm && (word.second == left || word.second == right)) {
+                ruleBookWord = null
+                0
+            } else {
+                compareAsciiIgnoreCase(a, b)
+            }
         }
         "strval" -> {
             if (args[0] == 0) -1 else call.vm.memory.cString(VmPointer(args[0])).trim().toIntOrNull() ?: -1

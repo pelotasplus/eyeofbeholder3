@@ -43,6 +43,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -1500,8 +1501,47 @@ class HostNativesTest {
         vm.callNative("load_string", listOf(0x100, 51), Vm.STACK_SIZE)
         write(0x200, "wrong")
         assertEquals(0, vm.callNative("string_compare", listOf(0x200, 0x100), Vm.STACK_SIZE))
+        vm.callNative("load_string", listOf(0x100, 51), Vm.STACK_SIZE)
         assertEquals(0, vm.callNative("string_compare", listOf(0x100, 0x200), Vm.STACK_SIZE))
         assertEquals(-1, vm.callNative("string_compare", listOf(0x300, 0x310), Vm.STACK_SIZE))
+    }
+
+    @Test fun `the rule book word matches once and only in the VM that loaded it`() = runTest {
+        val res = gameWith(emptyList(), listOf("load_string"))
+        val host = Host(res, Clock {}, {})
+        val natives = HostNatives(host)
+        val vm = Vm(res, RuntimeNatives(natives), onDestroyed = host::objectDestroyed)
+        val other = Vm(res, RuntimeNatives(natives), onDestroyed = host::objectDestroyed)
+        for (v in listOf(vm, other)) {
+            v.memory.setU8(VmPointer(0x200), 'x'.code)
+            v.memory.setU8(VmPointer(0x201), 0)
+        }
+        vm.callNative("load_string", listOf(0x100, 51), Vm.STACK_SIZE)
+        other.memory.setU8(VmPointer(0x100), 'A'.code)
+        other.memory.setU8(VmPointer(0x101), 0)
+        assertNotEquals(0, other.callNative("string_compare", listOf(0x200, 0x100), Vm.STACK_SIZE))
+        assertEquals(0, vm.callNative("string_compare", listOf(0x200, 0x100), Vm.STACK_SIZE))
+        assertNotEquals(0, vm.callNative("string_compare", listOf(0x200, 0x100), Vm.STACK_SIZE))
+    }
+
+    @Test fun `a failed load_string leaves no rule book word behind`() = runTest {
+        val res = gameWith(emptyList(), listOf("load_string"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.memory.setU8(VmPointer(0x100), 'A'.code)
+        vm.memory.setU8(VmPointer(0x101), 0)
+        vm.memory.setU8(VmPointer(0x200), 'x'.code)
+        vm.memory.setU8(VmPointer(0x201), 0)
+        assertFailsWith<VmFault> { vm.callNative("load_string", listOf(0x100, 52), Vm.STACK_SIZE) }
+        assertNotEquals(0, vm.callNative("string_compare", listOf(0x200, 0x100), Vm.STACK_SIZE))
+    }
+
+    @Test fun `string_compare against the rule book word still needs both arguments`() = runTest {
+        val res = gameWith(emptyList(), listOf("load_string"))
+        val host = Host(res, Clock {}, {})
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)), onDestroyed = host::objectDestroyed)
+        vm.callNative("load_string", listOf(0x100, 51), Vm.STACK_SIZE)
+        assertFailsWith<VmFault> { vm.callNative("string_compare", listOf(0x100), Vm.STACK_SIZE) }
     }
 
     @Test fun `load_string copies a string resource and faults on a non-string one`() = runTest {
