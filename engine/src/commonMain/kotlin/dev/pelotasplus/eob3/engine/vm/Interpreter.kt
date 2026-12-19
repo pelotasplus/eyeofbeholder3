@@ -104,19 +104,19 @@ internal class Execution(
                 Opcode.SSDA -> storeAt(DWORD) { static(fetchU16()) + (it and 0xFFFF) }
                 Opcode.LESA -> top = static(fetchU16()).raw
 
-                Opcode.LXB -> top = loadExtern(fetchU16(), top, 0, BYTE)
-                Opcode.LXW -> top = loadExtern(fetchU16(), top, 0, WORD)
-                Opcode.LXD -> top = loadExtern(fetchU16(), top, 0, DWORD)
-                Opcode.SXB -> storeAt(BYTE) { extern(fetchU16(), it) }
-                Opcode.SXW -> storeAt(WORD) { extern(fetchU16(), it) }
-                Opcode.SXD -> storeAt(DWORD) { extern(fetchU16(), it) }
-                Opcode.LXBA -> top = loadExtern(fetchU16(), top, top ushr 16, BYTE)
-                Opcode.LXWA -> top = loadExtern(fetchU16(), top, top ushr 16, WORD)
-                Opcode.LXDA -> top = loadExtern(fetchU16(), top, top ushr 16, DWORD)
-                Opcode.SXBA -> storeAt(BYTE) { extern(fetchU16(), it) + (it ushr 16) }
-                Opcode.SXWA -> storeAt(WORD) { extern(fetchU16(), it) + (it ushr 16) }
-                Opcode.SXDA -> storeAt(DWORD) { extern(fetchU16(), it) + (it ushr 16) }
-                Opcode.LEXA -> top = extern(fetchU16(), top).raw
+                Opcode.LXB -> top = loadExtern(fetchU16(), top, 0, BYTE, at)
+                Opcode.LXW -> top = loadExtern(fetchU16(), top, 0, WORD, at)
+                Opcode.LXD -> top = loadExtern(fetchU16(), top, 0, DWORD, at)
+                Opcode.SXB -> storeExtern(BYTE, fetchU16(), array = false)
+                Opcode.SXW -> storeExtern(WORD, fetchU16(), array = false)
+                Opcode.SXD -> storeExtern(DWORD, fetchU16(), array = false)
+                Opcode.LXBA -> top = loadExtern(fetchU16(), top, top ushr 16, BYTE, at)
+                Opcode.LXWA -> top = loadExtern(fetchU16(), top, top ushr 16, WORD, at)
+                Opcode.LXDA -> top = loadExtern(fetchU16(), top, top ushr 16, DWORD, at)
+                Opcode.SXBA -> storeExtern(BYTE, fetchU16(), array = true)
+                Opcode.SXWA -> storeExtern(WORD, fetchU16(), array = true)
+                Opcode.SXDA -> storeExtern(DWORD, fetchU16(), array = true)
+                Opcode.LEXA -> top = extern(fetchU16(), top, at).raw
                 Opcode.SXAS -> { val offset = top and 0xFFFF; sp += 4; top = (top and 0xFFFF) or (offset shl 16) }
 
                 Opcode.RCRS -> top = vm.nativeSlot(nativeAt(fetchU16(), at))
@@ -213,21 +213,40 @@ internal class Execution(
      * The variable this class imported at [fixup], inside the object whose index is the low half of
      * [slotValue]; an array access keeps its offset in the high half.
      */
-    private fun extern(fixup: Int, slotValue: Int): VmPointer {
-        val offset = slot.externFixups[fixup] ?: throw VmFault("${slot.code} imports nothing at extern $fixup")
+    private fun extern(fixup: Int, slotValue: Int, at: Int): VmPointer {
+        val offset = externOffset(fixup)
+        return externOwner(fixup, slotValue, at).memory + offset
+    }
+
+    private fun externOffset(fixup: Int): Int =
+        slot.externFixups[fixup] ?: throw VmFault("${slot.code} imports nothing at extern $fixup")
+
+    private fun externOwner(fixup: Int, slotValue: Int, at: Int): Instance {
         val target = slotValue and 0xFFFF
-        val owner = vm.objects.getOrNull(target) ?: throw VmFault("extern $fixup reaches #$target, which is empty")
-        return owner.memory + offset
+        return vm.objects.getOrNull(target) ?: fault("extern $fixup reaches #$target, which is empty", at)
+    }
+
+    /**
+     * Pops a slot and stores the value on top into the extern variable it names. A store aimed at an
+     * empty object, e.g. a party slot holding -1, is dropped.
+     */
+    private fun storeExtern(width: Int, fixup: Int, array: Boolean) {
+        val offset = externOffset(fixup)
+        val value = top
+        sp += 4
+        val slotValue = top
+        val owner = vm.objects.getOrNull(slotValue and 0xFFFF)
+        if (owner != null) store(owner.memory + offset + (if (array) slotValue ushr 16 else 0), width, value)
+        top = value
     }
 
     /**
      * Reads an extern variable on [slotValue]. Scripts that scan `0..999` (e.g. `dungeon`) read
      * entity fields on non-entity globals whose instance is shorter; return 0 past the instance end.
      */
-    private fun loadExtern(fixup: Int, slotValue: Int, extraOffset: Int, width: Int): Int {
-        val offset = slot.externFixups[fixup] ?: throw VmFault("${slot.code} imports nothing at extern $fixup")
-        val target = slotValue and 0xFFFF
-        val owner = vm.objects.getOrNull(target) ?: throw VmFault("extern $fixup reaches #$target, which is empty")
+    private fun loadExtern(fixup: Int, slotValue: Int, extraOffset: Int, width: Int, at: Int): Int {
+        val offset = externOffset(fixup)
+        val owner = externOwner(fixup, slotValue, at)
         val total = offset + extraOffset
         if (total + width > owner.cls.instanceSize) return 0
         return load(owner.memory + total, width)

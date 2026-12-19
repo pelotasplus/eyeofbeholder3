@@ -109,10 +109,27 @@ class ExternOpcodesTest {
         assertEquals(vm.ownerAt(8), VmPointer(p))
     }
 
-    @Test fun `an extern on an empty slot raises VmFault`() = runTest {
+    @Test fun `an extern load or address on an empty slot raises VmFault where it ran`() = runTest {
         assertEquals(
-            "extern 0 reaches #9, which is empty",
+            "extern 0 reaches #9, which is empty at res 11 offset 18 in reader",
             assertFailsWith<VmFault> { value { shtc(9).at(LXB, 0) } }.message,
+        )
+        assertEquals(
+            "extern 4 reaches #9, which is empty at res 11 offset 18 in reader",
+            assertFailsWith<VmFault> { value { shtc(9).at(LEXA, 4) } }.message,
+        )
+    }
+
+    @Test fun `an extern store on an empty slot is dropped, pops the slot and leaves the value`() = runTest {
+        assertEquals(15, value { shtc(10).push().intc(0xFFFF).push().shtc(5).at(SXB, 0).op(ADD) })
+        assertEquals(0x1234, value { intc(0xFFFF).push().intc(0x1234).at(SXW, 2) })
+        assertEquals(0x5A, value { shtc(9).push().shtc(5).op(SXAS).push().shtc(0x5A).at(SXBA, 6) })
+    }
+
+    @Test fun `an extern store on an empty slot still needs the import`() = runTest {
+        assertEquals(
+            "res 11 imports nothing at extern 8",
+            assertFailsWith<VmFault> { value { intc(0xFFFF).push().shtc(1).at(SXB, 8) } }.message,
         )
     }
 
