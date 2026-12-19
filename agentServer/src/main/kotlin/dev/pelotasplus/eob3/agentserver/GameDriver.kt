@@ -214,7 +214,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
                             val party = vm?.let { inspector.readPartyState(it) }
                             val text = if (vm != null && party != null) {
                                 val nearby = inspector.readNearbyEntities(vm, party, action.radius)
-                                inspector.renderAsciiMap(party, nearby, action.radius)
+                                inspector.renderAsciiMap(party, nearby, action.radius, inspector.readLevelGrid(vm))
                             } else {
                                 "no active party"
                             }
@@ -415,7 +415,7 @@ class GameDriver(private val gameDir: File) : AutoCloseable {
         if (end != null) {
             val vm = latestVm ?: return@runBlocking "no active party"
             val p = inspector.readPartyState(vm) ?: return@runBlocking "no active party"
-            return@runBlocking inspector.renderAsciiMap(p, inspector.readNearbyEntities(vm, p, r), r)
+            return@runBlocking inspector.renderAsciiMap(p, inspector.readNearbyEntities(vm, p, r), r, inspector.readLevelGrid(vm))
         }
         val reply = CompletableDeferred<String>()
         actions.send(Action.AsciiMap(r, reply))

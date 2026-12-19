@@ -9,6 +9,7 @@ import dev.pelotasplus.eob3.engine.vm.Vm
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class WorldInspectorTest {
@@ -140,6 +141,109 @@ class WorldInspectorTest {
             1,
         )
         assertEquals(" 5 .^E", map.lines()[2])
+    }
+
+    private fun dungeonResources(mapAt: Int = 2, staticSize: Int = 1026): Map<Int, ByteArray> {
+        val exports = testDictionary(listOf("N:OBJECT" to "dungeon", "B:lvlmap" to "$mapAt,1024"))
+        val program = TestLe().u16(staticSize).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        return mapOf(
+            ResFile.ROED to testDictionary(listOf("dungeon" to "21")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
+            21 to program,
+            11 to testDictionary(emptyList()),
+            12 to exports,
+        )
+    }
+
+    private fun openGrid(vararg walls: Pair<Int, Int>): LevelGrid {
+        val map = IntArray(LevelGrid.SIZE * LevelGrid.SIZE) { 0xFF }
+        for ((x, y) in walls) map[y * LevelGrid.SIZE + x] = 0
+        return LevelGrid(map)
+    }
+
+    private suspend fun dungeonVm(resources: Map<Int, ByteArray>): Vm {
+        val vm = Vm(ResFile(testBuildRes(resources)), Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(2001), ResourceId(21))
+        return vm
+    }
+
+    @Test fun `readLevelGrid reads the dungeon's lvlmap bytes at their export offset`() = runTest {
+        val vm = Vm(ResFile(testBuildRes(dungeonResources())), Natives { _, _, _ -> 0 })
+        assertNull(WorldInspector().readLevelGrid(vm))
+        vm.createProgram(ObjectIndex(2001), ResourceId(21))
+        val map = vm.objects[2001]!!.memory + 4 + 2
+        for (i in 0 until 1024) vm.memory.setU8(map + i, 0xFF)
+        vm.memory.setU8(map + 33, 0x01)
+        val grid = WorldInspector().readLevelGrid(vm)!!
+        assertEquals(listOf(true, false, true), (0..2).map { grid.isFloor(it, 1) })
+        assertEquals(false, grid.isFloor(-1, 0))
+        assertEquals(false, grid.isFloor(0, 32))
+    }
+
+    @Test fun `readLevelGrid is null without lvlmap or when lvlmap runs past the instance`() = runTest {
+        val noMap = dungeonResources().toMutableMap()
+        noMap[12] = testDictionary(listOf("N:OBJECT" to "dungeon"))
+        assertNull(WorldInspector().readLevelGrid(dungeonVm(noMap)))
+        assertNull(WorldInspector().readLevelGrid(dungeonVm(dungeonResources(mapAt = 3))))
+    }
+
+    @Test fun `LevelGrid needs 32 by 32 squares`() {
+        assertFailsWith<IllegalArgumentException> { LevelGrid(IntArray(10)) }
+    }
+
+    @Test fun `renderAsciiMap draws map walls and squares off the level as walls`() {
+        val text = WorldInspector().renderAsciiMap(PartyState(1, 0, 1, 0), emptyList(), 1, openGrid(1 to 2))
+        assertEquals(listOf("#..", "#^.", "#.#"), text.lines().drop(1).take(3).map { it.drop(3) })
+    }
+
+    @Test fun `renderAsciiMap draws the party on a wall square, and a wall over what is mounted on it`() {
+        val entities = listOf(
+            EntityInfo(1030, "mausoleum lever", 6, 5, 1, 1),
+            EntityInfo(1047, "door", 4, 5, 10, 1),
+        )
+        val text = WorldInspector().renderAsciiMap(PartyState(1, 5, 5, 0), entities, 1, openGrid(5 to 5, 6 to 5, 4 to 5))
+        assertEquals(" 5 #^#", text.lines()[2])
+    }
+
+    @Test fun `renderAsciiMap draws doors over what shares their square, and active solid walls as walls`() {
+        val entities = listOf(
+            EntityInfo(1265, "mausoleum door button", 6, 5, 10, 1),
+            EntityInfo(1047, "mausoleum Star Trek(TM) door", 6, 5, 10, 1),
+            EntityInfo(1288, "solid wall", 6, 5, 15, 1),
+            EntityInfo(1751, "sword wraith", 4, 5, 0, 1),
+            EntityInfo(1285, "solid wall", 4, 5, 15, 1),
+            EntityInfo(1049, "door", 5, 4, 10, 1),
+        )
+        val text = WorldInspector().renderAsciiMap(PartyState(1, 5, 5, 0), entities, 1, openGrid())
+        assertEquals(listOf(".D.", "#^D", "..."), text.lines().drop(1).take(3).map { it.drop(3) })
+    }
+
+    @Test fun `renderAsciiMap leaves out solid walls whose decflags bit 15 is set`() {
+        val entities = listOf(
+            EntityInfo(1285, "solid wall", 4, 5, 15, 1, decflags = -32768),
+            EntityInfo(1751, "sword wraith", 6, 5, 0, 1),
+            EntityInfo(1286, "solid wall", 6, 5, 15, 1, decflags = -32768),
+        )
+        val text = WorldInspector().renderAsciiMap(PartyState(1, 5, 5, 0), entities, 1, openGrid())
+        assertEquals(" 5 .^S", text.lines()[2])
+    }
+
+    @Test fun `readNearbyEntities reads decflags when the class exports it`() = runTest {
+        val resources = entityResources().toMutableMap()
+        resources[12] = testDictionary(listOf("N:OBJECT" to "grave", "B:x" to "0", "B:y" to "1", "B:region" to "2", "W:decflags" to "3"))
+        resources[20] = TestLe().u16(5).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray()
+        val vm = Vm(ResFile(testBuildRes(resources)), Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(1001), ResourceId(20))
+        val base = vm.objects[1001]!!.memory + 4
+        vm.memory.setU8(base, 5)
+        vm.memory.setU8(base + 1, 5)
+        vm.memory.setU16(base + 3, 0x8000)
+        assertEquals(listOf(-32768), WorldInspector().readNearbyEntities(vm, PartyState(1, 5, 5, 0), 0).map { it.decflags })
+    }
+
+    @Test fun `renderAsciiMap with a grid ends with a legend`() {
+        val text = WorldInspector().renderAsciiMap(PartyState(1, 5, 5, 0), emptyList(), 1, openGrid())
+        assertEquals("# wall, D door, letter = first letter of an entity (see entities)", text.lines().dropLast(1).last())
     }
 
     @Test fun `readNearbyEntities with no live objects returns empty`() = runTest {

@@ -24,6 +24,7 @@ data class EntityInfo(
     val y: Int,
     val region: Int,
     val distance: Int,
+    val decflags: Int = 0,
 )
 
 data class InventoryItem(
@@ -50,6 +51,20 @@ data class ObjectSummary(
     val className: String,
     val name: String?,
 )
+
+/** A level's squares as `lvlmap` bytes: [FLOOR] is open, anything else a wall. */
+class LevelGrid(private val map: IntArray) {
+    init {
+        require(map.size == SIZE * SIZE) { "a level has ${SIZE * SIZE} squares" }
+    }
+
+    fun isFloor(x: Int, y: Int): Boolean = x in 0 until SIZE && y in 0 until SIZE && map[y * SIZE + x] == FLOOR
+
+    companion object {
+        const val SIZE = 32
+        const val FLOOR = 0xFF
+    }
+}
 
 private const val FIRST_ENTITY_SLOT = 1000
 private const val LAST_ENTITY_SLOT = 1999
@@ -159,6 +174,7 @@ class WorldInspector {
             y = y,
             region = vm.memory.u8(inst.memory + regionOff),
             distance = dist,
+            decflags = exp["W:decflags"]?.let { vm.memory.u16(inst.memory + it).toShort().toInt() } ?: 0,
         )
     }
 
@@ -195,9 +211,26 @@ class WorldInspector {
         return vm.memory.u16(inst.memory + at.toInt()).toShort().toInt()
     }
 
-    fun renderAsciiMap(party: PartyState, entities: List<EntityInfo>, radius: Int): String {
+    /** The current level's 32x32 `lvlmap` squares, row by row, from the `dungeon` program. */
+    fun readLevelGrid(vm: Vm): LevelGrid? {
+        val dungeon = vm.objects.firstOrNull { it?.cls?.name == "dungeon" } ?: return null
+        val mapOff = exportsOf(vm, dungeon.cls)["B:lvlmap"] ?: return null
+        if (mapOff + LevelGrid.SIZE * LevelGrid.SIZE > dungeon.cls.instanceSize) return null
+        return LevelGrid(IntArray(LevelGrid.SIZE * LevelGrid.SIZE) { vm.memory.u8(dungeon.memory + mapOff + it) })
+    }
+
+    private fun gridGlyph(grid: LevelGrid, x: Int, y: Int, here: List<EntityInfo>?): Char? = when {
+        !grid.isFloor(x, y) -> '#'
+        here == null -> null
+        here.any { it.name.endsWith(" door") || it.name == "door" } -> 'D'
+        here.any { it.name == "solid wall" } -> '#'
+        else -> null
+    }
+
+    fun renderAsciiMap(party: PartyState, entities: List<EntityInfo>, radius: Int, grid: LevelGrid? = null): String {
         val r = radius.coerceIn(1, 16)
-        val byCoord = entities.groupBy { it.x to it.y }
+        val shown = if (grid == null) entities else entities.filterNot { it.name == "solid wall" && it.decflags and 0x8000 != 0 }
+        val byCoord = shown.groupBy { it.x to it.y }
         val partyGlyph = when (party.facing) {
             0 -> '^'
             1 -> '>'
@@ -213,15 +246,18 @@ class WorldInspector {
                 append(' ')
                 for (dx in -r..r) {
                     val x = party.x + dx
+                    val here = byCoord[x to y]
                     val ch = when {
                         dx == 0 && dy == 0 -> partyGlyph
-                        (x to y) in byCoord -> byCoord[x to y]!!.first().name.firstOrNull()?.uppercaseChar() ?: 'E'
-                        else -> '.'
+                        else -> grid?.let { gridGlyph(it, x, y, here) }
+                            ?: here?.first()?.name?.firstOrNull()?.uppercaseChar()
+                            ?: if (here != null) 'E' else '.'
                     }
                     append(ch)
                 }
                 appendLine()
             }
+            if (grid != null) appendLine("# wall, D door, letter = first letter of an entity (see entities)")
         }
     }
 

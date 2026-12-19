@@ -441,7 +441,7 @@ class McpServer(private val driver: GameDriver) {
             add(
                 tool(
                     "ascii_map",
-                    "Render an ASCII top-down map around the party showing facing and nearby entities.",
+                    "Render an ASCII top-down map around the party showing walls (#), doors (D), facing, and nearby entities.",
                     props = mapOf("radius" to Prop("integer", "Chebyshev radius 1..16 (default 6)")),
                 ),
             )
