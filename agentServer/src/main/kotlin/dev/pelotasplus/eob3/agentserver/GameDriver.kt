@@ -23,6 +23,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.yield
 import java.io.File
+import java.io.IOException
 import java.security.MessageDigest
 import java.util.concurrent.Executors
 
@@ -280,7 +281,14 @@ class GameDriver(
 
         job = scope.launch {
             val finished: SessionEnd = try {
-                boot(res, tracking, onDestroyed = currentHost::objectDestroyed)
+                boot(
+                    res,
+                    tracking,
+                    onDestroyed = currentHost::objectDestroyed,
+                    onLaunch = { command ->
+                        currentHost.playLaunched(command, ::readCinematic) { false }
+                    },
+                )
                 SessionEnd.Quit
             } catch (e: UnimplementedNative) {
                 SessionEnd.Stopped(e)
@@ -468,6 +476,13 @@ class GameDriver(
             completed++
         }
         return WalkResult(completed, blocked = false, state = current)
+    }
+
+    private fun readCinematic(name: String): ByteArray? = try {
+        File(gameDir, name).takeIf { it.isFile }?.readBytes()
+    } catch (e: IOException) {
+        System.err.println("cinematic $name unreadable, skipped: ${e.message}")
+        null
     }
 
     private fun completeEnded(action: Action, h: Host, snap: DriverState) {
