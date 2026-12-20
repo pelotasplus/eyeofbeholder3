@@ -1095,6 +1095,88 @@ class WorldInspectorTest {
         assertEquals("Level 0 party=(0,0) facing=^ radius=1", header)
     }
 
+    private suspend fun cellVm(): Vm {
+        val resources = mapOf(
+            ResFile.ROED to testDictionary(listOf("dungeon" to "21", "grave" to "20")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
+            21 to TestLe().u16(6144).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray(),
+            20 to TestLe().u16(5).u32(11).u32(13).u32(0xFFFFFFFFL).toByteArray(),
+            11 to testDictionary(emptyList()),
+            12 to testDictionary(listOf("N:OBJECT" to "dungeon", "W:lvlobj" to "0,3072")),
+            13 to testDictionary(listOf("N:OBJECT" to "grave", "B:x" to "0", "B:y" to "1", "W:next" to "3")),
+        )
+        val vm = Vm(ResFile(testBuildRes(resources)), Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(2001), ResourceId(21))
+        for (cell in 0 until 3072) vm.memory.setU16(vm.objects[2001]!!.memory + 4 + cell * 2, 0xFFFF)
+        return vm
+    }
+
+    private suspend fun Vm.grave(index: Int, next: Int) {
+        createProgram(ObjectIndex(index), ResourceId(20))
+        memory.setU16(objects[index]!!.memory + 4 + 3, next and 0xFFFF)
+    }
+
+    private fun Vm.setCellHead(x: Int, y: Int, index: Int, layer: Int = 0) =
+        memory.setU16(objects[2001]!!.memory + 4 + layer * 2048 + (y * LevelGrid.SIZE + x) * 2, index and 0xFFFF)
+
+    @Test fun `readCellChain follows lvlobj from the square through each object's next`() = runTest {
+        val vm = cellVm()
+        vm.grave(1001, next = 1002)
+        vm.grave(1002, next = -1)
+        vm.setCellHead(11, 7, 1001)
+        val inspector = WorldInspector()
+        assertEquals(
+            listOf(CellObject(0, 1001, "grave"), CellObject(0, 1002, "grave")),
+            inspector.readCellChain(vm, 11, 7),
+        )
+        assertEquals(emptyList(), inspector.readCellChain(vm, 0, 0))
+    }
+
+    @Test fun `readCellChain walks all three lvlobj layers in order`() = runTest {
+        val vm = cellVm()
+        vm.grave(1001, next = -1)
+        vm.grave(1002, next = -1)
+        vm.grave(1003, next = -1)
+        vm.setCellHead(11, 7, 1002, layer = 1)
+        vm.setCellHead(11, 7, 1003, layer = 2)
+        vm.setCellHead(11, 7, 1001)
+        assertEquals(
+            listOf(CellObject(0, 1001, "grave"), CellObject(1, 1002, "grave"), CellObject(2, 1003, "grave")),
+            WorldInspector().readCellChain(vm, 11, 7),
+        )
+    }
+
+    @Test fun `readCellChain stops at an empty slot and at a loop`() = runTest {
+        val vm = cellVm()
+        vm.grave(1001, next = 1500)
+        vm.setCellHead(1, 1, 1001)
+        vm.grave(1003, next = 1003)
+        vm.setCellHead(2, 2, 1003)
+        val inspector = WorldInspector()
+        assertEquals(listOf(CellObject(0, 1001, "grave"), CellObject(0, 1500, null)), inspector.readCellChain(vm, 1, 1))
+        assertEquals(listOf(CellObject(0, 1003, "grave")), inspector.readCellChain(vm, 2, 2))
+    }
+
+    @Test fun `readCellChain is null without a dungeon or off the level`() = runTest {
+        val vm = Vm(ResFile(testBuildRes(dungeonResources())), Natives { _, _, _ -> 0 })
+        assertNull(WorldInspector().readCellChain(vm, 0, 0))
+        assertNull(WorldInspector().readCellChain(cellVm(), 32, 0))
+        assertNull(WorldInspector().readCellChain(cellVm(), 0, -1))
+    }
+
+    @Test fun `readCellChain is null when the lvlobj layers do not fit the dungeon`() = runTest {
+        val resources = mapOf(
+            ResFile.ROED to testDictionary(listOf("dungeon" to "21")),
+            NATIVE_NAMES_ID to testDictionary(emptyList()),
+            21 to TestLe().u16(2048).u32(11).u32(12).u32(0xFFFFFFFFL).toByteArray(),
+            11 to testDictionary(emptyList()),
+            12 to testDictionary(listOf("N:OBJECT" to "dungeon", "W:lvlobj" to "0,1024")),
+        )
+        val vm = Vm(ResFile(testBuildRes(resources)), Natives { _, _, _ -> 0 })
+        vm.createProgram(ObjectIndex(2001), ResourceId(21))
+        assertNull(WorldInspector().readCellChain(vm, 0, 0))
+    }
+
     @Test fun `readPartyState reads facing bytes`() = runTest {
         val res = ResFile(testBuildRes(kernelResources()))
         val vm = Vm(res, Natives { _, _, _ -> 0 })

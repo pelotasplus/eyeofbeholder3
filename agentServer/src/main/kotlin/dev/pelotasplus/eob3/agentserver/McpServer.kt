@@ -183,6 +183,21 @@ class McpServer(private val driver: GameDriver) {
                 }
                 textResult(body.toString())
             }
+            "cell_objects" -> {
+                val x = args.requiredInt("x")
+                val y = args.requiredInt("y")
+                val chain = driver.cellObjects(x, y) ?: error("no dungeon square at ($x,$y)")
+                val body = buildJsonArray {
+                    for (o in chain) {
+                        addJsonObject {
+                            put("layer", o.layer)
+                            put("index", o.index)
+                            if (o.className != null) put("className", o.className)
+                        }
+                    }
+                }
+                textResult(body.toString())
+            }
             "list_objects" -> {
                 val list = driver.listObjects(args.optionalInt("from", 0), args.optionalInt("to", 63))
                 val body = buildJsonArray {
@@ -474,6 +489,17 @@ class McpServer(private val driver: GameDriver) {
                     props = mapOf(
                         "from" to Prop("integer", "Start object index (default 0)"),
                         "to" to Prop("integer", "End object index inclusive (default 63)"),
+                    ),
+                ),
+            )
+            add(
+                tool(
+                    "cell_objects",
+                    "List the objects the dungeon chains on a square in each of its three lvlobj layers (head, then each object's next); an empty slot has no className.",
+                    required = listOf("x", "y"),
+                    props = mapOf(
+                        "x" to Prop("integer", "Square x (0..31)"),
+                        "y" to Prop("integer", "Square y (0..31)"),
                     ),
                 ),
             )

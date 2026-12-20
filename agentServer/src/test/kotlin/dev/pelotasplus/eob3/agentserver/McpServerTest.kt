@@ -75,7 +75,7 @@ class McpServerTest {
                 setOf(
                     "start", "state", "screenshot", "frame_hash", "move", "click", "key", "keys", "tick",
                     "save_list", "party", "entities", "look", "step", "walk_path", "inventory", "ascii_map",
-                    "audio_log", "load_save", "inspect_object", "list_objects",
+                    "audio_log", "load_save", "inspect_object", "list_objects", "cell_objects",
                 ),
                 names,
             )
@@ -151,6 +151,7 @@ class McpServerTest {
                 "key" to listOf("key"), "keys" to listOf("keys"),
                 "step" to listOf("direction"), "walk_path" to listOf("steps"),
                 "inspect_object" to listOf("index"),
+                "cell_objects" to listOf("x", "y"),
             )
             for (entry in list) {
                 val tool = entry.jsonObject
@@ -332,6 +333,7 @@ class McpServerTest {
                 "frame_hash" to "{}",
                 "inspect_object" to """{"index":0}""",
                 "list_objects" to "{}",
+                "cell_objects" to """{"x":0,"y":0}""",
                 "load_save" to """{"slot":1}""",
                 "step" to """{"direction":"forward"}""",
             )
@@ -663,6 +665,8 @@ class McpServerTest {
                 Triple("step", "{}", "missing string direction"),
                 Triple("walk_path", "{}", "missing string array steps"),
                 Triple("inspect_object", "{}", "missing integer index"),
+                Triple("cell_objects", """{"y":0}""", "missing integer x"),
+                Triple("cell_objects", """{"x":0}""", "missing integer y"),
             )
             for ((i, case) in cases.withIndex()) {
                 val (name, args, expected) = case

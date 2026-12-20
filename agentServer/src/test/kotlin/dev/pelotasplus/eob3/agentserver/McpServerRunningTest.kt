@@ -54,6 +54,15 @@ class McpServerRunningTest {
         }
     }
 
+    @Test fun `mcp cell_objects reports a game without a dungeon`() {
+        withPartyGame(running = true) { driver ->
+            driver.start()
+            val reply = mcpCall(McpServer(driver), "cell_objects", """{"x":1,"y":2}""")
+            assertEquals(JsonPrimitive(true), reply["isError"])
+            assertEquals("no dungeon square at (1,2)", mcpText(reply))
+        }
+    }
+
     @Test fun `mcp start tool boots the synthetic game`() {
         withGame(eventGame()) { driver ->
             val body = json.parseToJsonElement(mcpText(mcpCall(McpServer(driver), "start", "{}"))).jsonObject

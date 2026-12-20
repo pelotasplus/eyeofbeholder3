@@ -78,6 +78,7 @@ class GameDriver(
         class Inventory(val slot: Int?, val reply: CompletableDeferred<List<PcInventory>>) : Action
         class AsciiMap(val radius: Int, val reply: CompletableDeferred<String>) : Action
         class InspectObject(val index: Int, val reply: CompletableDeferred<ObjectFields?>) : Action
+        class CellObjects(val x: Int, val y: Int, val reply: CompletableDeferred<List<CellObject>?>) : Action
         class ListObjects(val from: Int, val to: Int, val reply: CompletableDeferred<List<ObjectSummary>>) : Action
     }
 
@@ -220,6 +221,9 @@ class GameDriver(
                         is Action.InspectObject -> {
                             val fields = latestVm?.let { inspector.readObjectFields(it, action.index) }
                             action.reply.complete(fields)
+                        }
+                        is Action.CellObjects -> {
+                            action.reply.complete(latestVm?.let { inspector.readCellChain(it, action.x, action.y) })
                         }
                         is Action.ListObjects -> {
                             val list = latestVm?.let { inspector.listObjects(it, action.from, action.to) }.orEmpty()
@@ -427,6 +431,14 @@ class GameDriver(
         reply.await()
     }
 
+    fun cellObjects(x: Int, y: Int): List<CellObject>? = runBlocking {
+        requireNotNull(host) { "game not started; call start first" }
+        if (end != null) return@runBlocking latestVm?.let { inspector.readCellChain(it, x, y) }
+        val reply = CompletableDeferred<List<CellObject>?>()
+        actions.send(Action.CellObjects(x, y, reply))
+        reply.await()
+    }
+
     fun listObjects(from: Int = 0, to: Int = 63): List<ObjectSummary> = runBlocking {
         requireNotNull(host) { "game not started; call start first" }
         if (end != null) return@runBlocking latestVm?.let { inspector.listObjects(it, from, to) }.orEmpty()
@@ -480,6 +492,7 @@ class GameDriver(
             is Action.AsciiMap -> action.reply.complete("no active party")
             is Action.InspectObject -> action.reply.complete(latestVm?.let { inspector.readObjectFields(it, action.index) })
             is Action.ListObjects -> action.reply.complete(latestVm?.let { inspector.listObjects(it, action.from, action.to) }.orEmpty())
+            is Action.CellObjects -> action.reply.complete(latestVm?.let { inspector.readCellChain(it, action.x, action.y) })
         }
     }
 

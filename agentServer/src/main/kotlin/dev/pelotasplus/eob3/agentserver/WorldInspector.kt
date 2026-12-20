@@ -46,6 +46,13 @@ data class ObjectFields(
     val fields: Map<String, Int>,
 )
 
+/** One link of a square's object chain in `lvlobj` [layer]; [className] is null when the slot is empty. */
+data class CellObject(
+    val layer: Int,
+    val index: Int,
+    val className: String?,
+)
+
 data class ObjectSummary(
     val index: Int,
     val className: String,
@@ -70,6 +77,7 @@ class LevelGrid(private val map: IntArray) {
 const val MAX_MAP_RADIUS = 31
 private const val FIRST_ENTITY_SLOT = 1000
 private const val LAST_ENTITY_SLOT = 1999
+private const val LVLOBJ_LAYERS = 3
 
 internal val ENTITY_ORDER: Comparator<EntityInfo> =
     compareBy<EntityInfo> { it.distance }.thenBy { it.index }
@@ -219,6 +227,30 @@ class WorldInspector {
         val mapOff = exportsOf(vm, dungeon.cls)["B:lvlmap"] ?: return null
         if (mapOff + LevelGrid.SIZE * LevelGrid.SIZE > dungeon.cls.instanceSize) return null
         return LevelGrid(IntArray(LevelGrid.SIZE * LevelGrid.SIZE) { vm.memory.u8(dungeon.memory + mapOff + it) })
+    }
+
+    /**
+     * The objects the dungeon's `lvlobj` lists on square ([x], [y]) in each of its layers,
+     * following each object's `next`. A layer's walk stops at an empty slot or an object already seen.
+     */
+    fun readCellChain(vm: Vm, x: Int, y: Int): List<CellObject>? {
+        if (x !in 0 until LevelGrid.SIZE || y !in 0 until LevelGrid.SIZE) return null
+        val dungeon = vm.objects.firstOrNull { it?.cls?.name == "dungeon" } ?: return null
+        val heads = exportsOf(vm, dungeon.cls)["W:lvlobj"] ?: return null
+        val cells = LevelGrid.SIZE * LevelGrid.SIZE
+        if (heads + LVLOBJ_LAYERS * cells * 2 > dungeon.cls.instanceSize) return null
+        return (0 until LVLOBJ_LAYERS).flatMap { layer ->
+            val chain = mutableListOf<CellObject>()
+            val head = dungeon.memory + heads + (layer * cells + y * LevelGrid.SIZE + x) * 2
+            var index = vm.memory.u16(head).toShort().toInt()
+            while (index >= 0 && chain.none { it.index == index }) {
+                val inst = vm.objects.getOrNull(index)
+                chain += CellObject(layer, index, inst?.cls?.name)
+                val next = inst?.let { exportsOf(vm, it.cls)["W:next"] } ?: break
+                index = vm.memory.u16(inst.memory + next).toShort().toInt()
+            }
+            chain
+        }
     }
 
     private fun gridGlyph(grid: LevelGrid, x: Int, y: Int, here: List<EntityInfo>?): Char? = when {
