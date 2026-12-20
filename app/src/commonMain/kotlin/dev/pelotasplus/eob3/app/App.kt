@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.app
 
 import androidx.compose.foundation.background
+import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
@@ -84,6 +85,15 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
             saves = SaveStore(saveFiles, onWrite = SavePersistence::persist),
             soundSink = createSoundSink(),
             transferFiles = transferFiles,
+            cinematics = { name ->
+                try {
+                    Res.readBytes("files/eob3/$name")
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (_: Exception) {
+                    null // Optional until staged
+                }
+            },
         )
     }
 

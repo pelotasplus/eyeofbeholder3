@@ -89,6 +89,7 @@ val stageGameData by tasks.registering(Copy::class) {
             "EYE.RES",
             "SAVEGAME/SAVEGAME.DIR", "SAVEGAME/ITEMS_*.BIN", "SAVEGAME/LVL*_*.BIN",
             "CHARGEN/CREATE.SAV", "TRANSFER.SAV",
+            "INTRO.GFF", "LICH.GFF", "DARK.GFF", "FINALE.GFF",
         )
     }
     into(layout.projectDirectory.dir("src/commonMain/composeResources/files/eob3"))
