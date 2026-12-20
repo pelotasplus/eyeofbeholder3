@@ -124,7 +124,18 @@ class Input(
         if (!enabled) return
         val ascii = biosKey and 0xFF
         val param = if (biosKey == KP_5 || ascii == 0 || ascii == 0xE0) biosKey else ascii
-        queue.add(EventType.KEYDOWN, param, -1)
+        queue.add(EventType.KEYDOWN, walkingKey(param) ?: param, -1)
+    }
+
+    /**
+     * Q W E A S D as the keypad's turn and step keys, where the game listens for those and neither for
+     * any key nor the letter itself, so typing still gets letters.
+     */
+    private fun walkingKey(param: Int): Int? {
+        val walk = WALKING_KEYS[param.toChar().lowercaseChar()] ?: return null
+        val wanted = notifications.requests(EventType.KEYDOWN).map { it.parameter }
+        if (-1 in wanted || param in wanted || walk !in wanted) return null
+        return walk
     }
 
     fun tick() {
@@ -152,5 +163,10 @@ class Input(
 
     companion object {
         const val KP_5 = 0x4CF0
+
+        private val WALKING_KEYS = mapOf(
+            'q' to 0x4700, 'w' to 0x4800, 'e' to 0x4900,
+            'a' to 0x4B00, 's' to 0x5000, 'd' to 0x4D00,
+        )
     }
 }

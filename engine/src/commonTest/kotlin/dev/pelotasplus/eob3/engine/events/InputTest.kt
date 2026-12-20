@@ -302,6 +302,35 @@ class InputTest {
         )
     }
 
+    private fun walking(vararg alsoWanted: Int) = Notifications().apply {
+        for (key in listOf(0x4700, 0x4800, 0x4900, 0x4B00, 0x5000, 0x4D00) + alsoWanted.toList()) {
+            add(ObjectIndex(1), MessageNumber(1), EventType.KEYDOWN, key)
+        }
+    }
+
+    private fun keysPosted(notifications: Notifications, vararg bios: Int): List<Int> {
+        val queue = EventQueue()
+        val input = Input(queue, notifications, Screen()).apply { enabled = true }
+        bios.forEach(input::key)
+        return drain(queue).map { it.second }
+    }
+
+    @Test fun `QWEASD walk and turn where only the walking keys are listened for`() {
+        assertEquals(
+            listOf(0x4700, 0x4800, 0x4900, 0x4B00, 0x5000, 0x4D00, 0x4800),
+            keysPosted(walking(0x63), 0x1071, 0x1177, 0x1265, 0x1E61, 0x1F73, 0x2064, 0x1157),
+        )
+    }
+
+    @Test fun `a letter stays a letter where any key, or that letter, is listened for`() {
+        assertEquals(listOf(0x77), keysPosted(walking(-1), 0x1177))
+        assertEquals(listOf(0x77), keysPosted(walking(0x77), 0x1177))
+    }
+
+    @Test fun `a letter stays a letter where nobody walks`() {
+        assertEquals(listOf(0x77), keysPosted(Notifications(), 0x1177))
+    }
+
     @Test fun `a key with a zero or E0 low byte posts the whole BIOS code`() {
         val queue = EventQueue()
         val input = Input(queue, Notifications(), Screen()).apply { enabled = true }
