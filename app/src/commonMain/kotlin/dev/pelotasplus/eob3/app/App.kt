@@ -73,7 +73,13 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
         val res = ResFile(bytes)
         session = Session(
             res = res,
-            clock = Clock { n -> repeat(n) { withFrameNanos {} } },
+            clock = VblankPacer().let { pacer ->
+                Clock { n ->
+                    if (!pacer.owe(n)) {
+                        while (!withFrameNanos(pacer::frame)) Unit
+                    }
+                }
+            },
             pause = { withFrameNanos {} },
             saves = SaveStore(saveFiles, onWrite = SavePersistence::persist),
             soundSink = createSoundSink(),
