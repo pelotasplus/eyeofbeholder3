@@ -60,6 +60,18 @@ class BootTest {
         assertEquals(0, low[0x4F0].toInt())
     }
 
+    @Test fun `a launched program runs before the next pass`() = runTest {
+        val host = RecordingNatives()
+        val order = mutableListOf<String>()
+        boot(
+            res,
+            host,
+            wrap = { inner -> Natives { call, name, args -> order += name; inner.call(call, name, args) } },
+            onLaunch = { command -> order += "ran ${command[1]}" },
+        )
+        assertEquals(listOf("peekmem", "pokemem", "launch", "ran cine.exe", "peekmem"), order.take(5))
+    }
+
     @Test fun `each pass runs on a fresh Vm`() = runTest {
         val vms = mutableListOf<Vm>()
         boot(res, RecordingNatives(), wrap = { inner ->
