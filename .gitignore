@@ -1,6 +1,6 @@
 # Game data and anything made from a working run. checkNoGameData enforces this section.
-composeResources/files/
-files/eob3/
+**/composeResources/files/
+**/files/eob3/
 .spice86/
 captures/
 SAVEGAME/
