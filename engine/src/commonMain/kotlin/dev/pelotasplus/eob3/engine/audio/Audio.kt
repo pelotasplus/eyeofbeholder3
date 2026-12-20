@@ -58,6 +58,10 @@ class SoundBank(
         if (xmi.isNotEmpty()) sink.playSequence(xmi)
     }
 
+    fun playSequence(xmi: ByteArray) {
+        if (enabled && xmi.isNotEmpty()) sink.playSequence(xmi)
+    }
+
     fun beep() {
         if (!enabled) return
         val rate = SoundSink.DEFAULT_SAMPLE_RATE

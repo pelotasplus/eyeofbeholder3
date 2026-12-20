@@ -2,6 +2,9 @@ package dev.pelotasplus.eob3.engine.host
 
 import dev.pelotasplus.eob3.engine.audio.SoundBank
 import dev.pelotasplus.eob3.engine.audio.SoundSink
+import dev.pelotasplus.eob3.engine.cine.CinePlayer
+import dev.pelotasplus.eob3.engine.cine.Cinematic
+import dev.pelotasplus.eob3.engine.cine.Gff
 import dev.pelotasplus.eob3.engine.events.EventQueue
 import dev.pelotasplus.eob3.engine.events.Input
 import dev.pelotasplus.eob3.engine.events.Notifications
@@ -23,6 +26,8 @@ import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.VmPointer
 import kotlin.random.Random
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 fun interface Clock {
     suspend fun vblanks(n: Int)
@@ -128,6 +133,29 @@ class Host(
         titleRegion(memory)?.let { writeSaveTitle(memory, it + slot.value * TITLE_STRIDE, title) }
     }
 
+    /**
+     * Plays the cinematic [command] launches, read through [files] by its file name; a missing file
+     * is skipped. [skip] is asked every vblank.
+     */
+    suspend fun playLaunched(command: List<String>, files: suspend (String) -> ByteArray?, skip: () -> Boolean) {
+        val cinematic = Cinematic.launchedBy(command) ?: return
+        val bytes = cinematic.fileName?.let { files(it) } ?: return
+        var owed = Duration.ZERO
+        val wait: suspend (Duration) -> Unit = { time ->
+            owed += time
+            while (owed >= VBLANK && !skip()) {
+                clock.vblanks(1)
+                owed -= VBLANK
+            }
+        }
+        try {
+            CinePlayer(Gff(bytes), screen.page1, dac, wait, sound::playSequence, skip).play(cinematic.scripts)
+        } finally {
+            sound.stopMusic()
+            queue.flushInput()
+        }
+    }
+
     fun objectDestroyed(index: ObjectIndex) {
         notifications.cancelAll(index)
         screen.releaseOwnedBy(index)
@@ -135,5 +163,8 @@ class Host(
 
     private companion object {
         const val TITLE_STRIDE = SaveSlot.MAX_TITLE_LEN + 1
+
+        /** The VGA's 70 Hz refresh, which [Clock.vblanks] counts. */
+        val VBLANK = (1.0 / 70).seconds
     }
 }

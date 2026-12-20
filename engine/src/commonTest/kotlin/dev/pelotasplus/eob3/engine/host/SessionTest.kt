@@ -1,6 +1,11 @@
 package dev.pelotasplus.eob3.engine.host
 
 import dev.pelotasplus.eob3.engine.audio.SoundSink
+import dev.pelotasplus.eob3.engine.cine.ChunkType
+import dev.pelotasplus.eob3.engine.cine.acf
+import dev.pelotasplus.eob3.engine.cine.bitmapResource
+import dev.pelotasplus.eob3.engine.cine.gffOf
+import dev.pelotasplus.eob3.engine.cine.op
 import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.res.Le
 import dev.pelotasplus.eob3.engine.res.ResFile
@@ -86,6 +91,73 @@ class SessionTest {
             )
         }
         return syntheticGame(listOf(start), listOf("init_interface", "notify", "dispatch_event", "load_level"))
+    }
+
+    /** `start` launches `cine.exe 4 1` on its first run and ends on its second. */
+    private fun launchesFinale(): ResFile {
+        val start = Asm().run {
+            val second = label()
+            val strings = List(4) { label() }
+            val create = handler(2)
+            op(RCRS).u16(0).push().intc(0x4F0).op(CALL).u8(1)
+            op(BRT).target(second)
+            op(RCRS).u16(4).push().intc(0x4F0).push().lngc(1).op(CALL).u8(2)
+            op(RCRS).u16(8)
+            strings.forEach { push().op(LECA).target(it) }
+            op(CALL).u8(4).end()
+            mark(second)
+            end()
+            listOf("cine.exe", "cine.exe", "4", "1").zip(strings).forEach { (text, at) -> mark(at); text.forEach { u8(it.code) }; u8(0) }
+            ObjectSpec(
+                10, "start", exports = listOf("M:0" to "$create"),
+                imports = listOf("C:peekmem" to "0", "C:pokemem" to "4", "C:launch" to "8"),
+                body = build(),
+            )
+        }
+        return syntheticGame(listOf(start), listOf("peekmem", "pokemem", "launch"))
+    }
+
+    private fun picture(colour: Int) = gffOf(
+        Triple(ChunkType.ACF, 1, acf(op(0x28, 0, 1), op(0x2A, 0, 0, 0), op(0x2B), op(0x06, 1), op(0x06, 1000), op(0x00))),
+        Triple(ChunkType.BMP, 1, bitmapResource(320, 1, colour)),
+    )
+
+    @Test fun `a launched cinematic plays before the game starts again`() = runTest {
+        val asked = mutableListOf<String>()
+        val session = Session(launchesFinale(), Clock {}, pause = { yield() }, cinematics = { asked += it; picture(9) })
+        assertEquals(SessionEnd.Quit, session.run())
+        assertEquals(listOf("FINALE.GFF"), asked)
+        assertEquals(9, session.frame()[0, 0])
+    }
+
+    @Test fun `a key skips the cinematic`() = runTest {
+        val waited = mutableListOf<Int>()
+        lateinit var session: Session
+        session = Session(
+            launchesFinale(),
+            Clock { n -> waited += n; if (waited.size == 20) session.key(0x011B) },
+            pause = { yield() },
+            cinematics = { picture(9) },
+        )
+        session.run()
+        assertEquals(20, waited.sum())
+    }
+
+    @Test fun `a click skips the cinematic`() = runTest {
+        var waited = 0
+        lateinit var session: Session
+        session = Session(
+            launchesFinale(),
+            Clock { waited += it; session.button(left = true, right = false) },
+            pause = { yield() },
+            cinematics = { picture(9) },
+        )
+        session.run()
+        assertEquals(1, waited)
+    }
+
+    @Test fun `a launch whose cinematic is missing starts the game again`() = runTest {
+        assertEquals(SessionEnd.Quit, Session(launchesFinale(), Clock {}, pause = { yield() }, cinematics = { null }).run())
     }
 
     @Test fun `a game that ends normally is Quit`() = runTest {

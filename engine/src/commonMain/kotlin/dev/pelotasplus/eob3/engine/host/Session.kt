@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.engine.host
 
 import dev.pelotasplus.eob3.engine.audio.SoundSink
+import kotlin.concurrent.Volatile
 import dev.pelotasplus.eob3.engine.gfx.Bitmap8
 import dev.pelotasplus.eob3.engine.gfx.Dac
 import dev.pelotasplus.eob3.engine.res.ResFile
@@ -28,8 +29,11 @@ class Session(
     saves: SaveStore = SaveStore(),
     soundSink: SoundSink = SoundSink.Silent,
     transferFiles: Map<String, ByteArray> = emptyMap(),
+    private val cinematics: suspend (fileName: String) -> ByteArray? = { null },
 ) {
     private val wake = Channel<Unit>(Channel.CONFLATED)
+    @Volatile private var playingCinematic = false
+    @Volatile private var skipRequested = false
     private var pointerMoveVersion = 0L
     private val _frameVersion = MutableStateFlow(0L)
     val frameVersion: StateFlow<Long> = _frameVersion.asStateFlow()
@@ -66,7 +70,7 @@ class Session(
             }
         }
         return try {
-            boot(res, tracking, budget = budget, onDestroyed = host::objectDestroyed)
+            boot(res, tracking, budget = budget, onDestroyed = host::objectDestroyed, onLaunch = ::play)
             syncFrame()
             SessionEnd.Quit
         } catch (e: UnimplementedNative) {
@@ -80,7 +84,19 @@ class Session(
         }
     }
 
-    fun frame(): Bitmap8 = host.pointer.composite(host.screen.page1, host.input.x, host.input.y)
+    private suspend fun play(command: List<String>) {
+        playingCinematic = true
+        skipRequested = false
+        try {
+            host.playLaunched(command, cinematics) { skipRequested }
+        } finally {
+            playingCinematic = false
+            syncFrame()
+        }
+    }
+
+    fun frame(): Bitmap8 =
+        if (playingCinematic) host.screen.page1 else host.pointer.composite(host.screen.page1, host.input.x, host.input.y)
 
     fun palette(): IntArray = IntArray(Dac.COLOURS) { host.dac.argb(it) }
 
@@ -91,11 +107,13 @@ class Session(
     }
 
     fun button(left: Boolean, right: Boolean) {
+        if (playingCinematic && (left || right)) skipRequested = true
         host.input.button(left, right)
         wake.trySend(Unit)
     }
 
     fun key(bios: Int) {
+        if (playingCinematic) skipRequested = true
         host.input.key(bios)
         wake.trySend(Unit)
     }
