@@ -32,6 +32,7 @@ import org.jetbrains.compose.resources.ExperimentalResourceApi
 @Composable
 fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {}) {
     var loadError by remember { mutableStateOf<String?>(null) }
+    var newSession by remember { mutableStateOf<(() -> Session)?>(null) }
     var session by remember { mutableStateOf<Session?>(null) }
     var end by remember { mutableStateOf<SessionEnd?>(null) }
     var muted by remember { mutableStateOf(false) }
@@ -72,29 +73,33 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
             }
         }
         val res = ResFile(bytes)
-        session = Session(
-            res = res,
-            clock = VblankPacer().let { pacer ->
-                Clock { n ->
-                    if (!pacer.owe(n)) {
-                        while (!withFrameNanos(pacer::frame)) Unit
+        val saves = SaveStore(saveFiles, onWrite = SavePersistence::persist)
+        newSession = {
+            Session(
+                res = res,
+                clock = VblankPacer().let { pacer ->
+                    Clock { n ->
+                        if (!pacer.owe(n)) {
+                            while (!withFrameNanos(pacer::frame)) Unit
+                        }
                     }
-                }
-            },
-            pause = { withFrameNanos {} },
-            saves = SaveStore(saveFiles, onWrite = SavePersistence::persist),
-            soundSink = createSoundSink(),
-            transferFiles = transferFiles,
-            cinematics = { name ->
-                try {
-                    Res.readBytes("files/eob3/$name")
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (_: Exception) {
-                    null // Optional until staged
-                }
-            },
-        )
+                },
+                pause = { withFrameNanos {} },
+                saves = saves,
+                soundSink = createSoundSink(),
+                transferFiles = transferFiles,
+                cinematics = { name ->
+                    try {
+                        Res.readBytes("files/eob3/$name")
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (_: Exception) {
+                        null // Optional until staged
+                    }
+                },
+            )
+        }
+        session = newSession?.invoke()
     }
 
     val currentSession = session
@@ -112,7 +117,11 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
     }
 
     LaunchedEffect(currentSession) {
-        end = currentSession.run()
+        when (val ended = currentSession.run()) {
+            // "Abandon Quest" quits; with nowhere to quit to, the game starts over.
+            SessionEnd.Quit -> session = newSession?.invoke()?.also { it.setMuted(muted) }
+            else -> end = ended
+        }
     }
 
     LaunchedEffect(currentSession, end) {
@@ -136,39 +145,35 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
         currentSession.setMuted(next)
     }
     Box(modifier = Modifier.fillMaxSize().background(Color.Black)) {
-        if (end is SessionEnd.Quit) {
-            OverlayMessage("Session ended.")
-        } else {
-            GameCanvas(
-                image = image,
+        GameCanvas(
+            image = image,
+            session = currentSession,
+            onToggleMute = toggleMute,
+            onToggleFullscreen = onToggleFullscreen,
+        )
+        if (showTouchControls) {
+            TouchControls(
                 session = currentSession,
+                muted = muted,
                 onToggleMute = toggleMute,
-                onToggleFullscreen = onToggleFullscreen,
+                modifier = Modifier.align(Alignment.BottomCenter),
             )
-            if (showTouchControls) {
-                TouchControls(
-                    session = currentSession,
-                    muted = muted,
-                    onToggleMute = toggleMute,
-                    modifier = Modifier.align(Alignment.BottomCenter),
-                )
+        }
+        if (muted) {
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopEnd)
+                    .padding(12.dp)
+                    .background(Color(0xAA000000))
+                    .padding(horizontal = 8.dp, vertical = 4.dp),
+            ) {
+                Text(text = "MUTED (F12)", color = Color.White)
             }
-            if (muted) {
-                Box(
-                    modifier = Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(12.dp)
-                        .background(Color(0xAA000000))
-                        .padding(horizontal = 8.dp, vertical = 4.dp),
-                ) {
-                    Text(text = "MUTED (F12)", color = Color.White)
-                }
-            }
-            when (val status = end) {
-                is SessionEnd.Stopped -> OverlayBanner("Stopped at unimplemented native: ${status.reason.name}")
-                is SessionEnd.Faulted -> OverlayBanner("VM fault: ${status.fault.message}")
-                else -> Unit
-            }
+        }
+        when (val status = end) {
+            is SessionEnd.Stopped -> OverlayBanner("Stopped at unimplemented native: ${status.reason.name}")
+            is SessionEnd.Faulted -> OverlayBanner("VM fault: ${status.fault.message}")
+            else -> Unit
         }
     }
 }
