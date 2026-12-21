@@ -4,13 +4,24 @@ import java.io.File
 
 actual object SavePersistence {
     private val dir: File
-        get() = File(System.getProperty("user.home"), ".eob3/saves")
+        get() = saveDirectory(System.getProperty("os.name").orEmpty(), System.getProperty("user.home"), System.getenv())
 
     actual fun loadOverlay(): Map<String, ByteArray> = loadSaveOverlay(dir)
 
     actual fun persist(name: String, data: ByteArray) {
         writeSaveFile(dir, name, data)
     }
+}
+
+/** Where the desktop keeps its saves, following whatever each system expects. */
+internal fun saveDirectory(osName: String, home: String, env: Map<String, String>): File {
+    val os = osName.lowercase()
+    val appData = when {
+        os.contains("mac") -> "$home/Library/Application Support"
+        os.contains("win") -> env["APPDATA"] ?: "$home/AppData/Roaming"
+        else -> env["XDG_DATA_HOME"] ?: "$home/.local/share"
+    }
+    return File("$appData/EyeOfBeholder3/saves")
 }
 
 internal fun loadSaveOverlay(root: File): Map<String, ByteArray> {

@@ -8,6 +8,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 
 class SavePersistenceTest {
+    @Test fun `saves live where each system keeps app data`() {
+        val env = mapOf("APPDATA" to "C:/Users/a/AppData/Roaming", "XDG_DATA_HOME" to "/x/share")
+        assertEquals(
+            File("/Users/a/Library/Application Support/EyeOfBeholder3/saves"),
+            saveDirectory("Mac OS X", "/Users/a", emptyMap()),
+        )
+        assertEquals(File("C:/Users/a/AppData/Roaming/EyeOfBeholder3/saves"), saveDirectory("Windows 11", "C:/Users/a", env))
+        assertEquals(File("C:/Users/a/AppData/Roaming/EyeOfBeholder3/saves"), saveDirectory("Windows 11", "C:/Users/a", emptyMap()))
+        assertEquals(File("/x/share/EyeOfBeholder3/saves"), saveDirectory("Linux", "/home/a", env))
+        assertEquals(File("/home/a/.local/share/EyeOfBeholder3/saves"), saveDirectory("Linux", "/home/a", emptyMap()))
+    }
+
     @Test fun `writes a save file atomically and skips temp names`() {
         val dir = Files.createTempDirectory("eob3-saves").toFile()
         try {
@@ -76,25 +88,6 @@ class SavePersistenceTest {
             assertEquals(emptyMap(), loadSaveOverlay(File(dir, "missing")))
         } finally {
             dir.deleteRecursively()
-        }
-    }
-
-    @Test fun `persist and loadOverlay use the home eob3 saves directory`() {
-        val home = Files.createTempDirectory("eob3-home").toFile()
-        val old = System.getProperty("user.home")
-        try {
-            // Tests in this JVM run one at a time; user.home is restored in finally.
-            System.setProperty("user.home", home.absolutePath)
-            assertEquals(emptyMap(), SavePersistence.loadOverlay())
-            SavePersistence.persist("items_01.bin", byteArrayOf(4, 5))
-            assertContentEquals(byteArrayOf(4, 5), File(home, ".eob3/saves/items_01.bin").readBytes())
-            assertEquals(setOf("ITEMS_01.BIN"), SavePersistence.loadOverlay().keys)
-            assertContentEquals(byteArrayOf(4, 5), SavePersistence.loadOverlay().getValue("ITEMS_01.BIN"))
-            SavePersistence.persist("x.tmp", byteArrayOf(9))
-            assertFalse(File(home, ".eob3/saves/x.tmp").exists())
-        } finally {
-            System.setProperty("user.home", old)
-            home.deleteRecursively()
         }
     }
 
