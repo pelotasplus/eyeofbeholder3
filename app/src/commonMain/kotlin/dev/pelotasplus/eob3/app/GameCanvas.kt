@@ -39,6 +39,7 @@ fun GameCanvas(
     session: Session,
     modifier: Modifier = Modifier,
     integerScale: Boolean = false,
+    takeFocus: Boolean = true,
     onToggleMute: () -> Unit = {},
     onToggleFullscreen: () -> Unit = {},
 ) {
@@ -48,8 +49,8 @@ fun GameCanvas(
         Viewport(canvasSize.width.toFloat(), canvasSize.height.toFloat(), integerScale)
     }
 
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
+    LaunchedEffect(takeFocus) {
+        if (takeFocus) focusRequester.requestFocus()
     }
 
     Canvas(

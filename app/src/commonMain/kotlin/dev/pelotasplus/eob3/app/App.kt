@@ -3,6 +3,8 @@ package dev.pelotasplus.eob3.app
 import androidx.compose.foundation.background
 import kotlinx.coroutines.CancellationException
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Text
@@ -18,8 +20,10 @@ import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import dev.pelotasplus.eob3.app.generated.resources.Res
+import dev.pelotasplus.eob3.engine.gfx.Screen
 import dev.pelotasplus.eob3.engine.host.Clock
 import dev.pelotasplus.eob3.engine.host.Session
 import dev.pelotasplus.eob3.engine.host.SessionEnd
@@ -36,6 +40,8 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
     var session by remember { mutableStateOf<Session?>(null) }
     var end by remember { mutableStateOf<SessionEnd?>(null) }
     var muted by remember { mutableStateOf(false) }
+    var debugOpen by remember { mutableStateOf(false) }
+    var showingMap by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val bytes = try {
@@ -139,6 +145,10 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
         currentSession.frame().toImageBitmap(currentSession.palette())
     }
 
+    val dungeonMap = remember(currentSession, version, showingMap, debugOpen) {
+        if (showingMap || debugOpen) currentSession.dungeonMap() else null
+    }
+
     val toggleMute = {
         val next = !muted
         muted = next
@@ -150,6 +160,7 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
             session = currentSession,
             onToggleMute = toggleMute,
             onToggleFullscreen = onToggleFullscreen,
+            takeFocus = !debugOpen,
         )
         if (showTouchControls) {
             TouchControls(
@@ -159,17 +170,35 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
                 modifier = Modifier.align(Alignment.BottomCenter),
             )
         }
+        if (showingMap && dungeonMap != null) {
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val gameWidth = with(LocalDensity.current) {
+                    Viewport(maxWidth.toPx(), maxHeight.toPx()).rect.width.toDp()
+                }
+                MiniMap(
+                    map = dungeonMap,
+                    modifier = Modifier.align(Alignment.BottomEnd).size(gameWidth * MAP_SIDE / Screen.WIDTH),
+                )
+            }
+        }
         if (muted) {
             Box(
                 modifier = Modifier
                     .align(Alignment.TopEnd)
-                    .padding(12.dp)
+                    .padding(top = 56.dp, end = 12.dp)
                     .background(Color(0xAA000000))
                     .padding(horizontal = 8.dp, vertical = 4.dp),
             ) {
                 Text(text = "MUTED (F12)", color = Color.White)
             }
         }
+        DebugMenu(
+            expanded = debugOpen,
+            onExpandedChange = { debugOpen = it },
+            showingMap = showingMap,
+            onShowMap = { showingMap = it },
+            whereTheyStand = dungeonMap?.party?.let(::whereTheyStand),
+        )
         when (val status = end) {
             is SessionEnd.Stopped -> OverlayBanner("Stopped at unimplemented native: ${status.reason.name}")
             is SessionEnd.Faulted -> OverlayBanner("VM fault: ${status.fault.message}")

@@ -7,8 +7,11 @@ import dev.pelotasplus.eob3.engine.gfx.Dac
 import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.save.SaveStore
 import dev.pelotasplus.eob3.engine.vm.Natives
+import dev.pelotasplus.eob3.engine.vm.Vm
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.boot
+import dev.pelotasplus.eob3.engine.world.Cartographer
+import dev.pelotasplus.eob3.engine.world.DungeonMap
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -35,6 +38,8 @@ class Session(
     @Volatile private var playingCinematic = false
     @Volatile private var skipRequested = false
     private var pointerMoveVersion = 0L
+    private var vm: Vm? = null
+    private val cartographer = Cartographer()
     private val _frameVersion = MutableStateFlow(0L)
     val frameVersion: StateFlow<Long> = _frameVersion.asStateFlow()
 
@@ -63,6 +68,7 @@ class Session(
         }
         val natives = HostNatives(host)
         val tracking = Natives { call, name, args ->
+            vm = call.vm
             try {
                 natives.call(call, name, args)
             } finally {
@@ -97,6 +103,8 @@ class Session(
 
     fun frame(): Bitmap8 =
         if (playingCinematic) host.screen.page1 else host.pointer.composite(host.screen.page1, host.input.x, host.input.y)
+
+    fun dungeonMap(): DungeonMap? = if (playingCinematic) null else vm?.let(cartographer::map)
 
     fun palette(): IntArray = IntArray(Dac.COLOURS) { host.dac.argb(it) }
 
@@ -141,7 +149,9 @@ class Session(
         }
         lastInputX = x
         lastInputY = y
-        _frameVersion.value =
-            host.screen.version + host.dac.version + host.pointer.version + pointerMoveVersion
+        val version = host.screen.version + host.dac.version + host.pointer.version + pointerMoveVersion
+        if (version == _frameVersion.value) return
+        vm?.let(cartographer::follow)
+        _frameVersion.value = version
     }
 }
