@@ -37,6 +37,7 @@ import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.save.itemsBinName
 import dev.pelotasplus.eob3.engine.save.lvlBinName
 import dev.pelotasplus.eob3.engine.save.lvlTmpName
+import dev.pelotasplus.eob3.engine.save.mapBinName
 import dev.pelotasplus.eob3.engine.save.restoreRange
 import dev.pelotasplus.eob3.engine.save.saveRange
 import dev.pelotasplus.eob3.engine.vm.Memory
@@ -579,6 +580,7 @@ class HostNatives(private val host: Host) : Natives {
             host.screen.releaseEntityWindows()
             host.notifications.cancelEntityRequests()
             restoreRange(call, host.saves, itemsBinName(args[0]), FIRST_ITEM, LAST_ITEM, restoring = true, host::objectDestroyed)
+            host.cartographer.readBack(host.saves.read(mapBinName(args[0])))
             0
         }
         "restore_level_objects" -> {
@@ -614,6 +616,7 @@ class HostNatives(private val host: Host) : Natives {
                 if (lvl == curLvl) continue
                 if (!host.saves.copy(lvlTmpName(lvl), lvlBinName(lvl, slot))) return 0
             }
+            host.saves.write(mapBinName(slot), host.cartographer.written())
             1
         }
         "suspend_game" -> {

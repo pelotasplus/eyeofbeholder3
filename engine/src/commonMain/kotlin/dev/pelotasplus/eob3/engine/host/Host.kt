@@ -18,6 +18,7 @@ import dev.pelotasplus.eob3.engine.res.ResFile
 import dev.pelotasplus.eob3.engine.res.decodeFrames
 import dev.pelotasplus.eob3.engine.save.SaveSlot
 import dev.pelotasplus.eob3.engine.save.SaveStore
+import dev.pelotasplus.eob3.engine.world.Cartographer
 import dev.pelotasplus.eob3.engine.save.TransferFile
 import dev.pelotasplus.eob3.engine.vm.Memory
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
@@ -43,6 +44,7 @@ class Host(
     val saves: SaveStore = SaveStore(),
     soundSink: SoundSink = SoundSink.Silent,
     transferFiles: Map<String, ByteArray> = emptyMap(),
+    val cartographer: Cartographer = Cartographer(),
 ) {
     val screen = Screen()
     val dac = Dac()

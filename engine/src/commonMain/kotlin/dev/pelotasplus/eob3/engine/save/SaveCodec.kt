@@ -20,6 +20,8 @@ const val NUM_LEVELS = 14
 
 fun itemsBinName(slot: Int): String = "ITEMS_${twoDigit(slot)}.BIN"
 fun lvlBinName(lvl: Int, slot: Int): String = "LVL${twoDigit(lvl)}_${twoDigit(slot)}.BIN"
+/** What the party walked, kept beside the slot's saved game. */
+fun mapBinName(slot: Int): String = "MAP_${twoDigit(slot)}.BIN"
 fun lvlTmpName(lvl: Int): String = "LVL${twoDigit(lvl)}.TMP"
 const val ITM_TMP_NAME = "ITEMS.TMP"
 

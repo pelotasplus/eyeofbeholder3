@@ -45,6 +45,39 @@ class CartographerTest {
         assertEquals(setOf(Square(5, 5), Square(5, 4)), cartographer.map(vm)!!.visited)
     }
 
+    @Test fun `what was walked survives being written out and read back`() = runTest {
+        val vm = game()
+        val walked = Cartographer()
+        vm.stand(1, 0, 0); walked.follow(vm)
+        vm.stand(1, 31, 31); walked.follow(vm)
+        vm.stand(14, 7, 3); walked.follow(vm)
+
+        val read = Cartographer().apply { readBack(walked.written()) }
+        assertEquals(setOf(Square(0, 0), Square(31, 31)), read.visited(1))
+        assertEquals(setOf(Square(7, 3)), read.visited(14))
+    }
+
+    @Test fun `reading back nothing, or something unreadable, forgets what was walked`() = runTest {
+        val vm = game()
+        val cartographer = Cartographer()
+        vm.stand(1, 5, 5); cartographer.follow(vm)
+        cartographer.readBack(null)
+        assertEquals(emptySet(), cartographer.visited(1))
+
+        cartographer.follow(vm)
+        cartographer.readBack(byteArrayOf(9, 9, 9))
+        assertEquals(emptySet(), cartographer.visited(1))
+    }
+
+    @Test fun `the square stood on is remembered again after reading back`() = runTest {
+        val vm = game()
+        val cartographer = Cartographer()
+        vm.stand(1, 5, 5); cartographer.follow(vm)
+        cartographer.readBack(null)
+        cartographer.follow(vm)
+        assertEquals(setOf(Square(5, 5)), cartographer.visited(1))
+    }
+
     @Test fun `remembers nothing and draws nothing until there is a dungeon`() = runTest {
         val vm = game(withDungeon = false)
         val cartographer = Cartographer()

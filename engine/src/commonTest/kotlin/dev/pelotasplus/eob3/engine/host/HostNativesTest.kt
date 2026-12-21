@@ -1,5 +1,9 @@
 package dev.pelotasplus.eob3.engine.host
 
+import dev.pelotasplus.eob3.engine.save.mapBinName
+import dev.pelotasplus.eob3.engine.world.Cartographer
+import dev.pelotasplus.eob3.engine.world.Square
+import dev.pelotasplus.eob3.engine.world.mapFile
 import dev.pelotasplus.eob3.engine.audio.SoundSink
 import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.gfx.Dac
@@ -3529,6 +3533,32 @@ class HostNativesTest {
         vm2.callNative("restore_level_objects", listOf(1, 3), Vm.STACK_SIZE)
         assertEquals(0x1111, vm2.memory.u16(vm2.objects[5]!!.memory + 4))
         assertEquals(0x2222, vm2.memory.u16(vm2.objects[1005]!!.memory + 4))
+    }
+
+    @Test fun `save_game keeps the map walked with the slot, and restore_items brings it back`() = runTest {
+        val res = syntheticGame(emptyList())
+        val store = SaveStore()
+        val empty = Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {}))))
+        for (lvl in 1..NUM_LEVELS) saveRange(empty, store, lvlTmpName(lvl), FIRST_LVL_OBJ, LAST_LVL_OBJ)
+        val walked = Cartographer().apply { readBack(mapFile(mapOf(3 to setOf(Square(1, 2), Square(2, 2))))) }
+        val host = Host(res, Clock {}, {}, saves = store, cartographer = walked)
+        val vm = Vm(res, RuntimeNatives(HostNatives(host)))
+        assertEquals(1, vm.callNative("save_game", listOf(2, 3), Vm.STACK_SIZE))
+        assertContentEquals(walked.written(), store.read(mapBinName(2)))
+
+        val host2 = Host(res, Clock {}, {}, saves = store)
+        Vm(res, RuntimeNatives(HostNatives(host2))).callNative("restore_items", listOf(2), Vm.STACK_SIZE)
+        assertEquals(setOf(Square(1, 2), Square(2, 2)), host2.cartographer.visited(3))
+    }
+
+    @Test fun `restore_items of a slot saved without a map starts the map blank`() = runTest {
+        val res = syntheticGame(emptyList())
+        val store = SaveStore()
+        saveRange(Vm(res, RuntimeNatives(HostNatives(Host(res, Clock {}, {})))), store, itemsBinName(2), FIRST_ITEM, LAST_ITEM)
+        val host = Host(res, Clock {}, {}, saves = store)
+        host.cartographer.readBack(mapFile(mapOf(1 to setOf(Square(4, 6)))))
+        Vm(res, RuntimeNatives(HostNatives(host))).callNative("restore_items", listOf(2), Vm.STACK_SIZE)
+        assertEquals(emptySet(), host.cartographer.visited(1))
     }
 
     @Test fun `write_initial_tempfiles copies slot 0 levels and read_initial_items loads slot 0 items`() = runTest {

@@ -10,7 +10,6 @@ import dev.pelotasplus.eob3.engine.vm.Natives
 import dev.pelotasplus.eob3.engine.vm.Vm
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.boot
-import dev.pelotasplus.eob3.engine.world.Cartographer
 import dev.pelotasplus.eob3.engine.world.DungeonMap
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +38,6 @@ class Session(
     @Volatile private var skipRequested = false
     private var pointerMoveVersion = 0L
     private var vm: Vm? = null
-    private val cartographer = Cartographer()
     private val _frameVersion = MutableStateFlow(0L)
     val frameVersion: StateFlow<Long> = _frameVersion.asStateFlow()
 
@@ -104,7 +102,7 @@ class Session(
     fun frame(): Bitmap8 =
         if (playingCinematic) host.screen.page1 else host.pointer.composite(host.screen.page1, host.input.x, host.input.y)
 
-    fun dungeonMap(): DungeonMap? = if (playingCinematic) null else vm?.let(cartographer::map)
+    fun dungeonMap(): DungeonMap? = if (playingCinematic) null else vm?.let(host.cartographer::map)
 
     fun palette(): IntArray = IntArray(Dac.COLOURS) { host.dac.argb(it) }
 
@@ -151,7 +149,7 @@ class Session(
         lastInputY = y
         val version = host.screen.version + host.dac.version + host.pointer.version + pointerMoveVersion
         if (version == _frameVersion.value) return
-        vm?.let(cartographer::follow)
+        vm?.let(host.cartographer::follow)
         _frameVersion.value = version
     }
 }
