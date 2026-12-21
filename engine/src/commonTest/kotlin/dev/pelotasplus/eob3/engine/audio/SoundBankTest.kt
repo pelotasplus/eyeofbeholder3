@@ -28,7 +28,8 @@ class SoundBankTest {
 
         assertEquals(1, played.size)
         assertContentEquals(pcm, played[0].first)
-        assertEquals(11025, played[0].second)
+        // AESOP modsnd32: sample_rate = 131 (SB time constant), "Eye III sound samples at 8.000 kHz"
+        assertEquals(8000, played[0].second)
     }
 
     @Test fun `beep emits a short square wave only when sound is enabled`() {

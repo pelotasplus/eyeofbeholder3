@@ -14,7 +14,7 @@ interface SoundSink {
     }
 
     companion object {
-        const val DEFAULT_SAMPLE_RATE = 11025
+        const val DEFAULT_SAMPLE_RATE = 8000
     }
 }
 
