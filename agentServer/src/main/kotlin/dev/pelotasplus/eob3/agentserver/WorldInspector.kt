@@ -3,6 +3,9 @@ package dev.pelotasplus.eob3.agentserver
 import dev.pelotasplus.eob3.engine.vm.Instance
 import dev.pelotasplus.eob3.engine.vm.ObjectClass
 import dev.pelotasplus.eob3.engine.vm.Vm
+import dev.pelotasplus.eob3.engine.world.LevelGrid
+import dev.pelotasplus.eob3.engine.world.PartyState
+import dev.pelotasplus.eob3.engine.world.WorldReader
 import kotlin.math.abs
 
 data class PcInfo(
@@ -59,20 +62,6 @@ data class ObjectSummary(
     val name: String?,
 )
 
-/** A level's squares as `lvlmap` bytes: [FLOOR] is open, anything else a wall. */
-class LevelGrid(private val map: IntArray) {
-    init {
-        require(map.size == SIZE * SIZE) { "a level has ${SIZE * SIZE} squares" }
-    }
-
-    fun isFloor(x: Int, y: Int): Boolean = x in 0 until SIZE && y in 0 until SIZE && map[y * SIZE + x] == FLOOR
-
-    companion object {
-        const val SIZE = 32
-        const val FLOOR = 0xFF
-    }
-}
-
 /** Enough for the whole 32x32 level from any square. */
 const val MAX_MAP_RADIUS = 31
 private const val FIRST_ENTITY_SLOT = 1000
@@ -83,43 +72,11 @@ internal val ENTITY_ORDER: Comparator<EntityInfo> =
     compareBy<EntityInfo> { it.distance }.thenBy { it.index }
 
 class WorldInspector {
-    private val exportCache = mutableMapOf<ObjectClass, Map<String, Int>>()
+    private val reader = WorldReader()
 
-    private fun exportsOf(vm: Vm, cls: ObjectClass): Map<String, Int> =
-        exportCache.getOrPut(cls) {
-            buildMap {
-                for (slot in cls.slots) {
-                    for ((tag, value) in vm.res.table(slot.program.exports.value)) {
-                        if (tag.length >= 3 && tag[1] == ':' && tag[0] in listOf('B', 'W', 'L')) {
-                            val rel = value.substringBefore(',').toIntOrNull() ?: continue
-                            val width = when (tag[0]) {
-                                'B' -> 1
-                                'W' -> 2
-                                else -> 4
-                            }
-                            if (rel < 0 || rel.toLong() + width > slot.program.staticSize) continue
-                            put(tag, slot.staticBase + rel)
-                        }
-                    }
-                }
-            }
-        }
+    private fun exportsOf(vm: Vm, cls: ObjectClass): Map<String, Int> = reader.exportsOf(vm, cls)
 
-    fun readPartyState(vm: Vm): PartyState? {
-        val kernel = vm.objects[0] ?: return null
-        if (kernel.cls.name != "kernel") return null
-        val exp = exportsOf(vm, kernel.cls)
-        val lvlOff = exp["B:party_lvl"] ?: return null
-        val xOff = exp["B:party_x"] ?: return null
-        val yOff = exp["B:party_y"] ?: return null
-        val fdirOff = exp["B:party_fdir"] ?: return null
-        return PartyState(
-            level = vm.memory.u8(kernel.memory + lvlOff),
-            x = vm.memory.u8(kernel.memory + xOff),
-            y = vm.memory.u8(kernel.memory + yOff),
-            facing = vm.memory.u8(kernel.memory + fdirOff),
-        )
-    }
+    fun readPartyState(vm: Vm): PartyState? = reader.party(vm)
 
     fun readPartyMembers(vm: Vm): List<PcInfo> {
         val out = mutableListOf<PcInfo>()
@@ -222,12 +179,7 @@ class WorldInspector {
     }
 
     /** The current level's 32x32 `lvlmap` squares, row by row, from the `dungeon` program. */
-    fun readLevelGrid(vm: Vm): LevelGrid? {
-        val dungeon = vm.objects.firstOrNull { it?.cls?.name == "dungeon" } ?: return null
-        val mapOff = exportsOf(vm, dungeon.cls)["B:lvlmap"] ?: return null
-        if (mapOff + LevelGrid.SIZE * LevelGrid.SIZE > dungeon.cls.instanceSize) return null
-        return LevelGrid(IntArray(LevelGrid.SIZE * LevelGrid.SIZE) { vm.memory.u8(dungeon.memory + mapOff + it) })
-    }
+    fun readLevelGrid(vm: Vm): LevelGrid? = reader.levelGrid(vm)
 
     /**
      * The objects the dungeon's `lvlobj` lists on square ([x], [y]) in each of its layers,

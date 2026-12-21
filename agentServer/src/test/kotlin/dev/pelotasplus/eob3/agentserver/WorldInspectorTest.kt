@@ -6,10 +6,11 @@ import dev.pelotasplus.eob3.engine.vm.Natives
 import dev.pelotasplus.eob3.engine.vm.ObjectIndex
 import dev.pelotasplus.eob3.engine.vm.ResourceId
 import dev.pelotasplus.eob3.engine.vm.Vm
+import dev.pelotasplus.eob3.engine.world.LevelGrid
+import dev.pelotasplus.eob3.engine.world.PartyState
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 class WorldInspectorTest {
@@ -159,36 +160,6 @@ class WorldInspectorTest {
         val map = IntArray(LevelGrid.SIZE * LevelGrid.SIZE) { 0xFF }
         for ((x, y) in walls) map[y * LevelGrid.SIZE + x] = 0
         return LevelGrid(map)
-    }
-
-    private suspend fun dungeonVm(resources: Map<Int, ByteArray>): Vm {
-        val vm = Vm(ResFile(testBuildRes(resources)), Natives { _, _, _ -> 0 })
-        vm.createProgram(ObjectIndex(2001), ResourceId(21))
-        return vm
-    }
-
-    @Test fun `readLevelGrid reads the dungeon's lvlmap bytes at their export offset`() = runTest {
-        val vm = Vm(ResFile(testBuildRes(dungeonResources())), Natives { _, _, _ -> 0 })
-        assertNull(WorldInspector().readLevelGrid(vm))
-        vm.createProgram(ObjectIndex(2001), ResourceId(21))
-        val map = vm.objects[2001]!!.memory + 4 + 2
-        for (i in 0 until 1024) vm.memory.setU8(map + i, 0xFF)
-        vm.memory.setU8(map + 33, 0x01)
-        val grid = WorldInspector().readLevelGrid(vm)!!
-        assertEquals(listOf(true, false, true), (0..2).map { grid.isFloor(it, 1) })
-        assertEquals(false, grid.isFloor(-1, 0))
-        assertEquals(false, grid.isFloor(0, 32))
-    }
-
-    @Test fun `readLevelGrid is null without lvlmap or when lvlmap runs past the instance`() = runTest {
-        val noMap = dungeonResources().toMutableMap()
-        noMap[12] = testDictionary(listOf("N:OBJECT" to "dungeon"))
-        assertNull(WorldInspector().readLevelGrid(dungeonVm(noMap)))
-        assertNull(WorldInspector().readLevelGrid(dungeonVm(dungeonResources(mapAt = 3))))
-    }
-
-    @Test fun `LevelGrid needs 32 by 32 squares`() {
-        assertFailsWith<IllegalArgumentException> { LevelGrid(IntArray(10)) }
     }
 
     @Test fun `renderAsciiMap draws map walls and squares off the level as walls`() {

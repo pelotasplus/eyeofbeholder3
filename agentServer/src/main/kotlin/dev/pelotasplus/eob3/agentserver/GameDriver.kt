@@ -13,6 +13,7 @@ import dev.pelotasplus.eob3.engine.vm.Natives
 import dev.pelotasplus.eob3.engine.vm.Vm
 import dev.pelotasplus.eob3.engine.vm.VmFault
 import dev.pelotasplus.eob3.engine.vm.boot
+import dev.pelotasplus.eob3.engine.world.PartyState
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -26,13 +27,6 @@ import java.io.File
 import java.io.IOException
 import java.security.MessageDigest
 import java.util.concurrent.Executors
-
-data class PartyState(
-    val level: Int,
-    val x: Int,
-    val y: Int,
-    val facing: Int,
-)
 
 data class AudioEvent(
     val kind: String,

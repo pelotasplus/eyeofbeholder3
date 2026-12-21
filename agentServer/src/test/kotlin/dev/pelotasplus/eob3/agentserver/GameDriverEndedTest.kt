@@ -1,5 +1,6 @@
 package dev.pelotasplus.eob3.agentserver
 
+import dev.pelotasplus.eob3.engine.world.PartyState
 import dev.pelotasplus.eob3.engine.events.EventType
 import dev.pelotasplus.eob3.engine.res.NATIVE_NAMES_ID
 import dev.pelotasplus.eob3.engine.save.SaveSlot
