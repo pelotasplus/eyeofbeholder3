@@ -33,5 +33,6 @@ build/
 .kotlin/
 local.properties
 .idea/
+.wrangler/
 .DS_Store
 __pycache__/

@@ -1,0 +1,23 @@
+// Cloudflare config for the web (wasmJs) build.
+//
+// eob3.pelotasplus.dev is the Worker `eob3`, serving the built static game
+// (including the staged game assets) through Workers Assets. Deploy with:
+//   npx wrangler deploy
+//
+// `name` MUST match the Worker, or a new one is created. Check with:
+//   npx wrangler deployments list --name eob3
+{
+  "name": "eob3",
+  "compatibility_date": "2026-12-21",
+  "routes": [{ "pattern": "eob3.pelotasplus.dev", "custom_domain": true }],
+
+  // Wrangler runs this before deploy and dev, so the assets directory below is
+  // always freshly staged and built.
+  "build": {
+    "command": "./gradlew :app:stageGameData :app:wasmJsBrowserDistribution"
+  },
+
+  "assets": {
+    "directory": "app/build/dist/wasmJs/productionExecutable"
+  }
+}
