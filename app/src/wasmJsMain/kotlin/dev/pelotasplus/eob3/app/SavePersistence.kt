@@ -25,12 +25,13 @@ actual object SavePersistence {
         return out
     }
 
-    actual fun persist(name: String, data: ByteArray) {
-        if (name.endsWith(".TMP", ignoreCase = true)) return
-        try {
+    actual fun persist(name: String, data: ByteArray): Boolean {
+        if (name.endsWith(".TMP", ignoreCase = true)) return true
+        return try {
             window.localStorage.setItem(PREFIX + name, Base64.encode(data))
+            true
         } catch (_: Throwable) {
-            // Quota or private browsing
+            false // quota or private browsing
         }
     }
 }

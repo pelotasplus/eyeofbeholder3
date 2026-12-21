@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.app
 
 import java.io.File
+import java.io.IOException
 
 actual object SavePersistence {
     private var rootDir: File? = null
@@ -18,16 +19,21 @@ actual object SavePersistence {
             .orEmpty()
     }
 
-    actual fun persist(name: String, data: ByteArray) {
-        if (name.endsWith(".TMP", ignoreCase = true)) return
-        val root = rootDir ?: return
-        root.mkdirs()
-        val target = File(root, name)
-        val temp = File(root, "$name.tmp")
-        temp.writeBytes(data)
-        if (!temp.renameTo(target)) {
-            target.writeBytes(data)
-            temp.delete()
+    actual fun persist(name: String, data: ByteArray): Boolean {
+        if (name.endsWith(".TMP", ignoreCase = true)) return true
+        val root = rootDir ?: return false
+        return try {
+            root.mkdirs()
+            val target = File(root, name)
+            val temp = File(root, "$name.tmp")
+            temp.writeBytes(data)
+            if (!temp.renameTo(target)) {
+                target.writeBytes(data)
+                temp.delete()
+            }
+            true
+        } catch (_: IOException) {
+            false
         }
     }
 }

@@ -2,6 +2,8 @@ package dev.pelotasplus.eob3.app
 
 import androidx.compose.foundation.background
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlin.time.Duration.Companion.seconds
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.size
@@ -42,6 +44,7 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
     var muted by remember { mutableStateOf(false) }
     var debugOpen by remember { mutableStateOf(false) }
     var showingMap by remember { mutableStateOf(false) }
+    var saveFailed by remember { mutableStateOf(false) }
 
     LaunchedEffect(Unit) {
         val bytes = try {
@@ -79,7 +82,9 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
             }
         }
         val res = ResFile(bytes)
-        val saves = SaveStore(saveFiles, onWrite = SavePersistence::persist)
+        val saves = SaveStore(saveFiles) { name, data ->
+            if (!SavePersistence.persist(name, data)) saveFailed = true
+        }
         newSession = {
             Session(
                 res = res,
@@ -192,6 +197,21 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
                 Text(text = "MUTED (F12)", color = Color.White)
             }
         }
+        if (saveFailed) {
+            LaunchedEffect(Unit) {
+                delay(SAVE_FAILED_SHOWN)
+                saveFailed = false
+            }
+            Box(
+                modifier = Modifier
+                    .align(Alignment.TopCenter)
+                    .padding(12.dp)
+                    .background(Color(0xCC800000))
+                    .padding(horizontal = 12.dp, vertical = 6.dp),
+            ) {
+                Text(text = "Save failed: there is no room left to store it.", color = Color.White)
+            }
+        }
         DebugMenu(
             expanded = debugOpen,
             onExpandedChange = { debugOpen = it },
@@ -206,6 +226,8 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
         }
     }
 }
+
+private val SAVE_FAILED_SHOWN = 6.seconds
 
 @Composable
 private fun OverlayMessage(text: String) {

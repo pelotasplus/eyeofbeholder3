@@ -43,9 +43,9 @@ actual object SavePersistence {
         return out
     }
 
-    actual fun persist(name: String, data: ByteArray) {
-        if (name.endsWith(".TMP", ignoreCase = true)) return
-        val dir = saveDir() ?: return
+    actual fun persist(name: String, data: ByteArray): Boolean {
+        if (name.endsWith(".TMP", ignoreCase = true)) return true
+        val dir = saveDir() ?: return false
         val fm = NSFileManager.defaultManager
         fm.createDirectoryAtPath(dir, withIntermediateDirectories = true, attributes = null, error = null)
         val nsData = if (data.isEmpty()) {
@@ -55,6 +55,6 @@ actual object SavePersistence {
                 NSData.create(bytes = pinned.addressOf(0), length = data.size.toULong())
             }
         }
-        nsData.writeToFile("$dir/$name", atomically = true)
+        return nsData.writeToFile("$dir/$name", atomically = true)
     }
 }

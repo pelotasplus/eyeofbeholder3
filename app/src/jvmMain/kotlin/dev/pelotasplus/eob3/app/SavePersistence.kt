@@ -1,6 +1,7 @@
 package dev.pelotasplus.eob3.app
 
 import java.io.File
+import java.io.IOException
 
 actual object SavePersistence {
     private val dir: File
@@ -8,9 +9,7 @@ actual object SavePersistence {
 
     actual fun loadOverlay(): Map<String, ByteArray> = loadSaveOverlay(dir)
 
-    actual fun persist(name: String, data: ByteArray) {
-        writeSaveFile(dir, name, data)
-    }
+    actual fun persist(name: String, data: ByteArray): Boolean = writeSaveFile(dir, name, data)
 }
 
 /** Where the desktop keeps its saves, following whatever each system expects. */
@@ -32,14 +31,19 @@ internal fun loadSaveOverlay(root: File): Map<String, ByteArray> {
         .orEmpty()
 }
 
-internal fun writeSaveFile(root: File, name: String, data: ByteArray) {
-    if (name.endsWith(".TMP", ignoreCase = true)) return
-    root.mkdirs()
-    val target = File(root, name)
-    val temp = File(root, "$name.tmp")
-    temp.writeBytes(data)
-    if (!temp.renameTo(target)) {
-        target.writeBytes(data)
-        temp.delete()
+internal fun writeSaveFile(root: File, name: String, data: ByteArray): Boolean {
+    if (name.endsWith(".TMP", ignoreCase = true)) return true
+    return try {
+        root.mkdirs()
+        val target = File(root, name)
+        val temp = File(root, "$name.tmp")
+        temp.writeBytes(data)
+        if (!temp.renameTo(target)) {
+            target.writeBytes(data)
+            temp.delete()
+        }
+        true
+    } catch (_: IOException) {
+        false
     }
 }

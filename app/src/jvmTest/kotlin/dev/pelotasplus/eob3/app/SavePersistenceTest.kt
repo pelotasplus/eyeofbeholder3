@@ -6,6 +6,7 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 
 class SavePersistenceTest {
     @Test fun `saves live where each system keeps app data`() {
@@ -88,6 +89,17 @@ class SavePersistenceTest {
             assertEquals(emptyMap(), loadSaveOverlay(File(dir, "missing")))
         } finally {
             dir.deleteRecursively()
+        }
+    }
+
+    @Test fun `writeSaveFile says whether the save was kept`() {
+        val root = Files.createTempDirectory("eob3-saves").toFile()
+        try {
+            assertTrue(writeSaveFile(File(root, "saves"), "ITEMS_01.BIN", byteArrayOf(1)))
+            val blocked = File(root, "blocked").apply { writeText("not a folder") }
+            assertFalse(writeSaveFile(blocked, "ITEMS_01.BIN", byteArrayOf(1)))
+        } finally {
+            root.deleteRecursively()
         }
     }
 
