@@ -53,6 +53,16 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
             loadError = "Game data is not staged.\nRun: ./gradlew :app:stageGameData\n(${t.message})"
             return@LaunchedEffect
         }
+        val staged = try {
+            Res.readBytes("files/eob3/files.txt").decodeToString()
+                .lineSequence()
+                .map { it.trim() }
+                .filter { it.isNotEmpty() }
+                .toSet()
+        } catch (_: Throwable) {
+            null // Older staging without a manifest: try every optional file.
+        }
+        fun isStaged(path: String): Boolean = staged == null || path in staged
         val saveFiles = mutableMapOf<String, ByteArray>()
         val initialSaves = buildList {
             add(SaveStore.SAVEDIR_NAME)
@@ -65,6 +75,7 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
             }
         }
         for (name in initialSaves) {
+            if (!isStaged("SAVEGAME/$name")) continue
             try {
                 saveFiles[name] = Res.readBytes("files/eob3/SAVEGAME/$name")
             } catch (_: Throwable) {
@@ -74,6 +85,7 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
         saveFiles.putAll(SavePersistence.loadOverlay())
         val transferFiles = buildMap {
             for (name in listOf("CHARGEN/CREATE.SAV", "TRANSFER.SAV")) {
+                if (!isStaged(name)) continue
                 try {
                     put(name, Res.readBytes("files/eob3/$name"))
                 } catch (_: Throwable) {
@@ -100,12 +112,16 @@ fun App(showTouchControls: Boolean = false, onToggleFullscreen: () -> Unit = {})
                 soundSink = createSoundSink(),
                 transferFiles = transferFiles,
                 cinematics = { name ->
-                    try {
-                        Res.readBytes("files/eob3/$name")
-                    } catch (e: CancellationException) {
-                        throw e
-                    } catch (_: Exception) {
-                        null // Optional until staged
+                    if (!isStaged(name)) {
+                        null
+                    } else {
+                        try {
+                            Res.readBytes("files/eob3/$name")
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (_: Exception) {
+                            null // Optional until staged
+                        }
                     }
                 },
             )

@@ -80,6 +80,8 @@ compose.desktop {
     }
 }
 
+val stagedGameDataDir = layout.projectDirectory.dir("src/commonMain/composeResources/files/eob3")
+
 val stageGameData by tasks.registering(Copy::class) {
     val sourceDir = providers.gradleProperty("eobGame")
         .map { rootProject.file(it) }
@@ -92,7 +94,16 @@ val stageGameData by tasks.registering(Copy::class) {
             "INTRO.GFF", "LICH.GFF", "DARK.GFF", "FINALE.GFF",
         )
     }
-    into(layout.projectDirectory.dir("src/commonMain/composeResources/files/eob3"))
+    into(stagedGameDataDir)
+    doLast {
+        val root = stagedGameDataDir.asFile
+        val manifest = root.walkTopDown()
+            .filter { it.isFile && it.name != "files.txt" }
+            .map { it.relativeTo(root).invariantSeparatorsPath }
+            .sorted()
+            .joinToString("\n", postfix = "\n")
+        root.resolve("files.txt").writeText(manifest)
+    }
 }
 
 tasks.matching { it.name.startsWith("copyNonXmlValueResources") || it.name.startsWith("prepareComposeResources") }
