@@ -21,7 +21,9 @@ private class JvmSoundSink : SoundSink {
     override fun playSample(pcmUnsigned8: ByteArray, sampleRate: Int) {
         if (pcmUnsigned8.isEmpty()) return
         runCatching {
-            val format = AudioFormat(sampleRate.toFloat(), 8, 1, false, false)
+            // 8-bit Clips crackle at the end on macOS; 16-bit with a short silent tail doesn't.
+            val pcm = pcm8ToPcm16(pcmUnsigned8, silenceSamples = sampleRate / 20)
+            val format = AudioFormat(sampleRate.toFloat(), 16, 1, true, false)
             val clip = AudioSystem.getClip()
             clip.addLineListener { event ->
                 if (event.type == LineEvent.Type.STOP) {
@@ -29,7 +31,7 @@ private class JvmSoundSink : SoundSink {
                     runCatching { clip.close() }
                 }
             }
-            clip.open(format, pcmUnsigned8, 0, pcmUnsigned8.size)
+            clip.open(format, pcm, 0, pcm.size)
             active.add(clip)
             clip.start()
         }
@@ -74,4 +76,13 @@ private class JvmSoundSink : SoundSink {
         }
         stopSequence()
     }
+}
+
+/** Unsigned 8-bit PCM as signed 16-bit little-endian, followed by [silenceSamples] of silence. */
+internal fun pcm8ToPcm16(pcmUnsigned8: ByteArray, silenceSamples: Int): ByteArray {
+    val out = ByteArray((pcmUnsigned8.size + silenceSamples) * 2)
+    for (i in pcmUnsigned8.indices) {
+        out[2 * i + 1] = ((pcmUnsigned8[i].toInt() and 0xFF) - 128).toByte()
+    }
+    return out
 }
